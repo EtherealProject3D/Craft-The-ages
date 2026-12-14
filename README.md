@@ -1,1 +1,155 @@
-# Craft-The-ages
+# Craft the Ages
+## From Sticks to Steel
+
+**A medieval survival and progression mod in design for Minecraft Java Edition 26.3 on Fabric.**
+
+Your first workshop might be a hole in the sand. Light a campfire, cover it with sand, and watch the smoke rise. When the smoke stops, dig up the charcoal. That handful of fuel will cure the clay furnace you need to smelt your first copper.
+
+Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
+
+> **Project status — Design phase.** This README describes planned gameplay. There is no playable build yet. The development target is Java 25 with Fabric on Minecraft 26.3. Recipes, timings, and balance values will be tested during development.
+
+[First night](#the-first-night) · [Ages](#progression-through-the-ages) · [Metalworking](#the-workshop) · [Journal](#the-adventurers-journal) · [Towns](#life-in-a-medieval-town) · [Roadmap](#development-roadmap)
+
+## The first night
+
+Craft the Ages gives players more time in the early game and more to do with it. The proposed default is **20 minutes of daylight and 10 minutes of night**, with configurable lengths. Your first decisions are where to camp, how to get a fire going, and whether to spend your remaining daylight on shelter or supplies.
+
+1. **Gather sticks and stones.** Break leaves by hand for sticks. Dig gravel with a stick to collect loose stones. If gravel proves too scarce in early playtests, we'll try loose stones scattered across the ground.
+2. **Make a hatchet and shovel.** Primitive tools fit in the inventory crafting grid. A stone shovel improves your chances of finding flint in gravel.
+3. **Work the wood.** A stone hatchet can cut softwoods such as birch. Combine the hatchet with a log to get two planks. A copper axe doubles the yield to four. Bronze opens up hardwoods.
+4. **Light a fire.** Campfires start unlit. Use a flint-and-stone fire starter to light one for cooking and warmth. A second campfire buried in sand can produce charcoal.
+5. **Prepare food and bedding.** Process animal carcasses at a crafting table with a reusable knife. Sheep provide wool blankets, while shearing supplies wool blocks. Combine tall grass and a blanket to make a straw bed.
+
+A **straw bed** needs a nearby lit campfire or shelter. A cave, a cabin, or a portable cowhide tent can give you a place to sleep. The tent has room for a bed, storage, and a designated campfire spot. A permanent bed takes three planks, three wool blocks, and a blanket, and can be used without a warmth or shelter check.
+
+## Progression through the ages
+
+Each discovery changes what you can gather or make. The advancement system records milestones such as crafting your first stone tool, smelting copper, and producing your first alloy.
+
+| Milestone | What it opens up |
+| --- | --- |
+| Primitive stone | Softwood, basic farming, clay gathering, and copper mining |
+| Copper | A copper anvil, more efficient woodworking, and tin mining |
+| Bronze | Hardwood, coal, and iron ore. Break solid stone into loose stones |
+| Iron | Harvest cobblestone, mine nickel, and build advanced workstations |
+| Mild steel | Mine diamonds and maintain durable equipment at the anvil |
+| Tool steel | Diamond-speed mining, metal recycling, and enchantment recovery |
+| Diamond and netherite | Longer-lasting equipment and late-game progression |
+
+The order matters. **Charcoal bridges the gap before coal mining.** It lets you cure a clay furnace and fire the bricks needed to alloy copper and tin. Once you have bronze equipment, you can mine the mineral coal needed for iron and steel.
+
+### Tool balance
+
+| Material | Target durability | Mining speed |
+| --- | ---: | ---: |
+| Primitive stone | 60 | 3 |
+| Cobblestone | 100 | 4 |
+| Copper | 120 | 4.5 |
+| Bronze | 180 | 5 |
+| Iron | 250 | 6 |
+| Mild steel | 650 | 7 |
+| Tool steel | 1,000 | 8 |
+| Diamond | 1,561 | 8 |
+| Netherite | 2,031 | 9 |
+
+Cobblestone tools give established players a cheap option for everyday work. Tool steel matches diamond's mining speed so a well-supplied smithy stays useful long after the first diamond discovery.
+
+## The workshop
+
+### Furnaces and fuels
+
+| Workstation | Purpose |
+| --- | --- |
+| Clay furnace | Cure it with charcoal or coal, then smelt copper and tin or fire clay bricks |
+| Brick furnace | Alloy bronze, smelt iron, and produce mild steel |
+| Stone furnace | Cook food |
+| Blast furnace | Smelt iron quickly using coal |
+| Reinforced furnace | Combine up to three ingredients for advanced alloys and recycle steel scraps |
+
+Wood can fuel early copper, tin, and bronze production. Firing bricks takes charcoal or coal. Iron and steel production require mineral coal for heat. Only mineral coal can be ground into coal dust with a mortar and pestle.
+
+| Alloy | Ingredients | Workstation |
+| --- | --- | --- |
+| Bronze | Copper + tin | Brick furnace |
+| Mild steel | Iron + coal dust | Brick furnace |
+| Tool steel | Mild steel + coal dust + nickel | Reinforced furnace |
+
+### Forging and assembly
+
+Both anvils are permanent. The **copper anvil** costs seven copper ingots and supports copper, bronze, and iron. The **iron anvil** adds both steel grades. Select a component from a recipe list, forge it from ingots, then fit a handle at the crafting table. Armor comes directly from the anvil.
+
+Planned equipment includes pickaxes, axes, shovels, hoes, knives, swords, spears, and full armor sets. The primitive club takes the place of conventional stone and cobblestone swords.
+
+Anvils also handle renaming and eligible repairs. Field repairs are unavailable. The smithing table keeps its familiar role in armor trims and netherite upgrades.
+
+### Two ways to keep steel useful
+
+**Mild steel** is easy to maintain. The proposed repair rate is half an item's durability per ingot at an iron anvil, with no XP cost or escalating penalty.
+
+**Tool steel** cannot be repaired or receive Mending. At zero durability it breaks into stackable scraps. Each scrap yields one mild steel ingot in the reinforced furnace. Add fresh nickel and coal dust to refine the metal again, or use the recovered mild steel for another project.
+
+For example, a worn-out enchanted tool steel pickaxe returns **three scraps and one bound enchantment book**. The scraps can become anything. The book holds the original enchantments and can only be applied to another tool steel pickaxe. You can keep a spare pickaxe ready and recycle the old metal later.
+
+### Enchanting
+
+The enchanting table becomes the home of magical work. Plans include traditional randomized enchanting, applying and combining books, and restoring bound enchantments. Bookshelves determine access to stronger enchantments, giving players a reason to build a library. The grindstone handles disenchanting.
+
+## The Adventurer's Journal
+
+The journal starts blank. As you experiment, its pages fill with recipes, sketches, and hints about the next discovery. Picking up a stick might reveal your first clue.
+
+> I could use this as a handle. Perhaps I can loosen a few stones from a patch of gravel.
+
+Discovering copper introduces clay furnaces. Forging a copper pickaxe gives you a reason to look for tin. Later chapters record settlements, people, contracts, property, and local standing. A personal timeline preserves milestones from the first campfire to the opening of a shop.
+
+The journal should help a player learn every essential process in the wilderness. Towns and libraries offer additional ways to discover the same knowledge.
+
+## Life in a medieval town
+
+Settlements are planned for a later phase. The area around the world's original spawn stays wild so players have time to establish a camp. Small hamlets appear closer to home, while larger towns and walled cities become possible farther out.
+
+**Town size determines what a shop can stock. Personal advancements determine what you can buy.** Early goods through bronze are candidates for open trade. Advanced equipment requires the relevant discovery. Buying a finished item won't award a manufacturing milestone.
+
+### A working economy
+
+- **Earn coins through trade.** Sell goods to businesses, complete contracts, or take a job. Players cannot mint currency. The proposed exchange rate is ten nickel coins to one gold coin.
+- **Supply a business.** A farmer sells wheat to a miller, a baker buys flour, and the tavern buys bread. Local stock and purchasing budgets give merchants a reason to seek regular suppliers.
+- **Settle down.** Buy an empty residential plot, build a cottage and garden, or establish a small farm. Rent a market stall or take over a shop as a blacksmith, butcher, baker, or other tradesperson.
+- **Keep traveling.** Stay at an inn, check the tavern notice board, and carry goods between regions. A mining town and a farming village may value the same shipment very differently.
+
+In multiplayer, friends could run neighboring businesses and share building permissions. A player living alone in the woods can still reach every technological age independently.
+
+### Neighbors, reputation, and local law
+
+Residents will have homes, occupations, routines, and memories of important interactions. A smith might recognize a regular supplier. At dusk, the marketplace empties as neighbors gather at the tavern.
+
+Each town keeps its own reputation and legal records. A player can be wanted in one town and welcome in another. Local warrants can lead to bounty contracts and visits from traveling NPC bounty hunters.
+
+Petty theft carries one night in jail. Livestock theft carries two because losing an animal can cost a family its livelihood. **No jail sentence exceeds three in-game nights.** Murder carries a separate capital sentence followed by a return to the world's original spawn. Inventory and property consequences remain open design questions.
+
+### A quieter wilderness
+
+Survival, craftsmanship, and community take priority over frequent combat. The plan is to reduce routine monster encounters, add wildlife and travelers, and concentrate more dangerous encounters in places such as deep caves and abandoned ruins. A proposed peaceful option keeps hunger and food preparation relevant.
+
+## Development roadmap
+
+The order below reflects design priorities. Release dates and version numbers are still open.
+
+| Phase | Focus |
+| --- | --- |
+| **From Sticks to Steel** | First-night survival, the journal, metallurgy, equipment, advancements, and recycling |
+| **The Living Wilderness** | Wildlife, travelers, and configurable encounter frequency |
+| **Merchants and Markets** | Settlement generation, shops, currency, and trade |
+| **A Place to Call Home** | Land ownership, professions, and player-run businesses |
+| **Law and Order** | Local reputation, property rules, courts, jail, and bounties |
+| **The Living World** | Deeper NPC routines, relationships, and growing settlements |
+| **Roads and Kingdoms** | Intertown commerce, travel, and regional development |
+| **The Age of Industry** | Mechanical power and advanced manufacturing |
+
+### First playtest questions
+
+- Can players find gravel, softwood, and shelter within the first day across different starting biomes?
+- Can a bronze-age player reach enough exposed iron and coal before they can harvest cobblestone?
+- Do mild steel repairs and tool steel recycling remain worthwhile after diamonds become available?
+- Can a player follow the journal from a blank page to a working smithy without an external guide?
