@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "crafttheages:copper_sword_blade",
+    "I": "minecraft:stick"
+  },
+  "pattern": [
+    "H",
+    "I"
+  ],
+  "result": {
+    "id": "minecraft:copper_sword"
+  }
+}

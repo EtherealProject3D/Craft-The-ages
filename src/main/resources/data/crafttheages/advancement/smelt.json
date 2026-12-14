@@ -1,0 +1,21 @@
+{
+  "parent": "crafttheages:clay",
+  "display": {
+    "icon": {
+      "id": "minecraft:copper_ingot"
+    },
+    "title": "The Copper Age",
+    "description": "Seven copper ingots make an anvil. Forge a head and fit sticks below it at the bench. Mine tin with copper.",
+    "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "crafttheages:copper_anvil"
+    ]
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

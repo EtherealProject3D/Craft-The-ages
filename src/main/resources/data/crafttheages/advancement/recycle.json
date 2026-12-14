@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:refined",
+  "display": {
+    "icon": {
+      "id": "crafttheages:tool_steel_scrap"
+    },
+    "title": "Waste Not, Want Not",
+    "description": "Scraps return mild steel. Crouch and use an enchanting table with the matching item in hotbar 1 and book in 2.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -26,7 +26,10 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 abstract class GatherMixin {
     @Inject(method="playerDestroy",at=@At("HEAD"),cancellable=true)
     private void gather(ServerLevel w,ServerPlayer player,BlockPos pos,BlockState s,BlockEntity be,ItemStack hand,CallbackInfo ci){
-        if(s.is(Blocks.GRAVEL)&&hand.is(Items.STICK)){
+        if(s.is(BlockTags.BASE_STONE_OVERWORLD)&&hand.is(Ages.item("bronze_pickaxe"))){
+            Block.popResource(w,pos,new ItemStack(Ages.item("loose_stone"),1+w.getRandom().nextInt(3)));
+            ci.cancel();
+        } else if(s.is(Blocks.GRAVEL)&&hand.is(Items.STICK)){
             Block.popResource(w,pos,new ItemStack(Ages.item("loose_stone"),1+w.getRandom().nextInt(3)));
             ci.cancel();
         } else if(s.is(Blocks.GRAVEL)&&hand.is(Ages.item("stone_shovel"))){

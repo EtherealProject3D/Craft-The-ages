@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "crafttheages:item/bound_tool_steel_axe"
+  }
+}

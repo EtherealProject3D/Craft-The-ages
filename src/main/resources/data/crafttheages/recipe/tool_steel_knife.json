@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "crafttheages:tool_steel_knife_blade",
+    "I": "minecraft:stick"
+  },
+  "pattern": [
+    "H",
+    "I"
+  ],
+  "result": {
+    "id": "crafttheages:tool_steel_knife"
+  }
+}

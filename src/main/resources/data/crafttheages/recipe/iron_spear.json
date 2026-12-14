@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "crafttheages:iron_spear_head",
+    "I": "minecraft:stick"
+  },
+  "pattern": [
+    "H",
+    "I",
+    "I"
+  ],
+  "result": {
+    "id": "minecraft:iron_spear"
+  }
+}

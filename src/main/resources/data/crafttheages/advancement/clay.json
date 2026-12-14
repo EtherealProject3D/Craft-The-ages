@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:copper",
+  "display": {
+    "icon": {
+      "id": "crafttheages:unfired_clay_furnace"
+    },
+    "title": "Playing with Clay",
+    "description": "Click the kiln to select a job. Carry charcoal for curing and bricks. Click the bottom center to collect a finished batch.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

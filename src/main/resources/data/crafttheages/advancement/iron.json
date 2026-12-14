@@ -1,0 +1,22 @@
+{
+  "parent": "crafttheages:bronze",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_ingot"
+    },
+    "title": "The Iron Age",
+    "description": "Iron harvests stone and nickel. Build an iron anvil for steel. Hold a mortar with coal in the crafting grid to grind dust.",
+    "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "crafttheages:mortar_and_pestle",
+      "crafttheages:reinforced_furnace"
+    ]
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:iron",
+  "display": {
+    "icon": {
+      "id": "crafttheages:coal_dust"
+    },
+    "title": "Carbon Dust",
+    "description": "Combine an iron ingot and coal dust in the brick furnace. Bring an extra piece of coal for fuel.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

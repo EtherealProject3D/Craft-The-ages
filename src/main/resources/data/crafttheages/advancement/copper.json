@@ -5,8 +5,13 @@
       "id": "minecraft:raw_copper"
     },
     "title": "Copper in the Hills",
-    "description": "This ore marks the edge of the first chapter. Clay furnaces and the Copper Age are planned for the next build.",
+    "description": "Make a ring of eight clay balls. Place the kiln and cure it with charcoal.",
     "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "crafttheages:unfired_clay_furnace"
+    ]
   },
   "criteria": {
     "discover": {

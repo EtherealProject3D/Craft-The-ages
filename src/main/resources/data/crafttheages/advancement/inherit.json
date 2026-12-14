@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:recycle",
+  "display": {
+    "icon": {
+      "id": "crafttheages:bound_tool_steel_pickaxe"
+    },
+    "title": "A Family Heirloom",
+    "description": "A treasured enchantment lives on. Build a full library of fifteen shelves to bind the strongest books.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:steel",
+  "display": {
+    "icon": {
+      "id": "crafttheages:tool_steel_ingot"
+    },
+    "title": "Master Metallurgist",
+    "description": "Refine mild steel with nickel and dust. Tool steel mines obsidian. Worn gear returns scrap and a book if enchanted.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,6 +1,8 @@
 {
-  "replace": false,
   "values": [
+    "crafttheages:bronze_shovel",
+    "crafttheages:mild_steel_shovel",
+    "crafttheages:tool_steel_shovel",
     "crafttheages:stone_shovel",
     "crafttheages:cobblestone_shovel"
   ]

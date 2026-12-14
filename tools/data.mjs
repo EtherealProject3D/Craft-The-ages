@@ -7,7 +7,7 @@ export function save(path, data) {
   writeFileSync(file,JSON.stringify(data,null,2)+'\n')
 }
 const mod='crafttheages:', mc='minecraft:', recipes='data/crafttheages/recipe/', vanilla='data/minecraft/recipe/'
-const book={
+export const book={
   'key.crafttheages.journal':'Adventurer’s Journal',
   'message.crafttheages.discovery':'Journal updated  ·  Press J to read',
   'message.crafttheages.shelter':'You need warmth or shelter to sleep here.',
@@ -27,17 +27,32 @@ const pages=[
  ['food','Camp Supper','At a crafting table, put a carcass and knife on opposite ends of one row. Leave the middle empty.\n\nA sheep supplies a blanket. Put it above two rows of tall grass.',mod+'flint_knife'],
  ['bed','A Place to Rest','Keep a lit campfire within five blocks or sleep under a roof surrounded by three walls. A hide tent also gives shelter.','straw_bed'],
  ['tent','Home Away From Home','H = cow hide\nI = stick\n\nH I H\nH I H\nI H I\n\nFace clear, level land. Place at the doorway. Break a panel to pack up.',mod+'hide_tent'],
- ['copper','Copper in the Hills','This ore marks the edge of the first chapter. Clay furnaces and the Copper Age are planned for the next build.','raw_copper']
+ ['copper','Copper in the Hills','Make a ring of eight clay balls. Place the kiln and cure it with charcoal.','raw_copper'],
+ ['clay','Playing with Clay','Click the kiln to select a job. Carry charcoal for curing and bricks. Click the bottom center to collect a finished batch.',mod+'unfired_clay_furnace'],
+ ['smelt','The Copper Age','Seven copper ingots make an anvil. Forge a head and fit sticks below it at the bench. Mine tin with copper.', 'copper_ingot'],
+ ['tin','A Little Tin','Fire clay balls into bricks. Ring eight bricks around an empty slot. Alloy three copper and one tin in the brick furnace.',mod+'raw_tin'],
+ ['bronze','The Bronze Age','Bronze opens hardwood, coal and iron. Break stone into loose stones. Fire raw iron with mineral coal.',mod+'bronze_ingot'],
+ ['iron','The Iron Age','Iron harvests stone and nickel. Build an iron anvil for steel. Hold a mortar with coal in the crafting grid to grind dust.','iron_ingot'],
+ ['stonework','Breaking Ground','A stone furnace cooks food. Use the brick furnace for stone and smooth stone. A blast furnace speeds up iron.','cobblestone'],
+ ['nickel','Nickel Veins','Surround a brick furnace with iron at the corners and bricks on the sides. Keep nickel for the next alloy.',mod+'raw_nickel'],
+ ['dust','Carbon Dust','Combine an iron ingot and coal dust in the brick furnace. Bring an extra piece of coal for fuel.',mod+'coal_dust'],
+ ['steel','The Steel Age','Mild steel mines diamonds. Repair in hotbar slot 1 at the iron anvil. One ingot restores half durability.',mod+'mild_steel_ingot'],
+ ['refined','Master Metallurgist','Refine mild steel with nickel and dust. Tool steel mines obsidian. Worn gear returns scrap and a book if enchanted.',mod+'tool_steel_ingot'],
+ ['recycle','Waste Not, Want Not','Scraps return mild steel. Crouch and use an enchanting table with the matching item in hotbar 1 and book in 2.',mod+'tool_steel_scrap'],
+ ['inherit','A Family Heirloom','A treasured enchantment lives on. Build a full library of fifteen shelves to bind the strongest books.',mod+'bound_tool_steel_pickaxe'],
+ ['diamond','The Diamond Age','Use an iron anvil for diamond parts. Try a diamond pickaxe on ancient debris before firing it in a reinforced furnace.','diamond'],
+ ['netherite','The Netherite Age','Use the smithing table to upgrade diamond equipment. A diamond knife can also be upgraded.','netherite_ingot']
 ]
 const unlocks={
   stone:["stone_hatchet","stone_hoe","stone_shovel","stone_pickaxe","stone_club"].map(n=>mod+n),
   tools:[mc+"campfire"],flint:["flint_knife","flint_spear","fire_starter"].map(n=>mod+n),
+  copper:[mod+'unfired_clay_furnace'],smelt:[mod+'copper_anvil'],tin:[mod+'brick_furnace'],iron:[mod+'mortar_and_pestle',mod+'reinforced_furnace'],
   food:[mc+"straw_bed"],tent:[mod+"hide_tent"]
 }
 for (const [name,title,text,icon] of pages) {
   book['journal.crafttheages.'+name]=title+'\n\n'+text
   if(!icon)continue
-  const parent=({tools:'stone',stone:'sticks',flint:'tools',fire:'flint',charcoal:'fire',food:'flint',bed:'food',tent:'food',copper:'tools'})[name]
+  const parent=({clay:'copper',smelt:'clay',tin:'smelt',bronze:'tin',iron:'bronze',stonework:'iron',nickel:'iron',dust:'iron',steel:'dust',refined:'steel',recycle:'refined',inherit:'recycle',diamond:'steel',netherite:'diamond',tools:'stone',stone:'sticks',flint:'tools',fire:'flint',charcoal:'fire',food:'flint',bed:'food',tent:'food',copper:'tools'})[name]
   save('data/crafttheages/advancement/'+name,{
     parent:parent?mod+parent:undefined,
     display:{icon:{id:icon.includes(':')?icon:mc+icon},title,description:text.split('\n')[0],

@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:steel",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond"
+    },
+    "title": "The Diamond Age",
+    "description": "Use an iron anvil for diamond parts. Try a diamond pickaxe on ancient debris before firing it in a reinforced furnace.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

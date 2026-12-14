@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:diamond",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_ingot"
+    },
+    "title": "The Netherite Age",
+    "description": "Use the smithing table to upgrade diamond equipment. A diamond knife can also be upgraded.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

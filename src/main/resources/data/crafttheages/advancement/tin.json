@@ -1,0 +1,21 @@
+{
+  "parent": "crafttheages:smelt",
+  "display": {
+    "icon": {
+      "id": "crafttheages:raw_tin"
+    },
+    "title": "A Little Tin",
+    "description": "Fire clay balls into bricks. Ring eight bricks around an empty slot. Alloy three copper and one tin in the brick furnace.",
+    "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "crafttheages:brick_furnace"
+    ]
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

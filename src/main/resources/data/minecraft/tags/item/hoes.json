@@ -1,6 +1,8 @@
 {
-  "replace": false,
   "values": [
+    "crafttheages:bronze_hoe",
+    "crafttheages:mild_steel_hoe",
+    "crafttheages:tool_steel_hoe",
     "crafttheages:stone_hoe",
     "crafttheages:cobblestone_hoe"
   ]

@@ -27,15 +27,19 @@ public final class Camping {
     public static boolean mayHarvest(BlockState state,ItemStack hand){
         if(state.is(BlockTags.LOGS)||state.is(Blocks.BAMBOO_BLOCK)||state.is(Blocks.STRIPPED_BAMBOO_BLOCK))
             return canCut(hand,BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath());
-        if (state.is(BlockTags.BASE_STONE_OVERWORLD)||state.is(BlockTags.ORES)&&!state.is(BlockTags.COPPER_ORES))
-            return hand.is(Items.IRON_PICKAXE)||hand.is(Items.DIAMOND_PICKAXE)||hand.is(Items.NETHERITE_PICKAXE);
-        return true;
+
+        return Metals.permits(state,hand);
     }
     static InteractionResult use(Player player,Level level,InteractionHand hand,BlockHitResult hit) {
         if(player.isSpectator()) return InteractionResult.PASS;
         ItemStack stack=player.getItemInHand(hand);
         BlockPos pos=hit.getBlockPos();
         BlockState state=level.getBlockState(pos);
+        if(state.getBlock() instanceof KilnBlock||state.is(BlockTags.ANVIL)||state.is(Metals.BLOCKS.get("copper_anvil"))
+            ||state.is(Blocks.ENCHANTING_TABLE)&&player.isSecondaryUseActive()){
+            if(level.isClientSide())return InteractionResult.SUCCESS;
+            return Workshop.open((ServerPlayer)player,pos,state)?InteractionResult.SUCCESS:InteractionResult.FAIL;
+        }
         if(stack.is(Ages.item("hide_tent"))) {
             if(hit.getDirection()!=Direction.UP) return InteractionResult.FAIL;
             if(level instanceof ServerLevel world) {

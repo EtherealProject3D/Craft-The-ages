@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1, "id": "crafttheages", "version": "0.1.0-alpha.1",
-  "name": "Craft the Ages", "description": "From Sticks to Steel · Primitive Survival",
+  "schemaVersion": 1, "id": "crafttheages", "version": "0.2.0-alpha.1",
+  "name": "Craft the Ages", "description": "From Sticks to Steel · Metallurgy",
   "environment": "*",
   "entrypoints": {"main":["ages.Ages"],"client":["ages.JournalClient"]},
   "mixins":["ages.mixins.json"],

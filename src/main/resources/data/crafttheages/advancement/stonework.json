@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:iron",
+  "display": {
+    "icon": {
+      "id": "minecraft:cobblestone"
+    },
+    "title": "Breaking Ground",
+    "description": "A stone furnace cooks food. Use the brick furnace for stone and smooth stone. A blast furnace speeds up iron.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

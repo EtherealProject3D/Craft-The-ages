@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crafttheages:mild_steel"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crafttheages:mild_steel"
+      }
+    ]
+  }
+}

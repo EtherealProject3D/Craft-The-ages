@@ -1,6 +1,8 @@
 {
-  "replace": false,
   "values": [
+    "crafttheages:bronze_spear",
+    "crafttheages:mild_steel_spear",
+    "crafttheages:tool_steel_spear",
     "crafttheages:flint_spear"
   ]
 }

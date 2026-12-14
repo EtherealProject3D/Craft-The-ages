@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "C C",
+    " C "
+  ],
+  "key": {
+    "I": "minecraft:stick",
+    "C": "minecraft:cobblestone"
+  },
+  "result": {
+    "id": "crafttheages:mortar_and_pestle"
+  }
+}

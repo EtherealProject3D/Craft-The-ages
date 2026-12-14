@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:dust",
+  "display": {
+    "icon": {
+      "id": "crafttheages:mild_steel_ingot"
+    },
+    "title": "The Steel Age",
+    "description": "Mild steel mines diamonds. Repair in hotbar slot 1 at the iron anvil. One ingot restores half durability.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

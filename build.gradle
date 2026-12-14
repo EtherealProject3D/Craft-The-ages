@@ -1,7 +1,7 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version '1.19.4'
 }
-version = '0.1.0-alpha.1'
+version = '0.2.0-alpha.1'
 group = 'dev.etherealproject3d'
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
@@ -17,7 +17,7 @@ if (runningTests) {
     sourceSets.main.java.srcDir 'src/gametest/java'
     processResources {
         filesMatching('fabric.mod.json') {
-            filter { line -> line.replace('"entrypoints": {','"entrypoints": {"fabric-gametest":["ages.SurvivalTests"],"fabric-client-gametest":["ages.JournalTest"],') }
+            filter { line -> line.replace('"entrypoints": {','"entrypoints": {"fabric-gametest":["ages.SurvivalTests","ages.MetallurgyTests"],"fabric-client-gametest":["ages.JournalTest"],') }
         }
     }
     loom.runs.server {
@@ -27,6 +27,7 @@ if (runningTests) {
     }
     loom.runs.client {
         vmArg '-Dfabric.client.gametest'
+        vmArg "-Dorg.lwjgl.system.SharedLibraryExtractPath=${file('build/clienttest/natives').absolutePath}"
         runDir 'build/clienttest'
     }
     jar.enabled = false

@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:iron",
+  "display": {
+    "icon": {
+      "id": "crafttheages:raw_nickel"
+    },
+    "title": "Nickel Veins",
+    "description": "Surround a brick furnace with iron at the corners and bricks on the sides. Keep nickel for the next alloy.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

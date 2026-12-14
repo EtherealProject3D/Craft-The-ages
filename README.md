@@ -7,10 +7,10 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-> **Playable alpha · 0.1.0-alpha.1 · Primitive Survival**
-> The first build takes you from gathering sticks to a sheltered camp, charcoal production, and raw copper. Press **J** for the journal. The age progression beyond raw copper, metalworking, towns, and the economy below describe future builds.
+> **Playable alpha · 0.2.0-alpha.1 · Metallurgy**
+> The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries. Start a new world for ore generation. Towns, the economy and deeper NPC behavior are planned for later builds.
 
-**[Installation, recipes, settings and known limits](docs/primitive-survival.md)** · [Build from source](docs/primitive-survival.md#building-and-testing)
+**[Metallurgy guide and new recipes](docs/metallurgy.md)** · [First night and settings](docs/primitive-survival.md) · [Build from source](docs/primitive-survival.md#building-and-testing)
 
 ![Primitive survival items](docs/field-kit.png)
 
@@ -18,7 +18,7 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 
 ## The first night
 
-Craft the Ages gives players more time in the early game and more to do with it. The proposed default is **20 minutes of daylight and 10 minutes of night**, with configurable lengths. Your first decisions are where to camp, how to get a fire going, and whether to spend your remaining daylight on shelter or supplies.
+Craft the Ages gives players more time in the early game and more to do with it. The default is **20 minutes of daylight and 10 minutes of night**, with configurable lengths. Your first decisions are where to camp, how to get a fire going, and whether to spend your remaining daylight on shelter or supplies.
 
 1. **Gather sticks and stones.** Break leaves by hand for sticks. Dig gravel with a stick to collect loose stones. If gravel proves too scarce in early playtests, we'll try loose stones scattered across the ground.
 2. **Make a hatchet and shovel.** Primitive tools fit in the inventory crafting grid. A stone shovel improves your chances of finding flint in gravel.
@@ -62,6 +62,8 @@ Cobblestone tools give established players a cheap option for everyday work. Too
 
 ## The workshop
 
+![Metallurgy items and furnace textures](docs/metallurgy.png)
+
 ### Furnaces and fuels
 
 | Workstation | Purpose |
@@ -84,13 +86,13 @@ Wood can fuel early copper, tin, and bronze production. Firing bricks takes char
 
 Both anvils are permanent. The **copper anvil** costs seven copper ingots and supports copper, bronze, and iron. The **iron anvil** adds both steel grades. Select a component from a recipe list, forge it from ingots, then fit a handle at the crafting table. Armor comes directly from the anvil.
 
-Planned equipment includes pickaxes, axes, shovels, hoes, knives, swords, spears, and full armor sets. The primitive club takes the place of conventional stone and cobblestone swords.
+Equipment includes pickaxes, axes, shovels, hoes, knives, swords, spears, and full armor sets. The primitive club takes the place of conventional stone and cobblestone swords.
 
 Anvils also handle renaming and eligible repairs. Field repairs are unavailable. The smithing table keeps its familiar role in armor trims and netherite upgrades.
 
 ### Two ways to keep steel useful
 
-**Mild steel** is easy to maintain. The proposed repair rate is half an item's durability per ingot at an iron anvil, with no XP cost or escalating penalty.
+**Mild steel** is easy to maintain. The repair rate is half an item's durability per ingot at an iron anvil, with no XP cost or escalating penalty.
 
 **Tool steel** cannot be repaired or receive Mending. At zero durability it breaks into stackable scraps. Each scrap yields one mild steel ingot in the reinforced furnace. Add fresh nickel and coal dust to refine the metal again, or use the recovered mild steel for another project.
 
@@ -98,7 +100,7 @@ For example, a worn-out enchanted tool steel pickaxe returns **three scraps and 
 
 ### Enchanting
 
-The enchanting table becomes the home of magical work. Plans include traditional randomized enchanting, applying and combining books, and restoring bound enchantments. Bookshelves determine access to stronger enchantments, giving players a reason to build a library. The grindstone handles disenchanting.
+Use the enchanting table normally for randomized enchanting. Crouch and use it to apply or combine books and restore bound enchantments. Place the target in hotbar slot 1 and the book in slot 2. Bookshelves determine access to stronger enchantments, giving players a reason to build a library. The grindstone handles disenchanting.
 
 ## The Adventurer's Journal
 
@@ -142,7 +144,7 @@ Survival, craftsmanship, and community take priority over frequent combat. The p
 The work is grouped into four main builds, followed by focused fixes and balance passes. The themes below span those builds.
 
 1. **Primitive Survival** — gathering, camp life, shelter, early equipment, a quieter Overworld, and the journal. First alpha available.
-2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling.
+2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling. Second alpha available.
 3. **Civilization and Commerce** — settlement generation, shops, land, professions, and trade.
 4. **The Living World** — wildlife, deeper NPC routines, local laws, reputation, regional travel, and multiplayer integration.
 

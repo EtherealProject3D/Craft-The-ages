@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "crafttheages:tool_steel_pickaxe_head",
+    "I": "minecraft:stick"
+  },
+  "pattern": [
+    "H",
+    "I",
+    "I"
+  ],
+  "result": {
+    "id": "crafttheages:tool_steel_pickaxe"
+  }
+}

@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.*;
 
 final class Journal {
-    static final String[] ENTRIES={"sticks","stone","tools","flint","fire","charcoal","food","bed","tent","copper"};
+    static final String[] ENTRIES={"sticks","stone","tools","flint","fire","charcoal","food","bed","tent","copper","clay","smelt","tin","bronze","iron","stonework","nickel","dust","steel","refined","recycle","inherit","diamond","netherite"};
     static AttachmentType<Integer> pages;
     static void register() {
         pages=AttachmentRegistry.<Integer>builder().persistent(Codec.INT).copyOnDeath()
@@ -25,6 +25,16 @@ final class Journal {
         var adv=player.level().getServer().getAdvancements().get(Ages.id(ENTRIES[index]));
         if(adv!=null) player.getAdvancements().award(adv,"discover");
     }
+    static void produced(ServerPlayer p,ItemStack output){
+        switch(Metals.path(output.getItem())){
+            case "copper_ingot" -> discover(p,11);
+            case "bronze_ingot" -> discover(p,13);
+            case "iron_ingot" -> discover(p,14);
+            case "mild_steel_ingot" -> discover(p,18);
+            case "tool_steel_ingot" -> discover(p,19);
+        }
+    }
+
     static void observe(ServerPlayer p) {
         int known=p.getAttachedOrElse(pages,0);
         if(known==(1<<ENTRIES.length)-1) return;
@@ -42,6 +52,13 @@ final class Journal {
             else if(s.is(Items.STRAW_BED)) discover(p,7);
             else if(s.is(Ages.item("cow_hide"))||s.is(Ages.item("hide_tent"))) discover(p,8);
             else if(s.is(Items.RAW_COPPER)) discover(p,9);
+            else if(s.is(Ages.item("unfired_clay_furnace"))||s.is(Ages.item("clay_furnace"))) discover(p,10);
+            else if(s.is(Ages.item("raw_tin")))discover(p,12);
+            else if(s.is(Items.COBBLESTONE))discover(p,15);
+            else if(s.is(Ages.item("raw_nickel")))discover(p,16);
+            else if(s.is(Ages.item("coal_dust")))discover(p,17);
+            else if(s.is(Items.DIAMOND))discover(p,22);
+            else if(s.is(Items.NETHERITE_INGOT))discover(p,23);
         }
     }
 }

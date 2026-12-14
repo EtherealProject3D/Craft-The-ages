@@ -43,12 +43,14 @@ class Processing extends CustomRecipe {
         for(int i=0;i<grid.size();i++){
             ItemStack stack=grid.getItem(i);
             if(stack.isEmpty()) continue;
-            if(stack.is(ItemTags.AXES)||stack.is(Ages.item("flint_knife"))) tool=i;
+            if(stack.is(ItemTags.AXES)||Metals.KNIVES.contains(stack.getItem())||stack.is(Ages.item("mortar_and_pestle"))) tool=i;
             else input=i;
         }
         if(tool<0||input<0) return null;
         ItemStack material=grid.getItem(input), implement=grid.getItem(tool);
-        if(implement.is(Ages.item("flint_knife"))) {
+        if(implement.is(Ages.item("mortar_and_pestle")))
+            return material.is(Items.COAL)?new Output(new ItemStack(Ages.item("coal_dust"),4),ItemStack.EMPTY,tool,input):null;
+        if(Metals.KNIVES.contains(implement.getItem())) {
             // Opposite sides of a full bench. A 2x2 inventory cannot span three columns.
             if(grid.width()!=3 || grid.height()!=1) return null;
             for(var entry:MEAT.entrySet()){
@@ -86,6 +88,10 @@ class Processing extends CustomRecipe {
             if(tool.isDamageableItem()) tool.setDamageValue(tool.getDamageValue()+1);
             if(!tool.isDamageableItem()||tool.getDamageValue()<tool.getMaxDamage()) result.set(out.tool,tool);
             result.set(out.input,out.extra);
+            if(tool.isBroken()&&Metals.refined(tool)){
+                result.set(out.tool,Binding.scraps(tool));
+                if(tool.isEnchanted())result.set(out.input,Binding.book(tool));
+            }
         }
         return result;
     }

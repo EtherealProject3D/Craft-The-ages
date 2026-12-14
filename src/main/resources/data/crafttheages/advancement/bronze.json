@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:tin",
+  "display": {
+    "icon": {
+      "id": "crafttheages:bronze_ingot"
+    },
+    "title": "The Bronze Age",
+    "description": "Bronze opens hardwood, coal and iron. Break stone into loose stones. Fire raw iron with mineral coal.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

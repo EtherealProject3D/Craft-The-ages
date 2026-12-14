@@ -1,6 +1,8 @@
 {
-  "replace": false,
   "values": [
+    "crafttheages:bronze_axe",
+    "crafttheages:mild_steel_axe",
+    "crafttheages:tool_steel_axe",
     "crafttheages:stone_hatchet",
     "crafttheages:cobblestone_hatchet"
   ]

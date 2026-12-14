@@ -61,6 +61,7 @@ public final class Ages implements ModInitializer {
         net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(
             ResourceKey.create(Registries.CREATIVE_MODE_TAB,Identifier.withDefaultNamespace("tools_and_utilities")))
             .register(output->ITEMS.values().forEach(item->output.accept(new ItemStack(item))));
+        Metals.register();
         Processing.register();
         Journal.register();
         UseBlockCallback.EVENT.register(Camping::use);

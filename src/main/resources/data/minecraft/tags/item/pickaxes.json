@@ -1,6 +1,8 @@
 {
-  "replace": false,
   "values": [
+    "crafttheages:bronze_pickaxe",
+    "crafttheages:mild_steel_pickaxe",
+    "crafttheages:tool_steel_pickaxe",
     "crafttheages:stone_pickaxe",
     "crafttheages:cobblestone_pickaxe"
   ]
