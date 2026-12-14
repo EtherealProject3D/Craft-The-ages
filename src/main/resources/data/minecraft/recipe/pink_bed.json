@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "WWW",
+    "PPP"
+  ],
+  "key": {
+    "B": "crafttheages:wool_blanket",
+    "W": "minecraft:pink_wool",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "minecraft:pink_bed"
+  }
+}

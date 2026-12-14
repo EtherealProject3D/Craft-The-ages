@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "III",
+    "LLL"
+  ],
+  "key": {
+    "I": "minecraft:stick",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "id": "minecraft:campfire"
+  }
+}

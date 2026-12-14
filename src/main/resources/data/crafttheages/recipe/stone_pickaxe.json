@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS",
+    "I "
+  ],
+  "key": {
+    "S": "crafttheages:loose_stone",
+    "I": "minecraft:stick"
+  },
+  "result": {
+    "id": "crafttheages:stone_pickaxe"
+  }
+}

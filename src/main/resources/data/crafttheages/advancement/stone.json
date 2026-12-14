@@ -1,0 +1,25 @@
+{
+  "parent": "crafttheages:sticks",
+  "display": {
+    "icon": {
+      "id": "crafttheages:loose_stone"
+    },
+    "title": "Loose Stones",
+    "description": "S = stone   I = stick",
+    "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "crafttheages:stone_hatchet",
+      "crafttheages:stone_hoe",
+      "crafttheages:stone_shovel",
+      "crafttheages:stone_pickaxe",
+      "crafttheages:stone_club"
+    ]
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

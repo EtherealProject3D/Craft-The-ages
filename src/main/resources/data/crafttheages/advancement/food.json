@@ -1,0 +1,21 @@
+{
+  "parent": "crafttheages:flint",
+  "display": {
+    "icon": {
+      "id": "crafttheages:flint_knife"
+    },
+    "title": "Camp Supper",
+    "description": "At a crafting table, put a carcass and knife on opposite ends of one row. Leave the middle empty.",
+    "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "minecraft:straw_bed"
+    ]
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "parent": "crafttheages:food",
+  "display": {
+    "icon": {
+      "id": "crafttheages:hide_tent"
+    },
+    "title": "Home Away From Home",
+    "description": "H = cow hide",
+    "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "crafttheages:hide_tent"
+    ]
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

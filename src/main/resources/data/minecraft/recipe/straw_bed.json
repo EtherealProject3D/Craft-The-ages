@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "B": "crafttheages:wool_blanket",
+    "G": "minecraft:tall_grass"
+  },
+  "result": {
+    "id": "minecraft:straw_bed"
+  }
+}

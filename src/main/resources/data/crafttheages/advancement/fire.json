@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:flint",
+  "display": {
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "title": "The First Flame",
+    "description": "Light a campfire in a hole with sand below and on four sides. Cover with sand.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "parent": "crafttheages:stone",
+  "display": {
+    "icon": {
+      "id": "crafttheages:stone_hatchet"
+    },
+    "title": "The Stone Age",
+    "description": "Try birch, spruce or poplar. Craft a log with a hatchet for two planks.",
+    "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "minecraft:campfire"
+    ]
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

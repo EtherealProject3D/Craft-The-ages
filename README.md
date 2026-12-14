@@ -1,13 +1,18 @@
 # Craft the Ages
 ## From Sticks to Steel
 
-**A medieval survival and progression mod in design for Minecraft Java Edition 26.3 on Fabric.**
+**A medieval survival and progression mod for Minecraft Java Edition 26.3 on Fabric.**
 
 Your first workshop might be a hole in the sand. Light a campfire, cover it with sand, and watch the smoke rise. When the smoke stops, dig up the charcoal. That handful of fuel will cure the clay furnace you need to smelt your first copper.
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-> **Project status — Design phase.** This README describes planned gameplay. There is no playable build yet. The development target is Java 25 with Fabric on Minecraft 26.3. Recipes, timings, and balance values will be tested during development.
+> **Playable alpha · 0.1.0-alpha.1 · Primitive Survival**
+> The first build takes you from gathering sticks to a sheltered camp, charcoal production, and raw copper. Press **J** for the journal. The age progression beyond raw copper, metalworking, towns, and the economy below describe future builds.
+
+**[Installation, recipes, settings and known limits](docs/primitive-survival.md)** · [Build from source](docs/primitive-survival.md#building-and-testing)
+
+![Primitive survival items](docs/field-kit.png)
 
 [First night](#the-first-night) · [Ages](#progression-through-the-ages) · [Metalworking](#the-workshop) · [Journal](#the-adventurers-journal) · [Towns](#life-in-a-medieval-town) · [Roadmap](#development-roadmap)
 
@@ -134,7 +139,14 @@ Survival, craftsmanship, and community take priority over frequent combat. The p
 
 ## Development roadmap
 
-The order below reflects design priorities. Release dates and version numbers are still open.
+The work is grouped into four main builds, followed by focused fixes and balance passes. The themes below span those builds.
+
+1. **Primitive Survival** — gathering, camp life, shelter, early equipment, a quieter Overworld, and the journal. First alpha available.
+2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling.
+3. **Civilization and Commerce** — settlement generation, shops, land, professions, and trade.
+4. **The Living World** — wildlife, deeper NPC routines, local laws, reputation, regional travel, and multiplayer integration.
+
+Mechanical industry is a potential later expansion.
 
 | Phase | Focus |
 | --- | --- |

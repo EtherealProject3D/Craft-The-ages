@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:tools",
+  "display": {
+    "icon": {
+      "id": "minecraft:raw_copper"
+    },
+    "title": "Copper in the Hills",
+    "description": "This ore marks the edge of the first chapter. Clay furnaces and the Copper Age are planned for the next build.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

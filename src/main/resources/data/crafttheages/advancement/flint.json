@@ -1,0 +1,23 @@
+{
+  "parent": "crafttheages:tools",
+  "display": {
+    "icon": {
+      "id": "minecraft:flint"
+    },
+    "title": "A Spark of Ingenuity",
+    "description": "Combine flint and loose stone to make a fire starter. Use it on a campfire.",
+    "announce_to_chat": false
+  },
+  "rewards": {
+    "recipes": [
+      "crafttheages:flint_knife",
+      "crafttheages:flint_spear",
+      "crafttheages:fire_starter"
+    ]
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

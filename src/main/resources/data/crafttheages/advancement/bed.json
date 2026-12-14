@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:food",
+  "display": {
+    "icon": {
+      "id": "minecraft:straw_bed"
+    },
+    "title": "A Place to Rest",
+    "description": "Keep a lit campfire within five blocks or sleep under a roof surrounded by three walls. A hide tent also gives shelter.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

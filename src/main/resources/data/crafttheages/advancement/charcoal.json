@@ -1,0 +1,16 @@
+{
+  "parent": "crafttheages:fire",
+  "display": {
+    "icon": {
+      "id": "minecraft:charcoal"
+    },
+    "title": "Blackened Wood",
+    "description": "Keep this charcoal for the next age.",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

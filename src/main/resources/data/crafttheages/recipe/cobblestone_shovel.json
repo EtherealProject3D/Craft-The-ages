@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S",
+    "I"
+  ],
+  "key": {
+    "S": "#minecraft:stone_tool_materials",
+    "I": "minecraft:stick"
+  },
+  "result": {
+    "id": "crafttheages:cobblestone_shovel"
+  }
+}

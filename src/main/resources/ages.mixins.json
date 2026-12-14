@@ -1,0 +1,5 @@
+{
+  "required": true, "package": "ages.mixin", "compatibilityLevel": "JAVA_25",
+  "mixins": ["GatherMixin","CarcassMixin","FireMixin","BedMixin","SpawnMixin"],
+  "injectors":{"defaultRequire":1}
+}

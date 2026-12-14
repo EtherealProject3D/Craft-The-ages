@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "F",
+    "I"
+  ],
+  "key": {
+    "F": "minecraft:flint",
+    "I": "minecraft:stick"
+  },
+  "result": {
+    "id": "crafttheages:flint_knife"
+  }
+}
