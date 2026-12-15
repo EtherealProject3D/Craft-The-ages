@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.19.4'
 }
 def townPreview = project.hasProperty('townPreview')
-version = townPreview ? '0.3.0-preview.2' : '0.2.0-alpha.5'
+version = townPreview ? '0.3.0-preview.3' : '0.2.0-alpha.5'
 group = 'dev.etherealproject3d'
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
@@ -30,7 +30,7 @@ if(townPreview){
     check.dependsOn checkTownPlans
     processResources {
         filesMatching('fabric.mod.json') {
-            filter { line -> line.replace('0.2.0-alpha.5','0.3.0-preview.2')
+            filter { line -> line.replace('0.2.0-alpha.5','0.3.0-preview.3')
                 .replace('Metallurgy','Town generation preview')
                 .replace('["ages.Ages"]','["ages.Ages","ages.town.TownPreview"]')
                 .replace('["ages.mixins.json"]','["ages.mixins.json","town.mixins.json"]') }

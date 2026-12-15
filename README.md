@@ -10,10 +10,10 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 > **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
 > The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
 
-> **[Session 3 · Market town preview 0.3.0-preview.2](docs/town-preview.md)**
-> Explore procedural medieval towns with terrain-following roads, workshops and market stalls. Preview 2 adds staggered façades, walkable staircases and inward-facing furnaces. Build with `./gradlew -PtownPreview build`. Use a new test world. Vanilla structures are disabled in every dimension, including strongholds.
+> **[Session 3 · Market town preview 0.3.0-preview.3](docs/town-preview.md)**
+> Explore procedural medieval towns with terrain-following roads, workshops and market stalls. Preview 3 adds L-shaped weavers’ houses, larger taverns and blacksmith shops with outdoor forges. Build with `./gradlew -PtownPreview build`. Use a new test world. Vanilla structures are disabled in every dimension, including strongholds.
 
-![Preview 2 market town seen from the water](docs/preview/shore.png)
+![Preview 3 market town seen from the water](docs/preview/shore.png)
 
 **[Metallurgy guide and new recipes](docs/metallurgy.md)** · [First night and settings](docs/primitive-survival.md) · [Build from source](docs/primitive-survival.md#building-and-testing)
 

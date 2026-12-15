@@ -1,6 +1,6 @@
 # Craft the Ages · Market town preview
 
-**0.3.0-preview.2 · Minecraft Java 26.3 · Fabric**
+**0.3.0-preview.3 · Minecraft Java 26.3 · Fabric**
 
 ![A town looking inland from the water](preview/shore.png)
 
@@ -8,23 +8,54 @@ The generator surveys the land and builds each town from blocks. It chooses a ma
 
 A town needs at least six plots. Look for a covered well, striped produce stalls, timber framing, chimneys, upper rooms, a cross-gabled inn and a forge. Larger layouts can include fenced wheat plots. Macaw’s Roofs, Doors, Windows and Furniture supply optional details. Missing pieces fall back to vanilla blocks. The screenshots use the copied Fabric profile with Macaw’s mods and resource packs enabled.
 
-## Preview 2 changes
+## Preview 3 buildings
+
+The planner first reserves streets and entry paths, then checks the extra space around each lot. It favors larger plots close to the market. A tight or steep site can keep a smaller building.
+
+### The tavern
+
+A two-storey tavern can reach 11 blocks wide and 12 deep, excluding its projecting gallery and roof. Look for paired dormers on the longer roofs. Follow the red runner between the dining tables and the bar. Stairs lead to a reading nook in the loft.
+
+![Tavern overlooking the square](preview/front.png)
+
+![Inside the tavern](preview/tavern.png)
+
+### The weaver’s house
+
+A lower gabled wing wraps around one side of the house. Find the opening beside the downstairs furnace and follow it through to the loom. The wing can face either way, with the stairs on the other side of the house.
+
+![An L-shaped house with a weaving room](preview/wing.png)
+
+### The blacksmith
+
+Walk around the corner or through the side opening in the shop. A slate canopy shelters a blast furnace, brick chimney, anvil, smithing table and water trough. The hearth above the furnace is a lit campfire. These are working blocks. There is no shopkeeper or trade interface yet.
+
+![The covered outdoor forge](preview/forge.png)
+
+## Earlier improvements
 
 Furnaces and blast furnaces face the room with the chimney behind them. Two-storey houses have flat landings, three clear blocks over the steps and furniture on the opposite side of the room. The shallowest houses extend the upper floor over the entrance. Look for crosswise roof ridges on forges and cottages, offset cottage entries and mirrored interiors.
 
-The generator leaves existing buildings in place. Use a fresh world to retest the same towns.
+Town layouts now carry a version number. Saved Preview 2 town starts keep their original footprints, including in chunks that finish generating later. Use a fresh test world to see the new buildings at the same coordinates.
 
 ## Visit the test sites
 
-1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.2.jar`. Keep only one Craft the Ages JAR in that profile.
+1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.3.jar`. Keep only one Craft the Ages JAR in that profile.
 2. Create a **new disposable world** with the default world type, seed `777777`, commands allowed and **Generate Structures** on. Use `/gamemode spectator` before teleporting.
 3. Try these viewpoints from the test world. Use F1 to hide the HUD.
 
 | View | Command |
 | --- | --- |
 | Western shore | `/tp @s -2024 87 548 150 27` |
+| Western tavern | `/tp @s -2055 71 531 180 7` |
+| Western forge | `/tp @s -2040 68 512 -111 12` |
+| Western weaver’s house | `/tp @s -2083 84 528 -135 45` |
 | Eastern town | `/tp @s 1736 100 195 -40 34` |
-| Eastern lower landing, looking upstairs | `/tp @s 1742 64 226 0 0` |
+| Eastern tavern | `/tp @s 1778 70 218 90 7` |
+| Inside the eastern tavern | `/tp @s 1763 64 218 90 9` |
+| Eastern weaver’s house | `/tp @s 1770 81 231 -45 45` |
+| Eastern forge | `/tp @s 1772 66 210 -69 12` |
+| Eastern tavern stairs | `/tp @s 1754 64 222 -90 0` |
 | Eastern market | `/tp @s 1770 68 219 4 10` |
 | Find another town | `/locate structure crafttheages:market_town` |
 
@@ -34,6 +65,7 @@ Town centers start at least 1,600 blocks from the generator’s spawn origin. Th
 
 ## What to look for
 
+- Enter the weaving room from inside the house. Walk from the market to the forge and through its side passage into the shop.
 - Walk from each entrance to the well. Look for abrupt drops, blocked doors, and paths cut by terrain.
 - Check the shoreline, tree edges, chimneys and roof joins for floating or clipped blocks.
 - Compare the two streetscapes. Can you tell an inn, a workshop and a house apart from outside?
@@ -63,4 +95,4 @@ Use JDK 25. The regular `build` task still produces the Session 2 alpha. Add the
 .\gradlew.bat -PtownPreview -PgameTest runClient
 ```
 
-The client test uses an isolated world, checks the structure sets in each dimension, locates both towns, checks furnace orientation and access, walks each staircase in both directions with auto-jump off and captures six views per site under `build/clienttest/screenshots`.
+The client test creates an isolated world, checks the structure sets in each dimension and locates both towns. It checks furnace orientation, access to the new work areas and the tavern aisle. The test player walks each staircase in both directions with auto-jump off. The test saves ten views per site under `build/clienttest/screenshots`.

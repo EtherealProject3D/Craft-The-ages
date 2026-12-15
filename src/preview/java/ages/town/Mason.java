@@ -5,6 +5,8 @@ import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.*;
@@ -65,6 +67,28 @@ final class Mason {
                 }
             }
     }
+    // Neighbouring chunks can place tree crowns after our structure pass. Only
+    // inspect newly generated chunks, without requesting any adjacent chunks.
+    static void clearLateFoliage(LevelChunk chunk,int sea){
+        var origin=chunk.getPos();
+        var pos=new BlockPos.MutableBlockPos();
+        for(int i=0;i<16;i++)for(int j=0;j<16;j++){
+            int x=origin.getMinBlockX()+i,z=origin.getMinBlockZ()+j;
+            int top=chunk.getHeight(Heightmap.Types.WORLD_SURFACE,i,j);
+            for(int y=sea;y<=top;y++){
+                var floor=chunk.getBlockState(pos.set(x,y,z));
+                if(!floor.is(SPRUCE_PLANKS)&&!floor.is(OAK_STAIRS)&&!floor.is(STONE_BRICKS)
+                        &&!floor.is(PACKED_MUD)&&!floor.is(COBBLESTONE)&&!floor.is(COARSE_DIRT))continue;
+                for(int dy=1;dy<=3;dy++){
+                    var state=chunk.getBlockState(pos.set(x,y+dy,z));
+                    if(state.is(BlockTags.LEAVES)){
+                        chunk.setBlockState(pos,AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+                    }else if(state.isSolidRender())break;
+                }
+            }
+        }
+    }
+
     void build(Plan p){
         trimTrees(p);
         for(var e:p.paving.entrySet()){
@@ -96,7 +120,7 @@ final class Mason {
             lot=p.lots.get(n);
             if(!clip.intersects(cx+lot.x()-13,cz+lot.z()-13,cx+lot.x()+13,cz+lot.z()+13))continue;
             if(n>=6&&n%4==2)garden();
-            else house(n);
+            else house(n,p.layout>=3);
         }
     }
     private void square(int y){
@@ -152,10 +176,10 @@ final class Mason {
             }
         }
     }
-    private void house(int n){
+    private void house(int n,boolean expanded){
         int w=lot.span(),d=lot.depth(),s=lot.style();
         boolean forge=n==1, cottage=n==4;
-        int eave=n==0||n==2||(!forge&&!cottage&&s%3==0)?8:4;
+        int eave=n==0||n==2||(!forge&&lot.wing()!=0)||(!forge&&!cottage&&s%3==0)?8:4;
         // A shallow upstairs needs one extra block for the landing above the entry.
         int facade=eave==8&&(d==6||n==0)?-1:0;
         boolean broadside=forge||cottage||(n>4&&eave==4&&s%2==0);
@@ -212,6 +236,13 @@ final class Mason {
         set(entry,1,0,door.setValue(DOUBLE_BLOCK_HALF,DoubleBlockHalf.LOWER));
         set(entry,2,0,door.setValue(DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER));
         set(entry,3,0,beam);
+        // Join the reserved three-wide walk to the full frontage, even on banks.
+        if(expanded&&(forge||n==0)){
+            for(int u=-w-1;u<=w+1;u++)for(int v=-2;v<=-1;v++){
+                if(Math.abs(u)<=1)continue;
+                foundation(lot.X(u,v),lot.y(),lot.Z(u,v),v==-1?COBBLESTONE:ANDESITE,2);
+            }
+        }
         int porch=forge?w:cottage?1:2;
         for(int u=-porch;u<=porch;u++){
             if(n==2)set(u,3,-1,u%2==0?CLOTH[s%5]:WOOL.white());
@@ -234,8 +265,9 @@ final class Mason {
             // The inn has two cross gables above the long walls.
             for(int side:new int[]{-1,1}){
                 var facing=side<0?right.getOpposite():right;
-                for(int j=-2;j<=2;j++){
-                    int v=d/2+j;
+                int[] dormers=expanded&&d>=10?new int[]{3,d-3}:new int[]{d/2};
+                for(int center:dormers)for(int j=-2;j<=2;j++){
+                    int v=center+j;
                     int top=eave+3-Math.abs(j);
                     for(int u=w-2;u<=w+1;u++){
                         if(u==w)for(int h=eave+1;h<top;h++)
@@ -246,7 +278,7 @@ final class Mason {
                     }
                 }
             }
-        }else if(n==1){
+        }else if(n==1&&lot.wing()==0){
             // Stone counter and stored fuel outside the forge.
             for(int u=-w;u<-1;u++){
                 set(u,0,-1,STONE_BRICKS);
@@ -259,18 +291,21 @@ final class Mason {
             set(w-1,1,-1,BARREL);
         }
         furnish(n,eave,front,broadside,entry);
+        if(expanded&&n==0&&w>=4&&d>=9)tavern(front,timber,beam);
+        if(lot.wing()!=0){
+            if(forge)smithy(front);
+            else sideHall(front,timber,plaster,roof);
+        }
     }
 
     private void furnish(int n,int eave,Direction front,boolean broadside,int entry){
         int w=lot.span(),d=lot.depth();
         int side=entry!=0?-entry:(lot.style()%2==0?1:-1);
+        if(lot.wing()!=0)side=Integer.signum(lot.wing())*(n==1?-1:1);
         int hearth=side*(w-1);
-        int cap=eave+(broadside?4:w+2);
-        for(int h=1;h<cap;h++)set(hearth,h,d-1,h%4==0?BRICKS:STONE_BRICKS);
-        set(hearth,cap,d-1,BRICK_WALL);
-        // The chimney is behind the furnace. Leave the aisle on its front face clear.
-        var oven=n==1?BLAST_FURNACE:FURNACE;
-        set(hearth,1,d-2,oven.defaultBlockState().setValue(HORIZONTAL_FACING,front));
+        if(n!=1||lot.wing()==0){
+            hearth(n,eave,front,broadside,hearth);
+        }
         set(hearth,1,1,palette("mcwfurnitures:spruce_table",CRAFTING_TABLE,front));
         set(hearth-side,1,1,palette("mcwfurnitures:spruce_chair",SPRUCE_STAIRS,direction(side,0)));
         set(0,3,d/2,LANTERN.defaultBlockState().setValue(HANGING,true));
@@ -287,5 +322,146 @@ final class Mason {
         }
         set(0,7,d/2,LANTERN.defaultBlockState().setValue(HANGING,true));
         set(side,5,d-1,BOOKSHELF);
+    }
+
+    private void hearth(int n,int eave,Direction front,boolean broadside,int hearth){
+        int w=lot.span(),d=lot.depth();
+        int cap=eave+(broadside?4:w+2);
+        for(int h=1;h<cap;h++)set(hearth,h,d-1,h%4==0?BRICKS:STONE_BRICKS);
+        set(hearth,cap,d-1,BRICK_WALL);
+        // The chimney is behind the furnace. Leave the aisle on its front face clear.
+        var oven=n==1?BLAST_FURNACE:FURNACE;
+        set(hearth,1,d-2,oven.defaultBlockState().setValue(HORIZONTAL_FACING,front));
+    }
+
+    private void tavern(Direction front,Block timber,BlockState beam){
+        int w=lot.span(),d=lot.depth(),side=lot.style()%2==0?1:-1;
+        // Projecting gallery with a central pair of casements and lantern brackets.
+        for(int u=1-w;u<w;u++){
+            set(u,4,-2,beam);
+            set(u,5,-2,Math.abs(u)==w-1?timber:DARK_OAK_FENCE);
+            if(Math.abs(u)==w-1)set(u,6,-2,LANTERN);
+            if(Math.abs(u)==2){
+                set(u,3,-2,WOOL.red());
+                set(u,2,-2,WOOL.yellow());
+            }
+            if(Math.abs(u)<=1)for(int h=6;h<=7;h++)
+                set(u,h,-1,palette("mcwwindows:spruce_window",GLASS,front));
+        }
+        // Break up the wide plaster panels with paired windows and timber studs.
+        for(int sign:new int[]{-1,1}){
+            for(int h=5;h<=7;h++)set(sign*2,h,-1,timber);
+            for(int h=2;h<=3;h++)set(sign*(w-2),h,0,palette("mcwwindows:spruce_window",GLASS,front));
+            set(sign*(w-1),1,-1,SPRUCE_PLANKS);
+            set(sign*(w-1),2,-1,POTTED_RED_TULIP);
+            set(sign*2,9,-1,timber);
+        }
+        // The bar, casks and stools run down the hearth side. Keep the centre open.
+        for(int v=1;v<=d-4;v++){
+            set(side*(w-1),1,v,v%2==0?BARREL:SPRUCE_PLANKS);
+            if(v%2==0)set(side*(w-1),2,v,BARREL);
+            set(side*(w-2),1,v,AIR);
+            set(side*(w-3),1,v,palette("mcwfurnitures:spruce_counter",DARK_OAK_PLANKS,direction(-side,0)));
+            if(v%2==0&&w>=5)set(side*(w-4),1,v,palette("mcwfurnitures:spruce_stool_chair",SPRUCE_STAIRS,direction(side,0)));
+        }
+        set(side*(w-3),2,1,POTTED_FERN);
+        for(int u=-1;u<=1;u++){
+            set(u,1,d-1,u==0?BARREL:SPRUCE_PLANKS);
+            set(u,2,d-1,u==0?POTTED_RED_TULIP:FLOWER_POT);
+        }
+        for(int v=1;v<=d-2;v++)set(0,1,v,v==1||v==d-2?CARPET.yellow():CARPET.red());
+        int table=-side*(w-2);
+        for(int v=2;v<=d-4;v+=3){
+            set(table,1,v,palette("mcwfurnitures:spruce_table",DARK_OAK_PLANKS,front));
+            for(int end:new int[]{-1,1})
+                set(table,1,v+end,palette("mcwfurnitures:spruce_chair",SPRUCE_STAIRS,direction(0,-end)));
+            set(table,3,v,LANTERN.defaultBlockState().setValue(HANGING,true));
+        }
+        // A reading nook in the loft, opposite the stairwell.
+        set(side*(w-1),5,1,BOOKSHELF);
+        set(side*(w-1),6,1,BOOKSHELF);
+        set(side*(w-2),5,1,LECTERN.defaultBlockState().setValue(HORIZONTAL_FACING,front.getOpposite()));
+        for(int v=2;v<d-2;v++)set(side,5,v,CARPET.green());
+    }
+
+    private void passage(int side,int v){
+        int u=side*lot.span();
+        set(u,0,v,SPRUCE_PLANKS);
+        set(u,1,v,AIR);
+        set(u,2,v,AIR);
+        set(u,3,v,STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(AXIS,direction(0,1).getAxis()));
+    }
+
+    private void sideHall(Direction front,Block timber,Block plaster,String roof){
+        int w=lot.span(),sign=Integer.signum(lot.wing()),length=Math.abs(lot.wing());
+        int centre=lot.wingStart(false)+2;
+        var outward=direction(sign,0);
+        var ridge=timber.defaultBlockState().setValue(AXIS,outward.getAxis());
+        // The lower cross gable meets the solid upper wall of the two-storey house.
+        for(int i=1;i<=length+1;i++)for(int j=-3;j<=3;j++){
+            int u=sign*(w+i),v=centre+j,a=Math.abs(j);
+            if(!inside(lot.X(u,v),lot.Z(u,v)))continue;
+            boolean end=i==length,wall=a==2;
+            if(i<=length&&a<=2){
+                foundation(lot.X(u,v),lot.y(),lot.Z(u,v),end||wall?COBBLESTONE:SPRUCE_PLANKS,10);
+                set(u,4,v,end||wall?ridge:SPRUCE_PLANKS.defaultBlockState());
+                if(end||wall){
+                    boolean post=end&&wall||wall&&i==1;
+                    set(u,1,v,post?timber:COBBLESTONE);
+                    var facing=end?outward:(j<0?front:front.getOpposite());
+                    for(int h=2;h<=3;h++){
+                        if(post)set(u,h,v,timber);
+                        else if(end?j==0:i==length/2)set(u,h,v,palette("mcwwindows:spruce_window",GLASS,facing));
+                        else set(u,h,v,plaster);
+                    }
+                }
+                if(end)for(int h=1;h<=2-a;h++)set(u,4+h,v,j==0?timber:plaster);
+            }else for(int h=2;h<=8;h++)set(u,h,v,AIR);
+            if(j==0)set(u,7,v,ridge);
+            else set(u,7-a,v,palette("mcwroofs:"+roof+"_steep_roof",SPRUCE_STAIRS,j<0?front.getOpposite():front));
+        }
+        passage(sign,centre-1);
+        int far=sign*(w+length-1);
+        set(far,1,centre,LOOM.defaultBlockState().setValue(HORIZONTAL_FACING,outward.getOpposite()));
+        set(far,1,centre+1,WOOL.blue());
+        set(sign*(w+2),3,centre,LANTERN.defaultBlockState().setValue(HANGING,true));
+        for(int i=1;i<length-1;i++)set(sign*(w+i),1,centre,CARPET.cyan());
+    }
+
+    private void smithy(Direction front){
+        int w=lot.span(),sign=Integer.signum(lot.wing()),length=Math.abs(lot.wing());
+        var beam=DARK_OAK_LOG.defaultBlockState().setValue(AXIS,direction(1,0).getAxis());
+        // An open-sided stone yard with a slate canopy and a clear route through the shop.
+        for(int i=1;i<=length;i++)for(int v=0;v<=4;v++){
+            int u=sign*(w+i);
+            foundation(lot.X(u,v),lot.y(),lot.Z(u,v),(i+v)%3==0?ANDESITE:STONE_BRICKS,4);
+            if(v==0||v==4)set(u,4,v,beam);
+            else set(u,4,v,DEEPSLATE_TILE_SLAB);
+            if((v==0||v==4)&&i==length){
+                set(u,1,v,STONE_BRICKS);
+                for(int h=2;h<=3;h++)set(u,h,v,DARK_OAK_LOG);
+            }
+        }
+        for(int u=w+1;u<=w+length;u++)
+            foundation(lot.X(sign*u,-1),lot.y(),lot.Z(sign*u,-1),u%3==0?ANDESITE:COBBLESTONE,3);
+        for(int u=w;u<=w+1;u++)
+            set(sign*u,0,-2,STONE_BRICKS);
+        passage(sign,2);
+        int oven=sign*(w+2);
+        for(int dx=-1;dx<=1;dx++){
+            for(int h=1;h<=3;h++)set(oven+dx,h,4,h==1?STONE_BRICKS:BRICKS);
+            set(oven+dx,3,3,BRICKS);
+        }
+        set(oven,1,3,BLAST_FURNACE.defaultBlockState().setValue(HORIZONTAL_FACING,front));
+        set(oven,2,3,CAMPFIRE.defaultBlockState().setValue(LIT,true).setValue(HORIZONTAL_FACING,front));
+        for(int h=4;h<=8;h++)set(oven,h,4,h==7?STONE_BRICKS:BRICKS);
+        set(oven,9,4,BRICK_WALL);
+        for(int i=1;i<=length;i++)
+            set(sign*(w+i),4,-1,DEEPSLATE_BRICK_STAIRS.defaultBlockState().setValue(HORIZONTAL_FACING,front.getOpposite()));
+        set(oven,1,0,ANVIL.defaultBlockState().setValue(HORIZONTAL_FACING,front));
+        set(sign*(w+length),1,2,WATER_CAULDRON.defaultBlockState().setValue(LEVEL_CAULDRON,3));
+        set(sign*(w+length-1),1,4,SMITHING_TABLE);
+        set(sign*(w+1),3,0,LANTERN.defaultBlockState().setValue(HANGING,true));
+        set(sign*(w+length-1),3,0,LANTERN.defaultBlockState().setValue(HANGING,true));
     }
 }

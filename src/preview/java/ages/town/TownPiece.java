@@ -16,12 +16,13 @@ final class TownPiece extends StructurePiece {
     }
     TownPiece(StructurePieceSerializationContext context,CompoundTag tag){
         super(TownPreview.PIECE,tag);
-        plan=new Plan(tag.getIntArray("Survey").orElseThrow(),tag.getLongOr("TownSeed",0),tag.getIntOr("Sea",63));
+        plan=new Plan(tag.getIntArray("Survey").orElseThrow(),tag.getLongOr("TownSeed",0),tag.getIntOr("Sea",63),tag.getIntOr("Layout",2));
     }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag){
         tag.putIntArray("Survey",plan.heights);
         tag.putLong("TownSeed",plan.seed);
         tag.putInt("Sea",plan.sea);
+        tag.putInt("Layout",plan.layout);
     }
     @Override public void postProcess(WorldGenLevel level,StructureManager structures,ChunkGenerator generator,
             RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos anchor){

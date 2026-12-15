@@ -2,6 +2,7 @@ package ages.town;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.*;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.*;
 import net.minecraft.resources.*;
@@ -16,6 +17,10 @@ public final class TownPreview implements ModInitializer {
     @Override public void onInitialize(){
         Registry.register(BuiltInRegistries.STRUCTURE_TYPE,ID,TYPE);
         Registry.register(BuiltInRegistries.STRUCTURE_PIECE,ID,PIECE);
+        ServerChunkEvents.CHUNK_LOAD.register((level,chunk,newlyGenerated)->{
+            if(newlyGenerated&&chunk.getAllReferences().keySet().stream().anyMatch(MarketTown.class::isInstance))
+                Mason.clearLateFoliage(chunk,level.getSeaLevel());
+        });
         BiomeModifications.create(ID).add(ModificationPhase.REMOVALS,BiomeSelectors.all(),context->{
             // These landmarks are placed features, outside the structure registry.
             for(String name:new String[]{"monster_room","monster_room_deep","desert_well","fossil_lower","fossil_upper",

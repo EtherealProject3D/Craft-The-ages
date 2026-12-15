@@ -6,14 +6,20 @@ import java.util.*;
 final class Plan {
     static final int R=40, STEP=5, SIZE=2*R/STEP+1;
     record Point(int x,int z){}
-    record Lot(int x,int z,int dx,int dz,int span,int depth,int y,int style,int gap){
+    record Lot(int x,int z,int dx,int dz,int span,int depth,int y,int style,int gap,int wing){
+        // Signed width of a side extension, measured outwards from the shared wall.
+        int outer(){return Integer.signum(wing)*(span+Math.abs(wing));}
+        int wingStart(boolean smithy){return smithy?0:depth-4;}
+        Lot expanded(int width,int length,int extension){
+            return new Lot(x,z,dx,dz,width,length,y,style,gap,extension);
+        }
         int X(int u,int v){return x+u*dz+v*dx;}
         int Z(int u,int v){return z-u*dx+v*dz;}
         Point point(int u,int v){return new Point(X(u,v),Z(u,v));}
     }
     final int[] heights;
     final long seed;
-    final int sea,base;
+    final int sea,base,layout;
     final Map<Point,Integer> paving=new LinkedHashMap<>();
     final List<Lot> lots=new ArrayList<>();
     final Set<Point> clearance=new HashSet<>();
@@ -27,6 +33,10 @@ final class Plan {
             +(heights[n+SIZE]*(STEP-a)+heights[n+SIZE+1]*a)*b)/(float)(STEP*STEP));
     }
     Plan(int[] survey,long seed,int sea){
+        this(survey,seed,sea,3);
+    }
+    Plan(int[] survey,long seed,int sea,int layout){
+        this.layout=layout;
         this.heights=survey;this.seed=seed;this.sea=sea;
         rng=new Random(seed);
         base=height(0,0);
@@ -49,12 +59,75 @@ final class Plan {
                 paving.putIfAbsent(lot.point(u,v),lot.y);
             if(lots.size()>=13)break;
         }
+        // Keep the old survey and road sequence, including in previously saved starts.
+        if(layout>=3&&lots.size()>=6){
+            expandBuildings();
+            clearance.addAll(occupied);
+        }
         for(var point:paving.keySet())for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)
             clearance.add(new Point(point.x+dx,point.z+dz));
         for(var lot:lots)for(int u=-lot.span-2;u<=lot.span+2;u++)
             for(int v=-2;v<=lot.depth+2;v++)clearance.add(lot.point(u,v));
         occupied.clear();
     }
+    // Only claim additional space after all original lots and access paths are reserved.
+    // The tavern, smithy and winged house occupy slots 0, 1 and 3 respectively.
+    private void expandBuildings(){
+        for(int slot:new int[]{0,1,3}){
+            int winner=-1,best=Integer.MIN_VALUE;
+            Lot choice=null;
+            for(int i=slot==3?2:slot;i<lots.size();i++){
+                var l=lots.get(i);
+                if(slot==0){
+                    for(int w=5;w>=4;w--)for(int d=11;d>=9;d--){
+                        var option=l.expanded(w,d,0);
+                        int score=(2*w+1)*(d+1)*10-l.x*l.x/8-l.z*l.z/8;
+                        if(score>best&&canExpand(l,option,false)){
+                            best=score;winner=i;choice=option;
+                        }
+                    }
+                }else{
+                    boolean forge=slot==1;
+                    for(int side:new int[]{1,-1})for(int width=forge?5:6;width>=4;width--){
+                        var option=l.expanded(l.span,forge?l.depth:Math.max(8,l.depth),side*width);
+                        int score=width*100+(forge?0:l.depth*10)-(l.x*l.x+l.z*l.z)/16;
+                        if(score>best&&canExpand(l,option,forge)){
+                            best=score;winner=i;choice=option;
+                        }
+                    }
+                }
+            }
+            if(choice==null)continue;
+            Collections.swap(lots,slot,winner);
+            lots.set(slot,choice);
+            for(int v=-2;v<=choice.depth+1;v++)for(int u=-choice.span-1;u<=choice.span+1;u++)
+                occupied.add(choice.point(u,v));
+            if(choice.wing!=0){
+                int first=choice.wingStart(slot==1);
+                for(int v=first-1;v<=first+5;v++)for(int u=choice.span+1;u<=Math.abs(choice.outer())+1;u++)
+                    occupied.add(choice.point(Integer.signum(choice.wing)*u,v));
+            }
+        }
+    }
+    private boolean canExpand(Lot original,Lot option,boolean forge){
+        for(int v=-2;v<=option.depth+1;v++)for(int u=-option.span-1;u<=option.span+1;u++){
+            if(Math.abs(u)<=original.span+1&&v<=original.depth+1)continue;
+            if(!available(option,u,v))return false;
+        }
+        if(option.wing!=0){
+            int first=option.wingStart(forge);
+            for(int v=first-1;v<=first+5;v++)for(int u=option.span+2;u<=Math.abs(option.outer())+1;u++)
+                if(!available(option,Integer.signum(option.wing)*u,v))return false;
+        }
+        return true;
+    }
+    private boolean available(Lot lot,int u,int v){
+        var p=lot.point(u,v);
+        if(Math.max(Math.abs(p.x),Math.abs(p.z))>R||occupied.contains(p)||paving.containsKey(p))return false;
+        int y=height(p.x,p.z);
+        return y>=sea-1&&y>=lot.y-4&&y<=lot.y+2;
+    }
+
     // Choose a bend every few blocks, favoring gentle grades and dry ground.
     private void street(int dx,int dz,List<Lot> candidates){
         int y=base,shift=0,target=0;
@@ -80,7 +153,7 @@ final class Plan {
                 if(d!=(side<0?left:right))continue;
                 int gap=5+rng.nextInt(3),nx=dz*side,nz=-dx*side;
                 candidates.add(new Lot(x+nx*gap,z+nz*gap,nx,nz,3+rng.nextInt(2),6+rng.nextInt(4),
-                    Math.max(y,sea),rng.nextInt(10000),gap));
+                    Math.max(y,sea),rng.nextInt(10000),gap,0));
                 if(side<0)left+=12+rng.nextInt(3);else right+=12+rng.nextInt(3);
             }
         }
