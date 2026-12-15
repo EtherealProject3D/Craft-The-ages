@@ -1,6 +1,6 @@
 # Craft the Ages · Market town preview
 
-**0.3.0-preview.11 · Minecraft Java 26.3 · Fabric**
+**0.3.0-preview.12 · Minecraft Java 26.3 · Fabric**
 
 See the [settlement and city tour](settlements.md) for the five sizes and all 28 additions in Previews 6 through 8. Preview 10 adds connected rooms, public gardens and street furniture. Try the [seating and garden tour](settlements.md#preview-10-streets-and-gardens). This guide covers the original market streets and the Preview 5 buildings. In Preview 9 look for shop signs, bakery displays, cottage planters, cloth samples at the weaver and stone buttresses on the chapel. The earlier screenshots show the same sites before those additions.
 
@@ -29,7 +29,7 @@ Use **seed `777777`** in a new default world with commands and Generate Structur
 | Chapel | Climb the ladder just inside the door. Switch to Creative to ring the bell. | `/tp @s 1741 72 229 12 8` |
 | Tavern guest rooms | Take the existing stairs to the two rooms off the upstairs hall. | `/tp @s 1761 68 216 155 20` |
 
-The prototype focuses on layouts, access and daily routines. The sails are stationary. Shops do not produce or sell goods yet. The town hall, cell and guest beds do not implement property, sentencing or rentals.
+The sails are stationary. The [market guide](commerce.md) covers merchants, daily production, guest beds, orders, land and stalls. The town hall and jail remain prototypes.
 
 <details>
 <summary>Compare the new buildings in the eastern town</summary>
@@ -81,6 +81,7 @@ The evening routine works with Preview 10 town layouts. For earlier layouts, vis
 | `/time set noon` | Residents work from tick 500 until 10,000. |
 | `/time set 10500` | The original six gather at the well. Others step outside their buildings. |
 | `/time set 11200` | Watch residents walk to [tavern tables, garden seats and street benches](settlements.md#evenings-in-town). Seating runs from tick 11,000 until 12,500. |
+| `/time set 11800` | After the guests sit, watch for a meal from the tavern stock. |
 | `/time set midnight` | From tick 12,500 to 23,000 residents go home and sleep if their bed is available. |
 | `/time set day` | Residents wake up and walk back to work. |
 
@@ -129,7 +130,7 @@ Town layouts now carry a version number. Earlier saved town starts keep their or
 
 ## Visit the test sites
 
-1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.11.jar`. Keep only one Craft the Ages JAR in that profile.
+1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.12.jar`. Keep only one Craft the Ages JAR in that profile.
 2. Create a **new disposable world** with the default world type, seed `777777`, commands allowed and **Generate Structures** on. Use `/gamemode spectator` before teleporting.
 3. Try these viewpoints from the test world. Use F1 to hide the HUD.
 
@@ -176,7 +177,7 @@ Town centers start at least 1,600 blocks from the generator’s spawn origin. Th
 
 The preview removes vanilla structure generation in the Overworld, Nether and End. It also removes monster rooms, desert wells, buried fossils and several End landmarks from biome feature placement. Existing chunks remain unchanged. Runtime events such as portal creation and the dragon fight are outside this generator.
 
-**Normal End access is unavailable** because strongholds do not generate. Nether fortresses and bastions are also absent, so their normal progression and loot sources are missing. Keep your survival saves on the regular alpha. This preview tests town life. Trading, law, property ownership and age locks are still planned.
+**Normal End access is unavailable** because strongholds do not generate. Nether fortresses and bastions are also absent, so their normal progression and loot sources are missing. Keep your survival saves on the regular alpha. This preview tests town life. Courts, local law and bounties remain planned.
 
 ## Build and test
 
@@ -186,6 +187,8 @@ Use JDK 25. The regular `build` task still produces the Session 2 alpha. Add the
 .\gradlew.bat -PtownPreview build
 .\gradlew.bat -PtownPreview -PgameTest runClient
 ```
+
+For the [commerce checks](commerce.md#automated-playtest), set `$env:CTA_TOWN_TEST = 'trade'` before running the client.
 
 For a shorter run that checks only the walled city and its residents, set `$env:CTA_TOWN_TEST = 'city'` before running the client. Run `Remove-Item Env:CTA_TOWN_TEST` to restore the full tour.
 

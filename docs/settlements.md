@@ -1,10 +1,10 @@
 # Craft the Ages · Settlements and city tour
 
-**0.3.0-preview.11 · Fabric · Minecraft Java 26.3**
+**0.3.0-preview.12 · Fabric · Minecraft Java 26.3**
 
 ![City gate beside the water](preview/gate.png)
 
-Preview 11 gives residents a place to sit after work. It uses the seating layout saved in Preview 10 towns, so you can revisit one after restarting Minecraft. For a town generated before Preview 10, explore fresh terrain or use the tour world below.
+[Preview 12](commerce.md) adds trade, work, lodging, homesteads and player stalls to Preview 10 and 11 settlements. Restart Minecraft and revisit an existing town. For earlier layouts, explore fresh terrain or use the tour seed below.
 
 ## Find all five sizes
 
@@ -37,7 +37,7 @@ From tick 11,000 until 12,500 a rotating group from the square looks for tavern 
 
 Residents reserve one place while walking over and check again before sitting. They give up if you take the seat or the route stays blocked. People without a reachable seat spend their break standing. Only generated public seating locations qualify. Private furniture, bar stools and chairs placed elsewhere are outside this routine.
 
-Run `/time set midnight` to see residents stand up and walk home, then `/time set noon` to see them return to work.
+Once guests are seated, try `/time set 11800` for supper. Run `/time set midnight` to see residents stand up and walk home, then `/time set noon` to see them return to work.
 
 ## Preview 10 streets and gardens
 
@@ -194,4 +194,4 @@ The [earlier apothecary](preview/apothecary.png) and the farm, mill and homestea
 - Check whether you can recognize the trades before reading the signs. Compare the lighting, stairs and roof joins with and without Macaw’s mods.
 - Record the coordinates, seed and mod list for anything that looks misplaced.
 
-The buildings, furnishings and resident routines are prototypes. Wheels are stationary. Fishing huts and watermills favor wet sites and have built-in channels, so they may sit inland. The notice board is illustrative. Buying property, operating shops, production chains, contracts, arrests and rentals are still planned. Vanilla structures remain disabled across all dimensions, including strongholds. Keep ordinary survival saves on the regular alpha.
+The buildings, furnishings and resident routines are prototypes. Wheels are stationary. Fishing huts and watermills favor wet sites and have built-in channels, so they may sit inland. The notice board now offers [jobs, deliveries and stalls](commerce.md). Arrests and taking over a workshop remain planned. Vanilla structures remain disabled across all dimensions, including strongholds. Keep ordinary survival saves on the regular alpha.

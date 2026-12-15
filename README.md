@@ -10,8 +10,8 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 > **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
 > The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
 
-> **[Session 3 · Evenings in town 0.3.0-preview.11](docs/settlements.md)**
-> Explore five sizes of medieval settlement, from a six-household hamlet to a walled city. Where the land allows, houses gain reading rooms, farms gain glasshouses and artisans gain covered work sheds. Follow the [Preview 10 walking tour](docs/settlements.md#preview-10-streets-and-gardens) past handcarts, a wash yard and a cherry garden. After work, watch residents [take a seat](docs/settlements.md#evenings-in-town) on a street bench, in the garden or at a tavern table. Macaw's Furniture lets you sit down with them. Build with `./gradlew -PtownPreview build`. Use a new test world. Vanilla structures are disabled in every dimension, including strongholds.
+> **[Session 3 · Civilization and Commerce 0.3.0-preview.12](docs/commerce.md)**
+> Earn your first coins by delivering supplies, find a room at the inn and save for a plot of your own. Visit the [market](docs/commerce.md) or follow the [city tour](docs/settlements.md). Press **J** for discoveries and **F7** for the 35 town checks. Restart Minecraft and revisit a Preview 10 or 11 town, or use a new test world. Build with `./gradlew -PtownPreview build`. Vanilla structures are disabled in every dimension, including strongholds.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
@@ -121,16 +121,16 @@ The journal should help a player learn every essential process in the wilderness
 
 The first settlements can appear 1,600 blocks from the world generator's spawn origin. Look for hamlets, villages and market towns nearby. Boroughs can appear from 3,400 blocks out and walled cities from 5,000. Each town starts with a terrain survey. Streets bend around slopes, and buildings face their approach paths. Macaw’s Roofs, Doors, Windows, Lights and Furniture supply optional details. Vanilla blocks fill in when those mods are absent.
 
-Residents have 36 roles with distinct clothing, beds and daily routines. Right-click an awake resident to say hello. The original six meet by the well after work. Others step outside their doors. Later, some walk to the tavern or a nearby bench before going home. Visit the [market square and chapel](docs/town-preview.md) or follow the [city tour](docs/settlements.md) past the watermill, apothecary and courthouse. Shops and civic buildings are prototypes. Trading, rentals, property ownership and law enforcement are planned.
+Residents have 36 roles with distinct clothing, beds and daily routines. Right-click a merchant at work to trade. Sneak and interact to say hello. The original six meet by the well after work. Others step outside their doors. Later, some walk to the tavern or a nearby bench before going home. Visit the [market square and chapel](docs/town-preview.md) or follow the [city tour](docs/settlements.md) past the watermill, apothecary and courthouse. The [market guide](docs/commerce.md) covers daily jobs, shops, lodging, homesteads and player stalls. Law enforcement is still planned.
 
-**Town size determines what a shop can stock. Personal advancements determine what you can buy.** Early goods through bronze are candidates for open trade. Advanced equipment requires the relevant discovery. Buying a finished item won't award a manufacturing milestone.
+**Town size determines what a shop can stock. Personal advancements determine what you can buy.** Early goods through bronze are open where stocked. Advanced equipment requires the relevant discovery. Buying a finished item won't award a manufacturing milestone.
 
 ### A working economy
 
-- **Earn coins through trade.** Sell goods to businesses, complete contracts, or take a job. Players cannot mint currency. The proposed exchange rate is ten nickel coins to one gold coin.
+- **Earn coins through trade.** Sell goods to businesses, complete contracts, or take a job. Players cannot mint currency. Ten nickel coins equal one gold coin.
 - **Supply a business.** A farmer sells wheat to a miller, a baker buys flour, and the tavern buys bread. Local stock and purchasing budgets give merchants a reason to seek regular suppliers.
-- **Settle down.** Buy an empty residential plot, build a cottage and garden, or establish a small farm. Rent a market stall or take over a shop as a blacksmith, butcher, baker, or other tradesperson.
-- **Keep traveling.** Stay at an inn, check the tavern notice board, and carry goods between regions. A mining town and a farming village may value the same shipment very differently.
+- **Settle down.** Buy a residential plot and build a home. Rent a stall to sell goods to neighbors and local businesses. Taking over an existing workshop is a later goal.
+- **Keep traveling.** Rent a bed, check the notice board by the well, and compare prices in neighboring towns. Each market has its own supply and local prices.
 
 In multiplayer, friends could run neighboring businesses and share building permissions. A player living alone in the woods can still reach every technological age independently.
 
@@ -138,7 +138,7 @@ In multiplayer, friends could run neighboring businesses and share building perm
 
 Residents have assigned beds and workplaces. Future updates can give them memories of important interactions, so a smith might recognize a regular supplier.
 
-Each town keeps its own reputation and legal records. A player can be wanted in one town and welcome in another. Local warrants can lead to bounty contracts and visits from traveling NPC bounty hunters.
+Preview 12 tracks local delivery standing. The law system will add separate town records. A player can be wanted in one town and welcome in another. Local warrants can lead to bounty contracts and visits from traveling NPC bounty hunters.
 
 Petty theft carries one night in jail. Livestock theft carries two because losing an animal can cost a family its livelihood. **No jail sentence exceeds three in-game nights.** Murder carries a separate capital sentence followed by a return to the world's original spawn. Inventory and property consequences remain open design questions.
 
@@ -152,7 +152,7 @@ The work is grouped into four main builds, followed by focused fixes and balance
 
 1. **Primitive Survival** — gathering, camp life, shelter, early equipment, a quieter Overworld, and the journal. First alpha available.
 2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling. Second alpha available.
-3. **Civilization and Commerce** — five settlement sizes and 36 resident roles are available in the [settlements preview](docs/settlements.md). Shop operations, land purchases and trade are planned.
+3. **Civilization and Commerce** — five settlement sizes and 36 resident roles are available in the [settlements preview](docs/settlements.md). The [commerce preview](docs/commerce.md) adds 27 trading roles, daily work, shared stock, rooms, deeds and player stalls.
 4. **The Living World** — wildlife, deeper NPC routines, local laws, reputation, regional travel, and multiplayer integration.
 
 Mechanical industry is a potential later expansion.

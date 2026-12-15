@@ -27,7 +27,13 @@ public final class TownPreview implements ModInitializer {
         .sized(0.1f,0.1f).clientTrackingRange(10).noSummon().noLootTable()
         .build(ResourceKey.create(Registries.ENTITY_TYPE,SEAT_ID));
 
+    static final net.minecraft.world.inventory.MenuType<net.minecraft.world.inventory.ChestMenu> MARKET=
+        new net.minecraft.world.inventory.MenuType<>(TradeMenu::client,net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS);
+
     @Override public void onInitialize(){
+        Registry.register(BuiltInRegistries.MENU,Identifier.parse("crafttheages:market"),MARKET);
+        ages.CommerceAccess.register();
+        Commerce.register();
         Registry.register(BuiltInRegistries.ENTITY_TYPE,SEAT_ID,SEAT);
         Registry.register(BuiltInRegistries.ENTITY_TYPE,RESIDENT_ID,RESIDENT);
         FabricDefaultAttributeRegistry.register(RESIDENT,Mob.createMobAttributes()

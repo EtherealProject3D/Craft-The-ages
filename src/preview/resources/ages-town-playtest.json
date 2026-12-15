@@ -1,0 +1,184 @@
+[
+  {
+    "title": "Finding towns",
+    "tip": "Use a test world with seed 777777, commands and Generate Structures enabled. Start in Spectator.",
+    "tests": [
+      {
+        "name": "City arrival",
+        "steps": "Run /tp @s -6856 85 72 and /time set noon. Let the city load. Look for the board beside the well and the four gates."
+      },
+      {
+        "name": "Smaller towns",
+        "steps": "Compare the hamlet at /tp @s 1385 112 -1446 and village at /tp @s 1369 107 1114. Check that streets meet doors."
+      },
+      {
+        "name": "Upper floors",
+        "steps": "Try the tavern stairs with auto-jump off. Check guest room doors, beds, headroom and both landings."
+      },
+      {
+        "name": "Public spaces",
+        "steps": "Inspect the fountain, handcarts and street benches. Try the cherry garden at /tp @s -6845 74 131 90 9."
+      },
+      {
+        "name": "Market signs",
+        "steps": "At /tp @s -6860 68 73 face south. Switch to Creative or Survival. Right-click a notice board sign and open the town directory."
+      }
+    ]
+  },
+  {
+    "title": "A day in town",
+    "tip": "Stay close to the city center while residents walk. Give the longest trips about 25 seconds.",
+    "tests": [
+      {
+        "name": "At work",
+        "steps": "Set noon. Watch residents face their station and hold a sample. Sneak and interact for a greeting."
+      },
+      {
+        "name": "Evening walk",
+        "steps": "Set time to 10500. Look for the original six at the well and neighbors outside their doors."
+      },
+      {
+        "name": "Take a seat",
+        "steps": "Set time to 11200. Wait 20 seconds. Check that chairs are occupied by one person at a time and benches face the road."
+      },
+      {
+        "name": "Supper",
+        "steps": "Visit /tp @s -6861 69 88 145 10 after guests sit. Run /time set 11800 and watch them eat or drink."
+      },
+      {
+        "name": "Bedtime",
+        "steps": "Set midnight. Check that seats clear and everyone heads home. Set noon and watch shops reopen."
+      }
+    ]
+  },
+  {
+    "title": "Buying and selling",
+    "tip": "Right-click a working merchant. Negative green prices cost nickel. Positive orange prices pay you.",
+    "tests": [
+      {
+        "name": "First coins",
+        "steps": "Bring five ordinary wheat to the baker. Right-click the wheat sale to sell five at once. Check your coin balance."
+      },
+      {
+        "name": "Pay with gold",
+        "steps": "Buy bread with gold coins. Check the price against the nickel change. Hover over items to see supply."
+      },
+      {
+        "name": "Exchange",
+        "steps": "Click Exchange to turn ten nickel into one gold coin. Right-click to reverse it. Check that your total stays the same."
+      },
+      {
+        "name": "Stock and budget",
+        "steps": "Sell several batches to the same business. Look for declining prices or a full stockroom. Check the buying budget."
+      },
+      {
+        "name": "Safety checks",
+        "steps": "Try trading with a full backpack or a renamed stack. Check that rejected trades leave both coins and goods intact."
+      }
+    ]
+  },
+  {
+    "title": "Progress and jobs",
+    "tip": "The notice board is open around the clock. Visit merchants at work from 500 until 10000.",
+    "tests": [
+      {
+        "name": "New orders",
+        "steps": "Read the first three board entries. Bring the requested goods and deliver once. Check that a second click cannot pay again."
+      },
+      {
+        "name": "Paid job",
+        "steps": "Take the board job. Check J for the destination and amount. Take the goods to the named worker and choose Deliver."
+      },
+      {
+        "name": "Local standing",
+        "steps": "Complete three deliveries in one town. Check that the board lists you as Neighbor. Compare a different town."
+      },
+      {
+        "name": "Smith catalog",
+        "steps": "Page through a city smith's offers. Iron and steel require discoveries. Check that buying equipment never unlocks its own tier."
+      },
+      {
+        "name": "Dawn",
+        "steps": "Advance by one day. Check for fresh orders and a new job. Check that stock changes and merchants have spending money again."
+      }
+    ]
+  },
+  {
+    "title": "Lodging and land",
+    "tip": "Use a disposable survival world for permissions. Creative players can bypass bed and plot restrictions.",
+    "tests": [
+      {
+        "name": "Rent a room",
+        "steps": "Pay the innkeeper six nickel. Find the upstairs bed matching your choice. Check that a second room is unavailable."
+      },
+      {
+        "name": "Guest access",
+        "steps": "Ask another player to try the rented bed. The renter should have access until dawn. Check availability the following day."
+      },
+      {
+        "name": "Find a plot",
+        "steps": "Use the board for coordinates. On the city seed try the sign at -6846 65 30. Read the boundary and price."
+      },
+      {
+        "name": "Buy a home",
+        "steps": "Click Buy and review the price before confirming. Verify a single 100 nickel charge and look for your home in J."
+      },
+      {
+        "name": "Property rights",
+        "steps": "Check that the owner can build. Ask another survival player to place and break ordinary blocks inside and outside the plot."
+      }
+    ]
+  },
+  {
+    "title": "Running a stall",
+    "tip": "Hold plain goods before opening the board. Each stall offers one stack at a time.",
+    "tests": [
+      {
+        "name": "Lease",
+        "steps": "Rent an available stall for ten nickel. Check that a second lease in the same town is refused."
+      },
+      {
+        "name": "Post goods",
+        "steps": "Hold eight wheat. Set the unit price to one nickel and post the stack. Verify it leaves your inventory."
+      },
+      {
+        "name": "Local customers",
+        "steps": "With space in town stock, wait until dawn. Check for up to four sales to a business. Collect your earnings once."
+      },
+      {
+        "name": "Player purchase",
+        "steps": "Have a friend buy one unit. Check that the price, stock and seller earnings agree. Reopen an old menu to refresh its quote."
+      },
+      {
+        "name": "Close stall",
+        "steps": "Recover the remaining stack and collect proceeds. Give up the empty stall and check that another player can rent it."
+      }
+    ]
+  },
+  {
+    "title": "Saves and balance",
+    "tip": "Record the seed, location and optional mods in World notes. Save report writes a local text file.",
+    "tests": [
+      {
+        "name": "Leave and return",
+        "steps": "Travel away while guests are seated. Come back before bedtime. Look for duplicates or missing residents."
+      },
+      {
+        "name": "Restart",
+        "steps": "Close and reopen the world. Check your deed, stall contents, purse and completed orders."
+      },
+      {
+        "name": "Trade routes",
+        "steps": "Compare prices in two towns for the same goods. Record whether transporting a shipment feels worth the journey."
+      },
+      {
+        "name": "Wilderness",
+        "steps": "Try advancing without using a town. Record anything that unexpectedly requires coins or a merchant."
+      },
+      {
+        "name": "Report",
+        "steps": "Check that F7 restores your marks and notes. Use Save report. Try Survival to revisit the separate Session 2 checklist."
+      }
+    ]
+  }
+]

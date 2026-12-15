@@ -1,5 +1,8 @@
 {
-  "key.crafttheages.playtest": "Session 2 playtest checklist",
+  "item.crafttheages.nickel_coin": "Nickel Coin",
+  "item.crafttheages.gold_coin": "Gold Coin",
+  "item.crafttheages.flour": "Flour",
+  "key.crafttheages.playtest": "Playtest checklist",
   "key.crafttheages.journal": "Adventurer’s Journal",
   "message.crafttheages.discovery": "Journal updated  ·  Press J to read",
   "message.crafttheages.shelter": "Sleep within five blocks of a lit campfire or under shelter.",

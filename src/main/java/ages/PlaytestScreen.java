@@ -23,13 +23,18 @@ final class PlaytestScreen extends Screen {
     private Page page=Page.HOME,returnPage=Page.HOME;
     private int index,chapter,recipe,delay,x,y,w;
 
-    PlaytestScreen(){
+    private final List<Chapter> chapters;
+    private final List<Check> checks;
+    PlaytestScreen(){this(towns?3:2);}
+    private PlaytestScreen(int session){
         super(Component.literal("Craft the Ages playtest"));
         var server=minecraft.getSingleplayerServer();
         var remote=minecraft.getCurrentServer();
         String world=server!=null?"local/"+server.getWorldPath(LevelResource.ROOT).normalize().getFileName()
             :remote!=null?"server/"+remote.ip:"other";
-        log=new PlaytestLog(minecraft.gameDirectory.toPath(),world);
+        log=new PlaytestLog(minecraft.gameDirectory.toPath(),world,session);
+        chapters=log.chapters;
+        checks=log.checks;
         index=log.last();
         if(log.get("resume").equals("yes"))page=Page.CHECK;
     }
@@ -88,9 +93,12 @@ final class PlaytestScreen extends Screen {
                 cell("Resume #"+(index+1),0,3,138,()->select(index));
                 cell("Next untested",1,3,138,()->find(Result.Untested)).active=log.count(Result.Untested)>0;
                 cell("Next failure",2,3,138,()->find(Result.Fail)).active=log.count(Result.Fail)>0;
-                cell("Recipes",0,3,196,()->show(Page.RECIPES));
-                cell("Save report",1,3,196,log::export);
-                cell("Done",2,3,196,this::onClose);
+                int cols=towns?4:3;
+                cell("Recipes",0,cols,196,()->show(Page.RECIPES));
+                cell("Save report",1,cols,196,log::export);
+                if(towns)cell(log.session==3?"Survival":"Towns",2,cols,196,
+                    ()->minecraft.gui.setScreen(new PlaytestScreen(log.session==3?2:3)));
+                cell("Done",cols-1,cols,196,this::onClose);
             }
             case LIST -> {
                 var tests=chapters.get(chapter).tests();
@@ -114,7 +122,7 @@ final class PlaytestScreen extends Screen {
                         log.save();
                     });
                 }
-                editor("note."+key(index),"Notes or actual result",136,42);
+                editor("note."+log.key(index),"Notes or actual result",136,42);
                 cell("Sections",0,5,196,()->show(Page.HOME));
                 cell("List",1,5,196,()->show(Page.LIST));
                 cell("Recipes",2,5,196,()->show(Page.RECIPES));
@@ -172,7 +180,7 @@ final class PlaytestScreen extends Screen {
         g.outline(x-9,y-7,w+18,232,0xff92744f);
         switch(page){
             case HOME -> {
-                text(g,"CRAFT THE AGES   /   SESSION 2",0,3,GOLD);
+                text(g,"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
                 text(g,version,w-font.width(version),3,MUTED);
                 text(g,log.summary(),0,18,IVORY);
                 g.fill(x,y+32,x+w,y+35,0xff37504b);
@@ -187,11 +195,11 @@ final class PlaytestScreen extends Screen {
             }
             case LIST -> {
                 var group=chapters.get(chapter);
-                text(g,"SESSION 2   /   "+group.title(),0,3,GOLD);
+                text(g,"SESSION "+log.session+"   /   "+group.title(),0,3,GOLD);
                 wrap(g,group.tip(),22);
             }
             case WORLD -> {
-                text(g,"SESSION 2   /   World notes",0,3,GOLD);
+                text(g,"SESSION "+log.session+"   /   World notes",0,3,GOLD);
                 wrap(g,"These notes appear at the top of your report. Include only details you want to share.",22);
             }
             case CHECK -> {

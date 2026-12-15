@@ -10,6 +10,11 @@ import net.minecraft.resources.Identifier;
 
 public final class TownClient implements ClientModInitializer {
     @Override public void onInitializeClient(){
+        net.minecraft.client.gui.screens.MenuScreens.register(TownPreview.MARKET,TradeScreen::new);
+        ages.JournalClient.supplements.add((player,pages)->{
+            for(String entry:player.getAttachedOrElse(Commerce.NOTES,java.util.List.of()))
+                pages.add(net.minecraft.network.chat.Component.literal(entry));
+        });
         EntityRendererRegistry.register(TownPreview.SEAT,NoopRenderer::new);
         EntityRendererRegistry.register(TownPreview.RESIDENT,Renderer::new);
     }
@@ -17,12 +22,23 @@ public final class TownClient implements ClientModInitializer {
     private static final class Appearance extends HumanoidRenderState {
         Identifier texture;
     }
+    private static final class Person extends HumanoidModel<Appearance>{
+        Person(EntityRendererProvider.Context ctx){super(ctx.bakeLayer(ModelLayers.PLAYER));}
+        @Override public void setupAnim(Appearance state){
+            super.setupAnim(state);
+            if(state.isPassenger&&state.isUsingItem){
+                var arm=state.mainArm==net.minecraft.world.entity.HumanoidArm.RIGHT?rightArm:leftArm;
+                arm.xRot=-1.96f+0.14f*(float)Math.cos(state.ticksUsingItem*0.9);
+                arm.yRot=arm==rightArm?-0.46f:0.46f;
+            }
+        }
+    }
     private static final class Renderer extends HumanoidMobRenderer<Resident,Appearance,HumanoidModel<Appearance>>{
         private static final Identifier[] SKINS=java.util.Arrays.stream(Resident.Trade.values())
             .map(role->Identifier.fromNamespaceAndPath("crafttheages","textures/entity/resident/"+
                 role.name().toLowerCase(java.util.Locale.ROOT)+".png")).toArray(Identifier[]::new);
         Renderer(EntityRendererProvider.Context context){
-            super(context,new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)),0.42f);
+            super(context,new Person(context),0.42f);
         }
         @Override public Appearance createRenderState(){return new Appearance();}
         @Override public Identifier getTextureLocation(Appearance state){return state.texture;}

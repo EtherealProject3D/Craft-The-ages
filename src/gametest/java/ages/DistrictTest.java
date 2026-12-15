@@ -348,6 +348,20 @@ final class DistrictTest {
             server.runCommand("tp @a "+parts[1]);c.waitTicks(20);
             c.takeScreenshot(TestScreenshotOptions.of(parts[0]));
         }
+        server.runCommand("tp @a -6861 69 88 145 10");
+        c.waitTicks(20);
+        server.runCommand("time set 11800");
+        c.waitTicks(10);
+        server.runOnServer(s->{
+            int guests=0;
+            for(var e:s.overworld().getAllEntities())if(e.entityTags().contains("crafttheages_tavern")
+                    &&e.getFirstPassenger() instanceof Mob m&&m.isUsingItem())guests++;
+            if(guests==0)throw new AssertionError("No tavern guests eating");
+            System.out.println("TOWN supper "+guests);
+        });
+        c.takeScreenshot(TestScreenshotOptions.of("dining"));
+        c.waitTicks(55);
+        server.runOnServer(s->checkSeats(s.overworld(),true));
         if(cityOnly)removeOccupiedSeat(c,server);
         else{
             var ids=server.computeOnServer(s->seatedResidents(s.overworld()));

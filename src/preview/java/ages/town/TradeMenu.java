@@ -1,0 +1,353 @@
+package ages.town;
+
+import java.util.*;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.*;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.*;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.level.block.*;
+
+final class TradeMenu extends ChestMenu {
+    private final ServerPlayer player;
+    private final ServerLevel level;
+    private final Resident npc;
+    private final BlockPos sign;
+    private final Town town;
+    private final SimpleContainer panel;
+    private final int plot;
+    private final String user;
+    private final List<Market.Line> offers;
+    private Ledger view;
+    private int page,stall=-1,price=1;
+    private boolean directory,confirm;
+    private String notice="Hover for details";
+    private static final int PAGE=21;
+    private static final ChatFormatting BUY=ChatFormatting.GREEN,SELL=ChatFormatting.GOLD,INFO=ChatFormatting.AQUA;
+
+    // The client sends button presses only. Inventory and ledger changes are
+    // always made on the server, with no predicted item movement.
+    static ChestMenu client(int id,net.minecraft.world.entity.player.Inventory inventory){
+        return new ChestMenu(TownPreview.MARKET,id,inventory,new SimpleContainer(54),6){
+            @Override public void clicked(int slot,int button,ContainerInput action,Player p){}
+        };
+    }
+    static void open(ServerPlayer player,Town town,Resident npc,BlockPos pos,int plot){
+        String title=npc!=null?npc.trade().title:plot>=0?"Homestead":town.name+" market";
+        player.openMenu(new SimpleMenuProvider((id,inv,user)->
+            new TradeMenu(id,player,town,npc,pos,plot,new SimpleContainer(54)),Component.literal(title)));
+    }
+    private TradeMenu(int id,ServerPlayer p,Town t,Resident r,BlockPos pos,int lot,SimpleContainer panel){
+        super(TownPreview.MARKET,id,p.getInventory(),panel,6);
+        this.player=p;level=p.level();user=p.getStringUUID();
+        town=t;npc=r;sign=pos;plot=lot;this.panel=panel;
+        offers=npc==null?List.of():Market.offers(t,npc.trade());
+        paint();
+        Commerce.record(player,town,view);
+    }
+    @Override public boolean stillValid(Player p){
+        if(p!=player||player.level()!=level||!p.isAlive()||p.isSpectator())return false;
+        if(npc!=null)return npc.level()==level&&npc.serving()&&player.distanceToSqr(npc)<=36;
+        return player.distanceToSqr(sign.getX()+0.5,sign.getY()+0.5,sign.getZ()+0.5)<=36
+            &&level.getBlockState(sign).getBlock() instanceof SignBlock;
+    }
+    @Override public ItemStack quickMoveStack(Player p,int slot){return ItemStack.EMPTY;}
+    private void icon(int slot,Item item,String title,ChatFormatting color,String... lines){
+        var stack=new ItemStack(item);
+        stack.set(DataComponents.CUSTOM_NAME,Component.literal(title).withStyle(color));
+        stack.set(DataComponents.LORE,new ItemLore(Arrays.stream(lines).map(s->(Component)Component.literal(s).withStyle(ChatFormatting.GRAY)).toList()));
+        panel.setItem(slot,stack);
+    }
+    private static int place(int i){return 10+i%7+i/7*9;}
+    private void paint(){
+        view=Ledger.read(level,town);
+        panel.clearContent();
+        var purse=new Purse(player);
+        icon(0,Purse.NICKEL,"Purse  "+purse.balance()+" nickel",SELL,"10 nickel = 1 gold","Change is automatic.");
+        icon(4,Items.MAP,town.name+" / "+town.plan.size,INFO,"Notice board at "+(town.x-4)+", "+(town.z+3),"See your journal with J.");
+        icon(8,Purse.GOLD,"Exchange coins",SELL,"Left click   10 nickel to 1 gold","Right click   1 gold to 10 nickel");
+        icon(49,Items.PAPER,notice,INFO,"Only standard, unmodified goods are accepted.","Payments use the hotbar and backpack.");
+        if(npc!=null)shop();
+        else if(plot>=0)homestead();
+        else if(directory)directory();
+        else if(stall>=0)stall();
+        else board();
+    }
+    private void pages(int count){
+        if(page>0)icon(45,Items.ARROW,"Previous page",INFO);
+        if((page+1)*PAGE<count)icon(53,Items.ARROW,"Next page",INFO);
+        icon(50,Items.BOOK,"Page "+(page+1)+" / "+((count+PAGE-1)/PAGE),INFO);
+    }
+    private void shop(){
+        var role=npc.trade();
+        icon(2,Items.EMERALD,"Buy from "+role.title,BUY,"Prices are in nickel.","Left click for one. Right click for five.");
+        icon(6,Items.CHEST,"Sell to "+role.title,SELL,"Budget  "+view.till(town,role)+" nickel","Stock is shared across town.");
+        for(int i=0;i<PAGE&&page*PAGE+i<offers.size();i++){
+            var line=offers.get(page*PAGE+i);
+            var g=line.good();
+            int quantity=view.stock(g);
+            boolean unlocked=g.unlocked(player);
+            boolean buy=line.buying();
+            String title=(buy?"Buy  ":"Sell  ")+g.title()+"   "+line.price(town,view)+" n";
+            icon(place(i),g.item(),title,!unlocked?ChatFormatting.RED:buy?BUY:SELL,
+                "Town stock  "+quantity+" / "+g.capacity(),
+                !unlocked?"Locked. "+g.requires()+" first.":buy&&quantity==0?"Sold out":!buy&&quantity==g.capacity()?"Fully supplied":"Left  1     Right  5");
+        }
+        if(role==Resident.Trade.INNKEEPER)for(int i=0;i<town.rooms.size();i++){
+            String owner=view.claims().get("room."+i);
+            icon(38+i*4,i==0?Items.BED.blue():Items.BED.green(),(i==0?"Blue":"Green")+" room   "+(owner==null?"6 n":user.equals(owner)?"Yours":"Taken"),INFO,
+                owner==null?"Rent until dawn for 6 nickel":user.equals(owner)?"Your room until dawn":"Occupied",
+                "Upstairs bed at "+town.coords(town.rooms.get(i)));
+        }
+        var job=Market.job(town,view.day());
+        if(job.client()==role&&view.job(user).equals("taken"))
+            icon(46,job.good().item(),"Deliver contract",SELL,job.count()+" x "+job.good().title(),
+                "Payment  "+job.pay()+" nickel");
+        pages(offers.size());
+    }
+    private int reward(Market.Order order){return order.reward()+(view.deliveries(user)>=10?2:0);}
+    private void board(){
+        for(int i=0;i<3;i++){
+            var order=Market.order(town,view.day(),i);
+            boolean filled=view.claims().containsKey("order."+i);
+            icon(10+i,order.good().item(),(filled?"Filled  ":"Deliver  ")+order.count()+" x "+order.good().title(),filled?ChatFormatting.GRAY:SELL,
+                filled?"Already filled today":"Reward  "+reward(order)+" nickel","Click to deliver here. New orders at dawn.");
+        }
+        var job=Market.job(town,view.day());
+        String action=switch(view.job(user)){case "taken"->"Visit ";case "paid"->"Completed  ";default->"Work for ";};
+        icon(13,job.good().item(),action+job.client().title,SELL,
+            job.count()+" x "+job.good().title()+" for "+job.pay()+" nickel",
+            "Take the job here. Deliver at work before dawn.",
+            "Entrance near "+town.coords(town.shops.get(job.client())));
+        icon(14,Items.EMERALD,view.standing(user)+" at "+town.name,INFO,"Deliveries  "+view.deliveries(user),
+            "3 deliveries for Neighbor, 10 for Supplier.","Suppliers get 2 extra nickel per board order.");
+        icon(15,Items.WRITABLE_BOOK,"Town directory",INFO,"Find local businesses and their doorways.");
+        icon(16,Items.CLOCK,"Trading hours",INFO,"At work from 500 to 10,000.","Innkeeper also serves until 12,500.","This board stays open all day.");
+        icon(19,Items.OAK_SIGN,"Market stalls",INFO,"Local businesses shop at dawn.","Rent until you give the stall back.");
+        for(int i=0;i<4;i++){
+            String key="stall."+i;
+            var g=Market.goods.get(view.claims().get(key+".item"));
+            String owner=view.claims().get("name."+key);
+            icon(28+i,g==null?Items.BARREL:g.item(),"Stall "+(i+1)+(owner==null?"   Available":"   "+owner),INFO,
+                owner==null?"Rent for 10 nickel":g==null?"No listing":g.title()+"   "+view.counts().get(key+".price")+" n each",
+                "Click to view");
+        }
+        for(int i=0;i<Math.min(7,town.plots.size());i++){
+            var lot=town.plots.get(i);
+            icon(37+i,Items.SPRUCE_FENCE,"Homestead "+(i+1),INFO,view.claims().getOrDefault("name.plot."+i,"Available for 100 nickel"),
+                "Visit the sign at "+town.coords(lot.sign()));
+        }
+    }
+    private void directory(){
+        var roles=new ArrayList<>(town.shops.keySet());
+        for(int i=0;i<PAGE&&page*PAGE+i<roles.size();i++){
+            var role=roles.get(page*PAGE+i);
+            icon(place(i),role.sample,role.title,INFO,"Entrance near "+town.coords(town.shops.get(role)),
+                Market.offers(town,role).isEmpty()?"Local resident":"Trade during work hours");
+        }
+        pages(roles.size());
+        icon(47,Items.OAK_SIGN,"Back to market",INFO);
+    }
+    private void homestead(){
+        var lot=town.plots.get(plot);
+        String owner=view.claims().get("name.plot."+plot);
+        icon(13,Items.SPRUCE_FENCE,"Homestead "+(plot+1),INFO,"X "+lot.west()+" to "+lot.east()+"    Z "+lot.north()+" to "+lot.south(),
+            "From "+(sign.getY()-6)+" to "+(sign.getY()+30)+" in height","Owner  "+(owner==null?"Unclaimed":owner));
+        if(owner==null)icon(31,confirm?Items.EMERALD:Items.OAK_SIGN,confirm?"Confirm purchase":"Buy for 100 nickel",SELL,
+            "Permanent purchase. No resale.","Click twice to accept.");
+    }
+    private String key(){return "stall."+stall;}
+    private void stall(){
+        String key=key(),owner=view.claims().get(key);
+        icon(47,Items.OAK_SIGN,"Back to market",INFO);
+        if(owner==null){
+            icon(13,Items.BARREL,"Rent stall "+(stall+1)+" for 10 nickel",SELL,"One stall per player in this town.","No recurring fee. No refund.");
+            return;
+        }
+        boolean mine=user.equals(owner);
+        var g=Market.goods.get(view.claims().get(key+".item"));
+        int amount=view.counts().getOrDefault(key+".left",0);
+        if(g!=null)icon(13,g.item(),g.title()+"   "+view.counts().get(key+".price")+" n each",BUY,
+            "In stock  "+amount,mine?"Click to recover unsold stock":"Click to buy one");
+        if(!mine)return;
+        int cash=view.counts().getOrDefault(key+".cash",0);
+        icon(31,Purse.GOLD,"Collect "+cash+" nickel",SELL);
+        if(g==null){
+            icon(11,Items.DYE.red(),"Lower price",INFO,"Left -1   Right -5");
+            icon(15,Items.DYE.lime(),"Raise price",INFO,"Left +1   Right +5");
+            icon(13,Items.ITEM_FRAME,"List held stack for "+price+" n each",INFO,
+                "Choose your main hand stack before opening.","Standard goods only. Local buyers check at dawn.");
+            if(cash==0)icon(35,Items.SPRUCE_DOOR,"Give up stall",ChatFormatting.RED,"Your rental fee is nonrefundable.");
+        }
+    }
+    @Override public void clicked(int slot,int button,ContainerInput action,Player p){
+        if(!stillValid(p)||p.containerMenu!=this)return;
+        if(slot>=0&&slot<54&&action==ContainerInput.PICKUP&&(button==0||button==1)
+                &&getCarried().isEmpty()&&!panel.getItem(slot).isEmpty()){
+            if(view!=Ledger.read(level,town))notice="Market changed. Review the new price.";
+            else {
+                var next=view.copy(view.day());
+                var purse=new Purse(player);
+                var result=act(slot,button==1,purse,next);
+                if(result==null){
+                    purse.commit();
+                    next.save(level,town);
+                    Commerce.record(player,town,next);
+                    notice="Done. Purse  "+purse.balance()+" n";
+                }else notice=result;
+            }
+            paint();
+            Commerce.message(player,notice);
+        }
+        broadcastFullState();
+    }
+    // A null result commits both private copies. A message discards both.
+    private String act(int slot,boolean right,Purse purse,Ledger next){
+        if(slot==8){
+            if(!purse.take(right?Purse.GOLD:Purse.NICKEL,right?1:10))return "Not enough coins to exchange.";
+            return purse.give(right?Purse.NICKEL:Purse.GOLD,right?10:1)?null:Purse.FULL;
+        }
+        if(slot==45||slot==53){page+=slot==45?-1:1;return "Page "+(page+1);}
+        if(slot==47){page=0;directory=false;stall=-1;return "Market board";}
+        if(npc!=null){
+            if(slot==46){
+                var job=Market.job(town,view.day());
+                if(!view.job(user).equals("taken")||npc.trade()!=job.client())return "No active job here.";
+                if(!purse.take(job.good().item(),job.count()))return "Bring "+job.count()+" "+job.good().title()+".";
+                if(!purse.earn(job.pay()))return Purse.FULL;
+                next.claims().put("job."+user,"paid");
+                next.counts().merge("delivered."+user,1,Integer::sum);
+                next.change(job.good(),job.count());
+                return null;
+            }
+            if(npc.trade()==Resident.Trade.INNKEEPER&&(slot==38||slot==42)){
+                int room=slot==38?0:1;
+                if(town.rooms.stream().anyMatch(b->!level.hasChunkAt(b)))return "Visit the inn first.";
+                if(view.claims().containsKey("room."+room))return "Already rented.";
+                if(user.equals(view.claims().get("room."+(1-room))))return "You already have a room.";
+                var bed=level.getBlockState(town.rooms.get(room));
+                if(!(bed.getBlock() instanceof AbstractBedBlock)||bed.getValue(AbstractBedBlock.OCCUPIED))return "Bed unavailable.";
+                next.claims().put("room."+room,user);
+                return purse.pay(6);
+            }
+            for(int i=0;i<PAGE&&page*PAGE+i<offers.size();i++)if(slot==place(i))
+                return trade(offers.get(page*PAGE+i),right?5:1,purse,next);
+        }else if(plot>=0){
+            if(slot==31){
+                if(!confirm){confirm=true;return "Click again to pay 100 nickel.";}
+                for(int i=0;i<town.plots.size();i++)if(user.equals(view.claims().get("plot."+i)))return "You already own a plot here.";
+                next.claims().put("plot."+plot,user);
+                next.claims().put("name.plot."+plot,player.getName().getString());
+                return purse.pay(100);
+            }
+        }else if(stall>=0)return listing(slot,right,purse,next);
+        else if(!directory){
+            if(slot==13){
+                if(!view.job(user).equals("open"))return "One job per day. Check the journal.";
+                next.claims().put("job."+user,"taken");
+                return null;
+            }
+            if(slot==15){directory=true;return "Town directory";}
+            if(slot>=28&&slot<32){stall=slot-28;price=1;return "Stall "+(stall+1);}
+            if(slot>=10&&slot<=12){
+                int i=slot-10;
+                String key="order."+i;
+                if(view.claims().containsKey(key))return "Already delivered today.";
+                var order=Market.order(town,view.day(),i);
+                if(!purse.take(order.good().item(),order.count()))return "Bring "+order.count()+" "+order.good().title()+".";
+                if(!purse.earn(reward(order)))return Purse.FULL;
+                next.counts().merge("delivered."+user,1,Integer::sum);
+                next.claims().put(key,user);
+                next.change(order.good(),order.count());
+                return null;
+            }
+        }
+        return "Hover for details";
+    }
+    private String trade(Market.Line line,int n,Purse purse,Ledger next){
+        var g=line.good();
+        if(!g.unlocked(player))return g.requires()+" first.";
+        int amount=n*line.price(town,view);
+        int till=view.till(town,npc.trade());
+        if(line.buying()){
+            if(view.stock(g)<n)return "Insufficient town stock.";
+            String error=purse.pay(amount);
+            if(error!=null)return error;
+            if(!purse.give(g.item(),n))return Purse.FULL;
+        }else{
+            if(till<amount)return "Merchant budget spent. Try tomorrow.";
+            if(view.stock(g)+n>g.capacity())return "Town stock is full.";
+            if(!purse.take(g.item(),n))return "Bring "+n+" "+g.title()+".";
+            if(!purse.earn(amount))return Purse.FULL;
+        }
+        next.change(g,line.buying()?-n:n);
+        next.counts().put("till."+npc.trade(),till+(line.buying()?amount:-amount));
+        return null;
+    }
+    private String listing(int slot,boolean right,Purse purse,Ledger next){
+        String key=key(),owner=view.claims().get(key);
+        if(owner==null){
+            if(slot!=13)return "Choose a stall.";
+            for(int i=0;i<4;i++)if(user.equals(view.claims().get("stall."+i)))return "You already rent a stall here.";
+            next.claims().put(key,user);
+            next.claims().put("name."+key,player.getName().getString());
+            return purse.pay(10);
+        }
+        var g=Market.goods.get(view.claims().get(key+".item"));
+        int left=view.counts().getOrDefault(key+".left",0);
+        int cash=view.counts().getOrDefault(key+".cash",0);
+        if(!user.equals(owner)){
+            if(slot!=13||g==null||left<=0)return "No goods for sale.";
+            int unit=view.counts().get(key+".price");
+            if(!g.unlocked(player))return "Locked.";
+            if(cash>50000-unit)return "Seller must collect proceeds first.";
+            String error=purse.pay(unit);
+            if(error!=null)return error;
+            if(!purse.give(g.item(),1))return Purse.FULL;
+            next.counts().put(key+".cash",cash+unit);
+            next.counts().put(key+".left",left-1);
+            if(left==1)next.claims().remove(key+".item");
+            return null;
+        }
+        switch(slot){
+            case 11,15 -> {
+                price=Math.clamp(price+(slot==11?-1:1)*(right?5:1),1,50);
+                return "Unit price  "+price+" nickel";
+            }
+            case 13 -> {
+                if(g!=null){
+                    if(!purse.give(g.item(),left))return Purse.FULL;
+                    next.claims().remove(key+".item");
+                    next.counts().remove(key+".left");
+                }else{
+                    var held=player.getMainHandItem();
+                    var good=Market.goods.values().stream().filter(a->a.tier()==0&&held.is(a.item())).findFirst().orElse(null);
+                    if(good==null||!ItemStack.isSameItemSameComponents(held,new ItemStack(good.item())))return "Hold a standard market good.";
+                    if(!purse.take(good.item(),held.getCount()))return "Check your stack.";
+                    next.claims().put(key+".item",good.key());
+                    next.counts().put(key+".left",held.getCount());
+                    next.counts().put(key+".price",price);
+                }
+            }
+            case 31 -> {
+                if(cash==0)return "No earnings yet.";
+                int amount=Math.min(640,cash);
+                if(!purse.earn(amount))return Purse.FULL;
+                next.counts().put(key+".cash",cash-amount);
+            }
+            case 35 -> {
+                if(g!=null||cash!=0)return "Clear the stall first.";
+                next.claims().remove(key);
+                next.claims().remove("name."+key);
+                stall=-1;
+            }
+            default -> {return "Select a stall action.";}
+        }
+        return null;
+    }
+}

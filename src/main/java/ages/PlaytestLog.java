@@ -13,13 +13,15 @@ final class PlaytestLog {
     record Check(String name,String steps){}
     record Chapter(String title,String tip,List<Check> tests){}
     enum Result { Untested, Pass, Fail, Skip }
-    static final List<Chapter> chapters=readChapters();
-    static final List<Check> checks=chapters.stream().flatMap(c->c.tests.stream()).toList();
+    static final boolean towns=PlaytestLog.class.getResource("/ages-town-playtest.json")!=null;
+    final List<Chapter> chapters;
+    final List<Check> checks;
+    final int session;
     static final String version=FabricLoader.getInstance().getModContainer("crafttheages").orElseThrow()
         .getMetadata().getVersion().getFriendlyString();
 
-    private static List<Chapter> readChapters(){
-        try(var in=PlaytestLog.class.getResourceAsStream("/ages-playtest.json");
+    private static List<Chapter> readChapters(int session){
+        try(var in=PlaytestLog.class.getResourceAsStream(session==3?"/ages-town-playtest.json":"/ages-playtest.json");
             var reader=new InputStreamReader(Objects.requireNonNull(in),StandardCharsets.UTF_8)){
             return List.of(new Gson().fromJson(reader,Chapter[].class));
         }catch(IOException e){throw new UncheckedIOException(e);}
@@ -30,10 +32,13 @@ final class PlaytestLog {
     private boolean dirty,readOnly;
     String message="";
     boolean error;
-    PlaytestLog(Path root,String world){
+    PlaytestLog(Path root,String world,int session){
+        this.session=session;
+        chapters=readChapters(session);
+        checks=chapters.stream().flatMap(c->c.tests.stream()).toList();
         // Keep world paths and server addresses out of filenames and reports.
         var id=UUID.nameUUIDFromBytes(world.getBytes(StandardCharsets.UTF_8));
-        file=root.resolve("crafttheages-playtests").resolve("session2-"+id+".properties");
+        file=root.resolve("crafttheages-playtests").resolve("session"+session+"-"+id+".properties");
         if(Files.exists(file)){
             try(var in=Files.newBufferedReader(file)){values.load(in);}
             catch(IOException|IllegalArgumentException e){
@@ -51,7 +56,7 @@ final class PlaytestLog {
             if(!error) message="";
         }
     }
-    static String key(int i){return checks.get(i).name;}
+    String key(int i){return checks.get(i).name;}
     Result result(int i){
         try{return Result.valueOf(get("result."+key(i)));}
         catch(IllegalArgumentException e){return Result.Untested;}
@@ -75,7 +80,7 @@ final class PlaytestLog {
             Files.createDirectories(file.getParent());
             Path temp=Files.createTempFile(file.getParent(),"progress-",".tmp");
             try{
-                try(var out=Files.newBufferedWriter(temp)){values.store(out,"Craft the Ages - Session 2");}
+                try(var out=Files.newBufferedWriter(temp)){values.store(out,"Craft the Ages - Session "+session);}
                 try{Files.move(temp,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
                 catch(AtomicMoveNotSupportedException e){Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);}
                 dirty=false;
@@ -85,7 +90,7 @@ final class PlaytestLog {
     }
     void export(){
         save();
-        var text=new StringBuilder("Craft the Ages · Session 2 · ").append(version).append("\n\n")
+        var text=new StringBuilder("Craft the Ages · Session "+session+" · ").append(version).append("\n\n")
             .append(get("world")).append("\n\n").append(summary()).append("\n");
         int i=0;
         for(var chapter:chapters){
@@ -100,7 +105,7 @@ final class PlaytestLog {
         try{
             Files.createDirectories(file.getParent());
             String stamp=LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS"));
-            String name="session2-"+stamp+".txt";
+            String name="session"+session+"-"+stamp+".txt";
             Files.writeString(file.resolveSibling(name),text,StandardOpenOption.CREATE_NEW);
             message="Saved "+name;
             error=false;

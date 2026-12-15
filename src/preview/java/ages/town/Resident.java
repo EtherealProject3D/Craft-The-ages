@@ -74,6 +74,9 @@ public final class Resident extends PathfinderMob {
     private boolean triedSeat;
     private BlockPos stepOff,seatExit;
     private int leaveBy;
+    private long lastSupper=Long.MIN_VALUE;
+    private boolean dining;
+    private int finishBy;
 
     public Resident(EntityType<? extends Resident> type,Level level){
         super(type,level);
@@ -146,6 +149,8 @@ public final class Resident extends PathfinderMob {
         out.store("Workplace",BlockPos.CODEC,work);
         out.store("Station",BlockPos.CODEC,station);
         out.store("Square",BlockPos.CODEC,square);
+        out.putLong("LastSupper",lastSupper);
+        out.putBoolean("Dining",dining);
         out.storeNullable("SeatExit",BlockPos.CODEC,seatExit);
         out.storeNullable("StepOff",BlockPos.CODEC,stepOff);
         out.storeNullable("Aisle",BlockPos.CODEC,aisle);
@@ -160,6 +165,8 @@ public final class Resident extends PathfinderMob {
         work=in.read("Workplace",BlockPos.CODEC).orElse(home);
         station=in.read("Station",BlockPos.CODEC).orElse(work);
         square=in.read("Square",BlockPos.CODEC).orElse(home);
+        lastSupper=in.getLongOr("LastSupper",Long.MIN_VALUE);
+        dining=in.getBooleanOr("Dining",false);
         seatExit=in.read("SeatExit",BlockPos.CODEC).orElse(null);
         stepOff=in.read("StepOff",BlockPos.CODEC).orElse(null);
         aisle=in.read("Aisle",BlockPos.CODEC).orElse(null);
@@ -255,6 +262,30 @@ public final class Resident extends PathfinderMob {
         return Seat.mount(vehicle)?new Vec3(0,0.84,0):super.getVehicleAttachmentPoint(vehicle);
     }
 
+    private void supper(ServerLevel level){
+        if(dining){
+            if(!isUsingItem()||tickCount>=finishBy)clearMeal();
+            return;
+        }
+        long now=level.getOverworldClockTime(),day=Math.floorDiv(now,24000);
+        if(Math.floorMod(now,24000)<11800||day<=lastSupper||!getMainHandItem().isEmpty())return;
+        lastSupper=day;
+        var town=Town.find(level,blockPosition());
+        if(town==null)return;
+        var meal=Ledger.serve(level,town,trade().ordinal());
+        if(meal==null)return;
+        dining=true;
+        finishBy=tickCount+60;
+        setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(meal));
+        startUsingItem(InteractionHand.MAIN_HAND);
+    }
+    private void clearMeal(){
+        if(!dining)return;
+        dining=false;
+        stopUsingItem();
+        setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+    }
+
     @Override public void rideTick(){
         super.rideTick();
         var mount=getVehicle();
@@ -262,6 +293,7 @@ public final class Resident extends PathfinderMob {
         triedSeat=true;
         if(breakTime(Math.floorMod(level.getOverworldClockTime(),24000))&&Seat.intact(level,mount.blockPosition())){
             setYBodyRot(mount.getYRot());
+            if(mount.entityTags().contains("crafttheages_tavern"))supper(level);
             return;
         }
         stopRiding();
@@ -270,6 +302,7 @@ public final class Resident extends PathfinderMob {
     }
 
     private void leaveSeat(ServerLevel level){
+        clearMeal();
         // A removed chair may eject us before rideTick. Only step sideways
         // when still next to the seat and the original approach is clear.
         if(stepOff!=null&&level.hasChunkAt(stepOff)&&distanceToSqr(Vec3.atCenterOf(stepOff))<5){
@@ -340,12 +373,22 @@ public final class Resident extends PathfinderMob {
         }
     }
 
+    boolean serving(){
+        if(station==null||isSleeping()||isPassenger()||!isAlive())return false;
+        int time=Math.floorMod(level().getOverworldClockTime(),24000);
+        if(trade()==Trade.INNKEEPER&&time>=10000&&time<12500)return true;
+        return time>=500&&time<10000&&getMainHandItem().is(trade().sample)
+            &&distanceToSqr(Vec3.atBottomCenterOf(work))<=4&&!level().getBlockState(station).isAir();
+    }
+
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND||isSleeping())return InteractionResult.PASS;
         if(!level().isClientSide()){
             getNavigation().stop();
             talking=45;
             getLookControl().setLookAt(player,60,45);
+            if(player instanceof net.minecraft.server.level.ServerPlayer p&&!player.isSecondaryUseActive()
+                    &&Commerce.visit(p,this))return InteractionResult.SUCCESS;
             String line=getMainHandItem().is(trade().sample)?trade().greeting:
                 destination!=null&&destination.equals(home)?"It's late. Time to turn in.":"Good to see you in town. I'm the "+trade().title.toLowerCase(java.util.Locale.ROOT)+".";
             player.sendSystemMessage(getName().copy().append(" — "+line));
