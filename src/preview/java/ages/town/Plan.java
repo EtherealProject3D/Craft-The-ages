@@ -23,6 +23,7 @@ final class Plan {
     final District.Size size;
     final int radius;
     District district;
+    List<Commons.Place> extras=List.of();
     final Map<Point,Integer> paving=new LinkedHashMap<>();
     final List<Lot> lots=new ArrayList<>();
     final Set<Point> clearance=new HashSet<>();
@@ -77,6 +78,7 @@ final class Plan {
             if(layout>=5)infill();
             if(layout>=8)district=new District(this,occupied);
             clearance.addAll(occupied);
+            if(layout>=10&&district.viable())extras=Commons.plan(this);
         }
         for(var point:paving.keySet())for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)
             clearance.add(new Point(point.x+dx,point.z+dz));

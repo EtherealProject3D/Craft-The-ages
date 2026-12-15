@@ -5,6 +5,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
@@ -64,8 +70,76 @@ final class DistrictTest {
         System.out.println("TOWN verified "+size+" "+pos);
     }
 
+    private static void testSeat(ClientGameTestContext c,TestServerContext server,BlockPos pos,String model,Direction view){
+        var id=Identifier.parse("mcwfurnitures:"+model);
+        boolean furniture=BuiltInRegistries.BLOCK.containsKey(id);
+        var approach=pos.relative(view);
+        // Approach the garden chair from the side, clear of the table.
+        if(model.equals("oak_chair"))approach=pos.south();
+        server.runCommand("tp @a "+approach.getX()+" "+approach.getY()+" "+approach.getZ());
+        c.waitTicks(10);
+        server.runOnServer(s->{
+            var w=s.overworld();
+            var state=w.getBlockState(pos);
+            if((furniture?!BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(id):!state.is(Blocks.SPRUCE_STAIRS))
+                    ||state.getValue(BlockStateProperties.HORIZONTAL_FACING)!=(furniture?view:view.getOpposite()))
+                throw new AssertionError("Incorrect seat at "+pos+" "+state);
+            if(furniture){
+                var player=w.players().getFirst();
+                var hit=new BlockHitResult(Vec3.atCenterOf(pos),Direction.UP,pos,false);
+                var result=player.gameMode.useItemOn(player,w,player.getMainHandItem(),net.minecraft.world.InteractionHand.MAIN_HAND,hit);
+                if(!player.isPassenger())throw new AssertionError("Cannot sit at "+pos+" "+result);
+                player.stopRiding();
+                if(player.isPassenger())throw new AssertionError("Cannot leave seat at "+pos);
+            }
+            System.out.println("TOWN verified "+(furniture?"sit and dismount ":"fallback seat ")+pos+" "+state);
+        });
+    }
+
+    private static void outdoors(ServerLevel w){
+        // Check each addition from the original room to the far end.
+        for(int[] spec:new int[][]{
+            {-6906,67,59,0,-1,5},
+            {-6894,67,63,1,0,4},
+            {-6842,72,112,1,0,5},
+            {-6797,65,87,1,0,4},
+            {-6831,64,24,0,1,5},
+            {-6829,64,34,0,-1,4},
+            {-6804,68,97,1,0,5},
+            {-6897,64,18,0,1,5},
+            {-6912,67,50,1,0,5},
+            {-6912,67,37,1,0,5},
+            {-6912,66,24,1,0,5}
+        }){
+            var door=new BlockPos(spec[0],spec[1],spec[2]);
+            for(int i=-1;i<spec[5];i++){
+                var pos=door.offset(i*spec[3],0,i*spec[4]);
+                var state=w.getBlockState(pos);
+                if(!w.getBlockState(pos.below()).isSolidRender()||
+                    !state.isAir()&&!state.is(Blocks.CARPET.red())||!w.getBlockState(pos.above()).isAir())
+                    throw new AssertionError("Blocked connection "+pos+" "+state);
+            }
+            if(!w.getBlockState(door.above(2)).is(Blocks.DARK_OAK_LOG))
+                throw new AssertionError("Missing lintel "+door);
+        }
+        if(!w.getBlockState(new BlockPos(-6848,74,131)).is(Blocks.CHERRY_LOG)
+          ||!w.getBlockState(new BlockPos(-6851,74,131)).isAir()
+          ||!w.getBlockState(new BlockPos(-6863,75,96)).is(Blocks.IRON_CHAIN)
+          ||!w.getBlockState(new BlockPos(-6805,64,72)).is(Blocks.DARK_OAK_LOG)
+          ||!w.getBlockState(new BlockPos(-6808,68,72)).is(Blocks.LANTERN))
+            throw new AssertionError("Missing street details");
+        var spring=new BlockPos(-6839,64,23);
+        if(!w.getBlockState(spring).is(Blocks.WATER))throw new AssertionError("Missing fountain");
+        for(int i=-2;i<=2;i++)for(int sign:new int[]{-2,2}){
+            if(!w.getBlockState(spring.offset(i,0,sign)).isSolidRender()
+                ||!w.getBlockState(spring.offset(sign,0,i)).isSolidRender())
+                throw new AssertionError("Missing fountain rim");
+        }
+        System.out.println("TOWN verified eleven additions, garden and street furniture");
+    }
     private static void city(ServerLevel w){
         board(w,-6856,66,72,"CITY");
+        outdoors(w);
         var houses=new HashSet<net.minecraft.world.level.block.Block>();
         for(var site:CITY){
             var pos=site.at(0,0,site.start());
@@ -106,6 +180,10 @@ final class DistrictTest {
                 if(!state.getCollisionShape(w,step).isEmpty()&&!state.is(Blocks.CARPET.red()))
                     throw new AssertionError("Obstacle in "+site.name+" "+step+" "+state);
             }
+        }
+        if(BuiltInRegistries.BLOCK.containsKey(Identifier.parse("mcwfurnitures:spruce_chair"))){
+            for(int x:new int[]{-6870,-6872})for(int z=99;z<=101;z++)
+                if(!w.getBlockState(new BlockPos(x,72,z)).isAir())throw new AssertionError("Narrow court aisle");
         }
         if(!houses.equals(Set.of(Blocks.CALCITE,Blocks.PACKED_MUD,Blocks.BRICKS,Blocks.SMOOTH_SANDSTONE)))
             throw new AssertionError("Missing townhouse styles "+houses);
@@ -193,6 +271,13 @@ final class DistrictTest {
         server.runCommand("time set noon");
         checkShift(server,0);
         for(String shot:new String[]{
+                "southGarden -6856 78 132 -98 20","green -6842 84 124 46 38",
+                "courtLane -6858 75 100 153 17","linen -6858 75 101 136 15",
+                "handcart -6807 66 77 -158 14","seating -6833 67 75 -160 20",
+                "gardenRoom -6890 69 30 140 16","reading -6911 67 37 -90 11",
+                "sideRooms -6897 78 55 125 24","greenhouse -6903 68 26 -126 18",
+                "basin -6847 68 29 -126 18","spring -6843 66 30 -150 16",
+                "lanes -6878 89 39 74 30","shed -6899 72 53 60 22",
                 "row -6900 82 58 127 24","eaves -6921 77 62 173 20",
                 "fronts -6845 69 14 96 13","corner -6849 72 32 -136 17",
                 "manorFront -6847 72 24 -110 11","highStreet -6852 80 117 4 11",
@@ -202,6 +287,14 @@ final class DistrictTest {
             server.runCommand("tp @a "+parts[1]);c.waitTicks(18);
             c.takeScreenshot(TestScreenshotOptions.of(parts[0]));
         }
+        server.runCommand("time set 12900");
+        server.runCommand("tp @a -6856 78 132 -98 20");c.waitTicks(36);
+        c.takeScreenshot(TestScreenshotOptions.of("evening"));
+        server.runCommand("time set noon");
+        server.runCommand("gamemode creative @a");
+        testSeat(c,server,new BlockPos(-6831,65,71),"spruce_chair",Direction.EAST);
+        testSeat(c,server,new BlockPos(-6849,74,129),"oak_chair",Direction.EAST);
+        server.runCommand("gamemode spectator @a");
         if(cityOnly)return;
         for(String shot:new String[]{"gate -6767 72 80 99 12","tower -6769 85 -9 45 27","streets -6871 102 130 -165 35","harbour -6910 102 15 -47 30","board -6859 67 71 10 7"}){
             String[] parts=shot.split(" ",2);

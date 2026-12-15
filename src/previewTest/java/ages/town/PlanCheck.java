@@ -5,6 +5,7 @@ import java.util.*;
 public final class PlanCheck {
     private static void districts(){
         var all=EnumSet.noneOf(District.Use.class);
+        var features=EnumSet.noneOf(Commons.Kind.class);
         var roofs=EnumSet.noneOf(District.Roof.class);
         var homes=EnumSet.noneOf(District.Roof.class);
         for(var size:District.Size.values()){
@@ -16,15 +17,15 @@ public final class PlanCheck {
                     double rise=Math.sin(i%stride*.37+seed)*5+Math.cos(i/stride*.26+seed)*6;
                     h[i]=seed%3==0?73:71+(int)rise;
                 }
-                var p=new Plan(h,seed,63,9,size);
+                var p=new Plan(h,seed,63,10,size);
                 var district=p.district;
                 if(district==null||!district.viable())continue;
                 accepted++;
-                var copy=new Plan(h.clone(),seed,63,9,size);
-                var previous=new Plan(h.clone(),seed,63,8,size);
+                var copy=new Plan(h.clone(),seed,63,10,size);
+                var previous=new Plan(h.clone(),seed,63,9,size);
                 if(!previous.lots.equals(p.lots)||!previous.paving.equals(p.paving)
                     ||!previous.district.sites.equals(district.sites)||!previous.district.gates.equals(district.gates))
-                    throw new AssertionError("Preview 9 moved a Preview 8 street or plot");
+                    throw new AssertionError("Preview 10 moved a Preview 9 street or plot");
                 var row=EnumSet.noneOf(District.Roof.class);
                 for(var site:district.sites){
                     roofs.add(site.roof());
@@ -68,6 +69,25 @@ public final class PlanCheck {
                             ||v>=0&&p.paving.containsKey(pt))throw new AssertionError("Overlap at "+pt+" "+seed);
                     }
                 }
+                if(!copy.extras.equals(p.extras)||!previous.extras.isEmpty())
+                    throw new AssertionError("Unstable landscaping or changed an old save");
+                for(var feature:p.extras){
+                    features.add(feature.kind());
+                    var l=feature.plot();
+                    if(!feature.extension()&&feature.kind()!=Commons.Kind.GROVE&&
+                            !roads.contains(l.point(0,-1)))throw new AssertionError("No access to "+feature);
+                    if(feature.extension()&&!used.contains(l.point(0,0)))throw new AssertionError("Detached room");
+                    for(int v=feature.extension()?1:0;v<=l.depth();v++)for(int u=-l.span();u<=l.span();u++){
+                        var pt=l.point(u,v);
+                        int limit=size==District.Size.CITY?District.WALL-6:size.radius-1;
+                        if(feature.extension()&&v==1){
+                            if(!used.contains(pt))throw new AssertionError("Missing eave at "+pt);
+                        }else if(!used.add(pt))throw new AssertionError("Overlap "+feature+" / "+pt);
+                        if(p.paving.containsKey(pt)||Math.max(Math.abs(pt.x()),Math.abs(pt.z()))>limit||
+                                !p.clearance.contains(pt)||Math.abs(p.height(pt.x(),pt.z())-l.y())>2)
+                            throw new AssertionError("Outside free area "+feature+" at "+pt);
+                    }
+                }
                 for(var g:district.gates){
                     var mid=new Plan.Point(g.dx()*District.WALL+g.dz()*g.shift(),g.dz()*District.WALL-g.dx()*g.shift());
                     if(!roads.contains(mid))throw new AssertionError("Gate without road "+seed);
@@ -76,8 +96,10 @@ public final class PlanCheck {
             if(accepted==0)throw new AssertionError("No settlements for "+size);
             System.out.println("Verified "+accepted+" "+size+" plans");
         }
+        if(features.size()!=Commons.Kind.values().length)throw new AssertionError("Missing detail "+features);
+        System.out.println("Verified connected extensions and reserved space for "+features);
         if(roofs.size()!=5||homes.size()!=4)throw new AssertionError("Roof coverage "+roofs+" / "+homes);
-        System.out.println("Verified all five roof shapes, four townhouse variants and Preview 8 plot locations");
+        System.out.println("Verified all five roof shapes, four townhouse variants and Preview 9 plot locations");
         if(all.size()!=24)throw new AssertionError("Prototype coverage "+all);
         System.out.println("Verified all 24 district uses across 200 additional surveys");
     }

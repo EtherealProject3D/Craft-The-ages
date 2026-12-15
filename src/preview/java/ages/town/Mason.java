@@ -23,6 +23,7 @@ final class Mason {
     private final BoundingBox clip;
     private final int cx,cz;
     private Plan.Lot lot;
+    private boolean newSeating;
     private static final Block[] PLASTER={DYED_TERRACOTTA.white(),CALCITE,SMOOTH_SANDSTONE,PACKED_MUD};
     private static final Block[] CLOTH={WOOL.red(),WOOL.blue(),WOOL.green(),WOOL.yellow(),WOOL.cyan()};
     private static final String[] ROOFS={"spruce_planks","bricks","deepslate","dark_oak_planks","orange_terracotta"};
@@ -102,7 +103,26 @@ final class Mason {
         }
     }
 
+    // Macaw faces the sitter forwards. A vanilla stair faces its high back.
+    BlockState chair(String model,Direction view){
+        var state=palette("mcwfurnitures:"+model,SPRUCE_STAIRS,view);
+        return newSeating&&state.is(SPRUCE_STAIRS)?state.setValue(HORIZONTAL_FACING,view.getOpposite()):state;
+    }
+    BlockState workshopSeat(Direction view){
+        return newSeating?chair("spruce_stool_chair",view):SPRUCE_STAIRS.defaultBlockState();
+    }
+    // Tall chair backs can catch residents turning into narrow aisles.
+    // Leave the inner seat out when using freestanding furniture.
+    int aisleStart(){
+        return newSeating&&BuiltInRegistries.BLOCK.containsKey(Identifier.parse("mcwfurnitures:spruce_chair"))?2:1;
+    }
+    BlockState rowSeat(Direction view){
+        return newSeating?chair("spruce_chair",view):
+            SPRUCE_STAIRS.defaultBlockState().setValue(HORIZONTAL_FACING,view.getOpposite());
+    }
+
     void build(Plan p){
+        newSeating=p.layout>=10;
         trimTrees(p);
         for(var e:p.paving.entrySet()){
             int x=e.getKey().x(),z=e.getKey().z();
@@ -163,6 +183,11 @@ final class Mason {
             }
             if(p.layout>=9&&n<6)new Streetscape(this,lot).market(n);
             if(p.layout>=4&&n<6)household(p,n);
+        }
+        for(var place:p.extras){
+            lot=place.plot();
+            if(!clip.intersects(cx+lot.x()-8,cz+lot.z()-8,cx+lot.x()+8,cz+lot.z()+8))continue;
+            new Outdoors(this,place).build();
         }
     }
     void sign(int x,int y,int z,Direction face,String first,String second){
@@ -466,7 +491,7 @@ final class Mason {
             hearth(n,eave,front,broadside,hearth);
         }
         set(hearth,1,1,palette("mcwfurnitures:spruce_table",CRAFTING_TABLE,front));
-        set(hearth-side,1,1,palette("mcwfurnitures:spruce_chair",SPRUCE_STAIRS,direction(side,0)));
+        set(hearth-side,1,1,chair("spruce_chair",direction(side,0)));
         set(0,3,d/2,LANTERN.defaultBlockState().setValue(HANGING,true));
         set(0,1,d-1,n==0?CRAFTING_TABLE:BARREL);
         if(eave==4)return;
@@ -521,7 +546,7 @@ final class Mason {
             if(v%2==0)set(side*(w-1),2,v,BARREL);
             set(side*(w-2),1,v,AIR);
             set(side*(w-3),1,v,palette("mcwfurnitures:spruce_counter",DARK_OAK_PLANKS,direction(-side,0)));
-            if(v%2==0&&w>=5)set(side*(w-4),1,v,palette("mcwfurnitures:spruce_stool_chair",SPRUCE_STAIRS,direction(side,0)));
+            if(v%2==0&&w>=5)set(side*(w-4),1,v,chair("spruce_stool_chair",direction(side,0)));
         }
         set(side*(w-3),2,1,POTTED_FERN);
         for(int u=-1;u<=1;u++){
@@ -533,7 +558,7 @@ final class Mason {
         for(int v=2;v<=d-4;v+=3){
             set(table,1,v,palette("mcwfurnitures:spruce_table",DARK_OAK_PLANKS,front));
             for(int end:new int[]{-1,1})
-                set(table,1,v+end,palette("mcwfurnitures:spruce_chair",SPRUCE_STAIRS,direction(0,-end)));
+                set(table,1,v+end,chair("spruce_chair",direction(0,-end)));
             set(table,3,v,LANTERN.defaultBlockState().setValue(HANGING,true));
         }
         // A reading nook in the loft, opposite the stairwell.

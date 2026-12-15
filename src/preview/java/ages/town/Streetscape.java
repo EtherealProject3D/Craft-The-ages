@@ -135,7 +135,7 @@ final class Streetscape {
             }
             // Keep stairs at u=2 and the entire loft landing clear.
             m.set(-2,5,2,Mason.palette("mcwfurnitures:spruce_desk",CRAFTING_TABLE,right));
-            m.set(-2,5,3,Mason.palette("mcwfurnitures:spruce_chair",SPRUCE_STAIRS,front));
+            m.set(-2,5,3,m.chair("spruce_chair",front));
             m.set(-2,5,4,Mason.palette("mcwfurnitures:spruce_bookshelf",BOOKSHELF,right));
             m.set(-1,5,3,CARPET.red());
             if(use==TOWNHOUSE)light(1,3,-1);

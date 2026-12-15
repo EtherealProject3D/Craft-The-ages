@@ -1,6 +1,11 @@
 package ages.town;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.level.pathfinder.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.ServerLevel;
@@ -71,6 +76,31 @@ public final class Resident extends PathfinderMob {
         getNavigation().setCanFloat(true);
         setPersistenceRequired();
         setDropChance(EquipmentSlot.MAINHAND,0f);
+    }
+
+    // The collision box of a chair back extends into the block above.
+    // A resident cannot step onto a seat like an ordinary stair. Mark both
+    // levels as unjumpable only in the resident's own path search.
+    private static final class StreetNodes extends WalkNodeEvaluator {
+        private static boolean seat(BlockState state){
+            if(state.isAir())return false;
+            var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());
+            return id.getNamespace().equals("mcwfurnitures")&&id.getPath().endsWith("_chair");
+        }
+        @Override public PathType getPathTypeOfMob(PathfindingContext context,int x,int y,int z,Mob mob){
+            var pos=new BlockPos(x,y,z);
+            if(seat(context.getBlockState(pos))||seat(context.getBlockState(pos.below())))return PathType.FENCE;
+            return super.getPathTypeOfMob(context,x,y,z,mob);
+        }
+    }
+
+    @Override protected PathNavigation createNavigation(Level level){
+        return new GroundPathNavigation(this,level){
+            @Override protected PathFinder createPathFinder(int limit){
+                nodeEvaluator=new StreetNodes();
+                return new PathFinder(nodeEvaluator,limit);
+            }
+        };
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder){

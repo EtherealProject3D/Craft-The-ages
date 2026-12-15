@@ -10,10 +10,10 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 > **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
 > The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
 
-> **[Session 3 · Medieval architecture preview 0.3.0-preview.9](docs/settlements.md)**
-> Explore five sizes of medieval settlement, from a six-household hamlet to a walled city. Preview 9 adds five roof shapes, four townhouse designs, trade displays and furnished upper rooms. Visit the [same waterfront city in two builds](docs/settlements.md#preview-9-architecture) to compare the streets. Build with `./gradlew -PtownPreview build`. Use a new test world. Vanilla structures are disabled in every dimension, including strongholds.
+> **[Session 3 · Streets and gardens preview 0.3.0-preview.10](docs/settlements.md)**
+> Explore five sizes of medieval settlement, from a six-household hamlet to a walled city. Where the land allows, houses gain reading rooms, farms gain glasshouses and artisans gain covered work sheds. Follow the [Preview 10 walking tour](docs/settlements.md#preview-10-streets-and-gardens) past handcarts, a wash yard and a cherry garden. Macaw's Furniture adds usable seating. Build with `./gradlew -PtownPreview build`. Use a new test world. Vanilla structures are disabled in every dimension, including strongholds.
 
-![Walled city on the water, seed 777777](docs/preview/skyline.png)
+![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
 **[Metallurgy guide and new recipes](docs/metallurgy.md)** · [First night and settings](docs/primitive-survival.md) · [Build from source](docs/primitive-survival.md#building-and-testing)
 

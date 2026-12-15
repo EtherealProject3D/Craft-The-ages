@@ -121,7 +121,7 @@ final class Quarter {
         if(loft)upper();
         switch(use){
             case STORE -> {awning(WOOL.green());stack(-2,1,BARREL);set(-2,3,1,PUMPKIN);stack(2,2,BOOKSHELF);}
-            case CARPENTER -> {logs();set(-2,1,2,CRAFTING_TABLE);set(2,1,2,SPRUCE_STAIRS);}
+            case CARPENTER -> {logs();set(-2,1,2,CRAFTING_TABLE);set(2,1,2,m.workshopSeat(right.getOpposite()));}
             case TANNERY -> {
                 for(int u:new int[]{-2,2}){basin(u,0);basin(u,1);}
                 for(int h=1;h<=3;h++)for(int v=0;v<=1;v++)set(-3,h,v,h==3?DARK_OAK_PLANKS:SPRUCE_FENCE);
@@ -160,7 +160,8 @@ final class Quarter {
             case WATERMILL -> wheel();
             case SAWMILL -> {logs();set(2,1,0,STONECUTTER);set(2,1,1,SPRUCE_LOG);set(-2,1,1,SPRUCE_LOG);}
             case COURT -> {
-                for(int u:new int[]{-3,-2,-1,1,2,3})for(int v:new int[]{2,4})facing(u,1,v,SPRUCE_STAIRS,front);
+                for(int side:new int[]{-1,1})for(int u=m.aisleStart();u<w;u++)
+                    for(int v:new int[]{2,4})set(side*u,1,v,m.rowSeat(front.getOpposite()));
                 set(0,1,d-1,DARK_OAK_PLANKS);set(0,2,d-1,BOOKSHELF);
             }
             case BOUNTY -> {board(-2,-1);set(2,1,2,BOOKSHELF);set(2,2,2,LANTERN);}

@@ -1,10 +1,10 @@
 # Craft the Ages · Settlements and city tour
 
-**0.3.0-preview.9 · Fabric · Minecraft Java 26.3**
+**0.3.0-preview.10 · Fabric · Minecraft Java 26.3**
 
 ![City gate beside the water](preview/gate.png)
 
-Preview 9 keeps the five settlement sizes, 36 resident roles and all 28 additions from Previews 6 through 8. New settlements use different roofs, materials and shopfronts. Settlements already saved in older worlds keep their original appearance.
+Preview 10 adds rooms, gardens and street furniture to newly generated settlements. It keeps the five sizes, 36 resident roles and existing street plan. Settlements already saved in older worlds keep their original appearance.
 
 ## Find all five sizes
 
@@ -23,6 +23,48 @@ The board by the well shows the size and occupied or reserved plot count. A shar
 Centers start at least 1,600 blocks from the generator’s spawn origin. Nearer sites can be hamlets, villages or market towns. Boroughs can start at 3,400 blocks and walled cities at 5,000. The seed selects a size within those limits. Ground that cannot support enough connected plots for that size is skipped. Existing saved settlements keep their layouts.
 
 ![A six-household hamlet among the birches](preview/hamlet.png)
+
+## Preview 10 streets and gardens
+
+The tour city has seven new studies, three open work sheds and one glasshouse. These are additions to existing plots. The planner looks for dry, gently sloping space alongside or behind a building. If neither fits, the building keeps its original footprint. Gardens, lanterns, carts and seating use spare ground outside the paths. Their number and placement depend on the terrain.
+
+| Preview 9 | Preview 10 |
+| --- | --- |
+| ![City before the gardens](preview/skyline.png) | ![City with new wings and planted areas](preview/greenCity.png) |
+
+### Try the seats
+
+On the street by the butcher, face a wooden chair and right-click with an empty hand in Creative or Survival. Use your sneak key to stand up. Try the same thing at an oak table in the cherry garden. Macaw's Furniture 3.4.2 provides individual chairs and stools. A group of three spruce chairs serves as a street bench. Look for more chairs inside the chapel, courthouse and town hall. Without the furniture mod, the generator uses decorative stair seats. With Macaw’s chairs, the chapel and court have wider aisles. Residents route around chairs on the way to the square.
+
+| Cherry garden at noon | Garden at dusk |
+| --- | --- |
+| ![Oak chairs and tables under the cherry tree](preview/cherryGarden.png) | ![Lanterns along the hedge](preview/gardenDusk.png) |
+| **Street seating** | **The lane beside the courthouse** |
+| ![Spruce chairs by the butcher](preview/streetSeats.png) | ![Wash line and lantern post](preview/courtLane.png) |
+
+### Visit the new spaces
+
+Enter the commands below in Spectator. Switch to Creative on clear ground before trying a chair. For a second pass in the evening, run `/time set 12900`.
+
+| Destination | Command | What to try |
+| --- | --- | --- |
+| Street seating | `/tp @s -6833 67 75 -160 20` | Take a seat and check the view across the lane. |
+| South garden | `/tp @s -6856 78 132 -98 20` | Walk through the hedge opening to the tables under the cherry tree. |
+| Townhouse wings | `/tp @s -6897 78 55 125 24` | Compare the new wings against the taller houses. |
+| Reading room | `/tp @s -6911 67 37 -90 11` | Turn around and walk back into the house. |
+| Glasshouse | `/tp @s -6903 68 26 -126 18` | Follow the potted plants back to the farmstead. |
+| Covered work shed | `/tp @s -6899 72 53 60 22` | Follow the opening into the carpenter's workshop. |
+| Wash yard | `/tp @s -6858 75 100 153 17` | Find the wash tub and drying line by the courthouse. |
+| Handcart | `/tp @s -6807 66 77 -158 14` | Check the clearance between the cart and the road. |
+| Fountain | `/tp @s -6843 66 30 -150 16` | Look for water escaping the stone rim. |
+
+![Studies projecting from the townhouses along the west wall](preview/sideRooms.png)
+
+| Inside a new study | Farmstead glasshouse |
+| --- | --- |
+| ![Desk and shelves in a new side room](preview/study.png) | ![Glass roof over the flower benches](preview/glasshouse.png) |
+
+The sheds, wash lines and carts are scenery. The garden tables do not offer food service, and NPCs still follow their usual work, break and sleep routines. Natural slopes and cave mouths can remain beside a building. Watch your footing near the glasshouse on this seed.
 
 ## Preview 9 architecture
 
@@ -125,6 +167,8 @@ The [earlier apothecary](preview/apothecary.png) and the farm, mill and homestea
 
 ## Playtest checklist
 
+- Right-click a spruce street chair and an oak garden chair. Stand up and check that you can reach the path on foot.
+- In the eastern market town, follow the florist to the stall, then try `/time set 10500` and watch the innkeeper walk to the well. Check that both can walk past the chairs.
 - Compare the townhouses along the west wall. Look at the roof corners, dormers, shutters and chimney joins from ground level and above.
 - Visit the bookshop, tailor, general store and apothecary. Check that the stock and lighting suit each shop and that the displays leave a clear entrance.
 - Walk from a gate to the square. Check for abrupt steps, flooded paths or overhanging trees.

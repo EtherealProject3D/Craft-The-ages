@@ -178,7 +178,7 @@ final class Buildings {
             put(sign*w,6,-1,LANTERN);
             for(int h=2;h<=5;h++)put(sign*2,h,0,h==2?WOOL.yellow():WOOL.blue());
             for(int h=1;h<=3;h++)put(sign*2,h,d-1,BOOKSHELF);
-            put(sign*2,1,2,SPRUCE_STAIRS.defaultBlockState().setValue(HORIZONTAL_FACING,front));
+            put(sign*2,1,2,m.rowSeat(front.getOpposite()));
         }
         put(0,7,0,CHISELED_STONE_BRICKS);
         put(2,1,d-2,CARTOGRAPHY_TABLE);
@@ -190,8 +190,8 @@ final class Buildings {
 
     private void chapel(){
         for(int sign:new int[]{-1,1}){
-            for(int v=2;v<=d-4;v+=2)for(int u=1;u<=w-1;u++)
-                put(sign*u,1,v,SPRUCE_STAIRS.defaultBlockState().setValue(HORIZONTAL_FACING,front));
+            for(int v=2;v<=d-4;v+=2)for(int u=m.aisleStart();u<=w-1;u++)
+                put(sign*u,1,v,m.rowSeat(front.getOpposite()));
             put(sign*(w-1),1,-1,STONE_BRICKS);
             put(sign*(w-1),2,-1,LANTERN);
         }
