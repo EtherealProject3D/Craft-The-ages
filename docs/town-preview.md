@@ -1,6 +1,6 @@
 # Craft the Ages · Market town preview
 
-**0.3.0-preview.10 · Minecraft Java 26.3 · Fabric**
+**0.3.0-preview.11 · Minecraft Java 26.3 · Fabric**
 
 See the [settlement and city tour](settlements.md) for the five sizes and all 28 additions in Previews 6 through 8. Preview 10 adds connected rooms, public gardens and street furniture. Try the [seating and garden tour](settlements.md#preview-10-streets-and-gardens). This guide covers the original market streets and the Preview 5 buildings. In Preview 9 look for shop signs, bakery displays, cottage planters, cloth samples at the weaver and stone buttresses on the chapel. The earlier screenshots show the same sites before those additions.
 
@@ -74,12 +74,13 @@ On cramped sites without a full workshop, the resident uses the hearth in their 
 
 ### Watch a day
 
-Use a new world for this preview. Earlier towns keep their saved layouts and do not gain residents automatically. While the area is loaded, the routine follows the world clock, including the configured day length. Stay nearby and give people time to walk after each time change.
+The evening routine works with Preview 10 town layouts. For earlier layouts, visit newly generated towns. While the area is loaded, the routine follows the world clock, including the configured day length. Stay nearby and give people time to walk after each time change.
 
 | Command | What to watch |
 | --- | --- |
 | `/time set noon` | Residents work from tick 500 until 10,000. |
 | `/time set 10500` | The original six gather at the well. Others step outside their buildings. |
+| `/time set 11200` | Watch residents walk to [tavern tables, garden seats and street benches](settlements.md#evenings-in-town). Seating runs from tick 11,000 until 12,500. |
 | `/time set midnight` | From tick 12,500 to 23,000 residents go home and sleep if their bed is available. |
 | `/time set day` | Residents wake up and walk back to work. |
 
@@ -128,7 +129,7 @@ Town layouts now carry a version number. Earlier saved town starts keep their or
 
 ## Visit the test sites
 
-1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.10.jar`. Keep only one Craft the Ages JAR in that profile.
+1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.11.jar`. Keep only one Craft the Ages JAR in that profile.
 2. Create a **new disposable world** with the default world type, seed `777777`, commands allowed and **Generate Structures** on. Use `/gamemode spectator` before teleporting.
 3. Try these viewpoints from the test world. Use F1 to hide the HUD.
 
@@ -188,7 +189,7 @@ Use JDK 25. The regular `build` task still produces the Session 2 alpha. Add the
 
 For a shorter run that checks only the walled city and its residents, set `$env:CTA_TOWN_TEST = 'city'` before running the client. Run `Remove-Item Env:CTA_TOWN_TEST` to restore the full tour.
 
-In Preview 10 the city checks include the eleven new doorways, fountain rim, garden, wash line and street furniture. With Macaw's Furniture the test uses two chairs and checks that the player can dismount. With vanilla materials it checks the orientation of the stair seats.
+The city checks include the eleven new doorways, fountain rim, garden, wash line and street furniture. With Macaw's Furniture the test uses two chairs and checks that the player can dismount. With vanilla materials it checks the orientation of the stair seats. Both test modes check seat height, one resident per place, seating inside and outdoors, and all 41 residents in bed at night. The full tour leaves the city during the break and checks the seated residents by ID on return. The shorter city run tries an occupied chair and removes it to check that its occupant gets up safely.
 
 The client test creates an isolated world and checks the structure sets in each dimension. It visits all five sizes, checks the 30 outer plots, four gates and four watchtower entrances and ladders of the tour city, checks all four townhouse materials, loft furnishings and shop displays, inspects stair clearance, balcony doors and bedside access, and follows 27 city residents through a complete schedule. It also visits both market towns. It checks furnace orientation, access to the new work areas and the tavern aisle. The test player walks each staircase in both directions with auto-jump off. It checks the bell, ladder clearance, livestock, workstations, cell door, guest beds and bakery. It follows 14 eastern and 12 western residents through work, an afternoon break, sleep and the next shift. A return trip checks that the eastern residents retain their identities. Screenshots are saved under `build/clienttest/screenshots`.
 

@@ -69,6 +69,11 @@ public final class Resident extends PathfinderMob {
     private BlockPos home,bed,work,station,square,destination,aisle;
     private final java.util.ArrayDeque<BlockPos> turns=new java.util.ArrayDeque<>();
     private int talking;
+    private Seat claim;
+    private int arriveBy;
+    private boolean triedSeat;
+    private BlockPos stepOff,seatExit;
+    private int leaveBy;
 
     public Resident(EntityType<? extends Resident> type,Level level){
         super(type,level);
@@ -141,6 +146,8 @@ public final class Resident extends PathfinderMob {
         out.store("Workplace",BlockPos.CODEC,work);
         out.store("Station",BlockPos.CODEC,station);
         out.store("Square",BlockPos.CODEC,square);
+        out.storeNullable("SeatExit",BlockPos.CODEC,seatExit);
+        out.storeNullable("StepOff",BlockPos.CODEC,stepOff);
         out.storeNullable("Aisle",BlockPos.CODEC,aisle);
     }
 
@@ -153,6 +160,8 @@ public final class Resident extends PathfinderMob {
         work=in.read("Workplace",BlockPos.CODEC).orElse(home);
         station=in.read("Station",BlockPos.CODEC).orElse(work);
         square=in.read("Square",BlockPos.CODEC).orElse(home);
+        seatExit=in.read("SeatExit",BlockPos.CODEC).orElse(null);
+        stepOff=in.read("StepOff",BlockPos.CODEC).orElse(null);
         aisle=in.read("Aisle",BlockPos.CODEC).orElse(null);
     }
 
@@ -199,9 +208,83 @@ public final class Resident extends PathfinderMob {
         return true;
     }
 
+    private static boolean breakTime(int time){return time>=11000&&time<12500;}
+    boolean claims(BlockPos pos){return claim!=null&&claim.pos().equals(pos)&&tickCount<arriveBy;}
+
+    private void findSeat(ServerLevel level){
+        triedSeat=true;
+        // Rotate who walks to the tavern each evening. Keep the innkeeper's
+        // service route free, and let the other households rest near their street.
+        long day=Math.floorDiv(level.getOverworldClockTime(),24000);
+        boolean visitInn=trade().ordinal()<6&&Math.floorMod(day+trade().ordinal(),5)<3;
+        for(var seat:Seat.nearby(level,square,visitInn)){
+            if(!seat.available(level,this))continue;
+            var path=getNavigation().createPath(seat.approach(),0);
+            if(path==null||!path.canReach())continue;
+            claim=seat;
+            arriveBy=tickCount+320;
+            getNavigation().moveTo(path,1.0);
+            return;
+        }
+    }
+
+    private boolean approachSeat(ServerLevel level){
+        if(tickCount>=arriveBy||!claim.available(level,this)){
+            claim=null;
+            getNavigation().stop();
+            return false;
+        }
+        var target=claim.approach();
+        if(distanceToSqr(Vec3.atBottomCenterOf(target))<0.55){
+            getNavigation().stop();
+            if(claim.sit(level,this)){
+                stepOff=target;
+                seatExit=claim.exit();
+            }
+            claim=null;
+            return isPassenger();
+        }
+        if(getNavigation().isDone()||tickCount%60==0)
+            getNavigation().moveTo(target.getX()+0.5,target.getY(),target.getZ()+0.5,0,1.0);
+        return true;
+    }
+
+    // A humanoid's hips are above its origin. Match the wood surface on
+    // both clients and the server without changing minecart or boat offsets.
+    @Override public Vec3 getVehicleAttachmentPoint(Entity vehicle){
+        return Seat.mount(vehicle)?new Vec3(0,0.84,0):super.getVehicleAttachmentPoint(vehicle);
+    }
+
+    @Override public void rideTick(){
+        super.rideTick();
+        var mount=getVehicle();
+        if(!(level() instanceof ServerLevel level)||mount==null||!mount.entityTags().contains(Seat.TAG))return;
+        triedSeat=true;
+        if(breakTime(Math.floorMod(level.getOverworldClockTime(),24000))&&Seat.intact(level,mount.blockPosition())){
+            setYBodyRot(mount.getYRot());
+            return;
+        }
+        stopRiding();
+        if(!mount.isVehicle())mount.discard();
+        leaveSeat(level);
+    }
+
+    private void leaveSeat(ServerLevel level){
+        // A removed chair may eject us before rideTick. Only step sideways
+        // when still next to the seat and the original approach is clear.
+        if(stepOff!=null&&level.hasChunkAt(stepOff)&&distanceToSqr(Vec3.atCenterOf(stepOff))<5){
+            var exit=Vec3.atBottomCenterOf(stepOff).add(0,0.08,0);
+            if(level.noCollision(this,getBoundingBox().move(exit.subtract(position()))))snapTo(exit);
+        }
+        stepOff=null;
+        leaveBy=tickCount+100;
+        destination=null;
+    }
+
     @Override protected void customServerAiStep(ServerLevel level){
         super.customServerAiStep(level);
-        if(home==null)return;
+        if(home==null||isPassenger())return;
+        if(stepOff!=null)leaveSeat(level);
         if(talking>0){talking--;return;}
         if(aisle==null&&tickCount%5!=0)return;
         int time=Math.floorMod(level.getOverworldClockTime(),24000);
@@ -210,8 +293,18 @@ public final class Resident extends PathfinderMob {
             if(night)return;
             stopSleeping();
         }
+        if(!breakTime(time)){
+            claim=null;
+            triedSeat=false;
+        }else if(claim!=null&&approachSeat(level))return;
         boolean shift=time>=500&&time<10000;
         var target=night?home:shift?work:square;
+        // Leave through the garden opening or tavern aisle before heading
+        // across town. A direct line home can run straight into a table.
+        if(seatExit!=null){
+            if(tickCount>=leaveBy||distanceToSqr(Vec3.atBottomCenterOf(seatExit))<0.65)seatExit=null;
+            else target=seatExit;
+        }
         if(!target.equals(destination))beginTrip(target);
         while(!turns.isEmpty()&&distanceToSqr(Vec3.atBottomCenterOf(turns.peek()))<0.14){
             getNavigation().stop();
@@ -227,10 +320,13 @@ public final class Resident extends PathfinderMob {
             return;
         }
         getNavigation().stop();
+        if(seatExit!=null){seatExit=null;return;}
         if(night){
             var state=level.getBlockState(bed);
             if(state.getBlock() instanceof AbstractBedBlock&&!state.getValue(AbstractBedBlock.OCCUPIED))
                 startSleeping(bed);
+        }else if(breakTime(time)&&!triedSeat&&trade()!=Trade.INNKEEPER){
+            findSeat(level);
         }else if(shift){
             boolean present=!level.getBlockState(station).isAir();
             sample(present);

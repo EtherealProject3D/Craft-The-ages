@@ -10,8 +10,8 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 > **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
 > The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
 
-> **[Session 3 · Streets and gardens preview 0.3.0-preview.10](docs/settlements.md)**
-> Explore five sizes of medieval settlement, from a six-household hamlet to a walled city. Where the land allows, houses gain reading rooms, farms gain glasshouses and artisans gain covered work sheds. Follow the [Preview 10 walking tour](docs/settlements.md#preview-10-streets-and-gardens) past handcarts, a wash yard and a cherry garden. Macaw's Furniture adds usable seating. Build with `./gradlew -PtownPreview build`. Use a new test world. Vanilla structures are disabled in every dimension, including strongholds.
+> **[Session 3 · Evenings in town 0.3.0-preview.11](docs/settlements.md)**
+> Explore five sizes of medieval settlement, from a six-household hamlet to a walled city. Where the land allows, houses gain reading rooms, farms gain glasshouses and artisans gain covered work sheds. Follow the [Preview 10 walking tour](docs/settlements.md#preview-10-streets-and-gardens) past handcarts, a wash yard and a cherry garden. After work, watch residents [take a seat](docs/settlements.md#evenings-in-town) on a street bench, in the garden or at a tavern table. Macaw's Furniture lets you sit down with them. Build with `./gradlew -PtownPreview build`. Use a new test world. Vanilla structures are disabled in every dimension, including strongholds.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
@@ -121,7 +121,7 @@ The journal should help a player learn every essential process in the wilderness
 
 The first settlements can appear 1,600 blocks from the world generator's spawn origin. Look for hamlets, villages and market towns nearby. Boroughs can appear from 3,400 blocks out and walled cities from 5,000. Each town starts with a terrain survey. Streets bend around slopes, and buildings face their approach paths. Macaw’s Roofs, Doors, Windows, Lights and Furniture supply optional details. Vanilla blocks fill in when those mods are absent.
 
-Residents have 36 roles with distinct clothing, beds and daily routines. Right-click an awake resident to say hello. The original six meet by the well after work. Others take a break near their doors. Visit the [market square and chapel](docs/town-preview.md) or follow the [city tour](docs/settlements.md) past the watermill, apothecary and courthouse. Shops and civic buildings are prototypes. Trading, rentals, property ownership and law enforcement are planned.
+Residents have 36 roles with distinct clothing, beds and daily routines. Right-click an awake resident to say hello. The original six meet by the well after work. Others step outside their doors. Later, some walk to the tavern or a nearby bench before going home. Visit the [market square and chapel](docs/town-preview.md) or follow the [city tour](docs/settlements.md) past the watermill, apothecary and courthouse. Shops and civic buildings are prototypes. Trading, rentals, property ownership and law enforcement are planned.
 
 **Town size determines what a shop can stock. Personal advancements determine what you can buy.** Early goods through bronze are candidates for open trade. Advanced equipment requires the relevant discovery. Buying a finished item won't award a manufacturing milestone.
 

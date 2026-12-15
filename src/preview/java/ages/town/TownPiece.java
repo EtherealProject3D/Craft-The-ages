@@ -10,6 +10,14 @@ import net.minecraft.world.level.levelgen.structure.pieces.*;
 
 final class TownPiece extends StructurePiece {
     private final Plan plan;
+    private java.util.List<Seat> seats;
+
+    // Resolve from the saved survey so existing towns need no block or resident migration.
+    java.util.List<Seat> seats(){
+        if(seats==null)seats=Seat.layout(plan,boundingBox.minX()+plan.radius,boundingBox.minZ()+plan.radius);
+        return seats;
+    }
+
     TownPiece(BlockPos p,Plan plan){
         super(TownPreview.PIECE,0,new BoundingBox(p.getX()-plan.radius,-64,p.getZ()-plan.radius,p.getX()+plan.radius,319,p.getZ()+plan.radius));
         this.plan=plan;

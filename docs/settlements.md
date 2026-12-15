@@ -1,10 +1,10 @@
 # Craft the Ages · Settlements and city tour
 
-**0.3.0-preview.10 · Fabric · Minecraft Java 26.3**
+**0.3.0-preview.11 · Fabric · Minecraft Java 26.3**
 
 ![City gate beside the water](preview/gate.png)
 
-Preview 10 adds rooms, gardens and street furniture to newly generated settlements. It keeps the five sizes, 36 resident roles and existing street plan. Settlements already saved in older worlds keep their original appearance.
+Preview 11 gives residents a place to sit after work. It uses the seating layout saved in Preview 10 towns, so you can revisit one after restarting Minecraft. For a town generated before Preview 10, explore fresh terrain or use the tour world below.
 
 ## Find all five sizes
 
@@ -18,11 +18,26 @@ Restart Minecraft. Use a **new default world**, seed **`777777`**, with commands
 | Borough | 26–32 | Larger group of workshops and homes | `/tp @s 4793 107 74 155 44` |
 | Walled city | 41–44 | Full prototype set, 44 plots, 41 residents and four gates | `/tp @s -6839 109 106 155 44` |
 
-The board by the well shows the size and occupied or reserved plot count. A shared wheat garden, the board and fortifications are outside that count. The original six workers meet at the well after work. Other residents take their breaks near their own doors. Try `/time set 10500` for a break, `/time set midnight` for sleep and `/time set noon` for the next shift.
+The board by the well shows the size and occupied or reserved plot count. A shared wheat garden, the board and fortifications are outside that count. The original six workers meet at the well after work. Other residents step outside their own doors.
 
 Centers start at least 1,600 blocks from the generator’s spawn origin. Nearer sites can be hamlets, villages or market towns. Boroughs can start at 3,400 blocks and walled cities at 5,000. The seed selects a size within those limits. Ground that cannot support enough connected plots for that size is skipped. Existing saved settlements keep their layouts.
 
 ![A six-household hamlet among the birches](preview/hamlet.png)
+
+## Evenings in town
+
+In the tour city, start at `/tp @s -6856 85 72`. Run `/time set 10500` to watch people leave work. Then run `/time set 11200` and allow about 15 to 20 seconds for the walk. Keep the area loaded. Try these views in Spectator.
+
+| Tavern tables | Street bench beside the butcher |
+| --- | --- |
+| ![Residents at the tavern tables](preview/taproom.png) | ![Two residents on a street bench](preview/benchBreak.png) |
+| `/tp @s -6861 69 88 145 10` | `/tp @s -6827 65 74 125 9` |
+
+From tick 11,000 until 12,500 a rotating group from the square looks for tavern tables. Other residents favor street benches and garden chairs close to their break spot. The innkeeper keeps the usual walk to the well. In the cherry garden, try `/tp @s -6845 74 131 90 9`. Who sits where depends on the day, open seats and accessible paths.
+
+Residents reserve one place while walking over and check again before sitting. They give up if you take the seat or the route stays blocked. People without a reachable seat spend their break standing. Only generated public seating locations qualify. Private furniture, bar stools and chairs placed elsewhere are outside this routine.
+
+Run `/time set midnight` to see residents stand up and walk home, then `/time set noon` to see them return to work.
 
 ## Preview 10 streets and gardens
 
@@ -34,7 +49,7 @@ The tour city has seven new studies, three open work sheds and one glasshouse. T
 
 ### Try the seats
 
-On the street by the butcher, face a wooden chair and right-click with an empty hand in Creative or Survival. Use your sneak key to stand up. Try the same thing at an oak table in the cherry garden. Macaw's Furniture 3.4.2 provides individual chairs and stools. A group of three spruce chairs serves as a street bench. Look for more chairs inside the chapel, courthouse and town hall. Without the furniture mod, the generator uses decorative stair seats. With Macaw’s chairs, the chapel and court have wider aisles. Residents route around chairs on the way to the square.
+On the street by the butcher, face a wooden chair and right-click with an empty hand in Creative or Survival. Use your sneak key to stand up. Try the same thing at an oak table in the cherry garden. Macaw's Furniture 3.4.2 provides individual chairs and stools. A group of three spruce chairs serves as a street bench. Look for more chairs inside the chapel, courthouse and town hall. Without the furniture mod, residents sit on the generated spruce stair seats. Players need the furniture mod to sit. With Macaw’s chairs, the chapel and court have wider aisles. Residents route around chairs on the way to the square.
 
 | Cherry garden at noon | Garden at dusk |
 | --- | --- |
@@ -64,7 +79,7 @@ Enter the commands below in Spectator. Switch to Creative on clear ground before
 | --- | --- |
 | ![Desk and shelves in a new side room](preview/study.png) | ![Glass roof over the flower benches](preview/glasshouse.png) |
 
-The sheds, wash lines and carts are scenery. The garden tables do not offer food service, and NPCs still follow their usual work, break and sleep routines. Natural slopes and cave mouths can remain beside a building. Watch your footing near the glasshouse on this seed.
+The sheds, wash lines and carts are scenery. The garden tables do not offer food service, and sitting at a table does not start a trade. Natural slopes and cave mouths can remain beside a building. Watch your footing near the glasshouse on this seed.
 
 ## Preview 9 architecture
 
@@ -167,6 +182,8 @@ The [earlier apothecary](preview/apothecary.png) and the farm, mill and homestea
 
 ## Playtest checklist
 
+- Follow the [evening tour](#evenings-in-town). Watch the tavern tables and a street bench. Check for one person per seat and a clear route back to bed.
+- With Macaw's installed, sit down before the evening rush. Check that a resident leaves your place free.
 - Right-click a spruce street chair and an oak garden chair. Stand up and check that you can reach the path on foot.
 - In the eastern market town, follow the florist to the stall, then try `/time set 10500` and watch the innkeeper walk to the well. Check that both can walk past the chairs.
 - Compare the townhouses along the west wall. Look at the roof corners, dormers, shutters and chimney joins from ground level and above.

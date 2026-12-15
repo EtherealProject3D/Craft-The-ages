@@ -22,7 +22,13 @@ public final class TownPreview implements ModInitializer {
         .sized(0.6f,1.8f).eyeHeight(1.62f).clientTrackingRange(10).noLootTable()
         .build(ResourceKey.create(Registries.ENTITY_TYPE,RESIDENT_ID));
 
+    static final Identifier SEAT_ID=Identifier.fromNamespaceAndPath("crafttheages","seat");
+    static final EntityType<BenchSeat> SEAT=EntityType.Builder.of(BenchSeat::new,MobCategory.MISC)
+        .sized(0.1f,0.1f).clientTrackingRange(10).noSummon().noLootTable()
+        .build(ResourceKey.create(Registries.ENTITY_TYPE,SEAT_ID));
+
     @Override public void onInitialize(){
+        Registry.register(BuiltInRegistries.ENTITY_TYPE,SEAT_ID,SEAT);
         Registry.register(BuiltInRegistries.ENTITY_TYPE,RESIDENT_ID,RESIDENT);
         FabricDefaultAttributeRegistry.register(RESIDENT,Mob.createMobAttributes()
             .add(Attributes.MOVEMENT_SPEED,0.29).add(Attributes.FOLLOW_RANGE,64).add(Attributes.MAX_HEALTH,20));

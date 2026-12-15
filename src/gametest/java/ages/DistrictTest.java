@@ -234,7 +234,7 @@ final class DistrictTest {
             if(people.stream().anyMatch(m->m.entityTags().contains("crafttheages_"+site.name)
                 &&m.blockPosition().distSqr(target)<=2&&(phase==1|| (phase==2?m.isSleeping():!m.getMainHandItem().isEmpty()))))ready++;
             else if(report)System.out.println("TOWN missing "+site.name+" at "+target+" found "+people.stream()
-                .filter(m->m.entityTags().contains("crafttheages_"+site.name)).map(m->m.blockPosition().toString()).toList());
+                .filter(m->m.entityTags().contains("crafttheages_"+site.name)).map(m->m.position()+" target "+m.getNavigation().getTargetPos()+" riding "+m.isPassenger()).toList());
         }
         if(report)System.out.println("TOWN district shift "+phase+" "+ready+"/"+people.size());
         return people.size()==27&&ready==27;
@@ -246,6 +246,79 @@ final class DistrictTest {
             return elapsed>360||(elapsed>=75&&elapsed%10==0&&shift(s.overworld(),phase,false));
         },550);
         if(!server.computeOnServer(s->shift(s.overworld(),phase,true)))throw new AssertionError("Incomplete district shift "+phase);
+    }
+
+    private static Set<UUID> seatedResidents(ServerLevel w){
+        var ids=new HashSet<UUID>();
+        for(var e:w.getAllEntities())if(e.entityTags().contains("crafttheages_seat")&&e.isVehicle())
+            ids.add(e.getFirstPassenger().getUUID());
+        return ids;
+    }
+
+    private static boolean resident(Mob m){
+        return BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString().equals("crafttheages:resident");
+    }
+
+    private static int asleep(ServerLevel w,boolean report){
+        int sleeping=0;
+        for(var e:w.getAllEntities())if(e instanceof Mob m&&resident(m)){
+            if(m.isSleeping())sleeping++;
+            else if(report)System.out.println("TOWN awake "+m.getName().getString()+" "+m.position()+" to "+m.getNavigation().getTargetPos());
+        }
+        return sleeping;
+    }
+
+    private static void removeOccupiedSeat(ClientGameTestContext c,TestServerContext server){
+        record Taken(BlockPos pos,UUID rider,net.minecraft.world.level.block.state.BlockState state){}
+        var taken=server.computeOnServer(s->{
+            var w=s.overworld();
+            for(var e:w.getAllEntities())if(e.entityTags().contains("crafttheages_tavern")&&e.isVehicle()){
+                var pos=e.blockPosition();
+                return new Taken(pos,e.getFirstPassenger().getUUID(),w.getBlockState(pos));
+            }
+            throw new AssertionError("Expected a tavern guest");
+        });
+        server.runCommand("tp @a "+taken.pos.getX()+" 69 87 180 10");
+        server.runCommand("gamemode creative @a");
+        c.waitTicks(10);
+        server.runOnServer(s->{
+            var w=s.overworld();
+            var player=w.players().getFirst();
+            var hit=new BlockHitResult(Vec3.atCenterOf(taken.pos),Direction.UP,taken.pos,false);
+            player.gameMode.useItemOn(player,w,player.getMainHandItem(),net.minecraft.world.InteractionHand.MAIN_HAND,hit);
+            if(player.isPassenger())throw new AssertionError("Player shared occupied seat");
+            w.setBlockAndUpdate(taken.pos,Blocks.AIR.defaultBlockState());
+        });
+        c.waitTicks(12);
+        server.runOnServer(s->{
+            var w=s.overworld();
+            var rider=w.getEntity(taken.rider);
+            if(rider==null||rider.isPassenger())throw new AssertionError("Lost or stuck rider after chair removal");
+            w.setBlockAndUpdate(taken.pos,taken.state);
+            System.out.println("TOWN verified occupied seat and removal "+taken.pos);
+        });
+        server.runCommand("gamemode spectator @a");
+    }
+
+    private static void checkSeats(ServerLevel w,boolean evening){
+        var places=new HashSet<BlockPos>();
+        int tavern=0;
+        for(var e:w.getAllEntities()){
+            if(!e.entityTags().contains("crafttheages_seat"))continue;
+            var pos=e.blockPosition();
+            if(!places.add(pos)||e.getPassengers().size()!=1||!(e.getFirstPassenger() instanceof Mob m)
+                    ||!resident(m)
+                    ||!m.getMainHandItem().isEmpty()||!e.getType().canSerialize())
+                throw new AssertionError("Invalid seat at "+pos);
+            double height=m.getY()-pos.getY();
+            if(height< -0.25||height>0)throw new AssertionError("Seat height "+height);
+            boolean inside=e.entityTags().contains("crafttheages_tavern");
+            if(inside)tavern++;
+            System.out.println("TOWN seated "+m.getName().getString()+" "+pos+" "+m.position()+" "+e.getYRot());
+        }
+        System.out.println("TOWN seats "+tavern+" in tavern, "+(places.size()-tavern)+" outside");
+        if(evening?(tavern==0||places.size()==tavern):!places.isEmpty())
+            throw new AssertionError("Incorrect evening seating "+places);
     }
 
     static void run(ClientGameTestContext c,TestServerContext server,boolean cityOnly){
@@ -266,8 +339,37 @@ final class DistrictTest {
         checkShift(server,0);
         server.runCommand("time set 10500");
         checkShift(server,1);
+        server.runCommand("time set 11200");
+        c.waitTicks(310);
+        server.runOnServer(s->checkSeats(s.overworld(),true));
+        for(String shot:new String[]{"taproom -6861 69 88 145 10","supper -6865 69 88 -140 10",
+                "benchBreak -6827 65 74 125 9","gardenBreak -6845 74 131 90 9"}){
+            String[] parts=shot.split(" ",2);
+            server.runCommand("tp @a "+parts[1]);c.waitTicks(20);
+            c.takeScreenshot(TestScreenshotOptions.of(parts[0]));
+        }
+        if(cityOnly)removeOccupiedSeat(c,server);
+        else{
+            var ids=server.computeOnServer(s->seatedResidents(s.overworld()));
+            server.runCommand("tp @a 1368 110 -1480");
+            server.waitFor(s->seatedResidents(s.overworld()).isEmpty(),600);
+            server.runCommand("tp @a -6856 85 72");
+            server.waitFor(s->seatedResidents(s.overworld()).containsAll(ids),600);
+            System.out.println("TOWN seated residents reloaded "+ids.size());
+        }
+        server.runCommand("tp @a -6856 85 72");
+        c.waitTicks(45);
         server.runCommand("time set midnight");
         checkShift(server,2);
+        // The baker crosses the entire city from the tavern to the north gate.
+        int begin=server.computeOnServer(s->s.getTickCount());
+        server.waitFor(s->s.getTickCount()-begin>=480||s.getTickCount()%10==0&&asleep(s.overworld(),false)==41,600);
+        server.runOnServer(s->{
+            checkSeats(s.overworld(),false);
+            int sleeping=asleep(s.overworld(),true);
+            System.out.println("TOWN asleep "+sleeping);
+            if(sleeping!=41)throw new AssertionError("Incomplete bedtime in the city");
+        });
         server.runCommand("time set noon");
         checkShift(server,0);
         for(String shot:new String[]{

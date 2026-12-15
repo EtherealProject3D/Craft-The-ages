@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 
 public final class TownClient implements ClientModInitializer {
     @Override public void onInitializeClient(){
+        EntityRendererRegistry.register(TownPreview.SEAT,NoopRenderer::new);
         EntityRendererRegistry.register(TownPreview.RESIDENT,Renderer::new);
     }
 
@@ -27,6 +28,12 @@ public final class TownClient implements ClientModInitializer {
         @Override public Identifier getTextureLocation(Appearance state){return state.texture;}
         @Override public void extractRenderState(Resident resident,Appearance state,float partialTick){
             super.extractRenderState(resident,state,partialTick);
+            if(Seat.mount(resident.getVehicle())){
+                float facing=resident.getVehicle().getYRot();
+                float look=net.minecraft.util.Mth.wrapDegrees(state.bodyRot+state.yRot-facing);
+                state.bodyRot=facing;
+                state.yRot=Math.clamp(look,-55f,55f);
+            }
             state.texture=SKINS[resident.trade().ordinal()];
         }
     }
