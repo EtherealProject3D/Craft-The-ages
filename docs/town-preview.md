@@ -1,6 +1,8 @@
 # Craft the Ages · Market town preview
 
-**0.3.0-preview.5 · Minecraft Java 26.3 · Fabric**
+**0.3.0-preview.8 · Minecraft Java 26.3 · Fabric**
+
+See the [settlement and city tour](settlements.md) for the five sizes and all 28 additions in Previews 6 through 8. This guide covers the original market streets and the Preview 5 buildings.
 
 ![A town looking inland from the water](preview/shore.png)
 
@@ -49,7 +51,7 @@ The prototype focuses on layouts, access and daily routines. The sails are stati
 
 ## Meet the residents
 
-Each new town has six to fourteen named residents, depending on how many street-facing plots fit. Right-click an awake resident in Creative or Survival to hear a greeting. Each has a dedicated straw bed and heads to work on foot. Work is visible through the items they hold and their gestures. It doesn't generate goods or open a trade screen yet.
+The central streets have six to fourteen named residents. Larger settlements also house workers and families along the outer streets. Right-click an awake resident in Creative or Survival to hear a greeting. Each has a dedicated straw bed and heads to work on foot. Work is visible through the items they hold and their gestures. It doesn't generate goods or open a trade screen yet.
 
 | Resident | Look for | Workplace |
 | --- | --- | --- |
@@ -126,7 +128,7 @@ Town layouts now carry a version number. Earlier saved town starts keep their or
 
 ## Visit the test sites
 
-1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.5.jar`. Keep only one Craft the Ages JAR in that profile.
+1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.8.jar`. Keep only one Craft the Ages JAR in that profile.
 2. Create a **new disposable world** with the default world type, seed `777777`, commands allowed and **Generate Structures** on. Use `/gamemode spectator` before teleporting.
 3. Try these viewpoints from the test world. Use F1 to hide the HUD.
 
@@ -173,7 +175,7 @@ Town centers start at least 1,600 blocks from the generator’s spawn origin. Th
 
 The preview removes vanilla structure generation in the Overworld, Nether and End. It also removes monster rooms, desert wells, buried fossils and several End landmarks from biome feature placement. Existing chunks remain unchanged. Runtime events such as portal creation and the dragon fight are outside this generator.
 
-**Normal End access is unavailable** because strongholds do not generate. Nether fortresses and bastions are also absent, so their normal progression and loot sources are missing. Keep your survival saves on the regular alpha. This preview tests town life. Trading, law, property ownership, age locks and distance-based town sizes are still planned.
+**Normal End access is unavailable** because strongholds do not generate. Nether fortresses and bastions are also absent, so their normal progression and loot sources are missing. Keep your survival saves on the regular alpha. This preview tests town life. Trading, law, property ownership and age locks are still planned.
 
 ## Build and test
 
@@ -184,6 +186,8 @@ Use JDK 25. The regular `build` task still produces the Session 2 alpha. Add the
 .\gradlew.bat -PtownPreview -PgameTest runClient
 ```
 
-The client test creates an isolated world, checks the structure sets in each dimension and locates both towns. It checks furnace orientation, access to the new work areas and the tavern aisle. The test player walks each staircase in both directions with auto-jump off. It checks the bell, ladder clearance, livestock, workstations, cell door, guest beds and bakery. It follows 14 eastern and 12 western residents through work, an afternoon break, sleep and the next shift. A return trip checks that the eastern residents retain their identities. Screenshots are saved under `build/clienttest/screenshots`.
+For a shorter run that checks only the walled city and its residents, set `$env:CTA_TOWN_TEST = 'city'` before running the client. Run `Remove-Item Env:CTA_TOWN_TEST` to restore the full tour.
 
-The fourteen original 64 × 64 skins are included in the repository. To regenerate them after editing their palettes or patterns, run `node tools/residents.mjs` with Node 24 from the repository root.
+The client test creates an isolated world and checks the structure sets in each dimension. It visits all five sizes, checks the 30 outer plots, four gates and four watchtower entrances and ladders of the tour city, inspects stair clearance, balcony doors and bedside access, and follows 27 city residents through a complete schedule. It also visits both market towns. It checks furnace orientation, access to the new work areas and the tavern aisle. The test player walks each staircase in both directions with auto-jump off. It checks the bell, ladder clearance, livestock, workstations, cell door, guest beds and bakery. It follows 14 eastern and 12 western residents through work, an afternoon break, sleep and the next shift. A return trip checks that the eastern residents retain their identities. Screenshots are saved under `build/clienttest/screenshots`.
+
+All 36 original 64 × 64 skins are included in the repository. To regenerate them after editing their palettes or patterns, run `node tools/residents.mjs` with Node 24 from the repository root.

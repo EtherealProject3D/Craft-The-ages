@@ -23,14 +23,36 @@ const roles={
  farmer:['d7996a','844622','6f7b4b','dfc484','596637','935535','dda747'],
  guard:['915637','251f1c','82af7b','716453','365975','c5cace','7b8890'],
  herder:['e7a977','af5a34','5f7534','d9cfb3','90482e','ebc387','55432d'],
- groom:['cea07b','422b1a','6f9677','728e81','63412c','dfb573','3e4331']
+ groom:['cea07b','422b1a','6f9677','728e81','63412c','dfb573','3e4331'],
+ store:['a56643','352524','879565','a8b1b2','285f49','e5af55','285f49'],
+ carpenter:['d8966b','7e3d26','679696','ead9b6','985231','c08946','985231'],
+ tannery:['8b4e35','c49966','879565','ead9b6','684431','c89459','684431'],
+ tailor:['eca77b','4e2a24','679696','a8b1b2','723956','f2c068','723956'],
+ apothecary:['bd7751','352524','879565','ead9b6','405837','d5da89','405837'],
+ jeweler:['a56643','7e3d26','679696','ead9b6','533876','e5ba47','533876'],
+ bookshop:['d8966b','c49966','879565','a8b1b2','804733','deba72','804733'],
+ warehouse:['8b4e35','4e2a24','679696','ead9b6','4c6466','c28649','4c6466'],
+ coop:['eca77b','352524','879565','ead9b6','8b4539','e3b75b','8b4539'],
+ granary:['bd7751','7e3d26','679696','a8b1b2','be863a','734632','be863a'],
+ brewery:['a56643','c49966','879565','ead9b6','73492d','d79432','73492d'],
+ fishery:['d8966b','4e2a24','679696','ead9b6','284d6d','8dbab7','284d6d'],
+ watermill:['8b4e35','352524','879565','a8b1b2','347878','c0d1b4','347878'],
+ sawmill:['eca77b','7e3d26','679696','ead9b6','6e4428','ca643a','6e4428'],
+ court:['bd7751','c49966','879565','ead9b6','643049','bfb898','643049'],
+ bounty:['a56643','4e2a24','679696','a8b1b2','4b4c49','ab8546','4b4c49'],
+ treasury:['d8966b','352524','879565','ead9b6','35385c','eac049','35385c'],
+ barracks:['8b4e35','7e3d26','679696','ead9b6','424e70','d7b368','424e70'],
+ library:['eca77b','c49966','879565','a8b1b2','764838','dbcb85','764838'],
+ townhouse:['bd7751','4e2a24','679696','ead9b6','516438','cca253','516438'],
+ manor:['a56643','352524','879565','ead9b6','772e40','e3bc56','772e40'],
+ farmstead:['d8966b','7e3d26','679696','a8b1b2','45703b','d5b962','45703b']
 }
 function tint(color,value){
  return color.match(/../g).map(c=>Math.min(255,Math.max(0,parseInt(c,16)+value)).toString(16).padStart(2,'0')).join('')
 }
 for(const [job,[skin,hair,eyes,shirt,cloth,trim,cap]] of Object.entries(roles)){
  const raw=Buffer.alloc(64*257), smith=job==='smith', baker=job==='baker', flowers=job==='florist'
- const long=flowers||['weaver','innkeeper','miller','clerk','farmer','groom'].includes(job)
+ const long=flowers||['weaver','innkeeper','miller','clerk','farmer','groom','store','tailor','apothecary','tannery','court','library','farmstead'].includes(job)
  function dot(x,y,c,light=0){
   const grain=((x*41+y*13+x*y*17)%13)-6
   if(c)raw.writeUInt32BE(parseInt(tint(c,grain+light)+'ff',16),y*257+x*4+1)

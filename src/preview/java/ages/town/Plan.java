@@ -20,22 +20,34 @@ final class Plan {
     final int[] heights;
     final long seed;
     final int sea,base,layout;
+    final District.Size size;
+    final int radius;
+    District district;
     final Map<Point,Integer> paving=new LinkedHashMap<>();
     final List<Lot> lots=new ArrayList<>();
     final Set<Point> clearance=new HashSet<>();
     private final Set<Point> occupied=new HashSet<>();
     private final Random rng;
     int height(int x,int z){
-        int i=Math.clamp(x+R,0,2*R-1),j=Math.clamp(z+R,0,2*R-1);
-        int n=i/STEP+j/STEP*SIZE;
+        // Preserve the edge interpolation of the original central survey.
+        int limit=Math.max(Math.abs(x),Math.abs(z))<=R?R:radius;
+        int i=Math.clamp(x+limit,0,2*limit-1)+radius-limit;
+        int j=Math.clamp(z+limit,0,2*limit-1)+radius-limit;
+        int stride=2*radius/STEP+1;
+        int n=i/STEP+j/STEP*stride;
         int a=i%STEP,b=j%STEP;
         return Math.round(((heights[n]*(STEP-a)+heights[n+1]*a)*(STEP-b)
-            +(heights[n+SIZE]*(STEP-a)+heights[n+SIZE+1]*a)*b)/(float)(STEP*STEP));
+            +(heights[n+stride]*(STEP-a)+heights[n+stride+1]*a)*b)/(float)(STEP*STEP));
     }
     Plan(int[] survey,long seed,int sea){
         this(survey,seed,sea,5);
     }
     Plan(int[] survey,long seed,int sea,int layout){
+        this(survey,seed,sea,layout,District.Size.LEGACY);
+    }
+    Plan(int[] survey,long seed,int sea,int layout,District.Size size){
+        this.size=size;
+        radius=size.radius;
         this.layout=layout;
         this.heights=survey;this.seed=seed;this.sea=sea;
         rng=new Random(seed);
@@ -57,12 +69,13 @@ final class Plan {
                 for(int v=-2;v<=lot.depth+1;v++)occupied.add(lot.point(u,v));
             for(int v=-lot.gap;v<0;v++)for(int u=-1;u<=1;u++)
                 paving.putIfAbsent(lot.point(u,v),lot.y);
-            if(lots.size()>=13)break;
+            if(lots.size()>=Math.min(13,size.core))break;
         }
         // Keep the old survey and road sequence, including in previously saved starts.
         if(layout>=3&&lots.size()>=6){
             expandBuildings();
             if(layout>=5)infill();
+            if(layout>=8)district=new District(this,occupied);
             clearance.addAll(occupied);
         }
         for(var point:paving.keySet())for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)
@@ -74,9 +87,8 @@ final class Plan {
     // Keep the original six households and roads. Find space for the remaining
     // trades along short side streets, keeping the road grade to one block.
     static final int BUILDINGS=14;
-    private static final int MAX_LOTS=BUILDINGS+1; // retain a wheat garden on generous sites
     private void infill(){
-        if(lots.size()>=MAX_LOTS)return;
+        if(lots.size()>=size.core)return;
         var candidates=new ArrayList<Lot>();
         for(int[] dir:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){
             int dx=dir[0],dz=dir[1];
@@ -99,7 +111,7 @@ final class Plan {
         Collections.shuffle(candidates,rng);
         candidates.sort(Comparator.comparingInt(Lot::gap));
         for(var l:candidates){
-            if(lots.size()>=MAX_LOTS)break;
+            if(lots.size()>=size.core)break;
             if(!available(l,0,0)||!available(l,0,4)||!available(l,0,7))continue;
             if(!infillFits(l))continue;
             lots.add(l);

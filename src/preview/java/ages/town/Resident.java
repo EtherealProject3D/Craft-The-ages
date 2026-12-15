@@ -30,7 +30,29 @@ public final class Resident extends PathfinderMob {
         FARMER("Farmer","Hilda","Nell",Items.WHEAT_SEEDS,"The wheat is nearly ready to cut."),
         GUARD("Town guard","Osric","Martin",Items.LANTERN,"The watch changes at dusk."),
         HERDER("Herder","Ellis","Robin",Items.WHEAT,"Help me keep the gates closed."),
-        GROOM("Stable hand","Clara","Joan",Items.SADDLE,"The horses like a dry stall and fresh hay.");
+        GROOM("Stable hand","Clara","Joan",Items.SADDLE,"The horses like a dry stall and fresh hay."),
+        STORE("Shopkeeper","Lina","Joan",Items.BOWL,"The shelves are stocked for the morning market."),
+        CARPENTER("Carpenter","Godwin","Nolan",Items.OAK_PLANKS,"The sawmill sends me its straightest boards."),
+        TANNERY("Tanner","Greta","Sabine",Items.LEATHER,"I keep the soaking vats beside the drying rack."),
+        TAILOR("Tailor","Elsie","Aline",Items.SHEARS,"The weaver brought me this cloth."),
+        APOTHECARY("Apothecary","Beatrice","Eve",Items.GLASS_BOTTLE,"The herbs on the sill need the morning sun."),
+        JEWELER("Jeweler","Ida","Alma",Items.AMETHYST_SHARD,"See how the crystal catches the light?"),
+        BOOKSHOP("Bookseller","Roland","Bertram",Items.BOOK,"There is a quiet corner by the shelves."),
+        WAREHOUSE("Storekeeper","Walter","Miles",Items.CHEST,"Another load of barrels is due today."),
+        COOP("Poultry keeper","Joyce","Iris",Items.EGG,"Mind the gate when you visit the hens."),
+        GRANARY("Grain keeper","Peter","Luke",Items.WHEAT,"Keep the grain high and dry."),
+        BREWERY("Brewer","Emma","Ines",Items.HONEY_BOTTLE,"The tavern has reserved the next batch."),
+        FISHERY("Fisher","Tom","Arthur",Items.COD,"The fish bite just before sunrise."),
+        WATERMILL("Water miller","Cora","Anna",Items.WHEAT,"Listen to the water under the wheel."),
+        SAWMILL("Sawyer","Will","Perry",Items.OAK_PLANKS,"The green logs go under the shed."),
+        COURT("Magistrate","Eleanor","Adele",Items.BOOK,"The court records are kept by the bench."),
+        BOUNTY("Bounty clerk","Gerard","Bruno",Items.PAPER,"Local notices hang by the door."),
+        TREASURY("Treasurer","Felix","Hugo",Items.GOLD_NUGGET,"Every payment goes in the ledger."),
+        BARRACKS("Watch captain","Hector","Duncan",Items.LANTERN,"Our watch keeps the gate lanterns lit."),
+        LIBRARY("Librarian","Lydia","Anne",Items.FEATHER,"Please return the books to their shelves."),
+        TOWNHOUSE("Householder","Emil","Grace",Items.BOWL,"I like living close to the market."),
+        MANOR("Merchant","Bartholomew","Isolde",Items.COMPASS,"Our wagons are due back tomorrow."),
+        FARMSTEAD("Smallholder","Marion","Helen",Items.WHEAT_SEEDS,"The garden feeds our household.");
 
         final String title,first,second,greeting;
         final Item sample;
@@ -70,6 +92,12 @@ public final class Resident extends PathfinderMob {
         getEntityData().set(TRADE,trade.ordinal());
         this.home=home;this.bed=bed;this.work=work;this.station=station;this.square=square;this.aisle=aisle;
         String name=((seed>>>trade.ordinal())&1)==0?trade.first:trade.second;
+        if(trade.ordinal()>=Plan.BUILDINGS){
+            addTag("crafttheages_outer");
+            addTag("crafttheages_"+trade.name().toLowerCase(java.util.Locale.ROOT));
+            String[] families={"Field","Hale","Briar","Marsh","Oak","Vale","Brooke","Wood","Moss","Stone","Reed","Hill"};
+            name+=" "+families[Math.floorMod(home.getX()*31+home.getZ(),families.length)];
+        }
         setCustomName(Component.literal(name+" · "+trade.title));
         snapTo(home,0,0);
     }

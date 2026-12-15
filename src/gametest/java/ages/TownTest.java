@@ -179,6 +179,7 @@ public final class TownTest implements FabricClientGameTest {
         var names=new java.util.HashSet<String>();
         for(var entity:w.getAllEntities()){
             if(!(entity instanceof Mob m)||!BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString().equals("crafttheages:resident"))continue;
+            if(m.entityTags().contains("crafttheages_outer"))continue;
             if(Math.abs(m.getX()-x)>60||Math.abs(m.getZ()-z)>60)continue;
             total++;
             names.add(m.getName().getString());
@@ -198,7 +199,7 @@ public final class TownTest implements FabricClientGameTest {
     private static java.util.Set<java.util.UUID> identities(ServerLevel level,int x,int z){
         var ids=new java.util.HashSet<java.util.UUID>();
         for(var entity:level.getAllEntities())
-            if(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equals("crafttheages:resident")
+            if(!entity.entityTags().contains("crafttheages_outer")&&BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equals("crafttheages:resident")
                     &&Math.abs(entity.getX()-x)<60&&Math.abs(entity.getZ()-z)<60)
                 ids.add(entity.getUUID());
         return ids;
@@ -214,6 +215,10 @@ public final class TownTest implements FabricClientGameTest {
             c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,500);
             world.getServer().runCommand("gamemode spectator @a");
             world.getServer().runCommand("time set noon");
+            c.getInput().pressKey(InputConstants.KEY_F1);
+            boolean cityOnly="city".equals(System.getenv("CTA_TOWN_TEST"));
+            DistrictTest.run(c,world.getServer(),cityOnly);
+            if(cityOnly)return;
             var original=new java.util.HashSet<java.util.UUID>();
             for(int startX:new int[]{1800,-2400}){
                 var flights=new ArrayList<Flight>();
@@ -297,12 +302,11 @@ public final class TownTest implements FabricClientGameTest {
                     if(views.size()!=4)throw new AssertionError("Missing town landmarks");
                     if(guestBeds!=2||cakes!=1)throw new AssertionError("Guest rooms or bakery missing "+guestBeds+"/"+cakes);
                     inspectSites(w,x,views);
-                    if(ovens!=6||doors!=8+sites(x).length||flights.size()<2)throw new AssertionError("Missing interior");
+                    if(ovens!=6||doors<8+sites(x).length||flights.size()<2)throw new AssertionError("Missing interior");
                     if(doors<6)throw new AssertionError("Incomplete houses");
                     if(target[1]==0)throw new AssertionError("No town well");
                 });
                 int y=target[1];
-                if(startX==1800)c.getInput().pressKey(InputConstants.KEY_F1);
                 world.getServer().runCommand("gamemode adventure @a");
                 c.runOnClient(mc->mc.options.autoJump().set(false));
                 for(var flight:flights){

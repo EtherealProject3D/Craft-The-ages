@@ -135,7 +135,7 @@ final class Buildings {
         }
     }
 
-    private void gable(int start,int eave,String roof,Block post,Block plaster){
+    void gable(int start,int eave,String roof,Block post,Block plaster){
         for(int v=start-1;v<=d+1;v++)for(int u=-w-1;u<=w+1;u++){
             int rise=w-Math.abs(u);
             if(v==start||v==d)for(int h=1;h<=rise;h++)

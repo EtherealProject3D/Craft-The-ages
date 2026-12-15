@@ -3,7 +3,69 @@ package ages.town;
 import java.util.*;
 
 public final class PlanCheck {
+    private static void districts(){
+        var all=EnumSet.noneOf(District.Use.class);
+        for(var size:District.Size.values()){
+            if(size==District.Size.LEGACY)continue;
+            int stride=2*size.radius/Plan.STEP+1,accepted=0;
+            for(int seed=0;seed<40;seed++){
+                int[] h=new int[stride*stride];
+                for(int i=0;i<h.length;i++){
+                    double rise=Math.sin(i%stride*.37+seed)*5+Math.cos(i/stride*.26+seed)*6;
+                    h[i]=seed%3==0?73:71+(int)rise;
+                }
+                var p=new Plan(h,seed,63,8,size);
+                var district=p.district;
+                if(district==null||!district.viable())continue;
+                accepted++;
+                var copy=new Plan(h.clone(),seed,63,8,size);
+                if(!district.sites.equals(copy.district.sites)||!district.gates.equals(copy.district.gates)
+                        ||!p.paving.equals(copy.paving)||district.total()>size.target)
+                    throw new AssertionError("District changed on reload "+size+" "+seed);
+                var roads=new HashSet<Plan.Point>();
+                var queue=new ArrayDeque<Plan.Point>();
+                queue.add(new Plan.Point(0,0));
+                while(!queue.isEmpty()){
+                    var a=queue.remove();
+                    if(!roads.add(a))continue;
+                    for(var step:District.AXES){
+                        var b=new Plan.Point(a.x()+step[0],a.z()+step[1]);
+                        if(p.paving.containsKey(b)&&Math.abs(p.paving.get(a)-p.paving.get(b))<=1)queue.add(b);
+                    }
+                }
+                var used=new HashSet<Plan.Point>();
+                for(var l:p.lots){
+                    for(int u=-l.span()-1;u<=l.span()+1;u++)
+                        for(int v=-2;v<=l.depth()+1;v++)used.add(l.point(u,v));
+                    if(l.wing()!=0){
+                        int start=l.wingStart(l.equals(p.lots.get(1)));
+                        for(int i=l.span()+2;i<=Math.abs(l.outer())+1;i++)
+                            for(int v=start-1;v<=start+5;v++)used.add(l.point(Integer.signum(l.wing())*i,v));
+                    }
+                }
+                for(var site:district.sites){
+                    all.add(site.use());
+                    var l=site.lot();
+                    if(!roads.contains(l.point(0,-1)))throw new AssertionError("Disconnected "+site+" "+seed);
+                    for(int u=-l.span()-1;u<=l.span()+1;u++)for(int v=-2;v<=l.depth()+1;v++){
+                        var pt=l.point(u,v);
+                        if(!used.add(pt)||Math.max(Math.abs(pt.x()),Math.abs(pt.z()))>size.radius
+                            ||v>=0&&p.paving.containsKey(pt))throw new AssertionError("Overlap at "+pt+" "+seed);
+                    }
+                }
+                for(var g:district.gates){
+                    var mid=new Plan.Point(g.dx()*District.WALL+g.dz()*g.shift(),g.dz()*District.WALL-g.dx()*g.shift());
+                    if(!roads.contains(mid))throw new AssertionError("Gate without road "+seed);
+                }
+            }
+            if(accepted==0)throw new AssertionError("No settlements for "+size);
+            System.out.println("Verified "+accepted+" "+size+" plans");
+        }
+        if(all.size()!=24)throw new AssertionError("Prototype coverage "+all);
+        System.out.println("Verified all 24 district uses across 200 additional surveys");
+    }
     public static void main(String[] args) {
+        districts();
         int accepted = 0, taverns = 0, yards = 0, wings = 0, complete = 0;
         int[] counts=new int[Plan.BUILDINGS+1];
         for (int seed = 0; seed < 500; seed++) {

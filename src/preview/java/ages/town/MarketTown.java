@@ -22,14 +22,17 @@ final class MarketTown extends Structure {
         if(dx*dx+dz*dz<1600L*1600||!c.couldValidBiomeExistOnTopOfChunkCenter())return Optional.empty();
         int x=c.chunkPos().getMiddleBlockX(), z=c.chunkPos().getMiddleBlockZ();
         int sea=generator.getSeaLevel();
-        int[] heights=new int[Plan.SIZE*Plan.SIZE];
-        for(int j=0;j<Plan.SIZE;j++)for(int i=0;i<Plan.SIZE;i++){
-            int y=generator.getBaseHeight(x+i*Plan.STEP-Plan.R,z+j*Plan.STEP-Plan.R,
+        long seed=c.random().nextLong();
+        var size=District.Size.choose(dx*dx+dz*dz,seed);
+        int stride=2*size.radius/Plan.STEP+1;
+        int[] heights=new int[stride*stride];
+        for(int j=0;j<stride;j++)for(int i=0;i<stride;i++){
+            int y=generator.getBaseHeight(x+i*Plan.STEP-size.radius,z+j*Plan.STEP-size.radius,
                 Heightmap.Types.OCEAN_FLOOR_WG,c.heightAccessor(),c.randomState())-1;
-            heights[j*Plan.SIZE+i]=y;
+            heights[j*stride+i]=y;
         }
-        var plan=new Plan(heights,c.random().nextLong(),sea);
-        if(plan.lots.size()<6)return Optional.empty();
+        var plan=new Plan(heights,seed,sea,8,size);
+        if(plan.lots.size()<6||!plan.district.viable())return Optional.empty();
         var center=new BlockPos(x,plan.base,z);
         return Optional.of(new GenerationStub(center,b->b.addPiece(new TownPiece(center,plan))));
     }

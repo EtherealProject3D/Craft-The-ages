@@ -1,6 +1,10 @@
 package ages.town;
 
 import net.minecraft.tags.BlockTags;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.core.component.*;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -37,28 +41,31 @@ final class Mason {
     boolean inside(int x,int z){
         return clip.isInside(cx+x,clip.minY(),cz+z);
     }
-    private void put(int x,int y,int z,BlockState s){
+    void put(int x,int y,int z,BlockState s){
         if(clip.isInside(cx+x,y,cz+z))world.setBlock(new BlockPos(cx+x,y,cz+z),s,Block.UPDATE_CLIENTS);
     }
-    private void put(int x,int y,int z,Block b){put(x,y,z,b.defaultBlockState());}
+    void put(int x,int y,int z,Block b){put(x,y,z,b.defaultBlockState());}
     void foundation(int x,int y,int z,Block surface,int clearance){
+        foundation(x,y,z,surface,clearance,12);
+    }
+    void foundation(int x,int y,int z,Block surface,int clearance,int depth){
         if(!inside(x,z))return;
         for(int i=1;i<=clearance;i++){
             BlockPos pos=new BlockPos(cx+x,y+i,cz+z);
             if(!world.getBlockState(pos).isAir())put(x,y+i,z,AIR);
         }
-        for(int i=1;i<=12;i++){
+        put(x,y,z,surface);
+        for(int i=1;i<=depth;i++){
             var state=world.getBlockState(new BlockPos(cx+x,y-i,cz+z));
             if(state.isSolidRender()&&state.getFluidState().isEmpty())break;
             put(x,y-i,z,(x+i+z)%5==0?MOSSY_COBBLESTONE:COBBLESTONE);
         }
-        put(x,y,z,surface);
     }
     private void trimTrees(Plan p){
         // Run before placing timber. Keep the forest outside the street and roof margins.
         var pos=new BlockPos.MutableBlockPos();
-        for(int x=Math.max(-Plan.R,clip.minX()-cx);x<=Math.min(Plan.R,clip.maxX()-cx);x++)
-            for(int z=Math.max(-Plan.R,clip.minZ()-cz);z<=Math.min(Plan.R,clip.maxZ()-cz);z++){
+        for(int x=Math.max(-p.radius,clip.minX()-cx);x<=Math.min(p.radius,clip.maxX()-cx);x++)
+            for(int z=Math.max(-p.radius,clip.minZ()-cz);z<=Math.min(p.radius,clip.maxZ()-cz);z++){
                 if(!p.clearance.contains(new Plan.Point(x,z)))continue;
                 int ground=p.height(x,z);
                 for(int y=ground-3;y<=ground+26;y++){
@@ -122,6 +129,19 @@ final class Mason {
             }else foundation(x,y,z,surface,8);
         }
         square(p.base);
+        if(p.district!=null){
+            notice(p);
+            if(p.size==District.Size.CITY)new Ramparts(this,p).build();
+            for(var site:p.district.sites){
+                lot=site.lot();
+                if(!clip.intersects(cx+lot.x()-11,cz+lot.z()-11,cx+lot.x()+11,cz+lot.z()+11))continue;
+                new Quarter(this,site).build();
+                if(site.use()==District.Use.PLOT||site.use()==District.Use.CEMETERY)continue;
+                var job=Resident.Trade.valueOf(site.use().name());
+                int d=lot.depth();
+                settle(p,job,-2,at(1,d-2),at(2,d-2),at(0,-2),null);
+            }
+        }
         for(int n=0;n<p.lots.size();n++){
             lot=p.lots.get(n);
             if(!clip.intersects(cx+lot.x()-13,cz+lot.z()-13,cx+lot.x()+13,cz+lot.z()+13))continue;
@@ -141,6 +161,37 @@ final class Mason {
                 if(n==5)new Buildings(this,lot).bakery(hearthSide(n));
             }
             if(p.layout>=4&&n<6)household(p,n);
+        }
+    }
+    void sign(int x,int y,int z,Direction face,String first,String second){
+        if(!inside(x,z))return;
+        put(x,y,z,OAK_WALL_SIGN.defaultBlockState().setValue(HORIZONTAL_FACING,face));
+        if(world.getBlockEntity(new BlockPos(cx+x,y,cz+z)) instanceof SignBlockEntity sign){
+            var lines=java.util.List.of(Component.empty(),Component.literal(first),Component.literal(second),Component.empty());
+            // World generation has no live level to notify. Set the same data
+            // component used when a player places a sign with existing text.
+            var text=new SignText(java.util.List.copyOf(lines),java.util.List.copyOf(lines),DyeColor.BLACK,false);
+            sign.applyComponents(DataComponentMap.EMPTY,DataComponentPatch.builder().set(DataComponents.SIGN_TEXT_FRONT,text).build());
+        }
+    }
+    private void notice(Plan p){
+        int y=p.base;
+        for(int x=-6;x<=-2;x++){
+            for(int h=1;h<=3;h++)put(x,y+h,4,x==-6||x==-2?DARK_OAK_LOG:SPRUCE_PLANKS);
+            put(x,y+4,4,DARK_OAK_SLAB);
+        }
+        sign(-5,y+2,3,Direction.NORTH,"Market","at noon");
+        sign(-4,y+2,3,Direction.NORTH,p.size==District.Size.CITY?"WALLED CITY":p.size.name(),p.district.total()+" plots");
+        sign(-3,y+2,3,Direction.NORTH,"Lodging","at the inn");
+    }
+    void hen(int u,int v){
+        var pos=at(u,v);
+        if(!clip.isInside(pos))return;
+        var hen=net.minecraft.world.entity.EntityTypes.CHICKEN.create(world.getLevel(),net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        if(hen!=null){
+            hen.snapTo(pos,0,0);
+            hen.setPersistenceRequired();
+            world.addFreshEntity(hen);
         }
     }
     private void square(int y){

@@ -1,0 +1,200 @@
+package ages.town;
+
+import java.util.*;
+import ages.town.Plan.Lot;
+import ages.town.Plan.Point;
+
+// The original core is laid out first. A flood from its roads finds buildable
+// frontages and the shortest walk back to a street. No live chunks are read.
+final class District {
+    enum Size {
+        LEGACY(40,15,0,0), HAMLET(40,6,6,6), VILLAGE(40,9,12,8),
+        MARKET(50,15,21,15), BOROUGH(65,15,32,26), CITY(75,15,44,41);
+        final int radius,core,target,min;
+        Size(int radius,int core,int target,int min){
+            this.radius=radius;this.core=core;this.target=target;this.min=min;
+        }
+        static Size choose(long squared,long seed){
+            int roll=Math.floorMod(seed,5);
+            if(squared>=5000L*5000&&roll!=0)return CITY;
+            if(squared>=3400L*3400&&roll!=3)return BOROUGH;
+            if(squared>=2600L*2600)return MARKET;
+            return switch(Math.floorMod(seed,8)){
+                case 1,2,3 -> HAMLET;
+                case 0,6 -> MARKET;
+                default -> VILLAGE;
+            };
+        }
+    }
+    enum Use {
+        STORE, CARPENTER, TANNERY, TAILOR, APOTHECARY, JEWELER, BOOKSHOP, WAREHOUSE,
+        COOP, GRANARY, BREWERY, FISHERY, WATERMILL, SAWMILL,
+        COURT, BOUNTY, TREASURY, BARRACKS, CEMETERY, LIBRARY, TOWNHOUSE, MANOR, FARMSTEAD, PLOT;
+        boolean wet(){return this==FISHERY||this==WATERMILL;}
+        int width(){
+            return switch(this){
+                case MANOR -> 5;
+                case COURT, LIBRARY, WAREHOUSE, FARMSTEAD, WATERMILL, BARRACKS -> 4;
+                default -> 3;
+            };
+        }
+    }
+    record Site(Use use,Lot lot){}
+    record Gate(int dx,int dz,int shift,int y){}
+    static final int WALL=69;
+    static final int[][] AXES={{1,0},{0,1},{-1,0},{0,-1}};
+    final List<Site> sites=new ArrayList<>();
+    final List<Gate> gates=new ArrayList<>();
+    private final Plan p;
+    District(Plan plan,Set<Point> reserved){
+        p=plan;
+        if(p.size!=Size.HAMLET)new Planner(reserved);
+    }
+    int total(){return Math.min(p.lots.size(),Plan.BUILDINGS)+sites.size();}
+    boolean viable(){return total()>=p.size.min&&(p.size!=Size.CITY||gates.size()>=2);}
+
+    // Discard the flood grids when planning finishes. Saved pieces only need
+    // the resulting streets and sites, even when hundreds of chunks are loaded.
+    private final class Planner {
+        private final int r,stride;
+        private final int[] land,road,prev,queue,dist,dirs;
+        private final boolean[] taken,blocked;
+        private final Random random;
+        private int count;
+
+        Planner(Set<Point> reserved){
+            r=p.radius;stride=2*r+1;
+            int area=stride*stride;
+            land=new int[area];road=new int[area];prev=new int[area];queue=new int[area];dist=new int[area];
+            taken=new boolean[area];blocked=new boolean[area];
+            dirs=new int[]{1,stride,-1,-stride};
+            random=new Random(p.seed^0x563891L);
+            for(int i=0;i<area;i++)land[i]=p.height(x(i),z(i));
+            for(var pt:reserved)reserve(at(pt.x(),pt.z()));
+            p.paving.forEach((pt,y)->road[at(pt.x(),pt.z())]=y);
+            if(p.size==Size.CITY){
+                for(var axis:AXES)gate(axis[0],axis[1]);
+                for(int i=-WALL-3;i<=WALL+3;i++)for(int j=WALL-3;j<=WALL+3;j++)
+                    for(var axis:AXES)p.clearance.add(new Point(axis[0]*j+axis[1]*i,axis[1]*j-axis[0]*i));
+            }
+            var uses=new ArrayList<>(List.of(Use.STORE,Use.FARMSTEAD,Use.COOP,Use.PLOT,Use.TOWNHOUSE,
+                Use.CARPENTER,Use.TAILOR,Use.FISHERY,Use.GRANARY,Use.BREWERY,Use.CEMETERY,Use.LIBRARY,
+                Use.WATERMILL,Use.APOTHECARY,Use.SAWMILL,Use.TANNERY,Use.WAREHOUSE,Use.COURT,
+                Use.BOUNTY,Use.MANOR,Use.BARRACKS,Use.TREASURY,Use.BOOKSHOP,Use.JEWELER));
+            // A village keeps a food producer. Larger places also get trades
+            // selected by seed, so the same size does not imply the same shops.
+            if(p.size==Size.MARKET||p.size==Size.BOROUGH)Collections.shuffle(uses.subList(2,uses.size()),random);
+            for(int i=0;i<48&&total()<p.size.target;i++){
+                Use use=i<uses.size()?uses.get(i):switch(i%5){
+                    case 0 -> Use.PLOT;case 1 -> Use.FARMSTEAD;default -> Use.TOWNHOUSE;
+                };
+                flood();
+                if(!place(use)&&i>=uses.size())break;
+            }
+        }
+
+        private int at(int x,int z){return (z+r)*stride+x+r;}
+        private int x(int i){return i%stride-r;}
+        private int z(int i){return i/stride-r;}
+        private int y(int i){return road[i]!=0?road[i]:Math.max(p.sea,land[i]);}
+        private void reserve(int i){
+            taken[i]=true;
+            for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){
+                if(Math.abs(x(i)+a)<=r&&Math.abs(z(i)+b)<=r)blocked[i+a+b*stride]=true;
+            }
+        }
+        private void flood(){
+            Arrays.fill(prev,-1);count=0;
+            int edge=p.size==Size.CITY?WALL-4:r-2;
+            for(int i=0;i<road.length;i++){
+                if(road[i]==0||blocked[i]||Math.max(Math.abs(x(i)),Math.abs(z(i)))>edge)continue;
+                prev[i]=i;dist[i]=0;queue[count++]=i;
+            }
+            int first=random.nextInt(4);
+            for(int head=0;head<count;head++){
+                int i=queue[head];
+                for(int k=0;k<4;k++){
+                    int n=i+dirs[(first+k)&3];
+                    if(prev[n]!=-1||blocked[n]||Math.max(Math.abs(x(n)),Math.abs(z(n)))>edge
+                        ||land[n]<p.sea-4||Math.abs(y(n)-y(i))>1)continue;
+                    prev[n]=i;dist[n]=dist[i]+1;queue[count++]=n;
+                }
+            }
+        }
+        private void pave(int i,int level){
+            if(road[i]!=0)return;
+            road[i]=level;
+            p.paving.put(new Point(x(i),z(i)),level);
+        }
+        private void connect(int i){
+            // Lay the centreline before filling its shoulders to preserve the grade.
+            for(int n=i;n!=prev[n];n=prev[n])pave(n,y(n));
+            for(int n=i;n!=prev[n];n=prev[n])
+                for(int dir:dirs)pave(n+dir,y(n));
+        }
+        private void gate(int dx,int dz){
+            flood();
+            int pick=-1,offset=0,cost=Integer.MAX_VALUE;
+            for(int s=-WALL+12;s<=WALL-12;s++){
+                int i=at(dx*(WALL-4)+dz*s,dz*(WALL-4)-dx*s);
+                if(prev[i]<0)continue;
+                int rise=Math.abs(p.height(dx*WALL+dz*s,dz*WALL-dx*s)-y(i));
+                int score=dist[i]+Math.abs(s)/2+rise*4;
+                if(score<cost&&rise<=4){pick=i;offset=s;cost=score;}
+            }
+            if(pick<0)return;
+            connect(pick);
+            gates.add(new Gate(dx,dz,offset,y(pick)));
+            for(int a=WALL-4;a<=WALL+5;a++)for(int u=offset-2;u<=offset+2;u++)
+                pave(at(dx*a+dz*u,dz*a-dx*u),y(pick));
+        }
+        private boolean place(Use use){
+            int w=use.width(),depth=w>3?9:7;
+            int limit=p.size==Size.CITY?WALL-6:r-1;
+            int best=Integer.MAX_VALUE,entry=-1,dir=0;
+            int first=random.nextInt(4);
+            for(int h=0;h<count;h++){
+                int i=queue[h],level=y(i);
+                if(dist[i]*3>=best)break;
+                for(int k=0;k<4;k++){
+                    int facing=(first+k)&3,forward=dirs[facing],right=dirs[(facing+3)&3];
+                    int last=i+forward*(depth+4);
+                    if(Math.abs(x(i))+Math.abs(AXES[facing][0])*(depth+4)>limit||
+                        Math.abs(z(i))+Math.abs(AXES[facing][1])*(depth+4)>limit)continue;
+                    int side=facing%2==0?z(i):x(i);
+                    if(Math.abs(side)+w+1>limit||taken[last]||road[last]!=0||Math.abs(land[last]-level)>4)continue;
+                    int score=dist[i]*3;
+                    if(use.wet()&&land[last]>=p.sea)score+=85;
+                    if(score>=best)continue;
+                    boolean ok=true;
+                    for(int v=1;v<=depth+4&&ok;v++)for(int u=-w-1;u<=w+1;u++){
+                        int n=i+forward*v+right*u;
+                        int delta=land[n]-level;
+                        if(taken[n]||road[n]!=0||delta>2||delta< -4||land[n]<p.sea-(use.wet()?3:1)){
+                            ok=false;break;
+                        }
+                    }
+                    if(!ok)continue;
+                    // Do not accept a route that doubles back through its own lot.
+                    for(int n=i;n!=prev[n];n=prev[n]){
+                        int a=x(n)-x(i),b=z(n)-z(i);
+                        int v=a*AXES[facing][0]+b*AXES[facing][1];
+                        if(v>0&&v<=depth+5&&Math.abs(a*AXES[facing][1]-b*AXES[facing][0])<=w+2){ok=false;break;}
+                    }
+                    if(ok){best=score;entry=i;dir=facing;}
+                }
+            }
+            if(entry<0)return false;
+            int door=entry+3*dirs[dir];
+            var lot=new Lot(x(door),z(door),AXES[dir][0],AXES[dir][1],w,depth,y(entry),random.nextInt(10000),3,0);
+            connect(entry);
+            for(int v=-2;v<=depth+1;v++)for(int u=-w-1;u<=w+1;u++){
+                int i=at(lot.X(u,v),lot.Z(u,v));
+                reserve(i);p.clearance.add(lot.point(u,v));
+                if(v<0&&Math.abs(u)<=1)pave(i,lot.y());
+            }
+            sites.add(new Site(use,lot));
+            return true;
+        }
+    }
+}
