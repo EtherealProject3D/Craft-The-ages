@@ -78,7 +78,13 @@ final class Mason {
             for(int y=sea;y<=top;y++){
                 var floor=chunk.getBlockState(pos.set(x,y,z));
                 if(!floor.is(SPRUCE_PLANKS)&&!floor.is(OAK_STAIRS)&&!floor.is(STONE_BRICKS)
-                        &&!floor.is(PACKED_MUD)&&!floor.is(COBBLESTONE)&&!floor.is(COARSE_DIRT))continue;
+                        &&!floor.is(PACKED_MUD)&&!floor.is(COBBLESTONE)&&!floor.is(COARSE_DIRT)){
+                    // The forge aisle mixes brick and andesite. Only trim above
+                    // andesite under the forge roof, leaving natural outcrops alone.
+                    if(!floor.is(ANDESITE))continue;
+                    var roof=chunk.getBlockState(pos.set(x,y+4,z));
+                    if(!roof.is(DEEPSLATE_TILE_SLAB)&&!roof.is(DEEPSLATE_BRICK_STAIRS))continue;
+                }
                 for(int dy=1;dy<=3;dy++){
                     var state=chunk.getBlockState(pos.set(x,y+dy,z));
                     if(state.is(BlockTags.LEAVES)){
@@ -121,6 +127,7 @@ final class Mason {
             if(!clip.intersects(cx+lot.x()-13,cz+lot.z()-13,cx+lot.x()+13,cz+lot.z()+13))continue;
             if(n>=6&&n%4==2)garden();
             else house(n,p.layout>=3);
+            if(p.layout>=4&&n<6)household(p,n);
         }
     }
     private void square(int y){
@@ -290,7 +297,7 @@ final class Mason {
             set(w,2,-1,HAY_BLOCK);
             set(w-1,1,-1,BARREL);
         }
-        furnish(n,eave,front,broadside,entry);
+        furnish(n,eave,front,broadside);
         if(expanded&&n==0&&w>=4&&d>=9)tavern(front,timber,beam);
         if(lot.wing()!=0){
             if(forge)smithy(front);
@@ -298,10 +305,78 @@ final class Mason {
         }
     }
 
-    private void furnish(int n,int eave,Direction front,boolean broadside,int entry){
+    private BlockPos at(int u,int v){
+        return new BlockPos(cx+lot.X(u,v),lot.y()+1,cz+lot.Z(u,v));
+    }
+
+    // Use the furniture layout's handedness so the bed stays opposite the stairs.
+    private int hearthSide(int n){
+        if(lot.wing()!=0)return Integer.signum(lot.wing())*(n==1?-1:1);
+        return (lot.style()%2==0?1:-1)*(n==4?-1:1);
+    }
+
+    private void household(Plan plan,int n){
+        int side=hearthSide(n),w=lot.span(),d=lot.depth(),bedU=side*(w-2);
+        var bed=STRAW_BED.defaultBlockState().setValue(HORIZONTAL_FACING,direction(0,-1));
+        set(bedU,1,d-1,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.FOOT));
+        set(bedU,1,d-2,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.HEAD));
+        // A serving gap lets the innkeeper step out without climbing the counter.
+        if(n==0&&w>=4&&d>=9){
+            for(int v=1;v<=2;v++){
+                set(side*(w-3),1,v,AIR);
+                set(side*(w-3),2,v,AIR);
+                if(w>=5)set(side*(w-4),1,v,AIR);
+            }
+            // Keep a two-block service lane beside the counter, with casks at the ends.
+            for(int v=3;v<=d-4;v++){
+                set(side*(w-1),1,v,AIR);
+                set(side*(w-1),2,v,AIR);
+            }
+            set(side*(w-3),2,d-4,POTTED_FERN);
+        }
+        var home=at(bedU,d-3);
+        // A single owning chunk spawns the household, even if the bed crosses a seam.
+        if(!clip.isInside(home))return;
+        var station=at(side*(w-1),d-2);
+        var work=at(side*(w-1),d-3);
+        var role=Resident.Trade.values()[n];
+        switch(role){
+            case INNKEEPER -> {
+                if(w>=4&&d>=9){
+                    work=at(bedU,3);
+                    station=at(side*(w-3),3);
+                }
+            }
+            case SMITH -> {
+                if(lot.wing()!=0){
+                    station=at(-side*(w+2),0);
+                    work=at(-side*(w+2),1);
+                }
+            }
+            case WEAVER -> {
+                if(lot.wing()!=0){
+                    station=at(lot.outer()-side,d-2);
+                    work=at(lot.outer()-side,d-3);
+                }
+            }
+            case GROCER, FLORIST -> {
+                int sign=role==Resident.Trade.GROCER?1:-1;
+                station=new BlockPos(cx+sign*4,plan.base+1,cz+sign*4);
+                work=station.offset(0,0,sign);
+            }
+            case BAKER -> {}
+        }
+        var square=new BlockPos(cx+(n%3-1)*2,plan.base+1,cz+(n<3?-3:3));
+        var person=TownPreview.RESIDENT.create(world.getLevel(),net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        if(person!=null){
+            person.moveIn(role,plan.seed,home,at(bedU,d-2),work,station,square,n==0&&w>=4&&d>=9?at(0,1):null);
+            world.addFreshEntity(person);
+        }
+    }
+
+    private void furnish(int n,int eave,Direction front,boolean broadside){
         int w=lot.span(),d=lot.depth();
-        int side=entry!=0?-entry:(lot.style()%2==0?1:-1);
-        if(lot.wing()!=0)side=Integer.signum(lot.wing())*(n==1?-1:1);
+        int side=hearthSide(n);
         int hearth=side*(w-1);
         if(n!=1||lot.wing()==0){
             hearth(n,eave,front,broadside,hearth);

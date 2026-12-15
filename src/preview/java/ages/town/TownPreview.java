@@ -3,6 +3,9 @@ package ages.town;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.*;
 import net.minecraft.resources.*;
@@ -14,7 +17,15 @@ public final class TownPreview implements ModInitializer {
     static final StructureType<MarketTown> TYPE=()->MarketTown.CODEC;
     static final StructurePieceType PIECE=TownPiece::new;
 
+    static final Identifier RESIDENT_ID=Identifier.fromNamespaceAndPath("crafttheages","resident");
+    static final EntityType<Resident> RESIDENT=EntityType.Builder.of(Resident::new,MobCategory.MISC)
+        .sized(0.6f,1.8f).eyeHeight(1.62f).clientTrackingRange(10).noLootTable()
+        .build(ResourceKey.create(Registries.ENTITY_TYPE,RESIDENT_ID));
+
     @Override public void onInitialize(){
+        Registry.register(BuiltInRegistries.ENTITY_TYPE,RESIDENT_ID,RESIDENT);
+        FabricDefaultAttributeRegistry.register(RESIDENT,Mob.createMobAttributes()
+            .add(Attributes.MOVEMENT_SPEED,0.29).add(Attributes.FOLLOW_RANGE,64).add(Attributes.MAX_HEALTH,20));
         Registry.register(BuiltInRegistries.STRUCTURE_TYPE,ID,TYPE);
         Registry.register(BuiltInRegistries.STRUCTURE_PIECE,ID,PIECE);
         ServerChunkEvents.CHUNK_LOAD.register((level,chunk,newlyGenerated)->{

@@ -9,6 +9,8 @@ import net.minecraft.core.registries.*;
 import net.minecraft.resources.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import java.util.ArrayList;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -81,6 +83,45 @@ public final class TownTest implements FabricClientGameTest {
         throw new AssertionError("No tavern entrance");
     }
 
+    private static int awaitShift(TestServerContext server,int x,int z,String phase){
+        int start=server.computeOnServer(s->s.getTickCount());
+        server.waitFor(s->{
+            int elapsed=s.getTickCount()-start;
+            return elapsed>=480||(elapsed>=75&&elapsed%5==0&&residents(s.overworld(),x,z,phase,false)==6);
+        },700);
+        return server.computeOnServer(s->residents(s.overworld(),x,z,phase,true));
+    }
+
+    private static int residents(ServerLevel w,int x,int z,String phase,boolean verbose){
+        int total=0,ready=0;
+        var names=new java.util.HashSet<String>();
+        for(var entity:w.getAllEntities()){
+            if(!(entity instanceof Mob m)||!BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString().equals("crafttheages:resident"))continue;
+            if(Math.abs(m.getX()-x)>60||Math.abs(m.getZ()-z)>60)continue;
+            total++;
+            names.add(m.getName().getString());
+            boolean ok=switch(phase){
+                case "work" -> !m.getMainHandItem().isEmpty()&&!m.isSleeping();
+                case "visit" -> Math.abs(m.getX()-x)<=5&&Math.abs(m.getZ()-z)<=5;
+                default -> m.isSleeping();
+            };
+            if(ok)ready++;
+            if(verbose)System.out.println("CITIZEN "+phase+" "+m.getName().getString()+" "+m.blockPosition()+" "+m.getMainHandItem()+" asleep="+m.isSleeping()+" ok="+ok+(ok?"":" going to "+m.getNavigation().getTargetPos()+" from "+m.position()));
+        }
+        if(verbose)System.out.println("TOWN "+phase+" "+ready+"/"+total+" ready");
+        if(verbose&&(total!=6||names.size()!=6))throw new AssertionError("Expected six distinct residents, got "+total);
+        return ready;
+    }
+
+    private static java.util.Set<java.util.UUID> identities(ServerLevel level,int x,int z){
+        var ids=new java.util.HashSet<java.util.UUID>();
+        for(var entity:level.getAllEntities())
+            if(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equals("crafttheages:resident")
+                    &&Math.abs(entity.getX()-x)<60&&Math.abs(entity.getZ()-z)<60)
+                ids.add(entity.getUUID());
+        return ids;
+    }
+
     @Override public void runTest(ClientGameTestContext c) {
         try(var world=c.worldBuilder().adjustSettings(settings->{
             settings.setWorldType(settings.getNormalPresetList().stream().filter(t->
@@ -91,6 +132,7 @@ public final class TownTest implements FabricClientGameTest {
             c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,500);
             world.getServer().runCommand("gamemode spectator @a");
             world.getServer().runCommand("time set noon");
+            var original=new java.util.HashSet<java.util.UUID>();
             for(int startX:new int[]{1800,-2400}){
                 var flights=new ArrayList<Flight>();
                 var views=new ArrayList<View>();
@@ -198,6 +240,35 @@ public final class TownTest implements FabricClientGameTest {
                     c.waitTicks(18);
                     c.takeScreenshot(TestScreenshotOptions.of((startX==1800?"east":"west")+view.label()));
                 }
+                var server=world.getServer();
+                int worked=awaitShift(server,x,z,"work");
+                if(startX==1800){
+                    original.addAll(server.computeOnServer(s->identities(s.overworld(),x,z)));
+                    for(var view:java.util.List.of(
+                        new View("keeper",new BlockPos(1761,64,219),180,8),
+                        new View("smith",new BlockPos(1776,64,211),-55,10),
+                        new View("flowers",new BlockPos(1764,64,231),180,7))){
+                        var eye=view.eye();
+                        server.runCommand("tp @a "+eye.getX()+" "+eye.getY()+" "+eye.getZ()+" "+view.yaw()+" "+view.pitch());
+                        c.waitTicks(16);
+                        c.takeScreenshot(TestScreenshotOptions.of(view.label()));
+                    }
+                }
+                server.runCommand("time set 10500");
+                int met=awaitShift(server,x,z,"visit");
+                server.runCommand("tp @a "+x+" "+(y+3)+" "+(z-10)+" 0 14");
+                c.waitTicks(22);
+                c.takeScreenshot(TestScreenshotOptions.of(startX==1800?"eastmeet":"westmeet"));
+                server.runCommand("time set midnight");
+                int slept=awaitShift(server,x,z,"rest");
+                if(startX==1800){
+                    server.runCommand("tp @a 1757 65 217 135 43");
+                    c.waitTicks(15);
+                    c.takeScreenshot(TestScreenshotOptions.of("bedtime"));
+                }
+                server.runCommand("time set noon");
+                int returned=awaitShift(server,x,z,"work");
+                if(worked+met+slept+returned!=24)throw new AssertionError("Incomplete day "+worked+"/"+met+"/"+slept+"/"+returned);
                 int[][] streets={{-32,37,-37,-40,34},{2,5,-13,4,10},{0,55,0,0,90},{16,24,28,150,27},{-9,3,2,-92,7},{18,13,-21,39,20}};
                 for(int i=0;i<streets.length;i++){
                     int[] v=streets[i];
@@ -206,6 +277,12 @@ public final class TownTest implements FabricClientGameTest {
                     c.takeScreenshot(TestScreenshotOptions.of((startX==1800?"town":"west")+i));
                 }
             }
+            // Return after the first town has fallen well outside the loaded area.
+            world.getServer().runCommand("tp @a 1768 80 232");
+            c.waitTicks(100);
+            var reloaded=world.getServer().computeOnServer(s->identities(s.overworld(),1768,232));
+            if(original.size()!=6||!original.equals(reloaded))throw new AssertionError("Residents changed after revisit");
+            System.out.println("TOWN revisit verified all six original residents");
         }
     }
 }

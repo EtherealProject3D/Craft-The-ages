@@ -1,0 +1,33 @@
+package ages.town;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.resources.Identifier;
+
+public final class TownClient implements ClientModInitializer {
+    @Override public void onInitializeClient(){
+        EntityRendererRegistry.register(TownPreview.RESIDENT,Renderer::new);
+    }
+
+    private static final class Appearance extends HumanoidRenderState {
+        Identifier texture;
+    }
+    private static final class Renderer extends HumanoidMobRenderer<Resident,Appearance,HumanoidModel<Appearance>>{
+        private static final Identifier[] SKINS=java.util.Arrays.stream(Resident.Trade.values())
+            .map(role->Identifier.fromNamespaceAndPath("crafttheages","textures/entity/resident/"+
+                role.name().toLowerCase(java.util.Locale.ROOT)+".png")).toArray(Identifier[]::new);
+        Renderer(EntityRendererProvider.Context context){
+            super(context,new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)),0.42f);
+        }
+        @Override public Appearance createRenderState(){return new Appearance();}
+        @Override public Identifier getTextureLocation(Appearance state){return state.texture;}
+        @Override public void extractRenderState(Resident resident,Appearance state,float partialTick){
+            super.extractRenderState(resident,state,partialTick);
+            state.texture=SKINS[resident.trade().ordinal()];
+        }
+    }
+}

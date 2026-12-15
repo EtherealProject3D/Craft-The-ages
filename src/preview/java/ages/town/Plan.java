@@ -33,7 +33,7 @@ final class Plan {
             +(heights[n+SIZE]*(STEP-a)+heights[n+SIZE+1]*a)*b)/(float)(STEP*STEP));
     }
     Plan(int[] survey,long seed,int sea){
-        this(survey,seed,sea,3);
+        this(survey,seed,sea,4);
     }
     Plan(int[] survey,long seed,int sea,int layout){
         this.layout=layout;

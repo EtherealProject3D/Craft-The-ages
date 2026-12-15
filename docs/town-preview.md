@@ -1,6 +1,6 @@
 # Craft the Ages · Market town preview
 
-**0.3.0-preview.3 · Minecraft Java 26.3 · Fabric**
+**0.3.0-preview.4 · Minecraft Java 26.3 · Fabric**
 
 ![A town looking inland from the water](preview/shore.png)
 
@@ -8,7 +8,46 @@ The generator surveys the land and builds each town from blocks. It chooses a ma
 
 A town needs at least six plots. Look for a covered well, striped produce stalls, timber framing, chimneys, upper rooms, a cross-gabled inn and a forge. Larger layouts can include fenced wheat plots. Macaw’s Roofs, Doors, Windows and Furniture supply optional details. Missing pieces fall back to vanilla blocks. The screenshots use the copied Fabric profile with Macaw’s mods and resource packs enabled.
 
-## Preview 3 buildings
+## Meet the residents in Preview 4
+
+Each newly generated market town starts with six named residents. Right-click an awake resident in Creative or Survival to hear a greeting. Each has a dedicated straw bed and heads to work on foot. Work is visible through the items they hold and their gestures. It doesn't generate goods or open a trade screen yet.
+
+| Resident | Look for | Workplace |
+| --- | --- | --- |
+| Innkeeper | Burgundy vest, cream sleeves | Behind the tavern bar |
+| Blacksmith | Leather apron and gloves | Outdoor anvil |
+| Weaver | Blue tunic and turquoise trim | Loom in the side wing |
+| Greengrocer | Green vest and gold trim | Red market stall |
+| Florist | Flower crown and green dress | Blue market stall |
+| Baker | White cap and flour-coloured apron | Cottage oven |
+
+On cramped sites without a full workshop, the resident uses the hearth in their house. A destroyed station or an obstructed route can interrupt the routine.
+
+### Watch a day
+
+Use a new world for this preview. Earlier towns keep their saved layouts and do not gain residents automatically. While the area is loaded, the routine follows the world clock, including the configured day length. Stay nearby and give people time to walk after each time change.
+
+| Command | What to watch |
+| --- | --- |
+| `/time set noon` | Residents work from tick 500 until 10,000. |
+| `/time set 10500` | Residents gather by the well after work. |
+| `/time set midnight` | From tick 12,500 to 23,000 residents go home and sleep if their bed is available. |
+| `/time set day` | Residents wake up and walk back to work. |
+
+![The innkeeper behind the counter](preview/keeper.png)
+
+![The florist at the blue stall](preview/flowers.png)
+
+<details>
+<summary>See the evening gathering and the innkeeper back home at night</summary>
+
+![Residents by the covered well after work](preview/gathering.png)
+
+![The innkeeper asleep on her straw bed](preview/bedtime.png)
+
+</details>
+
+## Buildings
 
 The planner first reserves streets and entry paths, then checks the extra space around each lot. It favors larger plots close to the market. A tight or steep site can keep a smaller building.
 
@@ -18,7 +57,7 @@ A two-storey tavern can reach 11 blocks wide and 12 deep, excluding its projecti
 
 ![Tavern overlooking the square](preview/front.png)
 
-![Inside the tavern](preview/tavern.png)
+![Inside the tavern at midday](preview/tavern.png)
 
 ### The weaver’s house
 
@@ -28,9 +67,9 @@ A lower gabled wing wraps around one side of the house. Find the opening beside 
 
 ### The blacksmith
 
-Walk around the corner or through the side opening in the shop. A slate canopy shelters a blast furnace, brick chimney, anvil, smithing table and water trough. The hearth above the furnace is a lit campfire. These are working blocks. There is no shopkeeper or trade interface yet.
+Walk around the corner or through the side opening in the shop. A slate canopy shelters a blast furnace, brick chimney, anvil, smithing table and water trough. The hearth above the furnace is a lit campfire. These are working blocks. The blacksmith uses the yard during the day.
 
-![The covered outdoor forge](preview/forge.png)
+![Blacksmith at the anvil](preview/smith.png)
 
 ## Earlier improvements
 
@@ -40,7 +79,7 @@ Town layouts now carry a version number. Saved Preview 2 town starts keep their 
 
 ## Visit the test sites
 
-1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.3.jar`. Keep only one Craft the Ages JAR in that profile.
+1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.4.jar`. Keep only one Craft the Ages JAR in that profile.
 2. Create a **new disposable world** with the default world type, seed `777777`, commands allowed and **Generate Structures** on. Use `/gamemode spectator` before teleporting.
 3. Try these viewpoints from the test world. Use F1 to hide the HUD.
 
@@ -56,6 +95,9 @@ Town layouts now carry a version number. Saved Preview 2 town starts keep their 
 | Eastern weaver’s house | `/tp @s 1770 81 231 -45 45` |
 | Eastern forge | `/tp @s 1772 66 210 -69 12` |
 | Eastern tavern stairs | `/tp @s 1754 64 222 -90 0` |
+| Innkeeper at the bar | `/tp @s 1761 64 219 180 8` |
+| Blacksmith at work | `/tp @s 1776 64 211 -55 10` |
+| Florist under the blue awning | `/tp @s 1764 64 231 180 7` |
 | Eastern market | `/tp @s 1770 68 219 4 10` |
 | Find another town | `/locate structure crafttheages:market_town` |
 
@@ -84,7 +126,7 @@ Town centers start at least 1,600 blocks from the generator’s spawn origin. Th
 
 The preview removes vanilla structure generation in the Overworld, Nether and End. It also removes monster rooms, desert wells, buried fossils and several End landmarks from biome feature placement. Existing chunks remain unchanged. Runtime events such as portal creation and the dragon fight are outside this generator.
 
-**Normal End access is unavailable** because strongholds do not generate. Nether fortresses and bastions are also absent, so their normal progression and loot sources are missing. Keep your survival saves on the regular alpha. This is a layout test. Residents, trading, law, property ownership, age locks and distance-based town sizes are still planned.
+**Normal End access is unavailable** because strongholds do not generate. Nether fortresses and bastions are also absent, so their normal progression and loot sources are missing. Keep your survival saves on the regular alpha. This preview tests town life. Trading, law, property ownership, age locks and distance-based town sizes are still planned.
 
 ## Build and test
 
@@ -95,4 +137,6 @@ Use JDK 25. The regular `build` task still produces the Session 2 alpha. Add the
 .\gradlew.bat -PtownPreview -PgameTest runClient
 ```
 
-The client test creates an isolated world, checks the structure sets in each dimension and locates both towns. It checks furnace orientation, access to the new work areas and the tavern aisle. The test player walks each staircase in both directions with auto-jump off. The test saves ten views per site under `build/clienttest/screenshots`.
+The client test creates an isolated world, checks the structure sets in each dimension and locates both towns. It checks furnace orientation, access to the new work areas and the tavern aisle. The test player walks each staircase in both directions with auto-jump off. It also checks six distinct residents per town at work, near the well, asleep and back at work. A return trip checks that the first six residents retain their identities. Screenshots are saved under `build/clienttest/screenshots`.
+
+The six original 64 × 64 skins are included in the repository. To regenerate them after editing their palettes or patterns, run `node tools/residents.mjs` with Node 24 from the repository root.
