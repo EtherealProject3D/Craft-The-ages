@@ -8,7 +8,12 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
 > **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
-> The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. Towns, the economy and deeper NPC behavior are planned for later builds.
+> The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
+
+> **[Session 3 · Market town preview 0.3.0-preview.2](docs/town-preview.md)**
+> Explore procedural medieval towns with terrain-following roads, workshops and market stalls. Preview 2 adds staggered façades, walkable staircases and inward-facing furnaces. Build with `./gradlew -PtownPreview build`. Use a new test world. Vanilla structures are disabled in every dimension, including strongholds.
+
+![Preview 2 market town seen from the water](docs/preview/shore.png)
 
 **[Metallurgy guide and new recipes](docs/metallurgy.md)** · [First night and settings](docs/primitive-survival.md) · [Build from source](docs/primitive-survival.md#building-and-testing)
 
@@ -114,7 +119,9 @@ The journal should help a player learn every essential process in the wilderness
 
 ## Life in a medieval town
 
-Settlements are planned for a later phase. The area around the world's original spawn stays wild so players have time to establish a camp. Small hamlets appear closer to home, while larger towns and walled cities become possible farther out.
+The optional preview places market town centers at least 1,600 blocks from the world generator's spawn origin. Each town starts with a terrain survey. Streets bend around slopes, and buildings face their approach paths. Macaw’s Roofs, Doors, Windows and Furniture supply optional details. Vanilla blocks fill in when those mods are absent.
+
+The sections below describe planned gameplay. Residents, shop inventories, property and law are still in development. We plan to place small hamlets closer to home and larger towns and walled cities farther out.
 
 **Town size determines what a shop can stock. Personal advancements determine what you can buy.** Early goods through bronze are candidates for open trade. Advanced equipment requires the relevant discovery. Buying a finished item won't award a manufacturing milestone.
 
@@ -145,7 +152,7 @@ The work is grouped into four main builds, followed by focused fixes and balance
 
 1. **Primitive Survival** — gathering, camp life, shelter, early equipment, a quieter Overworld, and the journal. First alpha available.
 2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling. Second alpha available.
-3. **Civilization and Commerce** — settlement generation, shops, land, professions, and trade.
+3. **Civilization and Commerce** — settlement generation is available in the [town preview](docs/town-preview.md). Shops, land, professions and trade are planned.
 4. **The Living World** — wildlife, deeper NPC routines, local laws, reputation, regional travel, and multiplayer integration.
 
 Mechanical industry is a potential later expansion.

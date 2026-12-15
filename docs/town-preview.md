@@ -1,0 +1,66 @@
+# Craft the Ages · Market town preview
+
+**0.3.0-preview.2 · Minecraft Java 26.3 · Fabric**
+
+![A town looking inland from the water](preview/shore.png)
+
+The generator surveys the land and builds each town from blocks. It chooses a market square, bends streets toward gentler slopes, and tests house footprints alongside them. It saves the survey and seed so adjoining chunks agree on the layout. Roads and individual lots have their own elevations. The generator levels the square and each floor locally.
+
+A town needs at least six plots. Look for a covered well, striped produce stalls, timber framing, chimneys, upper rooms, a cross-gabled inn and a forge. Larger layouts can include fenced wheat plots. Macaw’s Roofs, Doors, Windows and Furniture supply optional details. Missing pieces fall back to vanilla blocks. The screenshots use the copied Fabric profile with Macaw’s mods and resource packs enabled.
+
+## Preview 2 changes
+
+Furnaces and blast furnaces face the room with the chimney behind them. Two-storey houses have flat landings, three clear blocks over the steps and furniture on the opposite side of the room. The shallowest houses extend the upper floor over the entrance. Look for crosswise roof ridges on forges and cottages, offset cottage entries and mirrored interiors.
+
+The generator leaves existing buildings in place. Use a fresh world to retest the same towns.
+
+## Visit the test sites
+
+1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.2.jar`. Keep only one Craft the Ages JAR in that profile.
+2. Create a **new disposable world** with the default world type, seed `777777`, commands allowed and **Generate Structures** on. Use `/gamemode spectator` before teleporting.
+3. Try these viewpoints from the test world. Use F1 to hide the HUD.
+
+| View | Command |
+| --- | --- |
+| Western shore | `/tp @s -2024 87 548 150 27` |
+| Eastern town | `/tp @s 1736 100 195 -40 34` |
+| Eastern lower landing, looking upstairs | `/tp @s 1742 64 226 0 0` |
+| Eastern market | `/tp @s 1770 68 219 4 10` |
+| Find another town | `/locate structure crafttheages:market_town` |
+
+![Eastern market square](preview/market.png)
+
+Town centers start at least 1,600 blocks from the generator’s spawn origin. The preview searches plains, sunflower plains, meadows, forests, birch forests, taiga, snowy plains and snowy taiga. Steep or flooded sites can fail the survey. A different world generation pack can change the coordinates.
+
+## What to look for
+
+- Walk from each entrance to the well. Look for abrupt drops, blocked doors, and paths cut by terrain.
+- Check the shoreline, tree edges, chimneys and roof joins for floating or clipped blocks.
+- Compare the two streetscapes. Can you tell an inn, a workshop and a house apart from outside?
+- Leave and return to check the seams where buildings span chunks. Record the seed and coordinates of any problem.
+
+![Eastern town from above](preview/lakeside.png)
+
+<details>
+<summary>Compare the same town without Macaw’s mods or the resource packs</summary>
+
+![Eastern town with fallback materials](preview/fallback.png)
+
+</details>
+
+## Scope and progression
+
+The preview removes vanilla structure generation in the Overworld, Nether and End. It also removes monster rooms, desert wells, buried fossils and several End landmarks from biome feature placement. Existing chunks remain unchanged. Runtime events such as portal creation and the dragon fight are outside this generator.
+
+**Normal End access is unavailable** because strongholds do not generate. Nether fortresses and bastions are also absent, so their normal progression and loot sources are missing. Keep your survival saves on the regular alpha. This is a layout test. Residents, trading, law, property ownership, age locks and distance-based town sizes are still planned.
+
+## Build and test
+
+Use JDK 25. The regular `build` task still produces the Session 2 alpha. Add the preview flag to include town code and run the terrain checks.
+
+```powershell
+.\gradlew.bat -PtownPreview build
+.\gradlew.bat -PtownPreview -PgameTest runClient
+```
+
+The client test uses an isolated world, checks the structure sets in each dimension, locates both towns, checks furnace orientation and access, walks each staircase in both directions with auto-jump off and captures six views per site under `build/clienttest/screenshots`.

@@ -1,7 +1,8 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version '1.19.4'
 }
-version = '0.2.0-alpha.5'
+def townPreview = project.hasProperty('townPreview')
+version = townPreview ? '0.3.0-preview.2' : '0.2.0-alpha.5'
 group = 'dev.etherealproject3d'
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
@@ -11,13 +12,40 @@ dependencies {
 java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
+processResources.inputs.property('townPreview',townPreview)
+processResources.inputs.property('modVersion',project.version)
+if(townPreview){
+    sourceSets.main.java.srcDir 'src/preview/java'
+    sourceSets.main.resources.srcDir 'src/preview/resources'
+    sourceSets.create('planCheck') {
+        java.srcDir 'src/previewTest/java'
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+    tasks.register('checkTownPlans', JavaExec) {
+        dependsOn planCheckClasses
+        classpath = sourceSets.planCheck.runtimeClasspath
+        mainClass = 'ages.town.PlanCheck'
+    }
+    check.dependsOn checkTownPlans
+    processResources {
+        filesMatching('fabric.mod.json') {
+            filter { line -> line.replace('0.2.0-alpha.5','0.3.0-preview.2')
+                .replace('Metallurgy','Town generation preview')
+                .replace('["ages.Ages"]','["ages.Ages","ages.town.TownPreview"]')
+                .replace('["ages.mixins.json"]','["ages.mixins.json","town.mixins.json"]') }
+        }
+    }
+}
+
 def runningTests = project.hasProperty('gameTest')
 processResources.inputs.property('runningTests', runningTests)
 if (runningTests) {
     sourceSets.main.java.srcDir 'src/gametest/java'
     processResources {
         filesMatching('fabric.mod.json') {
-            filter { line -> line.replace('"entrypoints": {','"entrypoints": {"fabric-gametest":["ages.SurvivalTests","ages.MetallurgyTests"],"fabric-client-gametest":["ages.JournalTest"],') }
+            filter { line -> line.replace('"entrypoints": {','"entrypoints": {"fabric-gametest":["ages.SurvivalTests","ages.MetallurgyTests"],"fabric-client-gametest":["ages.JournalTest"],')
+                .replace('ages.JournalTest',townPreview ? 'ages.TownTest' : 'ages.JournalTest') }
         }
     }
     loom.runs.server {
@@ -40,6 +68,9 @@ if (runningTests) {
             assert manifest.entrypoints.keySet() == ['main','client'] as Set
             assert files.matching { include 'ages/*Test*.class' }.isEmpty()
             assert manifest.version == project.version
+            assert manifest.entrypoints.main.contains('ages.town.TownPreview') == townPreview
+            assert manifest.mixins.contains('town.mixins.json') == townPreview
+            assert files.matching { include 'ages/town/**' }.isEmpty() != townPreview
         }
     }
     check.dependsOn verifyAlpha

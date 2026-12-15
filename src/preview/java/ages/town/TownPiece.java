@@ -1,0 +1,30 @@
+package ages.town;
+
+import net.minecraft.core.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.*;
+import net.minecraft.world.level.levelgen.structure.pieces.*;
+
+final class TownPiece extends StructurePiece {
+    private final Plan plan;
+    TownPiece(BlockPos p,Plan plan){
+        super(TownPreview.PIECE,0,new BoundingBox(p.getX()-Plan.R,-64,p.getZ()-Plan.R,p.getX()+Plan.R,319,p.getZ()+Plan.R));
+        this.plan=plan;
+    }
+    TownPiece(StructurePieceSerializationContext context,CompoundTag tag){
+        super(TownPreview.PIECE,tag);
+        plan=new Plan(tag.getIntArray("Survey").orElseThrow(),tag.getLongOr("TownSeed",0),tag.getIntOr("Sea",63));
+    }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag){
+        tag.putIntArray("Survey",plan.heights);
+        tag.putLong("TownSeed",plan.seed);
+        tag.putInt("Sea",plan.sea);
+    }
+    @Override public void postProcess(WorldGenLevel level,StructureManager structures,ChunkGenerator generator,
+            RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos anchor){
+        new Mason(level,clip,boundingBox.minX()+Plan.R,boundingBox.minZ()+Plan.R).build(plan);
+    }
+}
