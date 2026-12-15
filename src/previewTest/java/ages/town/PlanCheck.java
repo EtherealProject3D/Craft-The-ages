@@ -5,6 +5,7 @@ import java.util.*;
 public final class PlanCheck {
     public static void main(String[] args) {
         int accepted = 0, taverns = 0, yards = 0, wings = 0, complete = 0;
+        int[] counts=new int[Plan.BUILDINGS+1];
         for (int seed = 0; seed < 500; seed++) {
             var survey = new int[Plan.SIZE * Plan.SIZE];
             for (int i = 0; i < survey.length; i++) {
@@ -17,6 +18,7 @@ public final class PlanCheck {
                 throw new AssertionError("Unstable survey " + seed);
             if (plan.lots.size() < 6) continue;
             accepted++;
+            counts[Math.min(Plan.BUILDINGS,plan.lots.size())]++;
             var inn = plan.lots.get(0);
             boolean large = inn.span() >= 4 && inn.depth() >= 9;
             boolean yard = plan.lots.get(1).wing() != 0;
@@ -26,7 +28,10 @@ public final class PlanCheck {
             if (wing) wings++;
             if (large && yard && wing) complete++;
             var legacy = new Plan(survey.clone(), seed, 63, 2);
-            if (legacy.lots.stream().anyMatch(l -> l.wing() != 0) || !legacy.paving.equals(plan.paving))
+            var core = new Plan(survey.clone(), seed, 63, 4);
+            if (legacy.lots.stream().anyMatch(l -> l.wing() != 0) || !legacy.paving.equals(core.paving)
+                    || !plan.lots.subList(0,core.lots.size()).equals(core.lots)
+                    || !plan.paving.entrySet().containsAll(core.paving.entrySet()))
                 throw new AssertionError("Changed a saved layout " + seed);
             var queue = new ArrayDeque<Plan.Point>();
             var reached = new HashSet<Plan.Point>();
@@ -63,6 +68,8 @@ public final class PlanCheck {
             }
         }
         System.out.println("Taverns " + taverns + ", yards " + yards + ", wings " + wings + ", all three " + complete);
+        System.out.println("Lot counts (14+ grouped) "+Arrays.toString(counts));
+        if(counts[Plan.BUILDINGS]<100)throw new AssertionError("Too few full sets of buildings");
         if (complete < 100) throw new AssertionError("Too few complete market towns");
         if (accepted == 0 || !new Plan(new int[Plan.SIZE * Plan.SIZE], 0, 63).lots.isEmpty())
             throw new AssertionError("Invalid site selection");

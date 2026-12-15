@@ -33,7 +33,7 @@ final class Plan {
             +(heights[n+SIZE]*(STEP-a)+heights[n+SIZE+1]*a)*b)/(float)(STEP*STEP));
     }
     Plan(int[] survey,long seed,int sea){
-        this(survey,seed,sea,4);
+        this(survey,seed,sea,5);
     }
     Plan(int[] survey,long seed,int sea,int layout){
         this.layout=layout;
@@ -62,6 +62,7 @@ final class Plan {
         // Keep the old survey and road sequence, including in previously saved starts.
         if(layout>=3&&lots.size()>=6){
             expandBuildings();
+            if(layout>=5)infill();
             clearance.addAll(occupied);
         }
         for(var point:paving.keySet())for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)
@@ -70,6 +71,66 @@ final class Plan {
             for(int v=-2;v<=lot.depth+2;v++)clearance.add(lot.point(u,v));
         occupied.clear();
     }
+    // Keep the original six households and roads. Find space for the remaining
+    // trades along short side streets, keeping the road grade to one block.
+    static final int BUILDINGS=14;
+    private static final int MAX_LOTS=BUILDINGS+1; // retain a wheat garden on generous sites
+    private void infill(){
+        if(lots.size()>=MAX_LOTS)return;
+        var candidates=new ArrayList<Lot>();
+        for(int[] dir:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){
+            int dx=dir[0],dz=dir[1];
+            for(var start:paving.keySet()){
+                if(paving.containsKey(new Point(start.x+dx,start.z+dz)))continue;
+                int y=paving.get(start);
+                for(int gap=1;gap<=19;gap++){
+                    int x=start.x+dx*gap,z=start.z+dz*gap;
+                    if(Math.max(Math.abs(x),Math.abs(z))>R-4)break;
+                    int h=height(x,z);
+                    if(h<sea-1||Math.abs(h-y)>2||occupied.contains(new Point(x,z)))break;
+                    y=Math.max(sea,y+Integer.compare(h,y));
+                    if(gap<3||gap%2==0)continue;
+                    var l=new Lot(x,z,dx,dz,3,7,y,rng.nextInt(10000),gap,0);
+                    if(Math.abs(l.X(0,8))<=R&&Math.abs(l.Z(0,8))<=R)candidates.add(l);
+                }
+            }
+        }
+        // Favor short lanes. Shuffle ties so the trades aren't always on one side.
+        Collections.shuffle(candidates,rng);
+        candidates.sort(Comparator.comparingInt(Lot::gap));
+        for(var l:candidates){
+            if(lots.size()>=MAX_LOTS)break;
+            if(!available(l,0,0)||!available(l,0,4)||!available(l,0,7))continue;
+            if(!infillFits(l))continue;
+            lots.add(l);
+            for(int v=-2;v<=l.depth+1;v++)for(int u=-4;u<=4;u++)occupied.add(l.point(u,v));
+            lane(l,true);
+        }
+    }
+
+    private boolean infillFits(Lot l){
+        for(int v=-2;v<=l.depth+1;v++)for(int u=-4;u<=4;u++){
+            if(!available(l,u,v))return false;
+        }
+        return lane(l,false);
+    }
+
+    private boolean lane(Lot l,boolean build){
+        int y=paving.get(l.point(0,-l.gap));
+        for(int v=1-l.gap;v<0;v++){
+            int next=v>=-2?l.y:Math.max(sea,y+Integer.compare(height(l.X(0,v),l.Z(0,v)),y));
+            if(Math.abs(next-y)>1)return false;
+            y=next;
+            for(int u=-1;u<=1;u++){
+                var p=l.point(u,v);
+                if(build)paving.putIfAbsent(p,y);
+                else if(occupied.contains(p)||paving.getOrDefault(p,y)!=y
+                    ||height(p.x,p.z)<sea-1||Math.abs(height(p.x,p.z)-y)>3)return false;
+            }
+        }
+        return true;
+    }
+
     // Only claim additional space after all original lots and access paths are reserved.
     // The tavern, smithy and winged house occupy slots 0, 1 and 3 respectively.
     private void expandBuildings(){

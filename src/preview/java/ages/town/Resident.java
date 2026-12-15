@@ -22,7 +22,15 @@ public final class Resident extends PathfinderMob {
         GROCER("Greengrocer","Hugh","Piers",Items.APPLE,"The apples came in this morning. Look for the red stall."),
         WEAVER("Weaver","Elin","Tilda",Items.STRING,"I'm finishing a bolt of cloth in the side room."),
         FLORIST("Florist","Ada","Rose",Items.POPPY,"I keep fresh flowers under the blue awning."),
-        BAKER("Baker","Owen","Finn",Items.BREAD,"The first loaves are out of the oven.");
+        BAKER("Baker","Owen","Finn",Items.BREAD,"The first loaves are out of the oven."),
+        BUTCHER("Butcher","Ansel","Giles",Items.PORKCHOP,"The smokehouse is just behind the counter."),
+        CLERK("Town clerk","Alice","Maud",Items.PAPER,"I keep the town records here in the hall."),
+        SEXTON("Sexton","Edwin","Simon",Items.BOOK,"Take the ladder up to the chapel bell."),
+        MILLER("Miller","Agnes","Isabel",Items.WHEAT,"Bring the grain in before it rains."),
+        FARMER("Farmer","Hilda","Nell",Items.WHEAT_SEEDS,"The wheat is nearly ready to cut."),
+        GUARD("Town guard","Osric","Martin",Items.LANTERN,"The watch changes at dusk."),
+        HERDER("Herder","Ellis","Robin",Items.WHEAT,"Help me keep the gates closed."),
+        GROOM("Stable hand","Clara","Joan",Items.SADDLE,"The horses like a dry stall and fresh hay.");
 
         final String title,first,second,greeting;
         final Item sample;

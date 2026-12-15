@@ -15,14 +15,22 @@ const roles={
  grocer:   ['e4a675','a55625','456451','d8b475','427045','d9be5c','635029'],
  weaver:   ['995936','281b29','674736','ebe0c9','315686','65c8c1','335685'],
  florist:  ['f7bb92','ae5526','448576','a3b26a','27584a','f18691','33644e'],
- baker:    ['cb895f','513122','735038','a35837','e4d9c2','9a5438','ede0c5']
+ baker:    ['cb895f','513122','735038','a35837','e4d9c2','9a5438','ede0c5'],
+ butcher:['cc8b69','583021','668f7f','8b3932','eee0bb','b34932','744132'],
+ clerk:['dfaa81','53352d','6b913f','eac891','253f69','d29834','324772'],
+ sexton:['a4684c','ac9d89','586a87','dfd2ad','4e384f','e3bc63','38283c'],
+ miller:['a1674a','211827','99b2bc','a8c4bd','dfd1ab','8b4824','e9dea9'],
+ farmer:['d7996a','844622','6f7b4b','dfc484','596637','935535','dda747'],
+ guard:['915637','251f1c','82af7b','716453','365975','c5cace','7b8890'],
+ herder:['e7a977','af5a34','5f7534','d9cfb3','90482e','ebc387','55432d'],
+ groom:['cea07b','422b1a','6f9677','728e81','63412c','dfb573','3e4331']
 }
 function tint(color,value){
  return color.match(/../g).map(c=>Math.min(255,Math.max(0,parseInt(c,16)+value)).toString(16).padStart(2,'0')).join('')
 }
 for(const [job,[skin,hair,eyes,shirt,cloth,trim,cap]] of Object.entries(roles)){
  const raw=Buffer.alloc(64*257), smith=job==='smith', baker=job==='baker', flowers=job==='florist'
- const long=flowers||job==='weaver'||job==='innkeeper'
+ const long=flowers||['weaver','innkeeper','miller','clerk','farmer','groom'].includes(job)
  function dot(x,y,c,light=0){
   const grain=((x*41+y*13+x*y*17)%13)-6
   if(c)raw.writeUInt32BE(parseInt(tint(c,grain+light)+'ff',16),y*257+x*4+1)
@@ -73,6 +81,9 @@ for(const [job,[skin,hair,eyes,shirt,cloth,trim,cap]] of Object.entries(roles)){
    if(y<3&&x>1&&x<6)return null
    if((smith||baker)&&y<3)return x===1||x===6?cloth:null
    if((smith||baker)&&y===3&&(x===1||x===6))return 'f5c071'
+   if(job==='guard'&&y<7&&x>3&&x<7&&y>=3)return y===6&&x!==5?cloth:'e1bc66'
+   if(job==='butcher'&&y<4&&x>1&&x<6)return 'f1e0c1'
+   if(job==='sexton'&&y<7&&(x===2||x===5))return trim
    if(y===5&&smith&&x>3)return '4a2922'
    if(y===6&&flowers&&x>0&&x<7)return x%2===0?trim:'f7d99b'
    if(!smith&&!baker&&y<7&&x===3)return y%2===0?trim:'35252d'

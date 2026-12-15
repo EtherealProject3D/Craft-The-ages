@@ -1,6 +1,6 @@
 # Craft the Ages · Market town preview
 
-**0.3.0-preview.4 · Minecraft Java 26.3 · Fabric**
+**0.3.0-preview.5 · Minecraft Java 26.3 · Fabric**
 
 ![A town looking inland from the water](preview/shore.png)
 
@@ -8,9 +8,48 @@ The generator surveys the land and builds each town from blocks. It chooses a ma
 
 A town needs at least six plots. Look for a covered well, striped produce stalls, timber framing, chimneys, upper rooms, a cross-gabled inn and a forge. Larger layouts can include fenced wheat plots. Macaw’s Roofs, Doors, Windows and Furniture supply optional details. Missing pieces fall back to vanilla blocks. The screenshots use the copied Fabric profile with Macaw’s mods and resource packs enabled.
 
-## Meet the residents in Preview 4
+## Preview 5 building tour
 
-Each newly generated market town starts with six named residents. Right-click an awake resident in Creative or Survival to hear a greeting. Each has a dedicated straw bed and heads to work on foot. Work is visible through the items they hold and their gestures. It doesn't generate goods or open a trade screen yet.
+Use **seed `777777`** in a new default world with commands and Generate Structures enabled. Enter `/gamemode spectator` and `/time set noon`. The eastern town has all ten prototypes. The western town has less dry land and stops at the guardhouse. Both keep the earlier street centers. Older saved towns keep their original layouts.
+
+![Windmill near the tavern](preview/mill.png)
+
+| Stop | What to try | Eastern viewpoint |
+| --- | --- | --- |
+| Bakery | Find the orange awning, cake counter and brick oven. | `/tp @s 1797 70 236 174 7` |
+| Butcher shop | Look beneath the striped awning for the chopping block and smoker. | `/tp @s 1772 68 204 -96 10` |
+| Windmill | Look for four cloth sails over a stone base and a grindstone inside. | `/tp @s 1784 72 209 101 8` |
+| Farmhouse | Follow the plank walk through the wheat to the farmer’s cottage. | `/tp @s 1771 68 243 103 10` |
+| Livestock barn | Check the cow and sheep in the two gated pens. | `/tp @s 1781 71 194 -75 10` |
+| Stables | Inspect the two covered horse stalls and water trough. | `/tp @s 1806 70 240 13 10` |
+| Town hall | Walk between the pillars and visit the clerk’s records desk. | `/tp @s 1777 68 198 96 10` |
+| Guardhouse and jail | Find the lever beside the iron cell door. | `/tp @s 1747 64 218 61 12` |
+| Chapel | Climb the ladder just inside the door. Switch to Creative to ring the bell. | `/tp @s 1741 72 229 12 8` |
+| Tavern guest rooms | Take the existing stairs to the two rooms off the upstairs hall. | `/tp @s 1761 68 216 155 20` |
+
+The prototype focuses on layouts, access and daily routines. The sails are stationary. Shops do not produce or sell goods yet. The town hall, cell and guest beds do not implement property, sentencing or rentals.
+
+<details>
+<summary>Compare the new buildings in the eastern town</summary>
+
+| Eastern town | Building prototypes |
+| --- | --- |
+| ![Bakery with an orange awning](preview/bakery.png) | ![Butcher shop with red stripes](preview/butcher.png) |
+| Bakery | Butcher shop |
+| ![Town hall entrance](preview/hall.png) | ![Chapel bell tower](preview/chapel.png) |
+| Town hall | Chapel |
+| ![Wheat in front of the farmhouse](preview/farm.png) | ![Livestock pens at the barn](preview/barn.png) |
+| Farmhouse | Barn |
+| ![Guardhouse cell](preview/cell.png) | ![Tavern bedroom](preview/guestbed.png) |
+| Jail cell | Guest room |
+
+</details>
+
+![Horses in the covered stalls](preview/stables.png)
+
+## Meet the residents
+
+Each new town has six to fourteen named residents, depending on how many street-facing plots fit. Right-click an awake resident in Creative or Survival to hear a greeting. Each has a dedicated straw bed and heads to work on foot. Work is visible through the items they hold and their gestures. It doesn't generate goods or open a trade screen yet.
 
 | Resident | Look for | Workplace |
 | --- | --- | --- |
@@ -19,7 +58,15 @@ Each newly generated market town starts with six named residents. Right-click an
 | Weaver | Blue tunic and turquoise trim | Loom in the side wing |
 | Greengrocer | Green vest and gold trim | Red market stall |
 | Florist | Flower crown and green dress | Blue market stall |
-| Baker | White cap and flour-coloured apron | Cottage oven |
+| Baker | White cap and flour-coloured apron | Bakery oven |
+| Butcher | Pale apron over a red shirt | Smoker |
+| Town clerk | Navy coat with gold trim | Records desk |
+| Sexton | Purple robe | Chapel |
+| Miller | Cream work clothes | Grindstone |
+| Farmer | Straw-coloured hat | Composter |
+| Town guard | Blue tunic and steel-grey cap | Watch desk |
+| Herder | Russet vest | Hay storage |
+| Stable hand | Brown vest and green sleeves | Water trough |
 
 On cramped sites without a full workshop, the resident uses the hearth in their house. A destroyed station or an obstructed route can interrupt the routine.
 
@@ -30,7 +77,7 @@ Use a new world for this preview. Earlier towns keep their saved layouts and do 
 | Command | What to watch |
 | --- | --- |
 | `/time set noon` | Residents work from tick 500 until 10,000. |
-| `/time set 10500` | Residents gather by the well after work. |
+| `/time set 10500` | The original six gather at the well. Others step outside their buildings. |
 | `/time set midnight` | From tick 12,500 to 23,000 residents go home and sleep if their bed is available. |
 | `/time set day` | Residents wake up and walk back to work. |
 
@@ -53,7 +100,7 @@ The planner first reserves streets and entry paths, then checks the extra space 
 
 ### The tavern
 
-A two-storey tavern can reach 11 blocks wide and 12 deep, excluding its projecting gallery and roof. Look for paired dormers on the longer roofs. Follow the red runner between the dining tables and the bar. Stairs lead to a reading nook in the loft.
+A two-storey tavern can reach 11 blocks wide and 12 deep, excluding its projecting gallery and roof. Look for paired dormers on the longer roofs. Follow the red runner between the dining tables and the bar. Stairs lead to a reading nook and a hallway with guest bedrooms.
 
 ![Tavern overlooking the square](preview/front.png)
 
@@ -75,11 +122,11 @@ Walk around the corner or through the side opening in the shop. A slate canopy s
 
 Furnaces and blast furnaces face the room with the chimney behind them. Two-storey houses have flat landings, three clear blocks over the steps and furniture on the opposite side of the room. The shallowest houses extend the upper floor over the entrance. Look for crosswise roof ridges on forges and cottages, offset cottage entries and mirrored interiors.
 
-Town layouts now carry a version number. Saved Preview 2 town starts keep their original footprints, including in chunks that finish generating later. Use a fresh test world to see the new buildings at the same coordinates.
+Town layouts now carry a version number. Earlier saved town starts keep their original footprints, including in chunks that finish generating later. Use a fresh test world to see the new buildings at the same coordinates.
 
 ## Visit the test sites
 
-1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.4.jar`. Keep only one Craft the Ages JAR in that profile.
+1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.5.jar`. Keep only one Craft the Ages JAR in that profile.
 2. Create a **new disposable world** with the default world type, seed `777777`, commands allowed and **Generate Structures** on. Use `/gamemode spectator` before teleporting.
 3. Try these viewpoints from the test world. Use F1 to hide the HUD.
 
@@ -137,6 +184,6 @@ Use JDK 25. The regular `build` task still produces the Session 2 alpha. Add the
 .\gradlew.bat -PtownPreview -PgameTest runClient
 ```
 
-The client test creates an isolated world, checks the structure sets in each dimension and locates both towns. It checks furnace orientation, access to the new work areas and the tavern aisle. The test player walks each staircase in both directions with auto-jump off. It also checks six distinct residents per town at work, near the well, asleep and back at work. A return trip checks that the first six residents retain their identities. Screenshots are saved under `build/clienttest/screenshots`.
+The client test creates an isolated world, checks the structure sets in each dimension and locates both towns. It checks furnace orientation, access to the new work areas and the tavern aisle. The test player walks each staircase in both directions with auto-jump off. It checks the bell, ladder clearance, livestock, workstations, cell door, guest beds and bakery. It follows 14 eastern and 12 western residents through work, an afternoon break, sleep and the next shift. A return trip checks that the eastern residents retain their identities. Screenshots are saved under `build/clienttest/screenshots`.
 
-The six original 64 × 64 skins are included in the repository. To regenerate them after editing their palettes or patterns, run `node tools/residents.mjs` with Node 24 from the repository root.
+The fourteen original 64 × 64 skins are included in the repository. To regenerate them after editing their palettes or patterns, run `node tools/residents.mjs` with Node 24 from the repository root.

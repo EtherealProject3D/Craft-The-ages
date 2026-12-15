@@ -10,10 +10,10 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 > **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
 > The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
 
-> **[Session 3 · Market town preview 0.3.0-preview.4](docs/town-preview.md)**
-> Explore procedural medieval towns with terrain-following roads, workshops and market stalls. Preview 4 gives each new town six human residents with distinct clothing, homes and daily routines. Right-click an awake resident to say hello. Build with `./gradlew -PtownPreview build`. Use a new test world. Vanilla structures are disabled in every dimension, including strongholds.
+> **[Session 3 · Market town preview 0.3.0-preview.5](docs/town-preview.md)**
+> Explore procedural medieval towns with terrain-following roads, workshops and market stalls. Preview 5 adds ten building prototypes, from a working chapel bell to guest rooms above the tavern. New towns support up to 14 named residents with distinct clothing, beds and daily routines. Right-click an awake resident to say hello. Build with `./gradlew -PtownPreview build`. Use a new test world. Vanilla structures are disabled in every dimension, including strongholds.
 
-![Blacksmith working at the outdoor forge](docs/preview/smith.png)
+![Windmill on a new side street](docs/preview/mill.png)
 
 **[Metallurgy guide and new recipes](docs/metallurgy.md)** · [First night and settings](docs/primitive-survival.md) · [Build from source](docs/primitive-survival.md#building-and-testing)
 
@@ -121,7 +121,7 @@ The journal should help a player learn every essential process in the wilderness
 
 The optional preview places market town centers at least 1,600 blocks from the world generator's spawn origin. Each town starts with a terrain survey. Streets bend around slopes, and buildings face their approach paths. Macaw’s Roofs, Doors, Windows and Furniture supply optional details. Vanilla blocks fill in when those mods are absent.
 
-An innkeeper, blacksmith, weaver, baker, greengrocer and florist work in the town. Follow them to the well after their shift or look for them at their stalls and workshops during the day. The sections below describe plans for trading, property and law. We plan to place small hamlets closer to home and larger towns and walled cities farther out.
+The original six residents meet by the well after work. Where space allows, side streets add a butcher, town clerk, sexton, miller, farmer, guard, herder and stable hand. You can visit the chapel belfry, look into the jail cell or see the animals in their pens. Guest rooms and civic buildings are prototypes. Room rentals, arrests and business transactions are still to come. The sections below describe plans for trading, property and law. We plan to place small hamlets closer to home and larger towns and walled cities farther out.
 
 **Town size determines what a shop can stock. Personal advancements determine what you can buy.** Early goods through bronze are candidates for open trade. Advanced equipment requires the relevant discovery. Buying a finished item won't award a manufacturing milestone.
 
@@ -152,7 +152,7 @@ The work is grouped into four main builds, followed by focused fixes and balance
 
 1. **Primitive Survival** — gathering, camp life, shelter, early equipment, a quieter Overworld, and the journal. First alpha available.
 2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling. Second alpha available.
-3. **Civilization and Commerce** — settlement generation and six professions are available in the [town preview](docs/town-preview.md). Shops, land and trade are planned.
+3. **Civilization and Commerce** — settlement generation and fourteen professions are available in the [town preview](docs/town-preview.md). Shops, land and trade are planned.
 4. **The Living World** — wildlife, deeper NPC routines, local laws, reputation, regional travel, and multiplayer integration.
 
 Mechanical industry is a potential later expansion.

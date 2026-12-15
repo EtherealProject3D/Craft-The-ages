@@ -83,11 +83,93 @@ public final class TownTest implements FabricClientGameTest {
         throw new AssertionError("No tavern entrance");
     }
 
+    // Street doors on the fixed regression seed, independent of the generator.
+    private record Site(String label,int x,int y,int z,Direction inward,net.minecraft.world.level.block.Block station) {
+        BlockPos point(int u,int h,int v){
+            return new BlockPos(x,y+h,z).relative(inward,v).relative(inward.getCounterClockWise(),u);
+        }
+        boolean onBreak(Mob m){return m.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(point(0,0,-2)))<2;}
+    }
+    private static final Site[] EAST={
+        new Site("butcher",1780,64,203,Direction.EAST,Blocks.SMOKER),
+        new Site("hall",1769,64,197,Direction.WEST,Blocks.CARTOGRAPHY_TABLE),
+        new Site("chapel",1738,64,242,Direction.SOUTH,Blocks.BOOKSHELF),
+        new Site("mill",1769,64,206,Direction.WEST,Blocks.GRINDSTONE),
+        new Site("farm",1759,64,240,Direction.WEST,Blocks.COMPOSTER),
+        new Site("guard",1746,64,221,Direction.NORTH,Blocks.BARREL),
+        new Site("barn",1791,67,197,Direction.EAST,Blocks.HAY_BLOCK),
+        new Site("stables",1803,66,252,Direction.SOUTH,Blocks.WATER_CAULDRON)};
+    private static final Site[] WEST={
+        new Site("butcher",-2010,64,508,Direction.NORTH,Blocks.SMOKER),
+        new Site("hall",-2021,64,510,Direction.NORTH,Blocks.CARTOGRAPHY_TABLE),
+        new Site("chapel",-2048,66,500,Direction.WEST,Blocks.BOOKSHELF),
+        new Site("mill",-2075,66,546,Direction.SOUTH,Blocks.GRINDSTONE),
+        new Site("farm",-2060,66,485,Direction.WEST,Blocks.COMPOSTER),
+        new Site("guard",-2023,66,496,Direction.EAST,Blocks.BARREL)};
+    private static Site[] sites(int x){return x>0?EAST:WEST;}
+    private static void inspectSites(ServerLevel w,int x,ArrayList<View> views){
+        for(var site:sites(x)){
+            var station=site.point(2,0,5);
+            if(!w.getBlockState(station).is(site.station()))throw new AssertionError("Missing "+site.label()+" station "+station);
+            landing(w,site.point(1,0,5));
+            int entrance=switch(site.label()){case "farm","barn","stables" -> 2;default -> 0;};
+            var door=site.point(0,0,entrance);
+            if(!w.getBlockState(door).is(Blocks.SPRUCE_DOOR))throw new AssertionError("Missing door "+door);
+            landing(w,site.point(0,0,-2));
+            landing(w,site.point(0,0,entrance-1));
+            if(site.label().equals("chapel")){
+                var bell=site.point(0,10,0);
+                if(!w.getBlockState(bell).is(Blocks.BELL)||
+                    !((net.minecraft.world.level.block.BellBlock)Blocks.BELL).attemptToRing(w,bell,site.inward()))
+                    throw new AssertionError("Bell failed at "+bell);
+                landing(w,site.point(0,9,1));
+                for(int h=9;h<=10;h++)if(!w.getBlockState(site.point(-1,h,1)).isAir())
+                    throw new AssertionError("Blocked belfry exit");
+                for(int h=0;h<9;h++)if(!w.getBlockState(site.point(-1,h,1)).is(Blocks.LADDER))
+                    throw new AssertionError("Broken belfry ladder at "+site.point(-1,h,1)+" "+w.getBlockState(site.point(-1,h,1)));
+            }
+            if(site.label().equals("stables")||site.label().equals("barn")){
+                for(int side:new int[]{1,-1}){
+                    var pen=new net.minecraft.world.phys.AABB(site.point(side*2,0,0)).inflate(1.2);
+                    var animal=site.label().equals("stables")?net.minecraft.world.entity.EntityTypes.HORSE:
+                        side==1?net.minecraft.world.entity.EntityTypes.COW:net.minecraft.world.entity.EntityTypes.SHEEP;
+                    if(w.getEntitiesOfClass(Mob.class,pen,m->m.getType()==animal).size()!=1)
+                        throw new AssertionError("Missing livestock at "+pen);
+                }
+            }
+            if(site.label().equals("guard")&&!w.getBlockState(site.point(1,0,2)).is(Blocks.IRON_DOOR))
+                throw new AssertionError("Missing cell door");
+            if(site.label().equals("mill")&&!w.getBlockState(site.point(4,11,-2)).is(Blocks.WOOL.white()))
+                throw new AssertionError("Missing mill sail");
+            if(x>0){
+                boolean tall=site.label().equals("mill")||site.label().equals("chapel");
+                int distance=switch(site.label()){
+                    case "mill" -> 15;
+                    case "chapel" -> 13;
+                    case "butcher","hall" -> 8;
+                    case "guard" -> 7;
+                    case "barn" -> 10;
+                    default -> 12;
+                };
+                int side=site.label().equals("butcher")?-1:site.label().equals("hall")?1:3;
+                float yaw=(float)Math.toDegrees(Math.atan2(side,distance+1));
+                views.add(new View(site.label(),site.point(side,tall?8:4,-distance),
+                    site.inward().toYRot()+yaw,tall?8:10));
+            }
+        }
+        if(x>0){
+            views.add(new View("bakery",new BlockPos(1797,70,236),174,7));
+            views.add(new View("guest",new BlockPos(1762,68,220),130,6));
+            views.add(new View("guestbed",new BlockPos(1761,68,216),155,20));
+            views.add(new View("cell",new BlockPos(1747,64,218),61,12));
+        }
+    }
+
     private static int awaitShift(TestServerContext server,int x,int z,String phase){
         int start=server.computeOnServer(s->s.getTickCount());
         server.waitFor(s->{
             int elapsed=s.getTickCount()-start;
-            return elapsed>=480||(elapsed>=75&&elapsed%5==0&&residents(s.overworld(),x,z,phase,false)==6);
+            return elapsed>=480||(elapsed>=75&&elapsed%5==0&&residents(s.overworld(),x,z,phase,false)==6+sites(x).length);
         },700);
         return server.computeOnServer(s->residents(s.overworld(),x,z,phase,true));
     }
@@ -102,14 +184,14 @@ public final class TownTest implements FabricClientGameTest {
             names.add(m.getName().getString());
             boolean ok=switch(phase){
                 case "work" -> !m.getMainHandItem().isEmpty()&&!m.isSleeping();
-                case "visit" -> Math.abs(m.getX()-x)<=5&&Math.abs(m.getZ()-z)<=5;
+                case "visit" -> Math.abs(m.getX()-x)<=5&&Math.abs(m.getZ()-z)<=5||java.util.Arrays.stream(sites(x)).anyMatch(site->site.onBreak(m));
                 default -> m.isSleeping();
             };
             if(ok)ready++;
             if(verbose)System.out.println("CITIZEN "+phase+" "+m.getName().getString()+" "+m.blockPosition()+" "+m.getMainHandItem()+" asleep="+m.isSleeping()+" ok="+ok+(ok?"":" going to "+m.getNavigation().getTargetPos()+" from "+m.position()));
         }
         if(verbose)System.out.println("TOWN "+phase+" "+ready+"/"+total+" ready");
-        if(verbose&&(total!=6||names.size()!=6))throw new AssertionError("Expected six distinct residents, got "+total);
+        if(verbose&&(total!=6+sites(x).length||names.size()!=total))throw new AssertionError("Expected distinct residents at each workplace, got "+total);
         return ready;
     }
 
@@ -159,7 +241,7 @@ public final class TownTest implements FabricClientGameTest {
                 c.waitTicks(90);
                 world.getServer().runOnServer(server->{
                     var w=server.overworld();
-                    int ovens=0,doors=0,roofs=0,windows=0,min=320,max=0;
+                    int guestBeds=0,cakes=0,ovens=0,doors=0,roofs=0,windows=0,min=320,max=0;
                     for(int i=x-40;i<=x+40;i++)for(int j=z-40;j<=z+40;j++)for(int k=52;k<=296;k++){
                         var state=w.getBlockState(new BlockPos(i,k,j));
                         if(i==x&&j==z&&state.is(Blocks.WATER_CAULDRON))target[1]=k-1;
@@ -182,6 +264,9 @@ public final class TownTest implements FabricClientGameTest {
                             landing(w,p.relative(facing));
                             ovens++;
                         }
+                        if((state.is(Blocks.BED.blue())||state.is(Blocks.BED.green()))&&
+                            state.getValue(net.minecraft.world.level.block.AbstractBedBlock.PART)==net.minecraft.world.level.block.state.properties.BedPart.HEAD)guestBeds++;
+                        if(state.is(Blocks.CAKE))cakes++;
                         if(state.is(Blocks.ANVIL))inspectYard(w,new BlockPos(i,k,j),state.getValue(BlockStateProperties.HORIZONTAL_FACING),views);
                         if(state.is(Blocks.LECTERN))inspectTavern(w,new BlockPos(i,k,j),state.getValue(BlockStateProperties.HORIZONTAL_FACING),views);
                         if(state.is(Blocks.LOOM)){
@@ -210,7 +295,9 @@ public final class TownTest implements FabricClientGameTest {
                     System.out.println("TOWN checked "+ovens+" furnaces and "+flights.size()+" staircases");
                     System.out.println("TOWN landmarks "+views);
                     if(views.size()!=4)throw new AssertionError("Missing town landmarks");
-                    if(ovens!=doors||flights.size()<2)throw new AssertionError("Missing interior");
+                    if(guestBeds!=2||cakes!=1)throw new AssertionError("Guest rooms or bakery missing "+guestBeds+"/"+cakes);
+                    inspectSites(w,x,views);
+                    if(ovens!=6||doors!=8+sites(x).length||flights.size()<2)throw new AssertionError("Missing interior");
                     if(doors<6)throw new AssertionError("Incomplete houses");
                     if(target[1]==0)throw new AssertionError("No town well");
                 });
@@ -268,7 +355,7 @@ public final class TownTest implements FabricClientGameTest {
                 }
                 server.runCommand("time set noon");
                 int returned=awaitShift(server,x,z,"work");
-                if(worked+met+slept+returned!=24)throw new AssertionError("Incomplete day "+worked+"/"+met+"/"+slept+"/"+returned);
+                if(worked+met+slept+returned!=4*(6+sites(x).length))throw new AssertionError("Incomplete day "+worked+"/"+met+"/"+slept+"/"+returned);
                 int[][] streets={{-32,37,-37,-40,34},{2,5,-13,4,10},{0,55,0,0,90},{16,24,28,150,27},{-9,3,2,-92,7},{18,13,-21,39,20}};
                 for(int i=0;i<streets.length;i++){
                     int[] v=streets[i];
@@ -281,8 +368,8 @@ public final class TownTest implements FabricClientGameTest {
             world.getServer().runCommand("tp @a 1768 80 232");
             c.waitTicks(100);
             var reloaded=world.getServer().computeOnServer(s->identities(s.overworld(),1768,232));
-            if(original.size()!=6||!original.equals(reloaded))throw new AssertionError("Residents changed after revisit");
-            System.out.println("TOWN revisit verified all six original residents");
+            if(original.size()!=6+EAST.length||!original.equals(reloaded))throw new AssertionError("Residents changed after revisit");
+            System.out.println("TOWN revisit verified all original residents");
         }
     }
 }

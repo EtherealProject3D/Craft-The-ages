@@ -34,14 +34,14 @@ final class Mason {
         if(state.hasProperty(HALF))state=state.setValue(HALF,Half.BOTTOM);
         return state;
     }
-    private boolean inside(int x,int z){
+    boolean inside(int x,int z){
         return clip.isInside(cx+x,clip.minY(),cz+z);
     }
     private void put(int x,int y,int z,BlockState s){
         if(clip.isInside(cx+x,y,cz+z))world.setBlock(new BlockPos(cx+x,y,cz+z),s,Block.UPDATE_CLIENTS);
     }
     private void put(int x,int y,int z,Block b){put(x,y,z,b.defaultBlockState());}
-    private void foundation(int x,int y,int z,Block surface,int clearance){
+    void foundation(int x,int y,int z,Block surface,int clearance){
         if(!inside(x,z))return;
         for(int i=1;i<=clearance;i++){
             BlockPos pos=new BlockPos(cx+x,y+i,cz+z);
@@ -125,8 +125,21 @@ final class Mason {
         for(int n=0;n<p.lots.size();n++){
             lot=p.lots.get(n);
             if(!clip.intersects(cx+lot.x()-13,cz+lot.z()-13,cx+lot.x()+13,cz+lot.z()+13))continue;
+            if(p.layout>=5&&n>=6){
+                if(n>=Plan.BUILDINGS){garden();continue;}
+                var trade=Resident.Trade.values()[n];
+                new Buildings(this,lot).build(trade);
+                int d=lot.depth();
+                // The outlying trades take their break on the street by the door.
+                settle(p,trade,-2,at(1,d-2),at(2,d-2),at(0,-2),null);
+                continue;
+            }
             if(n>=6&&n%4==2)garden();
             else house(n,p.layout>=3);
+            if(p.layout>=5){
+                if(n==0)new Buildings(this,lot).guestRooms(hearthSide(n));
+                if(n==5)new Buildings(this,lot).bakery(hearthSide(n));
+            }
             if(p.layout>=4&&n<6)household(p,n);
         }
     }
@@ -161,11 +174,11 @@ final class Mason {
             }
         }
     }
-    private void set(int u,int h,int v,BlockState state){
+    void set(int u,int h,int v,BlockState state){
         put(lot.X(u,v),lot.y()+h,lot.Z(u,v),state);
     }
-    private void set(int u,int h,int v,Block block){set(u,h,v,block.defaultBlockState());}
-    private Direction direction(int u,int v){
+    void set(int u,int h,int v,Block block){set(u,h,v,block.defaultBlockState());}
+    Direction direction(int u,int v){
         int x=lot.X(u,v)-lot.x(),z=lot.Z(u,v)-lot.z();
         return x>0?Direction.EAST:x<0?Direction.WEST:z>0?Direction.SOUTH:Direction.NORTH;
     }
@@ -317,9 +330,6 @@ final class Mason {
 
     private void household(Plan plan,int n){
         int side=hearthSide(n),w=lot.span(),d=lot.depth(),bedU=side*(w-2);
-        var bed=STRAW_BED.defaultBlockState().setValue(HORIZONTAL_FACING,direction(0,-1));
-        set(bedU,1,d-1,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.FOOT));
-        set(bedU,1,d-2,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.HEAD));
         // A serving gap lets the innkeeper step out without climbing the counter.
         if(n==0&&w>=4&&d>=9){
             for(int v=1;v<=2;v++){
@@ -334,9 +344,6 @@ final class Mason {
             }
             set(side*(w-3),2,d-4,POTTED_FERN);
         }
-        var home=at(bedU,d-3);
-        // A single owning chunk spawns the household, even if the bed crosses a seam.
-        if(!clip.isInside(home))return;
         var station=at(side*(w-1),d-2);
         var work=at(side*(w-1),d-3);
         var role=Resident.Trade.values()[n];
@@ -367,9 +374,33 @@ final class Mason {
             case BAKER -> {}
         }
         var square=new BlockPos(cx+(n%3-1)*2,plan.base+1,cz+(n<3?-3:3));
+        settle(plan,role,bedU,work,station,square,n==0&&w>=4&&d>=9?at(0,1):null);
+    }
+
+    void livestock(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type,int side){
+        var corner=at(side*2,0);
+        var center=net.minecraft.world.phys.Vec3.atBottomCenterOf(corner)
+            .add(lot.dz()*side*0.5+lot.dx()*0.5,0,lot.dz()*0.5-lot.dx()*side*0.5);
+        if(!clip.isInside(BlockPos.containing(center)))return;
+        var animal=type.create(world.getLevel(),net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        if(animal!=null){
+            animal.snapTo(center,direction(0,-1).toYRot(),0);
+            animal.setPersistenceRequired();
+            world.addFreshEntity(animal);
+        }
+    }
+
+    private void settle(Plan plan,Resident.Trade role,int bedU,BlockPos work,BlockPos station,BlockPos square,BlockPos aisle){
+        int d=lot.depth();
+        var bed=STRAW_BED.defaultBlockState().setValue(HORIZONTAL_FACING,direction(0,-1));
+        set(bedU,1,d-1,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.FOOT));
+        set(bedU,1,d-2,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.HEAD));
+        var home=at(bedU,d-3);
+        // A single owning chunk spawns the household, even if the bed crosses a seam.
+        if(!clip.isInside(home))return;
         var person=TownPreview.RESIDENT.create(world.getLevel(),net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         if(person!=null){
-            person.moveIn(role,plan.seed,home,at(bedU,d-2),work,station,square,n==0&&w>=4&&d>=9?at(0,1):null);
+            person.moveIn(role,plan.seed,home,at(bedU,d-2),work,station,square,aisle);
             world.addFreshEntity(person);
         }
     }

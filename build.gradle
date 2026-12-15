@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.19.4'
 }
 def townPreview = project.hasProperty('townPreview')
-version = townPreview ? '0.3.0-preview.4' : '0.2.0-alpha.5'
+version = townPreview ? '0.3.0-preview.5' : '0.2.0-alpha.5'
 group = 'dev.etherealproject3d'
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
@@ -15,6 +15,10 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 processResources.inputs.property('townPreview',townPreview)
 processResources.inputs.property('modVersion',project.version)
 if(townPreview){
+    // Keep the preview, test harness and standard alpha class outputs separate.
+    // Switching flags must never package old test classes into the release.
+    def classesDir = project.hasProperty('gameTest') ? 'townTest' : 'townPreview'
+    sourceSets.main.java.destinationDirectory.set(layout.buildDirectory.dir("classes/java/${classesDir}"))
     sourceSets.main.java.srcDir 'src/preview/java'
     sourceSets.main.resources.srcDir 'src/preview/resources'
     sourceSets.create('planCheck') {
@@ -30,8 +34,8 @@ if(townPreview){
     check.dependsOn checkTownPlans
     processResources {
         filesMatching('fabric.mod.json') {
-            filter { line -> line.replace('0.2.0-alpha.5','0.3.0-preview.4')
-                .replace('Metallurgy','Town residents preview')
+            filter { line -> line.replace('0.2.0-alpha.5','0.3.0-preview.5')
+                .replace('Metallurgy','Town buildings preview')
                 .replace('["ages.JournalClient"]','["ages.JournalClient","ages.town.TownClient"]')
                 .replace('["ages.Ages"]','["ages.Ages","ages.town.TownPreview"]')
                 .replace('["ages.mixins.json"]','["ages.mixins.json","town.mixins.json"]') }
