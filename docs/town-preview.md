@@ -1,14 +1,14 @@
 # Craft the Ages · Market town preview
 
-**0.3.0-preview.8 · Minecraft Java 26.3 · Fabric**
+**0.3.0-preview.9 · Minecraft Java 26.3 · Fabric**
 
-See the [settlement and city tour](settlements.md) for the five sizes and all 28 additions in Previews 6 through 8. This guide covers the original market streets and the Preview 5 buildings.
+See the [settlement and city tour](settlements.md) for the five sizes and all 28 additions in Previews 6 through 8. This guide covers the original market streets and the Preview 5 buildings. In Preview 9 look for shop signs, bakery displays, cottage planters, cloth samples at the weaver and stone buttresses on the chapel. The earlier screenshots show the same sites before those additions.
 
 ![A town looking inland from the water](preview/shore.png)
 
 The generator surveys the land and builds each town from blocks. It chooses a market square, bends streets toward gentler slopes, and tests house footprints alongside them. It saves the survey and seed so adjoining chunks agree on the layout. Roads and individual lots have their own elevations. The generator levels the square and each floor locally.
 
-A town needs at least six plots. Look for a covered well, striped produce stalls, timber framing, chimneys, upper rooms, a cross-gabled inn and a forge. Larger layouts can include fenced wheat plots. Macaw’s Roofs, Doors, Windows and Furniture supply optional details. Missing pieces fall back to vanilla blocks. The screenshots use the copied Fabric profile with Macaw’s mods and resource packs enabled.
+A town needs at least six plots. Look for a covered well, striped produce stalls, timber framing, chimneys, upper rooms, a cross-gabled inn and a forge. Larger layouts can include fenced wheat plots. Macaw’s Roofs, Doors, Windows, Lights and Furniture supply optional details. Missing pieces fall back to vanilla blocks. The screenshots use the copied Fabric profile with Macaw’s mods and resource packs enabled.
 
 ## Preview 5 building tour
 
@@ -128,7 +128,7 @@ Town layouts now carry a version number. Earlier saved town starts keep their or
 
 ## Visit the test sites
 
-1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.8.jar`. Keep only one Craft the Ages JAR in that profile.
+1. Duplicate your Fabric 26.3 profile. Replace the Craft the Ages alpha in the copy with `craft-the-ages-0.3.0-preview.9.jar`. Keep only one Craft the Ages JAR in that profile.
 2. Create a **new disposable world** with the default world type, seed `777777`, commands allowed and **Generate Structures** on. Use `/gamemode spectator` before teleporting.
 3. Try these viewpoints from the test world. Use F1 to hide the HUD.
 
@@ -188,6 +188,6 @@ Use JDK 25. The regular `build` task still produces the Session 2 alpha. Add the
 
 For a shorter run that checks only the walled city and its residents, set `$env:CTA_TOWN_TEST = 'city'` before running the client. Run `Remove-Item Env:CTA_TOWN_TEST` to restore the full tour.
 
-The client test creates an isolated world and checks the structure sets in each dimension. It visits all five sizes, checks the 30 outer plots, four gates and four watchtower entrances and ladders of the tour city, inspects stair clearance, balcony doors and bedside access, and follows 27 city residents through a complete schedule. It also visits both market towns. It checks furnace orientation, access to the new work areas and the tavern aisle. The test player walks each staircase in both directions with auto-jump off. It checks the bell, ladder clearance, livestock, workstations, cell door, guest beds and bakery. It follows 14 eastern and 12 western residents through work, an afternoon break, sleep and the next shift. A return trip checks that the eastern residents retain their identities. Screenshots are saved under `build/clienttest/screenshots`.
+The client test creates an isolated world and checks the structure sets in each dimension. It visits all five sizes, checks the 30 outer plots, four gates and four watchtower entrances and ladders of the tour city, checks all four townhouse materials, loft furnishings and shop displays, inspects stair clearance, balcony doors and bedside access, and follows 27 city residents through a complete schedule. It also visits both market towns. It checks furnace orientation, access to the new work areas and the tavern aisle. The test player walks each staircase in both directions with auto-jump off. It checks the bell, ladder clearance, livestock, workstations, cell door, guest beds and bakery. It follows 14 eastern and 12 western residents through work, an afternoon break, sleep and the next shift. A return trip checks that the eastern residents retain their identities. Screenshots are saved under `build/clienttest/screenshots`.
 
 All 36 original 64 × 64 skins are included in the repository. To regenerate them after editing their palettes or patterns, run `node tools/residents.mjs` with Node 24 from the repository root.

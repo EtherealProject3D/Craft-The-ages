@@ -1,10 +1,10 @@
 # Craft the Ages · Settlements and city tour
 
-**0.3.0-preview.8 · Fabric · Minecraft Java 26.3**
+**0.3.0-preview.9 · Fabric · Minecraft Java 26.3**
 
 ![City gate beside the water](preview/gate.png)
 
-Previews 6–8 share one build. It adds 24 kinds of lots, a public notice board, gatehouses, watchtowers and city walls. There are 36 resident roles. A large town can have several households of the same kind.
+Preview 9 keeps the five settlement sizes, 36 resident roles and all 28 additions from Previews 6 through 8. New settlements use different roofs, materials and shopfronts. Settlements already saved in older worlds keep their original appearance.
 
 ## Find all five sizes
 
@@ -23,6 +23,45 @@ The board by the well shows the size and occupied or reserved plot count. A shar
 Centers start at least 1,600 blocks from the generator’s spawn origin. Nearer sites can be hamlets, villages or market towns. Boroughs can start at 3,400 blocks and walled cities at 5,000. The seed selects a size within those limits. Ground that cannot support enough connected plots for that size is skipped. Existing saved settlements keep their layouts.
 
 ![A six-household hamlet among the birches](preview/hamlet.png)
+
+## Preview 9 architecture
+
+The same camera faces the waterfront on seed `777777`. Compare the upper left row of houses, the merchant mansion at the right and the masonry gables near the market.
+
+| Preview 8 | Preview 9 |
+| --- | --- |
+| ![Original city](preview/city.png) | ![Updated city](preview/skyline.png) |
+
+Townhouses cycle through four designs. Look for a steep gable with white walls, a brown house with a dormer, a brick house with a stepped gable and a sandstone house with a hipped roof. The treasury has a fifth roof shape with a stone parapet and battlements. Shops share some of these designs. Look for the display beside each entrance to identify its trade.
+
+The new details use Macaw's Lights, Windows, Roofs and Furniture where available. Each has a vanilla alternative. The layout and routes are the same with or without those mods.
+
+### Five stops for the architecture tour
+
+Use Spectator for these views. The last command takes you inside a furnished townhouse.
+
+| Place | View | What to check |
+| --- | --- | --- |
+| West wall | `/tp @s -6900 82 58 127 24` | Compare roof heights, chimneys and plaster along the row. |
+| Merchant mansion | `/tp @s -6849 72 32 -136 17` | Look for a lantern on the cupola, shutters and balcony planters. |
+| Carpenter and tailor | `/tp @s -6907 71 75 -174 7` | Look for timber and cloth beside the doors. |
+| Bookshop | `/tp @s -6842 70 37 -90 15` | Follow the stone steps of the gable above the striped awning. |
+| Townhouse study | `/tp @s -6915 73 65 -144 12` | Walk from the desk past the stair railing to the balcony. |
+
+| Townhouse row | Merchant mansion |
+| --- | --- |
+| ![Houses by the west wall](preview/townhouses.png) | ![Merchant mansion with a cupola](preview/mansion.png) |
+| **Bookshop** | **Upstairs study** |
+| ![Stepped gable and book display](preview/bookshop.png) | ![Townhouse study](preview/loft.png) |
+
+<details>
+<summary>Compare the carpenter with and without Macaw's mods</summary>
+
+| Copied Fabric profile with resource packs | Fabric with vanilla materials |
+| --- | --- |
+| ![Carpenter with Macaw's roof and lantern](preview/workshop.png) | ![Carpenter with vanilla stairs and lantern](preview/workshopVanilla.png) |
+
+</details>
 
 ## Walk the city
 
@@ -48,7 +87,9 @@ Start at the waterfront gate, cross into the city, then visit the notice board b
 | Bookshop | Bookseller | Brown awning and stock shelves | `/tp @s -6836 65 37 -90 8` |
 | Merchant warehouse | Storekeeper | Loading canopy and stacked barrels | `/tp @s -6905 72 77 90 8` |
 
-![Apothecary under a striped purple awning](preview/apothecary.png)
+![General store with produce under a green awning](preview/storefront.png)
+
+The [earlier apothecary](preview/apothecary.png) and the farm, mill and homestead images below show the Preview 8 versions for comparison.
 
 ### Food and industry
 
@@ -84,6 +125,8 @@ Start at the waterfront gate, cross into the city, then visit the notice board b
 
 ## Playtest checklist
 
+- Compare the townhouses along the west wall. Look at the roof corners, dormers, shutters and chimney joins from ground level and above.
+- Visit the bookshop, tailor, general store and apothecary. Check that the stock and lighting suit each shop and that the displays leave a clear entrance.
 - Walk from a gate to the square. Check for abrupt steps, flooded paths or overhanging trees.
 - Follow a resident between their station, front door and bed. Leave the city and return to check for missing or duplicate residents.
 - Try both landings and the balcony doors in a townhouse and a merchant mansion.

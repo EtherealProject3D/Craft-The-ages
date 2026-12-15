@@ -17,7 +17,10 @@ final class Quarter {
     private final int w,d;
     private final Direction front,right;
     private final District.Use use;
-    Quarter(Mason m,District.Site site){
+    private final District.Site site;
+    private final boolean detailed;
+    Quarter(Mason m,District.Site site,boolean detailed){
+        this.site=site;this.detailed=detailed;
         this.m=m;lot=site.lot();use=site.use();w=lot.span();d=lot.depth();
         front=m.direction(0,-1);right=m.direction(1,0);
     }
@@ -59,10 +62,30 @@ final class Quarter {
             case FARMSTEAD,APOTHECARY,GRANARY -> "orange_terracotta";
             default -> "spruce_planks";
         };
+        if(detailed){
+            int style=site.variant();
+            if(use==TOWNHOUSE||use==TAILOR||use==STORE||use==FARMSTEAD){
+                wall=switch(style){
+                    case 0 -> CALCITE;
+                    case 1 -> PACKED_MUD;
+                    case 2 -> BRICKS;
+                    default -> SMOOTH_SANDSTONE;
+                };
+                post=style==1||style==2?SPRUCE_LOG:DARK_OAK_LOG;
+                roof=switch(style){
+                    case 0 -> "deepslate";
+                    case 1 -> "spruce_planks";
+                    case 2 -> "bricks";
+                    default -> "orange_terracotta";
+                };
+            }
+            if(use==TOWNHOUSE&&(style==0||style==3))eave=9;
+            if(use==GRANARY||use==BREWERY||use==CARPENTER)eave++;
+        }
         for(int u=-w-1;u<=w+1;u++)for(int v=-2;v<=d+1;v++){
             if(!m.inside(lot.X(u,v),lot.Z(u,v)))continue;
             if(Math.abs(u)>w||v<0||v>d){
-                for(int h=1;h<=16;h++)set(u,h,v,AIR);
+                for(int h=1;h<=(detailed?18:16);h++)set(u,h,v,AIR);
                 continue;
             }
             boolean end=v==start||v==d,edge=end||Math.abs(u)==w;
@@ -71,6 +94,7 @@ final class Quarter {
                 continue;
             }
             base(u,v,civic||edge?STONE_BRICKS:SPRUCE_PLANKS);
+            if(detailed&&use==MANOR){set(u,17,v,AIR);set(u,18,v,AIR);}
             for(int h=1;h<=eave;h++){
                 if(h==eave||loft&&h==4){
                     set(u,h,v,edge?civic?CHISELED_STONE_BRICKS:DARK_OAK_PLANKS:SPRUCE_PLANKS);
@@ -90,7 +114,8 @@ final class Quarter {
         if(open){grounds();return;}
         door(0,1,start);
         set(0,3,start,post);
-        new Buildings(m,lot).gable(start,eave,roof,post,wall);
+        if(detailed)new Roofs(m,site,roof,post,wall,start,eave).build();
+        else new Buildings(m,lot).gable(start,eave,roof,post,wall);
         lamp(0,loft?3:eave-1,d-2);
         if(civic||use==MANOR)portico();
         if(loft)upper();
@@ -166,6 +191,7 @@ final class Quarter {
         var state=station.defaultBlockState();
         if(state.hasProperty(HORIZONTAL_FACING))state=state.setValue(HORIZONTAL_FACING,right.getOpposite());
         set(2,1,d-2,state);
+        if(detailed)new Streetscape(m,lot).district(site,start,eave);
         String title=switch(use){
             case STORE -> "General Store";case COOP -> "Hen House";case BOUNTY -> "Bounty Office";
             case COURT -> "Courthouse";case MANOR -> "Merchant";case FISHERY -> "Fishing Hut";
@@ -219,7 +245,7 @@ final class Quarter {
                 base(u,-1,COBBLESTONE);stack(u,-1,SPRUCE_FENCE);
             }
         }
-        lamp(2,2,-1);
+        if(!detailed)lamp(2,2,-1);
     }
     private void portico(){
         for(int u=-w;u<=w;u++){

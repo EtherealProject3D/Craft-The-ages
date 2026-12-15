@@ -135,7 +135,7 @@ final class Mason {
             for(var site:p.district.sites){
                 lot=site.lot();
                 if(!clip.intersects(cx+lot.x()-11,cz+lot.z()-11,cx+lot.x()+11,cz+lot.z()+11))continue;
-                new Quarter(this,site).build();
+                new Quarter(this,site,p.layout>=9).build();
                 if(site.use()==District.Use.PLOT||site.use()==District.Use.CEMETERY)continue;
                 var job=Resident.Trade.valueOf(site.use().name());
                 int d=lot.depth();
@@ -149,6 +149,7 @@ final class Mason {
                 if(n>=Plan.BUILDINGS){garden();continue;}
                 var trade=Resident.Trade.values()[n];
                 new Buildings(this,lot).build(trade);
+                if(p.layout>=9)new Streetscape(this,lot).landmark(trade);
                 int d=lot.depth();
                 // The outlying trades take their break on the street by the door.
                 settle(p,trade,-2,at(1,d-2),at(2,d-2),at(0,-2),null);
@@ -160,6 +161,7 @@ final class Mason {
                 if(n==0)new Buildings(this,lot).guestRooms(hearthSide(n));
                 if(n==5)new Buildings(this,lot).bakery(hearthSide(n));
             }
+            if(p.layout>=9&&n<6)new Streetscape(this,lot).market(n);
             if(p.layout>=4&&n<6)household(p,n);
         }
     }

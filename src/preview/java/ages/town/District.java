@@ -39,7 +39,28 @@ final class District {
             };
         }
     }
-    record Site(Use use,Lot lot){}
+    enum Roof { GABLE, DORMER, STEPPED, HIP, BATTLEMENT }
+    record Site(Use use,Lot lot,int variant){
+        Roof roof(){
+            return switch(use){
+                case COURT,WAREHOUSE,BOOKSHOP -> Roof.STEPPED;
+                case TREASURY -> Roof.BATTLEMENT;
+                case BARRACKS,MANOR,TANNERY -> Roof.HIP;
+                case LIBRARY,WATERMILL,SAWMILL -> Roof.DORMER;
+                case COOP,FISHERY -> variant%2==0?Roof.HIP:Roof.GABLE;
+                case CARPENTER,BREWERY,APOTHECARY -> variant%2==0?Roof.DORMER:Roof.GABLE;
+                case JEWELER,BOUNTY -> variant%2==0?Roof.STEPPED:Roof.GABLE;
+                case TOWNHOUSE -> switch(variant){
+                    case 0 -> Roof.GABLE;
+                    case 1 -> Roof.DORMER;
+                    case 2 -> Roof.STEPPED;
+                    default -> Roof.HIP;
+                };
+                case STORE,TAILOR,FARMSTEAD -> variant%2==0?Roof.GABLE:Roof.DORMER;
+                default -> Roof.GABLE;
+            };
+        }
+    }
     record Gate(int dx,int dz,int shift,int y){}
     static final int WALL=69;
     static final int[][] AXES={{1,0},{0,1},{-1,0},{0,-1}};
@@ -193,7 +214,11 @@ final class District {
                 reserve(i);p.clearance.add(lot.point(u,v));
                 if(v<0&&Math.abs(u)<=1)pave(i,lot.y());
             }
-            sites.add(new Site(use,lot));
+            // Do not consume planner randomness. Repeated homes cycle through
+            // all four designs even when lots are built by separate chunks.
+            int variant=Math.floorMod(p.seed+use.ordinal()+p.seed/31,4);
+            for(var previous:sites)if(previous.use==use)variant=(previous.variant+1)%4;
+            sites.add(new Site(use,lot,variant));
             return true;
         }
     }

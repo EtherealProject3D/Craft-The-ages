@@ -5,6 +5,8 @@ import java.util.*;
 public final class PlanCheck {
     private static void districts(){
         var all=EnumSet.noneOf(District.Use.class);
+        var roofs=EnumSet.noneOf(District.Roof.class);
+        var homes=EnumSet.noneOf(District.Roof.class);
         for(var size:District.Size.values()){
             if(size==District.Size.LEGACY)continue;
             int stride=2*size.radius/Plan.STEP+1,accepted=0;
@@ -14,11 +16,24 @@ public final class PlanCheck {
                     double rise=Math.sin(i%stride*.37+seed)*5+Math.cos(i/stride*.26+seed)*6;
                     h[i]=seed%3==0?73:71+(int)rise;
                 }
-                var p=new Plan(h,seed,63,8,size);
+                var p=new Plan(h,seed,63,9,size);
                 var district=p.district;
                 if(district==null||!district.viable())continue;
                 accepted++;
-                var copy=new Plan(h.clone(),seed,63,8,size);
+                var copy=new Plan(h.clone(),seed,63,9,size);
+                var previous=new Plan(h.clone(),seed,63,8,size);
+                if(!previous.lots.equals(p.lots)||!previous.paving.equals(p.paving)
+                    ||!previous.district.sites.equals(district.sites)||!previous.district.gates.equals(district.gates))
+                    throw new AssertionError("Preview 9 moved a Preview 8 street or plot");
+                var row=EnumSet.noneOf(District.Roof.class);
+                for(var site:district.sites){
+                    roofs.add(site.roof());
+                    if(site.use()==District.Use.TOWNHOUSE){
+                        homes.add(site.roof());
+                        if(!row.add(site.roof()))throw new AssertionError("Repeated townhouse before all variants "+seed);
+                        if(row.size()==4)row.clear();
+                    }
+                }
                 if(!district.sites.equals(copy.district.sites)||!district.gates.equals(copy.district.gates)
                         ||!p.paving.equals(copy.paving)||district.total()>size.target)
                     throw new AssertionError("District changed on reload "+size+" "+seed);
@@ -61,6 +76,8 @@ public final class PlanCheck {
             if(accepted==0)throw new AssertionError("No settlements for "+size);
             System.out.println("Verified "+accepted+" "+size+" plans");
         }
+        if(roofs.size()!=5||homes.size()!=4)throw new AssertionError("Roof coverage "+roofs+" / "+homes);
+        System.out.println("Verified all five roof shapes, four townhouse variants and Preview 8 plot locations");
         if(all.size()!=24)throw new AssertionError("Prototype coverage "+all);
         System.out.println("Verified all 24 district uses across 200 additional surveys");
     }

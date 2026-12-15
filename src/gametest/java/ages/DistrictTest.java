@@ -66,6 +66,7 @@ final class DistrictTest {
 
     private static void city(ServerLevel w){
         board(w,-6856,66,72,"CITY");
+        var houses=new HashSet<net.minecraft.world.level.block.Block>();
         for(var site:CITY){
             var pos=site.at(0,0,site.start());
             if(site.publicGround()){
@@ -74,6 +75,12 @@ final class DistrictTest {
                 continue;
             }
             if(site.name.equals("townhouse")||site.name.equals("manor")){
+                if(site.name.equals("townhouse"))houses.add(w.getBlockState(site.at(0,5,site.depth)).getBlock());
+                for(int v=2;v<=4;v++)if(w.getBlockState(site.at(-2,4,v)).isAir())
+                    throw new AssertionError("Missing loft furniture "+site);
+                for(int v=-1;v<=site.depth-2;v++)for(int h=4;h<=5;h++)
+                    if(v!=0&&!w.getBlockState(site.at(0,h,v)).isAir())
+                        throw new AssertionError("Blocked upper passage "+site);
                 if(!w.getBlockState(site.at(0,4,0)).is(Blocks.SPRUCE_DOOR)
                     ||!w.getBlockState(site.at(0,4,-1)).isAir())throw new AssertionError("Blocked balcony "+site);
                 for(int h=0;h<4;h++){
@@ -100,6 +107,20 @@ final class DistrictTest {
                     throw new AssertionError("Obstacle in "+site.name+" "+step+" "+state);
             }
         }
+        if(!houses.equals(Set.of(Blocks.CALCITE,Blocks.PACKED_MUD,Blocks.BRICKS,Blocks.SMOOTH_SANDSTONE)))
+            throw new AssertionError("Missing townhouse styles "+houses);
+        for(var site:CITY){
+            var detail=switch(site.name){
+                case "store" -> Blocks.MELON;
+                case "tailor" -> Blocks.WOOL.cyan();
+                case "apothecary" -> Blocks.POTTED_ALLIUM;
+                case "jeweler" -> Blocks.AMETHYST_CLUSTER;
+                default -> null;
+            };
+            if(detail!=null&&!w.getBlockState(site.at(-2,1,-1)).is(detail))
+                throw new AssertionError("Missing display "+site);
+        }
+        System.out.println("TOWN verified four townhouse styles, loft access and shop displays");
         for(int[] gate:new int[][]{{-6787,64,77,1,0},{-6853,74,141,0,1},{-6925,71,70,-1,0},{-6850,64,3,0,-1}}){
             var mid=new BlockPos(gate[0],gate[1],gate[2]);
             for(int v=-2;v<=2;v++)for(int h=0;h<4;h++){
@@ -171,6 +192,16 @@ final class DistrictTest {
         checkShift(server,2);
         server.runCommand("time set noon");
         checkShift(server,0);
+        for(String shot:new String[]{
+                "row -6900 82 58 127 24","eaves -6921 77 62 173 20",
+                "fronts -6845 69 14 96 13","corner -6849 72 32 -136 17",
+                "manorFront -6847 72 24 -110 11","highStreet -6852 80 117 4 11",
+                "carpentry -6907 71 75 -174 7","books -6842 70 37 -90 15",
+                "topFloor -6915 73 65 -144 12"}){
+            String[] parts=shot.split(" ",2);
+            server.runCommand("tp @a "+parts[1]);c.waitTicks(18);
+            c.takeScreenshot(TestScreenshotOptions.of(parts[0]));
+        }
         if(cityOnly)return;
         for(String shot:new String[]{"gate -6767 72 80 99 12","tower -6769 85 -9 45 27","streets -6871 102 130 -165 35","harbour -6910 102 15 -47 30","board -6859 67 71 10 7"}){
             String[] parts=shot.split(" ",2);
