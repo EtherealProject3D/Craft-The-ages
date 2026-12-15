@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "crafttheages:item/stone_hoe"
+    "model": "minecraft:item/stone_hoe"
   }
 }

@@ -1,7 +1,7 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version '1.19.4'
 }
-version = '0.2.0-alpha.1'
+version = '0.2.0-alpha.5'
 group = 'dev.etherealproject3d'
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'

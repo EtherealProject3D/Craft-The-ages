@@ -1,0 +1,481 @@
+[
+  {
+    "title": "Loose stone or cobblestone",
+    "cards": [
+      {
+        "name": "Stone axe",
+        "rows": [
+          [
+            "Stone",
+            "Stone"
+          ],
+          [
+            "Stone",
+            "Stick"
+          ]
+        ]
+      },
+      {
+        "name": "Pickaxe",
+        "rows": [
+          [
+            "Stone",
+            "Stone"
+          ],
+          [
+            "Stick",
+            ""
+          ]
+        ]
+      },
+      {
+        "name": "Shovel",
+        "rows": [
+          [
+            "Stone",
+            ""
+          ],
+          [
+            "Stick",
+            ""
+          ]
+        ]
+      },
+      {
+        "name": "Hoe",
+        "rows": [
+          [
+            "Stone",
+            "Stone"
+          ],
+          [
+            "Stick",
+            "Stick"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Early game",
+    "cards": [
+      {
+        "name": "Club",
+        "rows": [
+          [
+            "Stone",
+            ""
+          ],
+          [
+            "Stone",
+            "Stick"
+          ]
+        ]
+      },
+      {
+        "name": "Flint knife",
+        "rows": [
+          [
+            "Flint",
+            ""
+          ],
+          [
+            "Stick",
+            ""
+          ]
+        ]
+      },
+      {
+        "name": "Fire starter · any order",
+        "rows": [
+          [
+            "Flint",
+            "Stone"
+          ],
+          [
+            "",
+            ""
+          ]
+        ]
+      },
+      {
+        "name": "Flint spear",
+        "rows": [
+          [
+            "",
+            "",
+            "Flint"
+          ],
+          [
+            "",
+            "Stick",
+            ""
+          ],
+          [
+            "Stick",
+            "",
+            ""
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Camp and shelter",
+    "cards": [
+      {
+        "name": "Campfire",
+        "rows": [
+          [
+            "",
+            "Stick",
+            ""
+          ],
+          [
+            "Stick",
+            "Stick",
+            "Stick"
+          ],
+          [
+            "Log",
+            "Log",
+            "Log"
+          ]
+        ]
+      },
+      {
+        "name": "Hide tent",
+        "rows": [
+          [
+            "Cow hide",
+            "Stick",
+            "Cow hide"
+          ],
+          [
+            "Cow hide",
+            "Stick",
+            "Cow hide"
+          ],
+          [
+            "Stick",
+            "Cow hide",
+            "Stick"
+          ]
+        ]
+      },
+      {
+        "name": "Straw bed",
+        "rows": [
+          [
+            "",
+            "Blanket",
+            ""
+          ],
+          [
+            "Tall grass",
+            "Tall grass",
+            "Tall grass"
+          ],
+          [
+            "Tall grass",
+            "Tall grass",
+            "Tall grass"
+          ]
+        ]
+      },
+      {
+        "name": "Standard bed",
+        "rows": [
+          [
+            "",
+            "Blanket",
+            ""
+          ],
+          [
+            "Wool",
+            "Wool",
+            "Wool"
+          ],
+          [
+            "Plank",
+            "Plank",
+            "Plank"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Bench and furnace",
+    "cards": [
+      {
+        "name": "Processing · one row",
+        "rows": [
+          [
+            "Carcass",
+            "",
+            "Knife"
+          ]
+        ]
+      },
+      {
+        "name": "Planks · any order",
+        "rows": [
+          [
+            "Axe",
+            "Log"
+          ]
+        ]
+      },
+      {
+        "name": "Unfired clay furnace",
+        "rows": [
+          [
+            "Clay ball",
+            "Clay ball",
+            "Clay ball"
+          ],
+          [
+            "Clay ball",
+            "",
+            "Clay ball"
+          ],
+          [
+            "Clay ball",
+            "Clay ball",
+            "Clay ball"
+          ]
+        ]
+      },
+      {
+        "name": "Copper anvil",
+        "rows": [
+          [
+            "Copper",
+            "Copper",
+            "Copper"
+          ],
+          [
+            "",
+            "Copper",
+            ""
+          ],
+          [
+            "Copper",
+            "Copper",
+            "Copper"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Metalworking",
+    "cards": [
+      {
+        "name": "Brick furnace",
+        "rows": [
+          [
+            "Brick",
+            "Brick",
+            "Brick"
+          ],
+          [
+            "Brick",
+            "",
+            "Brick"
+          ],
+          [
+            "Brick",
+            "Brick",
+            "Brick"
+          ]
+        ]
+      },
+      {
+        "name": "Iron anvil",
+        "rows": [
+          [
+            "Iron block",
+            "Iron block",
+            "Iron block"
+          ],
+          [
+            "",
+            "Iron",
+            ""
+          ],
+          [
+            "Iron",
+            "Iron",
+            "Iron"
+          ]
+        ]
+      },
+      {
+        "name": "Mortar and pestle",
+        "rows": [
+          [
+            "",
+            "Stick",
+            ""
+          ],
+          [
+            "Cobble",
+            "",
+            "Cobble"
+          ],
+          [
+            "",
+            "Cobble",
+            ""
+          ]
+        ]
+      },
+      {
+        "name": "Reinforced furnace",
+        "rows": [
+          [
+            "Iron",
+            "Brick",
+            "Iron"
+          ],
+          [
+            "Brick",
+            "Brick furnace",
+            "Brick"
+          ],
+          [
+            "Iron",
+            "Brick",
+            "Iron"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Advanced stations",
+    "cards": [
+      {
+        "name": "Blast furnace",
+        "rows": [
+          [
+            "Iron",
+            "Iron",
+            "Iron"
+          ],
+          [
+            "Iron",
+            "Furnace",
+            "Iron"
+          ],
+          [
+            "Smooth stone",
+            "Smooth stone",
+            "Smooth stone"
+          ]
+        ]
+      },
+      {
+        "name": "Coal dust ×4 · any order",
+        "rows": [
+          [
+            "Mortar",
+            "Coal"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "First steps",
+    "lines": [
+      "Loose stone = dig gravel with a stick.",
+      "Use loose stone in the fire starter.",
+      "Use six double-height grass plants for the straw bed.",
+      "A standard bed needs wool of one color.",
+      "Butcher at a bench with the middle slot empty.",
+      "Copper and iron in a grid mean ingots.",
+      "Brick = one fired brick, not a brick block.",
+      "Cobble = cobblestone. Mortar = mortar and pestle.",
+      "A blast furnace needs a regular furnace at its center."
+    ]
+  },
+  {
+    "title": "Clay furnace",
+    "lines": [
+      "8 clay balls in a ring make the unfired furnace.",
+      "Cure in place with charcoal or coal for 30 seconds.",
+      "1 raw copper, tin or nickel gives 1 ingot in 20 s.",
+      "4 clay balls give 4 bricks in 20 s. No wood fuel.",
+      "1 sand gives 1 glass in 20 s.",
+      "",
+      "Keep ingredients in inventory. Click for one job.",
+      "Right-click to batch up to four jobs per fuel.",
+      "Stash wood for batches. Wood only fires one job."
+    ]
+  },
+  {
+    "title": "Brick and reinforced furnaces",
+    "lines": [
+      "Brick furnace  /  15 s each",
+      "3 copper + 1 tin give 4 bronze. Wood works.",
+      "Use mineral coal for all jobs below.",
+      "Raw iron or gold gives a matching ingot.",
+      "Iron ingot + coal dust gives mild steel.",
+      "Cobblestone gives stone or smooth stone.",
+      "",
+      "Reinforced furnace",
+      "Mild steel + dust + nickel gives tool steel in 15 s.",
+      "1 tool steel scrap gives 1 mild steel in 10 s.",
+      "1 ancient debris gives 1 netherite scrap in 20 s."
+    ]
+  },
+  {
+    "title": "Forging costs",
+    "lines": [
+      "Copper anvil  /  copper, bronze and iron",
+      "Iron anvil adds mild steel, tool steel and diamond.",
+      "Choose the material, then the part or armor.",
+      "",
+      "Head over two sticks in one column",
+      "Pickaxe 3     Axe 3     Hoe 2     Shovel 1     Spear 1",
+      "",
+      "Blade over one stick",
+      "Sword 2     Knife 1",
+      "",
+      "Finished armor",
+      "Helmet 5     Chest 8     Leggings 7     Boots 4"
+    ]
+  },
+  {
+    "title": "Pickaxe progression",
+    "lines": [
+      "Loose stone   /   60 uses   /   copper",
+      "Cobblestone   /   100   /   copper",
+      "Copper   /   120   /   tin at Y 20 to 136",
+      "Bronze   /   180   /   iron, coal and loose stones",
+      "Iron   /   250   /   cobble, gold and nickel",
+      "Nickel generates from Y -48 to 64.",
+      "Mild steel   /   650   /   diamonds",
+      "Tool steel   /   1,000   /   obsidian",
+      "Diamond   /   1,561   /   ancient debris"
+    ]
+  },
+  {
+    "title": "Repairs and books",
+    "lines": [
+      "Damaged item in hotbar 1. Use the anvil icon.",
+      "Each matching ingot or diamond restores 25%.",
+      "Mild steel restores 50%. Recycle tool steel.",
+      "",
+      "Crouch and use the enchanting table.",
+      "Hotbar 1 holds the target. Slot 2 holds the book.",
+      "Levels I to V need 0, 3, 6, 10 or 15 shelves.",
+      "Pay one XP level and lapis per improved level.",
+      "A bound book needs the same tool steel item,",
+      "unenchanted, and costs one level and one lapis."
+    ]
+  }
+]

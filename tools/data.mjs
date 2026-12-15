@@ -8,9 +8,10 @@ export function save(path, data) {
 }
 const mod='crafttheages:', mc='minecraft:', recipes='data/crafttheages/recipe/', vanilla='data/minecraft/recipe/'
 export const book={
-  'key.crafttheages.journal':'Adventurer’s Journal',
+  'key.crafttheages.playtest':'Session 2 playtest checklist',
+ 'key.crafttheages.journal':'Adventurer’s Journal',
   'message.crafttheages.discovery':'Journal updated  ·  Press J to read',
-  'message.crafttheages.shelter':'You need warmth or shelter to sleep here.',
+  'message.crafttheages.shelter':'Sleep within five blocks of a lit campfire or under shelter.',
   'message.crafttheages.space':'Face a clear, flat area 5 blocks wide and 7 deep. Stand outside the entrance.',
   'block.crafttheages.charcoal_pit':'Covered Charcoal Pit',
   'block.crafttheages.charcoal_pile':'Charcoal Pile',
@@ -19,8 +20,8 @@ export const book={
 const pages=[
  ['intro','Adventurer’s Journal','Break leaves by hand for sticks.\n\nCarry discoveries in your inventory to record new pages.\n\nLook for gravel, birch trees and sand.'],
  ['sticks','Humble Beginnings','Dig gravel with a stick to gather loose stones.\n\nA shovel improves your chances of finding flint.','stick'],
- ['stone','Loose Stones','S = stone   I = stick\nDots are empty.\n\nHatchet    Shovel\nS S             S .\nS I              I .\n\nPickaxe    Hoe\nS S             S S\nI .              I I',mod+'loose_stone'],
- ['tools','The Stone Age','Try birch, spruce or poplar. Craft a log with a hatchet for two planks.\n\nMake a campfire with a row of logs, a row of sticks above, and a stick at top center.',mod+'stone_hatchet'],
+ ['stone','Loose Stones','S = stone   I = stick\nDots are empty.\n\nAxe          Shovel\nS S             S .\nS I              I .\n\nPickaxe    Hoe\nS S             S S\nI .              I I',mod+'loose_stone'],
+ ['tools','The Stone Age','Try birch, spruce or poplar. Craft a log with a stone axe for two planks.\n\nMake a campfire with a row of logs, a row of sticks above, and a stick at top center.',mc+'stone_axe'],
  ['flint','A Spark of Ingenuity','Combine flint and loose stone to make a fire starter. Use it on a campfire.\n\nFlint above a stick makes a knife. Bring it to a crafting table.','flint'],
  ['fire','The First Flame','Light a campfire in a hole with sand below and on four sides. Cover with sand.\n\nWhen smoke stops, dig up the cap and break the pile by hand.','campfire'],
  ['charcoal','Blackened Wood','Keep this charcoal for the next age.\n\nLook for clay near water and use a stone pickaxe to gather copper ore.','charcoal'],
@@ -67,7 +68,7 @@ function shape(name,pattern,key,van=false,id=name){
 }
 save(recipes+'processing',{type:mod+'processing'})
 for(const [tool,pattern] of Object.entries({hatchet:['SS','SI'],pickaxe:['SS','I '],hoe:['SS','II'],shovel:['S','I'],club:['S ','SI']})){
-  shape('stone_'+tool,pattern,{S:stone,I:stick})
+  shape('stone_'+tool,pattern,{S:stone,I:stick},false,tool==='club'?mod+'stone_club':mc+'stone_'+(tool==='hatchet'?'axe':tool))
   shape('cobblestone_'+tool,pattern,{S:'#minecraft:stone_tool_materials',I:stick})
 }
 for(const tag of ['axes','pickaxes','shovels','hoes','spears']){
@@ -84,17 +85,26 @@ for(const color of 'white orange magenta light_blue yellow lime pink gray light_
   shape(color+'_bed',[' B ','WWW','PPP'],{B:blanket,W:mc+color+'_wool',P:'#minecraft:planks'},true)
 for(const wood of 'oak dark_oak pale_oak spruce birch jungle mangrove acacia cherry poplar crimson warped bamboo'.split(' '))
   disable(wood+'_planks')
-for(const tool of ['sword','spear','pickaxe','axe','hoe','shovel']) disable('stone_'+tool)
+for(const tier of ['wooden','stone'])
+  for(const tool of ['sword','spear','pickaxe','axe','hoe','shovel']) disable(tier+'_'+tool)
 function disable(name){
   save(vanilla+name,{type:mod+'retired'})
 }
+save('data/minecraft/loot_table/blocks/campfire',{type:mc+'block',pools:[{rolls:1,entries:[{
+ type:mc+'item',name:mc+'campfire',condition:{type:mc+'match_block',blocks:mc+'campfire',state:{lit:'false'}}
+}]}]})
 save('data/crafttheages/loot_table/blocks/charcoal_pile',{type:mc+'block',pools:[{rolls:1,entries:[{type:mc+'item',name:mc+'charcoal',modifier:[{type:mc+'set_count',count:3}]}]}]})
-export const names=['loose_stone','wool_blanket','cow_hide','pig_hide','hide_tent','flint_spear','fire_starter','flint_knife']
+const names=['loose_stone','wool_blanket','cow_hide','pig_hide','hide_tent','flint_spear','fire_starter','flint_knife']
 for(const prefix of ['stone_','cobblestone_']) for (const tool of ['hatchet','pickaxe','shovel','hoe','club']) names.push(prefix+tool)
 for(const animal of ['cow','pig','chicken','rabbit','sheep']) names.push(animal+'_carcass','damaged_'+animal+'_carcass')
+export const spriteNames=[]
 for(const name of names){
  book['item.crafttheages.'+name]=name.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')
- save('assets/crafttheages/items/'+name,{model:{type:mc+'model',model:mod+'item/'+name}})
+ const stoneTool=/^(?:cobble)?stone_(hatchet|pickaxe|hoe|shovel)$/.exec(name)
+ const model=stoneTool?mc+'item/stone_'+(stoneTool[1]==='hatchet'?'axe':stoneTool[1]):mod+'item/'+name
+ save('assets/crafttheages/items/'+name,{model:{type:mc+'model',model}})
+ if(stoneTool)continue
+ spriteNames.push(name)
  save('assets/crafttheages/models/item/'+name,{parent:mc+'item/'+(/hatchet|axe|club|hoe|shovel|knife|spear/.test(name)?'handheld':'generated'),textures:{layer0:mod+'item/'+name}})
 }
 save('assets/crafttheages/lang/en_us',book)

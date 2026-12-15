@@ -74,15 +74,21 @@ public final class Metals {
         REPAIR.put(Ages.item("netherite_knife"),Items.NETHERITE_INGOT);
         for(int i=0;i<10;i++) REPAIR.put(lookup("netherite_"+SHAPES.get(i)),Items.NETHERITE_INGOT);
         DefaultItemComponentEvents.MODIFY.register(context->{
-            for(int i=0;i<6;i++)context.modify(lookup("copper_"+SHAPES.get(i)),(builder,provider,item)->{
-                builder.set(DataComponents.MAX_DAMAGE,120);
+            for(int i=0;i<6;i++){
+                tuneTool(context,lookup("copper_"+SHAPES.get(i)),120,4.5f);
+                if(i<4)tuneTool(context,BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("stone_"+SHAPES.get(i))),60,3f);
+            }
+        });
+    }
+    private static void tuneTool(DefaultItemComponentEvents.ModifyContext context,Item target,int durability,float rate){
+            context.modify(target,(builder,provider,item)->{
+                builder.set(DataComponents.MAX_DAMAGE,durability);
                 Tool old=builder.build().get(DataComponents.TOOL);
                 if(old!=null){
-                    var rules=old.rules().stream().map(r->new Tool.Rule(r.blocks(),r.speed().map(speed->speed>1?4.5f:speed),r.correctForDrops())).toList();
+                    var rules=old.rules().stream().map(r->new Tool.Rule(r.blocks(),r.speed().map(speed->speed>1?rate:speed),r.correctForDrops())).toList();
                     builder.set(DataComponents.TOOL,new Tool(rules,old.defaultMiningSpeed(),old.damagePerBlock(),old.canDestroyBlocksInCreative()));
                 }
             });
-        });
     }
     private static void registerGear(String tier) {
         boolean bronze=tier.equals("bronze"), refined=tier.equals("tool_steel");

@@ -1,8 +1,26 @@
-# From Sticks to Steel · 0.2.0-alpha.1
+# From Sticks to Steel · 0.2.0-alpha.5
 
 This alpha adds the metal ages to [Primitive Survival](primitive-survival.md). The earlier guide's limits on metalworking applied to version 0.1. Towns and currency are still future work.
 
+Press **F7** to open the in-game checklist. The [Session 2 browser checklist](../Session%202%20Playtest.html) also works offline. Download the HTML file and open it in your browser. The [original first-night checklist](../Primitive%20Survival%20Playtest.html) covers the earlier 0.1 alpha.
+
 ![Ore, metal, armor and furnace sprites](metallurgy.png)
+
+## Alpha 5 fixes
+
+- Opening a charcoal pit extinguishes the campfire. Relighting and resealing at the same spot starts the full configured time again.
+- An enchanted tool steel knife that breaks while processing a carcass returns its scrap, bound book and normal secondary drop along with the meat.
+- Stone tools, including the older saved items and cobblestone variants, use Minecraft’s stone models. The two clubs keep their custom artwork.
+
+## Primitive survival changes through alpha 3
+
+- The six wooden tool and weapon recipes are disabled. Start with loose stones. Existing wooden items remain usable and other wooden recipes are unchanged.
+
+- The original 2×2 loose-stone recipes make Minecraft's stone axe, shovel, hoe and pickaxe. They have 60 durability and mining speed 3. Cobblestone tools keep 100 durability and share the vanilla models. Existing primitive tools still work.
+- Digging gravel with either stone shovel yields flint 25% of the time, one to three loose stones 50%, and gravel 25%.
+- Recover an unlit campfire by breaking it. Breaking a lit one drops nothing. Let a sealed charcoal pit finish for three charcoal.
+- Place straw beds freely and reuse them. Sleep with shelter or a lit campfire within five blocks of the pillow. Ordinary beds are unchanged.
+- Hide tents have sloped panels, a tied doorway and a roof vent. The footprint and recipe are unchanged.
 
 ## Start a test world
 
@@ -85,6 +103,15 @@ Tool steel has 1,000 tool durability and mining speed 8. It has no conventional 
 - **Grindstones** release an ordinary book if there are no curses. Curses remain bound.
 
 Bookbinding requires 0, 3, 6, 10 or 15 effective bookshelves for levels I through V respectively. Ordinary transfers cost one XP level and one lapis per level of the highest improved enchantment. Keep the usual air gap between shelves and table.
+
+## In-game playtest checklist
+
+Press **F7** in the world to open the 58 Session 2 checks. Rebind “Session 2 playtest checklist” under Miscellaneous in Controls if needed. **J** still opens the discovery journal. The optional checklist includes spoilers for later ages.
+
+- Choose a section and a test. Mark Pass, Fail or Skip, or choose Untested to clear the result. Enter notes under the result. Next and Previous move between tests.
+- Press Esc to return to the game. Reopening after leaving a test resumes it. Use Sections for the overview, world notes, untested checks and failures. Recipes opens the crafting and processing reference.
+- Progress saves on this computer in the profile’s `crafttheages-playtests` folder. It is keyed by the single-player save folder name or multiplayer server address. Reusing a folder name or server address reuses the checklist. Multiplayer does not pause while the screen is open.
+- Select Save report on the overview to write a new timestamped `session2-*.txt` in that folder. Nothing is sent automatically. Include the seed or biome in World notes if useful.
 
 ## Suggested playtest
 

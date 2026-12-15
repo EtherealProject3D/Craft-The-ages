@@ -35,6 +35,14 @@ public final class Camping {
         ItemStack stack=player.getItemInHand(hand);
         BlockPos pos=hit.getBlockPos();
         BlockState state=level.getBlockState(pos);
+        if(state.is(Blocks.STRAW_BED)&&Ages.CONFIG.shelter()&&!player.isSecondaryUseActive()){
+            BlockPos pillow=state.getValue(AbstractBedBlock.PART)==net.minecraft.world.level.block.state.properties.BedPart.HEAD
+                ?pos:pos.relative(state.getValue(AbstractBedBlock.FACING));
+            if(level instanceof ServerLevel server&&!comfortable(server,pillow)){
+                ((ServerPlayer)player).sendOverlayMessage(Component.translatable("message.crafttheages.shelter"));
+                return InteractionResult.FAIL;
+            }
+        }
         if(state.getBlock() instanceof KilnBlock||state.is(BlockTags.ANVIL)||state.is(Metals.BLOCKS.get("copper_anvil"))
             ||state.is(Blocks.ENCHANTING_TABLE)&&player.isSecondaryUseActive()){
             if(level.isClientSide())return InteractionResult.SUCCESS;

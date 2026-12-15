@@ -12,7 +12,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 public final class JournalClient implements ClientModInitializer {
     @Override public void onInitializeClient(){
         var key=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.crafttheages.journal",InputConstants.KEY_J,KeyMapping.Category.MISC));
+        var tests=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.crafttheages.playtest",InputConstants.KEY_F7,KeyMapping.Category.MISC));
         ClientTickEvents.END_CLIENT_TICK.register(client->{
+            while(tests.consumeClick()){
+                if(client.player!=null&&client.gui.screen()==null)client.gui.setScreen(new PlaytestScreen());
+            }
             while(key.consumeClick()&&client.player!=null){
                 int flags=client.player.getAttachedOrElse(Journal.pages,0);
                 List<Component> pages=new ArrayList<>();

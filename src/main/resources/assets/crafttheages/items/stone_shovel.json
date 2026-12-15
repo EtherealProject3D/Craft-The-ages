@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "crafttheages:item/stone_shovel"
+    "model": "minecraft:item/stone_shovel"
   }
 }

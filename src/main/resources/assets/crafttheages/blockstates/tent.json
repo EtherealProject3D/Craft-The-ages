@@ -1,9 +1,948 @@
 {
-  "multipart": [
-    {
-      "apply": {
-        "model": "crafttheages:block/tent"
-      }
+  "variants": {
+    "panel=0": {
+      "model": "crafttheages:block/tent",
+      "y": 0
+    },
+    "panel=1": {
+      "model": "crafttheages:block/tent_1",
+      "y": 0
+    },
+    "panel=2": {
+      "model": "crafttheages:block/tent_2",
+      "y": 0
+    },
+    "panel=3": {
+      "model": "crafttheages:block/tent_3",
+      "y": 0
+    },
+    "panel=4": {
+      "model": "crafttheages:block/tent_4",
+      "y": 0
+    },
+    "panel=5": {
+      "model": "crafttheages:block/tent_5",
+      "y": 0
+    },
+    "panel=6": {
+      "model": "crafttheages:block/tent_6",
+      "y": 0
+    },
+    "panel=7": {
+      "model": "crafttheages:block/tent_7",
+      "y": 0
+    },
+    "panel=8": {
+      "model": "crafttheages:block/tent_8",
+      "y": 0
+    },
+    "panel=9": {
+      "model": "crafttheages:block/tent_9",
+      "y": 0
+    },
+    "panel=10": {
+      "model": "crafttheages:block/tent_10",
+      "y": 0
+    },
+    "panel=11": {
+      "model": "crafttheages:block/tent_11",
+      "y": 0
+    },
+    "panel=12": {
+      "model": "crafttheages:block/tent_12",
+      "y": 0
+    },
+    "panel=13": {
+      "model": "crafttheages:block/tent_13",
+      "y": 0
+    },
+    "panel=14": {
+      "model": "crafttheages:block/tent_14",
+      "y": 0
+    },
+    "panel=15": {
+      "model": "crafttheages:block/tent_15",
+      "y": 0
+    },
+    "panel=16": {
+      "model": "crafttheages:block/tent_16",
+      "y": 0
+    },
+    "panel=17": {
+      "model": "crafttheages:block/tent_17",
+      "y": 0
+    },
+    "panel=18": {
+      "model": "crafttheages:block/tent_11",
+      "y": 0
+    },
+    "panel=19": {
+      "model": "crafttheages:block/tent_12",
+      "y": 0
+    },
+    "panel=20": {
+      "model": "crafttheages:block/tent_13",
+      "y": 0
+    },
+    "panel=21": {
+      "model": "crafttheages:block/tent_14",
+      "y": 0
+    },
+    "panel=22": {
+      "model": "crafttheages:block/tent_15",
+      "y": 0
+    },
+    "panel=23": {
+      "model": "crafttheages:block/tent_16",
+      "y": 0
+    },
+    "panel=24": {
+      "model": "crafttheages:block/tent_17",
+      "y": 0
+    },
+    "panel=25": {
+      "model": "crafttheages:block/tent_18",
+      "y": 0
+    },
+    "panel=26": {
+      "model": "crafttheages:block/tent_19",
+      "y": 0
+    },
+    "panel=27": {
+      "model": "crafttheages:block/tent_13",
+      "y": 0
+    },
+    "panel=28": {
+      "model": "crafttheages:block/tent_15",
+      "y": 0
+    },
+    "panel=29": {
+      "model": "crafttheages:block/tent_20",
+      "y": 0
+    },
+    "panel=30": {
+      "model": "crafttheages:block/tent_21",
+      "y": 0
+    },
+    "panel=31": {
+      "model": "crafttheages:block/tent_11",
+      "y": 0
+    },
+    "panel=32": {
+      "model": "crafttheages:block/tent_12",
+      "y": 0
+    },
+    "panel=33": {
+      "model": "crafttheages:block/tent_13",
+      "y": 0
+    },
+    "panel=34": {
+      "model": "crafttheages:block/tent_14",
+      "y": 0
+    },
+    "panel=35": {
+      "model": "crafttheages:block/tent_15",
+      "y": 0
+    },
+    "panel=36": {
+      "model": "crafttheages:block/tent_16",
+      "y": 0
+    },
+    "panel=37": {
+      "model": "crafttheages:block/tent_17",
+      "y": 0
+    },
+    "panel=38": {
+      "model": "crafttheages:block/tent_11",
+      "y": 0
+    },
+    "panel=39": {
+      "model": "crafttheages:block/tent_12",
+      "y": 0
+    },
+    "panel=40": {
+      "model": "crafttheages:block/tent_13",
+      "y": 0
+    },
+    "panel=41": {
+      "model": "crafttheages:block/tent_14",
+      "y": 0
+    },
+    "panel=42": {
+      "model": "crafttheages:block/tent_15",
+      "y": 0
+    },
+    "panel=43": {
+      "model": "crafttheages:block/tent_16",
+      "y": 0
+    },
+    "panel=44": {
+      "model": "crafttheages:block/tent_17",
+      "y": 0
+    },
+    "panel=45": {
+      "model": "crafttheages:block/tent_22",
+      "y": 0
+    },
+    "panel=46": {
+      "model": "crafttheages:block/tent_23",
+      "y": 0
+    },
+    "panel=47": {
+      "model": "crafttheages:block/tent_24",
+      "y": 0
+    },
+    "panel=48": {
+      "model": "crafttheages:block/tent_24",
+      "y": 0
+    },
+    "panel=49": {
+      "model": "crafttheages:block/tent_25",
+      "y": 0
+    },
+    "panel=50": {
+      "model": "crafttheages:block/tent_24",
+      "y": 0
+    },
+    "panel=51": {
+      "model": "crafttheages:block/tent_24",
+      "y": 0
+    },
+    "panel=52": {
+      "model": "crafttheages:block/tent_24",
+      "y": 0
+    },
+    "panel=53": {
+      "model": "crafttheages:block/tent_26",
+      "y": 0
+    },
+    "panel=54": {
+      "model": "crafttheages:block/tent_24",
+      "y": 0
+    },
+    "panel=55": {
+      "model": "crafttheages:block/tent_24",
+      "y": 0
+    },
+    "panel=56": {
+      "model": "crafttheages:block/tent_27",
+      "y": 0
+    },
+    "panel=57": {
+      "model": "crafttheages:block/tent_28",
+      "y": 0
+    },
+    "panel=58": {
+      "model": "crafttheages:block/tent_29",
+      "y": 0
+    },
+    "panel=59": {
+      "model": "crafttheages:block/tent",
+      "y": 90
+    },
+    "panel=60": {
+      "model": "crafttheages:block/tent_1",
+      "y": 90
+    },
+    "panel=61": {
+      "model": "crafttheages:block/tent_2",
+      "y": 90
+    },
+    "panel=62": {
+      "model": "crafttheages:block/tent_3",
+      "y": 90
+    },
+    "panel=63": {
+      "model": "crafttheages:block/tent_4",
+      "y": 90
+    },
+    "panel=64": {
+      "model": "crafttheages:block/tent_5",
+      "y": 90
+    },
+    "panel=65": {
+      "model": "crafttheages:block/tent_6",
+      "y": 90
+    },
+    "panel=66": {
+      "model": "crafttheages:block/tent_7",
+      "y": 90
+    },
+    "panel=67": {
+      "model": "crafttheages:block/tent_8",
+      "y": 90
+    },
+    "panel=68": {
+      "model": "crafttheages:block/tent_9",
+      "y": 90
+    },
+    "panel=69": {
+      "model": "crafttheages:block/tent_10",
+      "y": 90
+    },
+    "panel=70": {
+      "model": "crafttheages:block/tent_11",
+      "y": 90
+    },
+    "panel=71": {
+      "model": "crafttheages:block/tent_12",
+      "y": 90
+    },
+    "panel=72": {
+      "model": "crafttheages:block/tent_13",
+      "y": 90
+    },
+    "panel=73": {
+      "model": "crafttheages:block/tent_14",
+      "y": 90
+    },
+    "panel=74": {
+      "model": "crafttheages:block/tent_15",
+      "y": 90
+    },
+    "panel=75": {
+      "model": "crafttheages:block/tent_16",
+      "y": 90
+    },
+    "panel=76": {
+      "model": "crafttheages:block/tent_17",
+      "y": 90
+    },
+    "panel=77": {
+      "model": "crafttheages:block/tent_11",
+      "y": 90
+    },
+    "panel=78": {
+      "model": "crafttheages:block/tent_12",
+      "y": 90
+    },
+    "panel=79": {
+      "model": "crafttheages:block/tent_13",
+      "y": 90
+    },
+    "panel=80": {
+      "model": "crafttheages:block/tent_14",
+      "y": 90
+    },
+    "panel=81": {
+      "model": "crafttheages:block/tent_15",
+      "y": 90
+    },
+    "panel=82": {
+      "model": "crafttheages:block/tent_16",
+      "y": 90
+    },
+    "panel=83": {
+      "model": "crafttheages:block/tent_17",
+      "y": 90
+    },
+    "panel=84": {
+      "model": "crafttheages:block/tent_18",
+      "y": 90
+    },
+    "panel=85": {
+      "model": "crafttheages:block/tent_19",
+      "y": 90
+    },
+    "panel=86": {
+      "model": "crafttheages:block/tent_13",
+      "y": 90
+    },
+    "panel=87": {
+      "model": "crafttheages:block/tent_15",
+      "y": 90
+    },
+    "panel=88": {
+      "model": "crafttheages:block/tent_20",
+      "y": 90
+    },
+    "panel=89": {
+      "model": "crafttheages:block/tent_21",
+      "y": 90
+    },
+    "panel=90": {
+      "model": "crafttheages:block/tent_11",
+      "y": 90
+    },
+    "panel=91": {
+      "model": "crafttheages:block/tent_12",
+      "y": 90
+    },
+    "panel=92": {
+      "model": "crafttheages:block/tent_13",
+      "y": 90
+    },
+    "panel=93": {
+      "model": "crafttheages:block/tent_14",
+      "y": 90
+    },
+    "panel=94": {
+      "model": "crafttheages:block/tent_15",
+      "y": 90
+    },
+    "panel=95": {
+      "model": "crafttheages:block/tent_16",
+      "y": 90
+    },
+    "panel=96": {
+      "model": "crafttheages:block/tent_17",
+      "y": 90
+    },
+    "panel=97": {
+      "model": "crafttheages:block/tent_11",
+      "y": 90
+    },
+    "panel=98": {
+      "model": "crafttheages:block/tent_12",
+      "y": 90
+    },
+    "panel=99": {
+      "model": "crafttheages:block/tent_13",
+      "y": 90
+    },
+    "panel=100": {
+      "model": "crafttheages:block/tent_14",
+      "y": 90
+    },
+    "panel=101": {
+      "model": "crafttheages:block/tent_15",
+      "y": 90
+    },
+    "panel=102": {
+      "model": "crafttheages:block/tent_16",
+      "y": 90
+    },
+    "panel=103": {
+      "model": "crafttheages:block/tent_17",
+      "y": 90
+    },
+    "panel=104": {
+      "model": "crafttheages:block/tent_22",
+      "y": 90
+    },
+    "panel=105": {
+      "model": "crafttheages:block/tent_23",
+      "y": 90
+    },
+    "panel=106": {
+      "model": "crafttheages:block/tent_24",
+      "y": 90
+    },
+    "panel=107": {
+      "model": "crafttheages:block/tent_24",
+      "y": 90
+    },
+    "panel=108": {
+      "model": "crafttheages:block/tent_25",
+      "y": 90
+    },
+    "panel=109": {
+      "model": "crafttheages:block/tent_24",
+      "y": 90
+    },
+    "panel=110": {
+      "model": "crafttheages:block/tent_24",
+      "y": 90
+    },
+    "panel=111": {
+      "model": "crafttheages:block/tent_24",
+      "y": 90
+    },
+    "panel=112": {
+      "model": "crafttheages:block/tent_26",
+      "y": 90
+    },
+    "panel=113": {
+      "model": "crafttheages:block/tent_24",
+      "y": 90
+    },
+    "panel=114": {
+      "model": "crafttheages:block/tent_24",
+      "y": 90
+    },
+    "panel=115": {
+      "model": "crafttheages:block/tent_27",
+      "y": 90
+    },
+    "panel=116": {
+      "model": "crafttheages:block/tent_28",
+      "y": 90
+    },
+    "panel=117": {
+      "model": "crafttheages:block/tent_29",
+      "y": 90
+    },
+    "panel=118": {
+      "model": "crafttheages:block/tent",
+      "y": 180
+    },
+    "panel=119": {
+      "model": "crafttheages:block/tent_1",
+      "y": 180
+    },
+    "panel=120": {
+      "model": "crafttheages:block/tent_2",
+      "y": 180
+    },
+    "panel=121": {
+      "model": "crafttheages:block/tent_3",
+      "y": 180
+    },
+    "panel=122": {
+      "model": "crafttheages:block/tent_4",
+      "y": 180
+    },
+    "panel=123": {
+      "model": "crafttheages:block/tent_5",
+      "y": 180
+    },
+    "panel=124": {
+      "model": "crafttheages:block/tent_6",
+      "y": 180
+    },
+    "panel=125": {
+      "model": "crafttheages:block/tent_7",
+      "y": 180
+    },
+    "panel=126": {
+      "model": "crafttheages:block/tent_8",
+      "y": 180
+    },
+    "panel=127": {
+      "model": "crafttheages:block/tent_9",
+      "y": 180
+    },
+    "panel=128": {
+      "model": "crafttheages:block/tent_10",
+      "y": 180
+    },
+    "panel=129": {
+      "model": "crafttheages:block/tent_11",
+      "y": 180
+    },
+    "panel=130": {
+      "model": "crafttheages:block/tent_12",
+      "y": 180
+    },
+    "panel=131": {
+      "model": "crafttheages:block/tent_13",
+      "y": 180
+    },
+    "panel=132": {
+      "model": "crafttheages:block/tent_14",
+      "y": 180
+    },
+    "panel=133": {
+      "model": "crafttheages:block/tent_15",
+      "y": 180
+    },
+    "panel=134": {
+      "model": "crafttheages:block/tent_16",
+      "y": 180
+    },
+    "panel=135": {
+      "model": "crafttheages:block/tent_17",
+      "y": 180
+    },
+    "panel=136": {
+      "model": "crafttheages:block/tent_11",
+      "y": 180
+    },
+    "panel=137": {
+      "model": "crafttheages:block/tent_12",
+      "y": 180
+    },
+    "panel=138": {
+      "model": "crafttheages:block/tent_13",
+      "y": 180
+    },
+    "panel=139": {
+      "model": "crafttheages:block/tent_14",
+      "y": 180
+    },
+    "panel=140": {
+      "model": "crafttheages:block/tent_15",
+      "y": 180
+    },
+    "panel=141": {
+      "model": "crafttheages:block/tent_16",
+      "y": 180
+    },
+    "panel=142": {
+      "model": "crafttheages:block/tent_17",
+      "y": 180
+    },
+    "panel=143": {
+      "model": "crafttheages:block/tent_18",
+      "y": 180
+    },
+    "panel=144": {
+      "model": "crafttheages:block/tent_19",
+      "y": 180
+    },
+    "panel=145": {
+      "model": "crafttheages:block/tent_13",
+      "y": 180
+    },
+    "panel=146": {
+      "model": "crafttheages:block/tent_15",
+      "y": 180
+    },
+    "panel=147": {
+      "model": "crafttheages:block/tent_20",
+      "y": 180
+    },
+    "panel=148": {
+      "model": "crafttheages:block/tent_21",
+      "y": 180
+    },
+    "panel=149": {
+      "model": "crafttheages:block/tent_11",
+      "y": 180
+    },
+    "panel=150": {
+      "model": "crafttheages:block/tent_12",
+      "y": 180
+    },
+    "panel=151": {
+      "model": "crafttheages:block/tent_13",
+      "y": 180
+    },
+    "panel=152": {
+      "model": "crafttheages:block/tent_14",
+      "y": 180
+    },
+    "panel=153": {
+      "model": "crafttheages:block/tent_15",
+      "y": 180
+    },
+    "panel=154": {
+      "model": "crafttheages:block/tent_16",
+      "y": 180
+    },
+    "panel=155": {
+      "model": "crafttheages:block/tent_17",
+      "y": 180
+    },
+    "panel=156": {
+      "model": "crafttheages:block/tent_11",
+      "y": 180
+    },
+    "panel=157": {
+      "model": "crafttheages:block/tent_12",
+      "y": 180
+    },
+    "panel=158": {
+      "model": "crafttheages:block/tent_13",
+      "y": 180
+    },
+    "panel=159": {
+      "model": "crafttheages:block/tent_14",
+      "y": 180
+    },
+    "panel=160": {
+      "model": "crafttheages:block/tent_15",
+      "y": 180
+    },
+    "panel=161": {
+      "model": "crafttheages:block/tent_16",
+      "y": 180
+    },
+    "panel=162": {
+      "model": "crafttheages:block/tent_17",
+      "y": 180
+    },
+    "panel=163": {
+      "model": "crafttheages:block/tent_22",
+      "y": 180
+    },
+    "panel=164": {
+      "model": "crafttheages:block/tent_23",
+      "y": 180
+    },
+    "panel=165": {
+      "model": "crafttheages:block/tent_24",
+      "y": 180
+    },
+    "panel=166": {
+      "model": "crafttheages:block/tent_24",
+      "y": 180
+    },
+    "panel=167": {
+      "model": "crafttheages:block/tent_25",
+      "y": 180
+    },
+    "panel=168": {
+      "model": "crafttheages:block/tent_24",
+      "y": 180
+    },
+    "panel=169": {
+      "model": "crafttheages:block/tent_24",
+      "y": 180
+    },
+    "panel=170": {
+      "model": "crafttheages:block/tent_24",
+      "y": 180
+    },
+    "panel=171": {
+      "model": "crafttheages:block/tent_26",
+      "y": 180
+    },
+    "panel=172": {
+      "model": "crafttheages:block/tent_24",
+      "y": 180
+    },
+    "panel=173": {
+      "model": "crafttheages:block/tent_24",
+      "y": 180
+    },
+    "panel=174": {
+      "model": "crafttheages:block/tent_27",
+      "y": 180
+    },
+    "panel=175": {
+      "model": "crafttheages:block/tent_28",
+      "y": 180
+    },
+    "panel=176": {
+      "model": "crafttheages:block/tent_29",
+      "y": 180
+    },
+    "panel=177": {
+      "model": "crafttheages:block/tent",
+      "y": 270
+    },
+    "panel=178": {
+      "model": "crafttheages:block/tent_1",
+      "y": 270
+    },
+    "panel=179": {
+      "model": "crafttheages:block/tent_2",
+      "y": 270
+    },
+    "panel=180": {
+      "model": "crafttheages:block/tent_3",
+      "y": 270
+    },
+    "panel=181": {
+      "model": "crafttheages:block/tent_4",
+      "y": 270
+    },
+    "panel=182": {
+      "model": "crafttheages:block/tent_5",
+      "y": 270
+    },
+    "panel=183": {
+      "model": "crafttheages:block/tent_6",
+      "y": 270
+    },
+    "panel=184": {
+      "model": "crafttheages:block/tent_7",
+      "y": 270
+    },
+    "panel=185": {
+      "model": "crafttheages:block/tent_8",
+      "y": 270
+    },
+    "panel=186": {
+      "model": "crafttheages:block/tent_9",
+      "y": 270
+    },
+    "panel=187": {
+      "model": "crafttheages:block/tent_10",
+      "y": 270
+    },
+    "panel=188": {
+      "model": "crafttheages:block/tent_11",
+      "y": 270
+    },
+    "panel=189": {
+      "model": "crafttheages:block/tent_12",
+      "y": 270
+    },
+    "panel=190": {
+      "model": "crafttheages:block/tent_13",
+      "y": 270
+    },
+    "panel=191": {
+      "model": "crafttheages:block/tent_14",
+      "y": 270
+    },
+    "panel=192": {
+      "model": "crafttheages:block/tent_15",
+      "y": 270
+    },
+    "panel=193": {
+      "model": "crafttheages:block/tent_16",
+      "y": 270
+    },
+    "panel=194": {
+      "model": "crafttheages:block/tent_17",
+      "y": 270
+    },
+    "panel=195": {
+      "model": "crafttheages:block/tent_11",
+      "y": 270
+    },
+    "panel=196": {
+      "model": "crafttheages:block/tent_12",
+      "y": 270
+    },
+    "panel=197": {
+      "model": "crafttheages:block/tent_13",
+      "y": 270
+    },
+    "panel=198": {
+      "model": "crafttheages:block/tent_14",
+      "y": 270
+    },
+    "panel=199": {
+      "model": "crafttheages:block/tent_15",
+      "y": 270
+    },
+    "panel=200": {
+      "model": "crafttheages:block/tent_16",
+      "y": 270
+    },
+    "panel=201": {
+      "model": "crafttheages:block/tent_17",
+      "y": 270
+    },
+    "panel=202": {
+      "model": "crafttheages:block/tent_18",
+      "y": 270
+    },
+    "panel=203": {
+      "model": "crafttheages:block/tent_19",
+      "y": 270
+    },
+    "panel=204": {
+      "model": "crafttheages:block/tent_13",
+      "y": 270
+    },
+    "panel=205": {
+      "model": "crafttheages:block/tent_15",
+      "y": 270
+    },
+    "panel=206": {
+      "model": "crafttheages:block/tent_20",
+      "y": 270
+    },
+    "panel=207": {
+      "model": "crafttheages:block/tent_21",
+      "y": 270
+    },
+    "panel=208": {
+      "model": "crafttheages:block/tent_11",
+      "y": 270
+    },
+    "panel=209": {
+      "model": "crafttheages:block/tent_12",
+      "y": 270
+    },
+    "panel=210": {
+      "model": "crafttheages:block/tent_13",
+      "y": 270
+    },
+    "panel=211": {
+      "model": "crafttheages:block/tent_14",
+      "y": 270
+    },
+    "panel=212": {
+      "model": "crafttheages:block/tent_15",
+      "y": 270
+    },
+    "panel=213": {
+      "model": "crafttheages:block/tent_16",
+      "y": 270
+    },
+    "panel=214": {
+      "model": "crafttheages:block/tent_17",
+      "y": 270
+    },
+    "panel=215": {
+      "model": "crafttheages:block/tent_11",
+      "y": 270
+    },
+    "panel=216": {
+      "model": "crafttheages:block/tent_12",
+      "y": 270
+    },
+    "panel=217": {
+      "model": "crafttheages:block/tent_13",
+      "y": 270
+    },
+    "panel=218": {
+      "model": "crafttheages:block/tent_14",
+      "y": 270
+    },
+    "panel=219": {
+      "model": "crafttheages:block/tent_15",
+      "y": 270
+    },
+    "panel=220": {
+      "model": "crafttheages:block/tent_16",
+      "y": 270
+    },
+    "panel=221": {
+      "model": "crafttheages:block/tent_17",
+      "y": 270
+    },
+    "panel=222": {
+      "model": "crafttheages:block/tent_22",
+      "y": 270
+    },
+    "panel=223": {
+      "model": "crafttheages:block/tent_23",
+      "y": 270
+    },
+    "panel=224": {
+      "model": "crafttheages:block/tent_24",
+      "y": 270
+    },
+    "panel=225": {
+      "model": "crafttheages:block/tent_24",
+      "y": 270
+    },
+    "panel=226": {
+      "model": "crafttheages:block/tent_25",
+      "y": 270
+    },
+    "panel=227": {
+      "model": "crafttheages:block/tent_24",
+      "y": 270
+    },
+    "panel=228": {
+      "model": "crafttheages:block/tent_24",
+      "y": 270
+    },
+    "panel=229": {
+      "model": "crafttheages:block/tent_24",
+      "y": 270
+    },
+    "panel=230": {
+      "model": "crafttheages:block/tent_26",
+      "y": 270
+    },
+    "panel=231": {
+      "model": "crafttheages:block/tent_24",
+      "y": 270
+    },
+    "panel=232": {
+      "model": "crafttheages:block/tent_24",
+      "y": 270
+    },
+    "panel=233": {
+      "model": "crafttheages:block/tent_27",
+      "y": 270
+    },
+    "panel=234": {
+      "model": "crafttheages:block/tent_28",
+      "y": 270
+    },
+    "panel=235": {
+      "model": "crafttheages:block/tent_29",
+      "y": 270
     }
-  ]
+  }
 }

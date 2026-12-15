@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "crafttheages:item/stone_pickaxe"
+    "model": "minecraft:item/stone_pickaxe"
   }
 }

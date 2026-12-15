@@ -32,8 +32,12 @@ abstract class GatherMixin {
         } else if(s.is(Blocks.GRAVEL)&&hand.is(Items.STICK)){
             Block.popResource(w,pos,new ItemStack(Ages.item("loose_stone"),1+w.getRandom().nextInt(3)));
             ci.cancel();
-        } else if(s.is(Blocks.GRAVEL)&&hand.is(Ages.item("stone_shovel"))){
-            Block.popResource(w,pos,new ItemStack(w.getRandom().nextInt(4)==0?Items.FLINT:Items.GRAVEL));
+        } else if(s.is(Blocks.GRAVEL)&&(hand.is(Items.STONE_SHOVEL)||hand.is(Ages.item("stone_shovel"))||hand.is(Ages.item("cobblestone_shovel")))){
+            Block.popResource(w,pos,switch(w.getRandom().nextInt(4)){
+                case 0 -> new ItemStack(Items.FLINT);
+                case 1 -> new ItemStack(Items.GRAVEL);
+                default -> new ItemStack(Ages.item("loose_stone"),1+w.getRandom().nextInt(3));
+            });
             ci.cancel();
         } else if(hand.isEmpty()&&s.is(BlockTags.LEAVES)&&w.getRandom().nextInt(4)==0){
             Block.popResource(w,pos,new ItemStack(Items.STICK));
@@ -71,6 +75,12 @@ abstract class FireMixin {
         if(dir==Direction.UP&&s.is(Blocks.CAMPFIRE)&&s.getValue(CampfireBlock.LIT)&&Charcoal.enclosed(w,pos))
             cir.setReturnValue(Ages.pit.defaultBlockState());
     }
+}
+
+@Mixin(StrawBedBlock.class)
+abstract class StrawBedMixin {
+    @Inject(method="destroyOnLeave",at=@At("HEAD"),cancellable=true)
+    private void keepBed(Level level,BlockPos pos,CallbackInfo ci){ci.cancel();}
 }
 
 @Mixin(ServerPlayer.class)

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1, "id": "crafttheages", "version": "0.2.0-alpha.1",
+  "schemaVersion": 1, "id": "crafttheages", "version": "0.2.0-alpha.5",
   "name": "Craft the Ages", "description": "From Sticks to Steel · Metallurgy",
   "environment": "*",
   "entrypoints": {"main":["ages.Ages"],"client":["ages.JournalClient"]},

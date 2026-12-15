@@ -1,6 +1,8 @@
 package ages;
 
 import java.util.*;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.*;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +30,26 @@ final class Tent extends Block {
     static BlockPos offset(BlockPos delta,int rotation){
         return delta.rotate(net.minecraft.world.level.block.Rotation.values()[rotation]);
     }
+    @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){
+        int index=state.getValue(PART);
+        var part=PANELS.get(index%PANELS.size());
+        int x=part.getX(),y=part.getY(),z=part.getZ();
+        boolean end=z==0||z==6;
+        VoxelShape shape=Shapes.empty();
+        if(y==3-Math.abs(x)){
+            if(x==0)shape=Block.box(0,2,0,16,6,16);
+            else for(int i=0;i<4;i++){
+                int left=x<0?4*i:12-4*i;
+                shape=Shapes.or(shape,Block.box(left,2+i*4,0,left+4,8+i*4,16));
+                if(end)shape=Shapes.or(shape,Block.box(left,0,z==0?0:13,left+4,6+i*4,z==0?3:16));
+            }
+        }
+        if(Math.abs(x)==2)
+            shape=Shapes.or(shape,Block.box(x<0?0:13,0,0,x<0?3:16,y==0?16:5,16));
+        if(end&&!(z==0&&x==0))
+            shape=Shapes.or(shape,Block.box(0,0,z==0?0:13,16,y==3-Math.abs(x)?5:16,z==0?3:16));
+        return Shapes.rotate(shape,net.minecraft.world.level.block.Rotation.values()[index/PANELS.size()].rotation());
+    }
     static boolean place(ServerLevel w,Player player,BlockPos origin) {
         int rot=player.getDirection().get2DDataValue();
         if(!player.mayBuild()) return false;
@@ -40,9 +62,10 @@ final class Tent extends Block {
                     ||!w.getBlockState(cell).isAir()) return false;
             }
         }
-        for(BlockPos panel:PANELS) {
-            var cell=origin.offset(offset(panel,rot));
-            if(!w.isUnobstructed(Ages.tent.defaultBlockState(),cell,net.minecraft.world.phys.shapes.CollisionContext.empty())) return false;
+        for(int i=0;i<PANELS.size();i++) {
+            var cell=origin.offset(offset(PANELS.get(i),rot));
+            var state=Ages.tent.defaultBlockState().setValue(PART,rot*PANELS.size()+i);
+            if(!w.isUnobstructed(state,cell,CollisionContext.empty())) return false;
         }
         for(int i=0;i<PANELS.size();i++)
             w.setBlockAndUpdate(origin.offset(offset(PANELS.get(i),rot)),Ages.tent.defaultBlockState().setValue(PART,rot*PANELS.size()+i));

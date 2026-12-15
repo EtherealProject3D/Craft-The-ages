@@ -1,0 +1,276 @@
+[
+  {
+    "title": "First morning",
+    "tip": "Use Survival for drops and crafting. Note your time to the first axe, exposed copper and a safe place to sleep.",
+    "tests": [
+      {
+        "name": "Fresh start",
+        "steps": "Launch Fabric 26.3 with Craft the Ages 0.2.0-alpha.5. Start a new Survival world. Check J for the introduction, key conflicts, missing names or textures."
+      },
+      {
+        "name": "Sticks and gravel",
+        "steps": "Break leaves empty-handed for sticks, then dig gravel holding a stick. Expect 1–3 loose stones, no gravel and no lost stick. Record how long it takes to find both."
+      },
+      {
+        "name": "Loose-stone tools",
+        "steps": "Make the four tools and club in the inventory grid. Expect 60 durability. The axe, pickaxe, shovel and hoe should use Minecraft’s items and your pack’s stone textures."
+      },
+      {
+        "name": "Woodworking",
+        "steps": "Try bare hands on a log. Use the axe on birch, spruce or poplar, then try oak. Only softwood should work. Combine one log with the axe for two planks and one wear. A log alone should give nothing."
+      },
+      {
+        "name": "Wooden tools retired",
+        "steps": "Check the normal wooden axe, pickaxe, hoe and shovel layouts on a bench. All four outputs should be empty. Planks should still make sticks, a crafting table and a chest."
+      },
+      {
+        "name": "Wooden weapons retired",
+        "steps": "Try the vanilla wooden sword and spear recipes. Neither should produce an item. Check that stone swords and spears are also unavailable, while the club and flint spear remain craftable."
+      },
+      {
+        "name": "Gravel with a shovel",
+        "steps": "Dig 40 gravel with a fresh stone shovel. Record counts of digs giving flint, loose stones or gravel. Expect roughly 10 / 20 / 10, with 1–3 loose stones on a stone drop. Allow for randomness."
+      },
+      {
+        "name": "Hoe and grass",
+        "steps": "Till dirt with space above. Break double-height grass by hand from either half. Check for one tall grass per plant."
+      },
+      {
+        "name": "First copper",
+        "steps": "Mine exposed copper with a stone pickaxe. Expect raw copper. Try regular stone, coal, iron and tin. All four should be blocked. Save at least ten raw copper for the anvil and first pickaxe."
+      }
+    ]
+  },
+  {
+    "title": "Camp and shelter",
+    "tip": "Retest the Session 1 findings. For the warmth checks use open sky, flat ground and no other lit fires nearby.",
+    "tests": [
+      {
+        "name": "Campfire recovery",
+        "steps": "Place two campfires. Both start unlit. Break one for a campfire. Light the other with a fire starter, check one point of wear and cooking, then break it for no campfire or charcoal."
+      },
+      {
+        "name": "Sealed charcoal pit",
+        "steps": "Line the bottom and four sides of a one-block hole with sand. Light a campfire in it and cap with sand. Expect smoke above the cap for about 90 unpaused seconds nearby. Uncover and break the finished pile by hand for exactly three charcoal."
+      },
+      {
+        "name": "Shovel and interruption",
+        "steps": "Open a second pit early. Expect an unlit campfire. Relight and cover again for a fresh 90 seconds. Use a stone shovel on the finished pile for exactly three charcoal."
+      },
+      {
+        "name": "Carcass processing",
+        "steps": "Compare standard and damaged carcasses using the yield table. Place the carcass and flint knife at opposite ends of one bench row. Check both outputs and one wear. Adjacent slots and the inventory grid should fail."
+      },
+      {
+        "name": "Straw bed on open ground",
+        "steps": "Craft with six tall grass and one blanket. Place outside at night, away from monsters. Try both ends. Expect a shelter warning and no sleep. Repeat with an unlit campfire."
+      },
+      {
+        "name": "Five-block boundary",
+        "steps": "On level ground, put a lit campfire six blocks from the pillow along a straight line. Sleep should fail. Move it to five blocks. Click the foot and expect sleep. Check that both halves remain after waking."
+      },
+      {
+        "name": "Reusable bed and shelter",
+        "steps": "Use the same straw bed again without fire. Try a solid roof 2–6 blocks over the pillow with two walls, then three within six blocks at head height. Only three should qualify. Check the bed survives again."
+      },
+      {
+        "name": "Standard bed",
+        "steps": "Use matching wool, planks and a blanket. The old blanket-free recipe should fail. Try sleeping outdoors without a fire. Check the respawn message."
+      },
+      {
+        "name": "Hide tent",
+        "steps": "Face along a clear, flat 5 × 7 footprint with four blocks of height. Click the floor at the center of the near edge. Check the doorway, sloped hides, supports, tied flaps, vent and collision. Sleep under a panel away from the vent without fire."
+      },
+      {
+        "name": "Pack and rotate",
+        "steps": "Place a chest inside. Break one panel in Survival. Expect one packed tent, no stray panels and an intact chest. Try obstructed ground and another orientation. No blocks or items should be lost."
+      }
+    ]
+  },
+  {
+    "title": "Clay and copper",
+    "tip": "Keep charcoal for curing and firing bricks. Copper and tin can use wood. Use newly generated terrain to find both new ores.",
+    "tests": [
+      {
+        "name": "Cure clay",
+        "steps": "Make the eight-clay-ball ring, place the unfired furnace and try curing with wood alone. It should refuse. Add one charcoal and select cure. After 30 seconds reopen the same block as a clay furnace."
+      },
+      {
+        "name": "One smelt",
+        "steps": "With logs or planks available, select raw copper. Check the recipe tooltip, one fuel and one raw copper spent, and one ingot after 20 seconds. Click the bottom center to collect once. Check J."
+      },
+      {
+        "name": "Batch smelting",
+        "steps": "Put all logs and planks away. Right-click with four raw copper and one charcoal. Expect four ingots after 80 seconds. Try with only two raw copper next. With wood present the low-heat batch should stop at one."
+      },
+      {
+        "name": "Copper anvil",
+        "steps": "Use seven copper ingots. Open the anvil and select copper. Try a pickaxe head with only two ingots available. Expect rejection without loss. Supply three ingots, forge the head, then add two sticks vertically at a bench."
+      },
+      {
+        "name": "Copper equipment",
+        "steps": "Check 120 durability on the pickaxe. Try an axe with a birch log for four planks. It should still reject oak. Check that vanilla ingot-only tool recipes cannot skip forging."
+      },
+      {
+        "name": "Tin search",
+        "steps": "Look for tin in fresh Overworld caves and cliffs from Y 20 to 136. Record Y, biome and search time. Copper should harvest raw tin but still block stone, iron and coal. Smelt tin at the clay furnace."
+      },
+      {
+        "name": "Bricks and glass",
+        "steps": "Try four clay balls with wood alone. Expect rejection. Fire eight balls in two operations with charcoal or coal for eight individual bricks. Smelt sand with wood for glass."
+      }
+    ]
+  },
+  {
+    "title": "Bronze and iron",
+    "tip": "Keep the copper anvil. It also forges bronze and iron. An iron anvil is needed for the later tiers.",
+    "tests": [
+      {
+        "name": "Bronze alloy",
+        "steps": "Make the brick furnace with eight individual bricks. Use three copper ingots and one tin ingot with wood for four bronze after 15 seconds. Try missing tin and verify nothing is consumed."
+      },
+      {
+        "name": "Bronze progression",
+        "steps": "Forge a bronze pickaxe and axe at the copper anvil. Expect 180 tool durability. Check coal and iron mining, hardwood harvesting and 1–3 loose stones from stone. Nickel should remain locked."
+      },
+      {
+        "name": "Iron needs mineral coal",
+        "steps": "Try raw iron with only wood or charcoal in inventory. Neither should work. Add mineral coal and expect one ingot per raw iron in 15 seconds. Test raw gold once available."
+      },
+      {
+        "name": "Iron pickaxe",
+        "steps": "Forge the head at the copper anvil. Check 250 durability. Mine stone for cobblestone and look for nickel at Y −48 to 64. Record the depth and time to find it. Iron must still reject diamonds."
+      },
+      {
+        "name": "Cobblestone tools",
+        "steps": "Repeat the primitive layouts with cobblestone. Expect 100 durability, stone models for the four tools and a distinct club. Check the shovel’s gravel drops and the axe’s two-plank yield."
+      },
+      {
+        "name": "Ore variants",
+        "steps": "Check tin and nickel block textures and raw drops. Try deepslate variants using supplied blocks if necessary. Use copper for tin and iron for nickel. Smelt raw nickel with wood in a custom furnace."
+      },
+      {
+        "name": "Food and blast furnaces",
+        "steps": "Cook food in the standard stone furnace. Check that ore processing fails. Make smooth stone in the brick furnace. Test raw iron in the blast furnace with charcoal, then coal. Only mineral coal or a coal block should fuel it. Try raw gold for rejection."
+      },
+      {
+        "name": "Iron anvil",
+        "steps": "Use three iron blocks and four iron ingots. Check all six material choices, including diamond. Verify the copper anvil offers only copper, bronze and iron. Neither anvil should wear during use."
+      }
+    ]
+  },
+  {
+    "title": "Steel and late mining",
+    "tip": "Save mineral coal for fuel as well as grinding. Record the cost in coal and time for your first tool steel pickaxe.",
+    "tests": [
+      {
+        "name": "Coal dust",
+        "steps": "Craft a mortar and pestle. Combine it with one mineral coal for four dust and one wear. Charcoal should fail. Keep the mortar after crafting."
+      },
+      {
+        "name": "Mild steel",
+        "steps": "Use one iron ingot and one coal dust in the brick furnace with mineral coal. Expect one mild steel after 15 seconds. Check that charcoal alone cannot fuel it."
+      },
+      {
+        "name": "Mild steel equipment",
+        "steps": "Forge at the iron anvil. Expect 650 tool durability and mining speed 7. Mine diamonds. Obsidian should remain locked. Compare mining against iron on identical blocks."
+      },
+      {
+        "name": "Reinforced furnace",
+        "steps": "Use four iron ingots, four individual bricks and one brick furnace. Check that the earlier smelting and bronze recipes remain available."
+      },
+      {
+        "name": "Tool steel",
+        "steps": "Combine mild steel, coal dust and nickel with mineral coal in the reinforced furnace. Expect one tool steel in 15 seconds. Omit nickel, then try the brick furnace. Both attempts should fail without losing materials."
+      },
+      {
+        "name": "Mining comparison",
+        "steps": "Expect 1,000 durability on a tool steel pickaxe. Compare identical blocks with an unenchanted diamond pickaxe under the same conditions. Both have speed 8. Tool steel should mine obsidian but reject ancient debris."
+      },
+      {
+        "name": "Diamond and netherite",
+        "steps": "Forge diamond equipment at the iron anvil. Check 1,561 tool durability. Mine ancient debris, process it in the reinforced furnace with coal for netherite scrap, then try a standard netherite upgrade."
+      }
+    ]
+  },
+  {
+    "title": "Equipment and enchantments",
+    "tip": "For lengthy wear tests, use a separate test world with supplied materials. Return to Survival before checking costs, drops and restrictions.",
+    "tests": [
+      {
+        "name": "Parts and armor",
+        "steps": "Compare the forging costs and assembly patterns with the reference. Check the three new armor sets in third person. Try a metal knife on a carcass. Confirm the blade or head is consumed exactly once."
+      },
+      {
+        "name": "Repairs and renaming",
+        "steps": "Put damaged gear in hotbar slot 1. Click the anvil icon with a matching material. Expect up to 25% restoration for iron or diamond, 50% for mild steel. Check wrong materials, full durability, field repairs and renaming without XP cost."
+      },
+      {
+        "name": "No tool steel repairs",
+        "steps": "Try anvil repair, combining two worn items and applying a Mending book to tool steel. Each attempt should fail. Verify an existing enchantment survives a rejected attempt."
+      },
+      {
+        "name": "Normal enchanting",
+        "steps": "Use the enchanting table normally. Then crouch and use it to enter bookbinding. Check the shelf count with a clear one-block gap. The regular anvil should not apply enchantments."
+      },
+      {
+        "name": "Book costs",
+        "steps": "Put a compatible tool in slot 1 and an enchanted book in slot 2. Try level II with two effective shelves, then three. Expect no loss on rejection. Confirm the preview for two XP levels and two lapis."
+      },
+      {
+        "name": "Book merging",
+        "steps": "Use two matching level I books with enough shelves to get level II. Try incompatible enchantments, too little lapis and too little XP. Rejected actions should cost nothing."
+      },
+      {
+        "name": "Plain scrap",
+        "steps": "Wear out an unenchanted tool steel pickaxe. Expect three scraps and no book. Process each scrap in the reinforced furnace with coal for one unrestricted mild steel ingot."
+      },
+      {
+        "name": "Bound book",
+        "steps": "Wear out an enchanted tool steel pickaxe. Expect three scraps plus exactly one bound book carrying its enchantments. Try another item type, a different metal, an already enchanted pickaxe and a book merge. All should fail."
+      },
+      {
+        "name": "Restore enchantments",
+        "steps": "Use a fresh matching tool steel pickaxe in slot 1, the bound book in slot 2 and sufficient shelves. Confirm the preview. Check the enchantments, one level and one lapis spent, book consumption and J."
+      },
+      {
+        "name": "Grindstone",
+        "steps": "Use a spare bound book without curses for an ordinary book. If available, try a cursed copy. Curses should stay bound."
+      }
+    ]
+  },
+  {
+    "title": "Persistence and compatibility",
+    "tip": "Use a disposable world for destructive checks. Skip anything you cannot test and leave a note.",
+    "tests": [
+      {
+        "name": "Furnace recovery",
+        "steps": "Save and quit during a batch. Reload nearby, let it finish and collect once. Break another running furnace, then one with uncollected output. Check for reserved ingredients or completed output, never both. Fuel is spent."
+      },
+      {
+        "name": "Inventory limits",
+        "steps": "Try collecting with full inventory, repeated clicks and moving items in the station menu. Check for missing or duplicated items, including dropped stacks nearby."
+      },
+      {
+        "name": "Journal and advancements",
+        "steps": "Press J through each age. Check discoveries after collecting smelted outputs, acquiring raw ores, recycling and restoring enchantments. Reload and check that pages persist without repeat notices."
+      },
+      {
+        "name": "Clock and hostiles",
+        "steps": "Time an uninterrupted day and night. Defaults target 20 and 10 minutes. Observe ordinary Overworld monster spawns over several nights. The 25% setting applies to attempts, not guaranteed mob counts."
+      },
+      {
+        "name": "Mod compatibility",
+        "steps": "Check Macaw’s recipes using planks, inventory sorting, vein mining, J and your resource pack. Note any shortcut past a mining gate or wooden recipe. Record the mod and item name if visible."
+      },
+      {
+        "name": "Multiplayer · optional",
+        "steps": "With matching builds, check separate journal progress, simultaneous furnace collection, forging and tent packing. Verify only one player receives each output."
+      },
+      {
+        "name": "Pacing and balance",
+        "steps": "Record times to copper, bronze, iron and steel. Note your longest stall, spare resources, confusing instructions and any ways to skip an age. Mark Fail for a blocker and describe how to repeat it."
+      }
+    ]
+  }
+]

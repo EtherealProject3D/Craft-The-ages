@@ -1,5 +1,5 @@
 // Original 16x16 sprites and block models. Node 22+, no external packages.
-import {save,names} from './data.mjs'
+import {save,spriteNames} from './data.mjs'
 import {crc32,deflateSync} from 'node:zlib'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const base='assets/crafttheages/',root='src/main/resources/'+base+'textures/'
@@ -43,8 +43,9 @@ function outline(){
  const before=pix.slice()
  for(let i=0;i<256;i++)if(!before[i]&&[i-16,i+16,i%16?i-1:-1,i%16!==15?i+1:-1].some(j=>before[j]))pix[i]=palette.k
 }
-const sheet=Array(128*64).fill('292730')
-names.forEach((name,index)=>{
+const sheetHeight=Math.ceil(spriteNames.length/8)*16
+const sheet=Array(128*sheetHeight).fill('292730')
+spriteNames.forEach((name,index)=>{
  pix=Array(256).fill(null)
  const tool=name.split('_').pop()
  if(tool==='carcass'){
@@ -67,9 +68,9 @@ names.forEach((name,index)=>{
  pix.forEach((c,i)=>{if(c)sheet[(Math.floor(index/8)*16+Math.floor(i/16))*128+(index%8)*16+i%16]=c})
 })
 const enlarged=[]
-for(let y=0;y<256;y++)for(let x=0;x<512;x++)enlarged.push(sheet[Math.floor(y/4)*128+Math.floor(x/4)])
+for(let y=0;y<sheetHeight*4;y++)for(let x=0;x<512;x++)enlarged.push(sheet[Math.floor(y/4)*128+Math.floor(x/4)])
 mkdirSync('docs',{recursive:true})
-png('docs/field-kit.png',512,256,enlarged)
+png('docs/field-kit.png',512,sheetHeight*4,enlarged)
 function blockTexture(name,colors){
  let seed=123
  pix=Array.from({length:256},(_,i)=>{
@@ -82,8 +83,8 @@ function blockTexture(name,colors){
 blockTexture('tent',['bb7845','b57642','ae693e','bd7942','c9864f'])
 blockTexture('charcoal',['24202a','363441','494655','27242d','332e3e'])
 const prefix='crafttheages:block/'
-save(base+'blockstates/tent',{multipart:[{apply:{model:prefix+'tent'}}]})
-save(base+'models/block/tent',{parent:'minecraft:block/cube_all',textures:{all:prefix+'tent'}})
+import { tentModels } from './tent.mjs'
+tentModels(save,base)
 function box(from,to){
  return {from,to,faces:Object.fromEntries('up down north south east west'.split(' ').map(d=>[d,{texture:'#all'}]))}
 }

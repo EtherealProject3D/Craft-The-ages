@@ -60,7 +60,10 @@ public final class Ages implements ModInitializer {
         tent = block("tent",p->new Tent(p.noLootTable().sound(SoundType.WOOL)));
         net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(
             ResourceKey.create(Registries.CREATIVE_MODE_TAB,Identifier.withDefaultNamespace("tools_and_utilities")))
-            .register(output->ITEMS.values().forEach(item->output.accept(new ItemStack(item))));
+            .register(output->ITEMS.forEach((name,item)->{
+                // Keep the old IDs for existing saves only.
+                if(!name.startsWith("stone_")||name.equals("stone_club"))output.accept(new ItemStack(item));
+            }));
         Metals.register();
         Processing.register();
         Journal.register();

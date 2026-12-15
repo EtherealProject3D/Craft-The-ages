@@ -90,7 +90,12 @@ class Processing extends CustomRecipe {
             result.set(out.input,out.extra);
             if(tool.isBroken()&&Metals.refined(tool)){
                 result.set(out.tool,Binding.scraps(tool));
-                if(tool.isEnchanted())result.set(out.input,Binding.book(tool));
+                if(tool.isEnchanted()){
+                    // Carcass recipes always span three slots. Reserve the empty
+                    // middle for the book so the hide, blanket or feathers survive.
+                    int bookSlot=Metals.KNIVES.contains(tool.getItem())?1:out.input;
+                    result.set(bookSlot,Binding.book(tool));
+                }
             }
         }
         return result;

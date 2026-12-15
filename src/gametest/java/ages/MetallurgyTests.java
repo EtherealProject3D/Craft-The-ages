@@ -21,7 +21,7 @@ public class MetallurgyTests {
         int[] durability={60,120,180,250,650,1000,1561};
         float[] speed={3,4.5f,5,6,7,8,8};
         for(int i=0;i<tiers.size();i++){
-            var tool=stack(tiers.get(i)+"_pickaxe");
+            var tool=i==0?new ItemStack(Items.STONE_PICKAXE):stack(tiers.get(i)+"_pickaxe");
             h.assertTrue(tool.getMaxDamage()==durability[i],"durability "+i);
             h.assertTrue(tool.get(DataComponents.TOOL).getMiningSpeed(Blocks.STONE.defaultBlockState())==speed[i],"speed "+i);
             for(int j=0;j<blocks.size();j++){
@@ -104,6 +104,35 @@ public class MetallurgyTests {
         inv.setItem(1,stack("tool_steel_ingot"));
         Workshop.repair(p,false);
         h.assertTrue(fine.getDamageValue()==700,"tool steel repair blocked");
+        h.succeed();
+    }
+    @GameTest public void lastKnifeUse(GameTestHelper h){
+        var enchantment=h.getLevel().registryAccess().get(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING).orElseThrow();
+        var recipe=new Processing();
+        for(String animal:Processing.MEAT.keySet())for(boolean damaged:new boolean[]{false,true}){
+            var carcass=stack((damaged?"damaged_":"")+animal+"_carcass");
+            var extra=switch(animal){
+                case "rabbit" -> Items.RABBIT_HIDE;
+                case "chicken" -> Items.FEATHER;
+                case "sheep" -> Ages.item("wool_blanket");
+                default -> Ages.item(animal+"_hide");
+            };
+            int count=animal.equals("rabbit")?(damaged?0:1):(damaged?1:2);
+            for(int blade:new int[]{0,2}){
+                var knife=stack("tool_steel_knife");
+                knife.setDamageValue(knife.getMaxDamage()-1);
+                knife.enchant(enchantment,1);
+                var grid=SurvivalTests.grid(3,blade==0?knife:carcass,ItemStack.EMPTY,blade==0?carcass:knife);
+                var output=SurvivalTests.craft(h,grid);
+                var rest=recipe.getRemainingItems(grid);
+                h.assertTrue(output.is(Processing.MEAT.get(animal)),"meat "+animal);
+                h.assertTrue(rest.get(blade).is(Ages.item("tool_steel_scrap"))&&rest.get(blade).getCount()==1,"knife scrap");
+                h.assertTrue(rest.get(1).is(Ages.item("bound_tool_steel_knife"))&&
+                    rest.get(1).get(DataComponents.STORED_ENCHANTMENTS).getLevel(enchantment)==1,"bound knife book");
+                var drop=rest.get(2-blade);
+                h.assertTrue(drop.getCount()==count&&(count==0||drop.is(extra)),"secondary drop "+animal);
+            }
+        }
         h.succeed();
     }
     @GameTest public void inheritance(GameTestHelper h){

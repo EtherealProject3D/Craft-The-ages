@@ -7,8 +7,8 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-> **Playable alpha · 0.2.0-alpha.1 · Metallurgy**
-> The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries. Start a new world for ore generation. Towns, the economy and deeper NPC behavior are planned for later builds.
+> **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
+> The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. Towns, the economy and deeper NPC behavior are planned for later builds.
 
 **[Metallurgy guide and new recipes](docs/metallurgy.md)** · [First night and settings](docs/primitive-survival.md) · [Build from source](docs/primitive-survival.md#building-and-testing)
 
@@ -21,12 +21,12 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 Craft the Ages gives players more time in the early game and more to do with it. The default is **20 minutes of daylight and 10 minutes of night**, with configurable lengths. Your first decisions are where to camp, how to get a fire going, and whether to spend your remaining daylight on shelter or supplies.
 
 1. **Gather sticks and stones.** Break leaves by hand for sticks. Dig gravel with a stick to collect loose stones. If gravel proves too scarce in early playtests, we'll try loose stones scattered across the ground.
-2. **Make a hatchet and shovel.** Primitive tools fit in the inventory crafting grid. A stone shovel improves your chances of finding flint in gravel.
-3. **Work the wood.** A stone hatchet can cut softwoods such as birch. Combine the hatchet with a log to get two planks. A copper axe doubles the yield to four. Bronze opens up hardwoods.
+2. **Make a stone axe and shovel.** Wooden tool and weapon recipes are disabled. Primitive tools fit in the inventory crafting grid. A stone shovel improves your chances of finding flint in gravel.
+3. **Work the wood.** A stone axe can cut softwoods such as birch. Combine the axe with a log to get two planks. A copper axe doubles the yield to four. Bronze opens up hardwoods.
 4. **Light a fire.** Campfires start unlit. Use a flint-and-stone fire starter to light one for cooking and warmth. A second campfire buried in sand can produce charcoal.
 5. **Prepare food and bedding.** Process animal carcasses at a crafting table with a reusable knife. Sheep provide wool blankets, while shearing supplies wool blocks. Combine tall grass and a blanket to make a straw bed.
 
-A **straw bed** needs a nearby lit campfire or shelter. A cave, a cabin, or a portable cowhide tent can give you a place to sleep. The tent has room for a bed, storage, and a designated campfire spot. A permanent bed takes three planks, three wool blocks, and a blanket, and can be used without a warmth or shelter check.
+A reusable **straw bed** needs a nearby lit campfire or shelter. A cave, a cabin, or a portable cowhide tent can give you a place to sleep. The tent has room for a bed, storage, and a designated campfire spot. A permanent bed takes three planks, three wool blocks, and a blanket, and can be used without a warmth or shelter check.
 
 ## Progression through the ages
 
