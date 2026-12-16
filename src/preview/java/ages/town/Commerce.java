@@ -25,27 +25,41 @@ final class Commerce {
             .syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()),AttachmentSyncPredicate.targetOnly())
             .buildAndRegister(Identifier.parse("crafttheages:town_notes"));
         PlayerBlockBreakEvents.BEFORE.register((level,user,pos,state,entity)->
-            !(user instanceof ServerPlayer p)||p.isCreative()||!restricted(p,pos));
+            !(user instanceof ServerPlayer p)||!restricted(p,pos,true));
         UseBlockCallback.EVENT.register((user,level,hand,hit)->{
             if(!(user instanceof ServerPlayer p)||p.isSpectator())return InteractionResult.PASS;
             var pos=hit.getBlockPos();
             var state=level.getBlockState(pos);
-            if(!p.isCreative()&&(restricted(p,pos)||p.getItemInHand(hand).getItem() instanceof BlockItem
-                    &&restricted(p,pos.relative(hit.getDirection()))))return InteractionResult.FAIL;
-            if(!(state.getBlock() instanceof SignBlock||state.getBlock() instanceof AbstractBedBlock))return InteractionResult.PASS;
-            var town=Town.find(p.level(),pos);
+            var town=nearby(p,pos);
             if(town==null)return InteractionResult.PASS;
+            int stall=town.stallAt(pos);
+            if(stall>=0&&(state.getBlock() instanceof SignBlock||state.is(Blocks.BARREL))){
+                if(hand==InteractionHand.MAIN_HAND)TradeMenu.open(p,town,null,pos,-2-stall);
+                return InteractionResult.SUCCESS;
+            }
+            if(state.getBlock() instanceof DoorBlock||state.getBlock() instanceof SignBlock){
+                int room=town.room(pos);
+                if(room>=0){
+                    if(!rented(p,town,room)){
+                        message(p,(room==0?"Blue":"Green")+" room locked. Rent at the inn for 6 nickel.");
+                        return InteractionResult.FAIL;
+                    }
+                    if(state.getBlock() instanceof SignBlock)return InteractionResult.FAIL;
+                    return InteractionResult.PASS;
+                }
+            }
             if(state.getBlock() instanceof AbstractBedBlock){
+                if(restricted(p,pos,false))return InteractionResult.FAIL;
                 var foot=state.getValue(AbstractBedBlock.PART)==BedPart.FOOT?pos:pos.relative(state.getValue(AbstractBedBlock.FACING).getOpposite());
                 int room=town.rooms.indexOf(foot);
-                if(room<0||p.isCreative())return InteractionResult.PASS;
+                if(room<0)return InteractionResult.PASS;
                 var ledger=Ledger.read(p.level(),town);
                 if(p.getStringUUID().equals(ledger.claims().get("room."+room)))return InteractionResult.PASS;
                 message(p,"Guest room. Rent this bed from the innkeeper first.");
                 return InteractionResult.FAIL;
             }
-            if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;
-            if(town.board(pos)){
+            if(town.board(pos)||town.board(pos.north())){
+                if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.FAIL;
                 TradeMenu.open(p,town,null,pos,-1);
                 return InteractionResult.SUCCESS;
             }
@@ -53,20 +67,70 @@ final class Commerce {
                 TradeMenu.open(p,town,null,pos,i);
                 return InteractionResult.SUCCESS;
             }
-            return InteractionResult.PASS;
+            if(p.getItemInHand(hand).getItem() instanceof BlockItem&&restricted(p,pos.relative(hit.getDirection()),true))
+                return InteractionResult.FAIL;
+            return restricted(p,pos,false)?InteractionResult.FAIL:InteractionResult.PASS;
+        });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server->{
+            var w=server.overworld();
+            if(w.getGameTime()%10!=0)return;
+            for(var p:w.players())if(!p.isSpectator()&&p.isAlive())secureRooms(p);
         });
     }
-    private static boolean restricted(ServerPlayer p,BlockPos pos){
-        var level=p.level();
-        var records=level.getAttachedOrElse(BOOKS,Map.of());
-        if(records.isEmpty()||!level.hasChunkAt(pos)||level.getChunkAt(pos).getAllReferences().keySet().stream().noneMatch(MarketTown.class::isInstance))return false;
-        var town=Town.find(level,pos);
+    private static Town nearby(ServerPlayer p,BlockPos pos){
+        var w=p.level();
+        if(w!=w.getServer().overworld()||!w.hasChunkAt(pos)||
+            w.getChunkAt(pos).getAllReferences().keySet().stream().noneMatch(MarketTown.class::isInstance))return null;
+        return Town.find(w,pos);
+    }
+    private static boolean rented(ServerPlayer p,Town town,int room){
+        return p.getStringUUID().equals(Ledger.read(p.level(),town).claims().get("room."+room));
+    }
+    private static void secureRooms(ServerPlayer p){
+        var pos=p.blockPosition();
+        var town=nearby(p,pos);
+        if(town==null||town.doors.isEmpty())return;
+        var w=p.level();
+        var l=town.plan.lots.getFirst();
+        for(int i=0;i<town.doors.size();i++){
+            var door=town.doors.get(i);
+            if(!pos.closerThan(door,9))continue;
+            var state=w.getBlockState(door);
+            boolean tenant=rented(p,town,i);
+            if(state.getBlock() instanceof DoorBlock d&&state.getValue(DoorBlock.OPEN)){
+                int index=i;
+                boolean nearbyTenant=w.players().stream().anyMatch(user->user.blockPosition().closerThan(door,3)
+                    &&rented(user,town,index));
+                if(!nearbyTenant)d.setOpen(null,w,state,door,false);
+            }
+            int side=l.style()%2==0?1:-1;
+            int u=((pos.getX()-door.getX())*l.dz()-(pos.getZ()-door.getZ())*l.dx())*side;
+            int v=(pos.getX()-door.getX())*l.dx()+(pos.getZ()-door.getZ())*l.dz();
+            int end=i==0?l.depth()/2+1-3:l.depth()-(l.depth()/2+2);
+            if(!tenant&&u>0&&u<l.span()-1&&v>=0&&v<end&&pos.getY()>=door.getY()&&pos.getY()<door.getY()+3){
+                var hall=door.offset(-side*l.dz(),0,side*l.dx());
+                if(p.isSleeping())p.stopSleepInBed(true,true);
+                p.teleportTo(hall.getX()+0.5,hall.getY(),hall.getZ()+0.5);
+                message(p,"Private guest room. Rent from the innkeeper.");
+                return;
+            }
+        }
+    }
+    private static boolean restricted(ServerPlayer p,BlockPos pos,boolean edit){
+        var town=nearby(p,pos);
         if(town==null)return false;
-        var book=records.get(town.id);
-        if(book==null)return false;
+        if(edit&&(town.protectedBlock(pos)||town.room(pos)>=0)){
+            message(p,"Protected town property.");
+            return true;
+        }
         for(int i=0;i<town.plots.size();i++)if(town.plots.get(i).inside(pos)){
+            var book=Ledger.read(p.level(),town);
             String owner=book.claims().get("plot."+i);
-            if(owner!=null&&!owner.equals(p.getStringUUID())){
+            if(owner==null){
+                message(p,"Unclaimed homestead. Purchase at its sign first.");
+                return true;
+            }
+            if(!owner.equals(p.getStringUUID())){
                 message(p,"Private homestead of "+book.claims().get("name.plot."+i));
                 return true;
             }

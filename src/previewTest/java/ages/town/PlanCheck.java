@@ -4,6 +4,7 @@ import java.util.*;
 
 public final class PlanCheck {
     private static void districts(){
+        var sizes=new TreeSet<String>();
         var all=EnumSet.noneOf(District.Use.class);
         var features=EnumSet.noneOf(Commons.Kind.class);
         var roofs=EnumSet.noneOf(District.Roof.class);
@@ -17,15 +18,29 @@ public final class PlanCheck {
                     double rise=Math.sin(i%stride*.37+seed)*5+Math.cos(i/stride*.26+seed)*6;
                     h[i]=seed%3==0?73:71+(int)rise;
                 }
-                var p=new Plan(h,seed,63,10,size);
+                var p=new Plan(h,seed,63,11,size);
                 var district=p.district;
                 if(district==null||!district.viable())continue;
                 accepted++;
-                var copy=new Plan(h.clone(),seed,63,10,size);
+                var copy=new Plan(h.clone(),seed,63,11,size);
                 var previous=new Plan(h.clone(),seed,63,9,size);
+                var saved=new Plan(h.clone(),seed,63,10,size);
                 if(!previous.lots.equals(p.lots)||!previous.paving.equals(p.paving)
-                    ||!previous.district.sites.equals(district.sites)||!previous.district.gates.equals(district.gates))
-                    throw new AssertionError("Preview 10 moved a Preview 9 street or plot");
+                    ||!previous.district.sites.equals(saved.district.sites)||!previous.district.gates.equals(district.gates)
+                    ||!saved.extras.equals(p.extras)||saved.district.sites.size()!=district.sites.size())
+                    throw new AssertionError("Unexpected street or plot change");
+                for(int i=0;i<district.sites.size();i++){
+                    var a=saved.district.sites.get(i);
+                    var b=district.sites.get(i);
+                    if(a.use()!=District.Use.PLOT){
+                        if(!a.equals(b))throw new AssertionError("Moved building "+a);
+                        continue;
+                    }
+                    var l=b.lot();
+                    if(!a.lot().expanded(l.span(),l.depth(),0).equals(l)||l.span()<3||l.depth()<7)
+                        throw new AssertionError("Moved homestead "+a);
+                    sizes.add((l.span()*2+1)+"x"+(l.depth()+1));
+                }
                 var row=EnumSet.noneOf(District.Roof.class);
                 for(var site:district.sites){
                     roofs.add(site.roof());
@@ -96,6 +111,8 @@ public final class PlanCheck {
             if(accepted==0)throw new AssertionError("No settlements for "+size);
             System.out.println("Verified "+accepted+" "+size+" plans");
         }
+        if(sizes.size()<3)throw new AssertionError("Not enough plot sizes "+sizes);
+        System.out.println("Verified homestead footprints "+sizes);
         if(features.size()!=Commons.Kind.values().length)throw new AssertionError("Missing detail "+features);
         System.out.println("Verified connected extensions and reserved space for "+features);
         if(roofs.size()!=5||homes.size()!=4)throw new AssertionError("Roof coverage "+roofs+" / "+homes);

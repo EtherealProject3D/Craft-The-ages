@@ -32,7 +32,7 @@ final class Buildings {
         put(u,h,v+1,state.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.HEAD));
     }
 
-    void guestRooms(int side){
+    void guestRooms(int side,boolean labels){
         // Keep the reading nook, stair run and upper landing open.
         int split=d/2+1;
         for(int v=2;v<d;v++)for(int h=5;h<=7;h++){
@@ -42,6 +42,7 @@ final class Buildings {
         for(int v:new int[]{3,split+1}){
             if(v+1>=d)continue;
             door(side,5,v,SPRUCE_DOOR,m.direction(side,0));
+            if(labels)m.sign(lot.X(0,v),lot.y()+7,lot.Z(0,v),m.direction(-side,0),v==3?"Blue room":"Green room","6 nickel");
             bed(side*(w-1),5,v,v==3?BED.blue():BED.green());
             put(side*2,7,v,LANTERN.defaultBlockState().setValue(HANGING,true));
             if(w>4)put(side*2,5,v+1,BARREL);

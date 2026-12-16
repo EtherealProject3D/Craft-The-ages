@@ -18,6 +18,7 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
     private record Cell(int slot,int x,int y,int w,int h){
         boolean hit(double mx,double my){return mx>=x&&mx<x+w&&my>=y&&my<y+h;}
     }
+    private int group,pin=10;
     private final List<Cell> cells=new ArrayList<>();
     TradeScreen(ChestMenu menu,Inventory inventory,Component title){
         super(menu,inventory,title,406,226);
@@ -62,6 +63,102 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
             if(h>=28)text(g,detail(slot,0),x+23,y+17,w-26,0xff6e4b29);
         }
     }
+    private void control(GuiGraphicsExtractor g,int slot,String title,int x,int y,int w,int mx,int my,boolean selected){
+        var cell=new Cell(slot,x,y,w,16);
+        cells.add(cell);
+        box(g,x,y,w,16,cell.hit(mx,my)?0xff547b70:selected?0xff915633:0xff224740);
+        if(selected)box(g,x,y+15,w,1,GOLD);
+        text(g,title,x+Math.max(2,(w-font.width(title))/2),y+4,w-4,selected?GOLD:CREAM);
+    }
+    private void atlas(GuiGraphicsExtractor g,int x,int y,int w,int mx,int my){
+        if(icon(pin).isEmpty())pin=10;
+        var lore=icon(1).get(DataComponents.LORE);
+        if(lore==null||lore.lines().size()<2)return;
+        int n=lore.lines().size()-1;
+        int size=Math.min(144,w/2-12),left=x+9,top=y+46;
+        box(g,left-2,top-2,size+4,size+4,GOLD);
+        for(int row=0;row<n;row++){
+            String line=detail(1,row+1);
+            for(int a=0;a<n&&a<line.length();){
+                char kind=line.charAt(a);
+                int end=a+1;
+                while(end<n&&end<line.length()&&line.charAt(end)==kind)end++;
+                int color=switch(kind){case 'h'->0xff995b3e;case 'r'->0xffeddaa3;case 'g'->0xff28232a;default->0xff819664;};
+                g.fill(left+a*size/n,top+row*size/n,left+end*size/n,top+(row+1)*size/n,color);
+                a=end;
+            }
+        }
+        int list=left+size+8;
+        text(g,"NORTH UP   /   Select a destination",x+9,y+31,w-88,GOLD);
+        text(g,label(50),x+w-79,y+31,74,CREAM);
+        for(int i=10;i<=16;i++)if(!icon(i).isEmpty()){
+            int yy=top+(i-10)*19;
+            tile(g,i,list,yy,x+w-list-8,18,mx,my);
+            if(i==pin)box(g,list,yy,3,18,0xffb12a21);
+        }
+        text(g,detail(pin,0),list,top+135,x+w-list-8,GOLD);
+        var center=detail(1,0).split(", ");
+        var target=detail(pin,0).split(", ");
+        if(center.length!=2||target.length!=3)return;
+        int px=Integer.parseInt(center[0]),pz=Integer.parseInt(center[1]);
+        int tx=Integer.parseInt(target[0]),tz=Integer.parseInt(target[2]);
+        int ax=left+size/2,az=top+size/2;
+        int bx=ax+(tx-px)*size/(2*n),bz=az+(tz-pz)*size/(2*n);
+        box(g,ax-2,az-2,5,5,0xff2563af);
+        box(g,bx-4,bz-4,9,9,CREAM);
+        box(g,bx-3,bz-3,7,7,0xffb12a21);
+        box(g,bx-1,bz-1,3,3,CREAM);
+    }
+    private void body(GuiGraphicsExtractor g,int x,int y,int w,int mx,int my){
+        boolean board=icon(1).is(Items.COMPASS),shop=icon(2).is(Items.EMERALD);
+        if(icon(1).is(Items.FILLED_MAP)){
+            atlas(g,x,y,w,mx,my);
+            return;
+        }
+        if(board){
+            String[] names={"Orders","Work","Map","Law","Stalls","Land"};
+            for(int i=0;i<names.length;i++){
+                int unit=(w-12)/names.length;
+                control(g,-1-i,names[i],x+7+i*unit,y+30,unit-2,mx,my,i==group);
+            }
+        }else{
+            String heading=shop?"Buy  –     /     Sell  +      Prices in nickel":label(4);
+            boolean qty=!icon(5).isEmpty();
+            text(g,heading,x+10,y+33,w-(shop?120:qty?74:18),GOLD);
+            if(!icon(3).isEmpty())control(g,3,"Talk",x+w-113,y+29,48,mx,my,false);
+            if(qty)control(g,5,label(5),x+w-62,y+29,55,mx,my,label(5).endsWith("5"));
+        }
+        var active=new ArrayList<Integer>();
+        for(int slot=10;slot<=43;slot++)if(!icon(slot).isEmpty()){
+            if(board){
+                boolean show=switch(group){
+                    case 1->slot==13||slot==14||slot==16;
+                    case 4->slot==19||slot>=28&&slot<=31;
+                    case 5->slot>=37;
+                    default->slot<=12;
+                };
+                if(!show)continue;
+            }
+            active.add(slot);
+        }
+        boolean compact=active.size()>10;
+        int cols=active.size()>14?3:active.size()<=3?1:2;
+        int step=compact?21:active.size()<=3?40:29;
+        int cw=(w-12)/cols;
+        for(int i=0;i<active.size();i++){
+            int row=compact?i%7:i/cols,col=compact?i/7:i%cols;
+            tile(g,active.get(i),x+7+cw*col,y+47+step*row,cw-2,step-2,mx,my);
+        }
+        if(active.isEmpty())text(g,"No homesteads were surveyed here.",x+11,y+63,w-22,CREAM);
+        if(active.size()<=3){
+            String tip=board?switch(group){
+                case 1->"Hand in jobs here or at the shop before dawn.";
+                case 5->"Visit the sign on the plot to purchase it.";
+                default->"Bring goods here for payment. Orders refresh at dawn.";
+            }:detail(49,0);
+            text(g,tip,x+10,y+175,w-20,CREAM);
+        }
+    }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
         cells.clear();
         int w=Math.min(406,width-10),x=(width-w)/2,y=(height-226)/2;
@@ -70,34 +167,14 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
         box(g,x,y,w,226,DARK);
         box(g,x+4,y+3,w-8,24,TEAL);
         String balance=label(0).replace("Purse  ","").replace(" nickel"," n");
-        text(g,title.getString(),x+11,y+11,w-180,CREAM);
-        text(g,balance,x+w-151,y+11,65,GOLD);
-        tab(g,8,x+w-85,y+6,79,"Exchange",mx,my);
-        boolean shop=icon(2).is(Items.EMERALD);
-        String heading=shop?"BUY -   /   SELL +      Nickel      Left  1     Right  5":
-            !icon(15).isEmpty()&&icon(15).is(Items.WRITABLE_BOOK)?"ORDERS    /    WORK    /    LAW    /    STALLS    /    LAND":label(4);
-        text(g,heading,x+10,y+32,w-20,GOLD);
-        if(shop){
-            text(g,"BUY -",x+10,y+32,32,0xff78dda7);
-            text(g,"SELL +",x+10+font.width("BUY -   /   "),y+32,38,0xffffaa72);
-        }
-        var active=new ArrayList<Integer>();
-        for(int slot=10;slot<=43;slot++)if(!icon(slot).isEmpty())active.add(slot);
-        boolean compact=active.size()>10;
-        int cols=active.size()>14?3:active.size()<=3?1:2;
-        int step=compact?21:active.size()<=3?40:29;
-        int cw=(w-12)/cols;
-        for(int i=0;i<active.size();i++){
-            int row=compact?i%7:i/cols,col=compact?i/7:i%cols;
-            tile(g,active.get(i),x+7+cw*col,y+45+step*row,cw-2,step-2,mx,my);
-        }
-        if(active.size()<=3){
-            String tip=detail(49,0);
-            text(g,tip,x+10,y+175,w-20,CREAM);
-        }
+        text(g,title.getString(),x+11,y+11,w-208,CREAM);
+        text(g,balance,x+w-193,y+11,53,GOLD);
+        control(g,8,"10n > 1g",x+w-138,y+7,63,mx,my,false);
+        control(g,7,"1g > 10n",x+w-72,y+7,64,mx,my,false);
+        body(g,x,y,w,mx,my);
         box(g,x+7,y+195,w-14,1,0xff866339);
         tab(g,45,x+7,y+201,55,"Prev",mx,my);
-        tab(g,47,x+7,y+201,55,"Back",mx,my);
+        tab(g,47,x+7,y+201,55,label(47).equals("Close")?"Close":"Back",mx,my);
         tab(g,53,x+w-62,y+201,55,"Next",mx,my);
         tab(g,46,x+67,y+201,71,"Deliver",mx,my);
         int left=!icon(46).isEmpty()?x+142:x+(icon(45).isEmpty()&&icon(47).isEmpty()?10:68);
@@ -106,17 +183,27 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
         text(g,status,left,y+206,x+w-left-(icon(53).isEmpty()?8:68),LIGHT);
         for(var cell:cells)if(cell.hit(mx,my)){
             var lines=new ArrayList<Component>();
+            if(cell.slot<0)continue;
             lines.add(icon(cell.slot).getHoverName());
             var lore=icon(cell.slot).get(DataComponents.LORE);
             if(lore!=null)lines.addAll(lore.lines());
-            if(shop&&cell.slot>=10&&cell.slot<=34)lines.add(Component.literal(detail(6,0)));
+            if(icon(2).is(Items.EMERALD)&&cell.slot>=10&&cell.slot<=34)lines.add(Component.literal(detail(6,0)));
             g.setComponentTooltipForNextFrame(font,lines,mx,my);
         }
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean twice){
         if(e.button()>1)return true;
         for(var cell:cells)if(cell.hit(e.x(),e.y())){
-            minecraft.gameMode.handleContainerInput(menu.containerId,cell.slot,e.button(),ContainerInput.PICKUP,minecraft.player);
+            int slot=cell.slot;
+            if(slot<0){
+                int tab=-1-slot;
+                if(tab==2){slot=15;pin=10;}
+                else if(tab==3)slot=20;
+                else {group=tab;return true;}
+            }
+            if(icon(1).is(Items.FILLED_MAP)&&slot>=10&&slot<=16){pin=slot;return true;}
+            if(slot==45||slot==53)pin=10;
+            minecraft.gameMode.handleContainerInput(menu.containerId,slot,0,ContainerInput.PICKUP,minecraft.player);
             break;
         }
         return true;

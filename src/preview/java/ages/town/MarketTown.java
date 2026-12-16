@@ -31,7 +31,7 @@ final class MarketTown extends Structure {
                 Heightmap.Types.OCEAN_FLOOR_WG,c.heightAccessor(),c.randomState())-1;
             heights[j*stride+i]=y;
         }
-        var plan=new Plan(heights,seed,sea,10,size);
+        var plan=new Plan(heights,seed,sea,11,size);
         if(plan.lots.size()<6||!plan.district.viable())return Optional.empty();
         var center=new BlockPos(x,plan.base,z);
         return Optional.of(new GenerationStub(center,b->b.addPiece(new TownPiece(center,plan))));

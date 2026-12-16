@@ -17,7 +17,19 @@ public final class TownClient implements ClientModInitializer {
             for(String entry:player.getAttachedOrElse(Commerce.NOTES,java.util.List.of()))
                 pages.add(net.minecraft.network.chat.Component.literal(entry));
         });
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(
+            net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.HOTBAR,
+            Identifier.parse("crafttheages:town_clock"),(g,tick)->{
+                var mc=net.minecraft.client.Minecraft.getInstance();
+                if(mc.level==null||mc.player==null||mc.gui.screen()!=null)return;
+                int minutes=Math.floorMod(mc.level.getOverworldClockTime()+6000,24000)*60/1000;
+                String clock=String.format(java.util.Locale.ROOT,"%02d:%02d",minutes/60,minutes%60);
+                int x=(g.guiWidth()-mc.font.width(clock))/2;
+                g.fill(x-5,3,x+mc.font.width(clock)+5,16,0x990e211e);
+                g.text(mc.font,clock,x,6,0xffffde98,true);
+            });
         EntityRendererRegistry.register(TownPreview.SEAT,NoopRenderer::new);
+        EntityRendererRegistry.register(TownPreview.VISITOR,Renderer::new);
         EntityRendererRegistry.register(TownPreview.AGENT,Renderer::new);
         EntityRendererRegistry.register(TownPreview.RESIDENT,Renderer::new);
     }

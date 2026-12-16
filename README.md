@@ -10,8 +10,8 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 > **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
 > The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
 
-> **[Session 3 · Town Watch 0.3.0-preview.13](docs/law.md)**
-> Collect a bounty for the town watch or find out how far a warrant follows you. Visit the [market](docs/commerce.md) or follow the [city tour](docs/settlements.md). Press **J** for discoveries, warrants and your current hunt. Press **F7** for 43 town checks. Restart Minecraft and revisit a Preview 10, 11 or 12 town, or use a new test world. Build with `./gradlew -PtownPreview build`. Vanilla structures are disabled in every dimension, including strongholds.
+> **[Session 3 · Town Life 0.3.0-preview.14](docs/commerce.md)**
+> Open **Map** at the well to find a shop or gate. Meet travelers, rent a numbered stall and turn in work at the board after closing. Visit the [market](docs/commerce.md) or follow the [city tour](docs/settlements.md). Press **J** for discoveries, warrants and your current hunt. Press **F7** for 43 town checks. Restart Minecraft. Preview 10–13 towns keep their layout. Explore fresh terrain for larger plots, numbered signs, merchandise displays and new living quarters. Build with `./gradlew -PtownPreview build`. Vanilla structures are disabled in every dimension, including strongholds.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
@@ -121,7 +121,7 @@ The journal should help a player learn every essential process in the wilderness
 
 The first settlements can appear 1,600 blocks from the world generator's spawn origin. Look for hamlets, villages and market towns nearby. Boroughs can appear from 3,400 blocks out and walled cities from 5,000. Each town starts with a terrain survey. Streets bend around slopes, and buildings face their approach paths. Macaw’s Roofs, Doors, Windows, Lights and Furniture supply optional details. Vanilla blocks fill in when those mods are absent.
 
-Residents have 36 roles with distinct clothing, beds and daily routines. Right-click a merchant at work to trade. Sneak and interact to say hello. The original six meet by the well after work. Others step outside their doors. Later, some walk to the tavern or a nearby bench before going home. Visit the [market square and chapel](docs/town-preview.md) or follow the [city tour](docs/settlements.md) past the watermill, apothecary and courthouse. The [market guide](docs/commerce.md) covers daily jobs, shops, lodging, homesteads and player stalls. Select **Law & bounties** at the board or speak to the watch to [check warrants, surrender or take a bounty](docs/law.md).
+Residents have 36 roles with distinct clothing, beds and daily routines. Right-click a merchant at work to trade. Use **Talk** to say hello. Day visitors browse shops and buy common goods. After work, residents stroll along the streets and turn to face nearby neighbors. Later, some walk to the tavern or a nearby bench before going home. Visit the [market square and chapel](docs/town-preview.md) or follow the [city tour](docs/settlements.md) past the watermill, apothecary and courthouse. The [market guide](docs/commerce.md) covers daily jobs, shops, lodging, homesteads and player stalls. Select **Law** at the board or speak to the watch to [check warrants, surrender or take a bounty](docs/law.md).
 
 **Town size determines what a shop can stock. Personal advancements determine what you can buy.** Early goods through bronze are open where stocked. Advanced equipment requires the relevant discovery. Buying a finished item won't award a manufacturing milestone.
 

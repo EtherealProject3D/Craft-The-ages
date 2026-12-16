@@ -1,10 +1,29 @@
 # Craft the Ages · Settlements and city tour
 
-**0.3.0-preview.12 · Fabric · Minecraft Java 26.3**
+**0.3.0-preview.14 · Fabric · Minecraft Java 26.3**
 
 ![City gate beside the water](preview/gate.png)
 
-[Preview 13](law.md) adds guards who enforce the law, jail sentences and bounty contracts to Preview 10–12 towns. The [market guide](commerce.md) covers trade, work, lodging, homesteads and player stalls. Restart Minecraft and revisit an existing town. For earlier layouts, explore fresh terrain or use the tour seed below.
+Preview 14 adds a map, clock, visitors and shop displays alongside [law enforcement and bounty contracts](law.md). The [market guide](commerce.md) covers trade, work, lodging, homesteads and player stalls. Restart Minecraft and revisit a Preview 10–13 town for the interfaces, access rules and visitors. Generate fresh terrain for new furnishings, signs, larger plots and living quarters. Existing buildings stay as built.
+
+## Getting around Birchwick
+
+At the board beside the well, choose **Map**. Select a row to move the red marker. Blue marks the well. North is up. Click **Next** for more shops, stalls and plots. The map comes from the original survey, so later player construction will not appear.
+
+![Town map and directory with the east gate selected](preview/townAtlas.png)
+
+The four city gates are at the ends of the roads, about 70 blocks from the square. On the tour seed try these in Spectator.
+
+| Gate | Command |
+| --- | --- |
+| East | `/tp @s -6787 64 77` |
+| South | `/tp @s -6853 74 141` |
+| West | `/tp @s -6925 71 70` |
+| North | `/tp @s -6850 64 3` |
+
+The clock at the top of the HUD shows the Overworld time. Noon is 12:00. Watch for shoppers near the market during the day. At 16:00 the regular shift ends. Neighbors wander, pause to face one another, find seats and go home. Visitors leave by 18:30. They are separate from the permanent household counts below.
+
+In new towns, look for a grocer's loft over the shop. A weaver with a side wing also sleeps upstairs. The florist can commute from a separate townhouse if one is within 42 blocks. Other workers still sleep on site. The new bakery has a counter and framed samples. Shop displays are decorative and independent of available stock.
 
 ## Find all five sizes
 
@@ -109,7 +128,7 @@ Use Spectator for these views. The last command takes you inside a furnished tow
 | --- | --- |
 | ![Houses by the west wall](preview/townhouses.png) | ![Merchant mansion with a cupola](preview/mansion.png) |
 | **Bookshop** | **Upstairs study** |
-| ![Stepped gable and book display](preview/bookshop.png) | ![Townhouse study](preview/loft.png) |
+| ![Stepped gable and book display](preview/bookshop.png) | ![Townhouse sleeping loft](preview/loft.png) |
 
 <details>
 <summary>Compare the carpenter with and without Macaw's mods</summary>
@@ -194,4 +213,4 @@ The [earlier apothecary](preview/apothecary.png) and the farm, mill and homestea
 - Check whether you can recognize the trades before reading the signs. Compare the lighting, stairs and roof joins with and without Macaw’s mods.
 - Record the coordinates, seed and mod list for anything that looks misplaced.
 
-The buildings, furnishings and resident routines are prototypes. Wheels are stationary. Fishing huts and watermills favor wet sites and have built-in channels, so they may sit inland. The notice board now offers [jobs, deliveries and stalls](commerce.md). Arrests and taking over a workshop remain planned. Vanilla structures remain disabled across all dimensions, including strongholds. Keep ordinary survival saves on the regular alpha.
+The buildings, furnishings and resident routines are prototypes. Wheels are stationary. Fishing huts and watermills favor wet sites and have built-in channels, so they may sit inland. The notice board now offers [jobs, deliveries and stalls](commerce.md). Guards can [arrest wanted players](law.md). Taking over a workshop remains planned. Vanilla structures remain disabled across all dimensions, including strongholds. Keep ordinary survival saves on the regular alpha.

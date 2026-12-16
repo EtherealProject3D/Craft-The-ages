@@ -12,6 +12,9 @@ final class Town {
     final String id,name;
     final List<Plot> plots=new ArrayList<>();
     final List<BlockPos> rooms=new ArrayList<>();
+    final Set<BlockPos> posts=new HashSet<>();
+    final List<BlockPos> doors=new ArrayList<>(),stalls=new ArrayList<>();
+    final Map<String,BlockPos> gates=new LinkedHashMap<>();
     final Map<Resident.Trade,BlockPos> shops=new EnumMap<>(Resident.Trade.class);
     record Plot(BlockPos sign,int west,int east,int north,int south){
         boolean inside(BlockPos pos){
@@ -26,22 +29,39 @@ final class Town {
         String[] first={"Ash","Birch","Elder","Thorn","Oak","Fox","Raven","Heather","High","Stone","Alder","Briar","Kings","Willow","Grey","Hart"};
         String[] last={"ford","bridge","stead","wick","mere","field","brook","bury","combe","haven","wood","gate","wall","hall","fell","hill"};
         name=first[(int)(p.seed&15)]+last[(int)((p.seed>>>8)&15)];
+        for(int side:new int[]{-1,1})for(int offset:new int[]{-1,1})
+            stalls.add(new BlockPos(x+4*side+offset,p.base+1,z+3*side));
+        for(var g:p.district.gates){
+            String name=g.dx()==1?"East":g.dx()==-1?"West":g.dz()==1?"South":"North";
+            gates.put(name+" gate",new BlockPos(x+g.dx()*District.WALL+g.dz()*g.shift(),g.y()+1,
+                z+g.dz()*District.WALL-g.dx()*g.shift()));
+        }
         for(int i=0;i<Math.min(Plan.BUILDINGS,p.lots.size());i++){
             var l=p.lots.get(i);
             shops.put(Resident.Trade.values()[i],at(l,0,1,-1));
             if(i==0){
                 int side=l.style()%2==0?1:-1;
-                for(int v:new int[]{3,l.depth()/2+2})if(v+1<l.depth())rooms.add(at(l,side*(l.span()-1),5,v));
+                for(int v:new int[]{3,l.depth()/2+2})if(v+1<l.depth()){
+                    rooms.add(at(l,side*(l.span()-1),5,v));
+                    doors.add(at(l,side,5,v));
+                }
             }
         }
         for(var site:p.district.sites){
             var l=site.lot();
             if(site.use()==District.Use.PLOT){
                 var a=at(l,-l.span(),0,0);var b=at(l,l.span(),0,l.depth());
+                posts.add(at(l,1,2,0));
+                posts.add(at(l,1,1,0));
                 plots.add(new Plot(at(l,1,2,-1),Math.min(a.getX(),b.getX()),Math.max(a.getX(),b.getX()),
                     Math.min(a.getZ(),b.getZ()),Math.max(a.getZ(),b.getZ())));
             }else if(site.use()!=District.Use.CEMETERY){
-                shops.putIfAbsent(Resident.Trade.valueOf(site.use().name()),at(l,0,1,-1));
+                int start=switch(site.use()){
+                    case FARMSTEAD,COOP,FISHERY->3;
+                    case SAWMILL,TANNERY->2;
+                    default->0;
+                };
+                shops.putIfAbsent(Resident.Trade.valueOf(site.use().name()),at(l,0,1,start-1));
             }
         }
     }
@@ -54,6 +74,51 @@ final class Town {
     }
     boolean board(BlockPos p){
         return p.getY()==plan.base+2&&p.getZ()==z+3&&Math.abs(p.getX()-x+4)<=1;
+    }
+    int room(BlockPos pos){
+        for(int i=0;i<doors.size();i++){
+            var door=doors.get(i);
+            if(door.equals(pos)||door.above().equals(pos)||door.above(2).equals(pos)||door.above(2).distSqr(pos)==1)return i;
+        }
+        return -1;
+    }
+    int stallAt(BlockPos pos){
+        for(int i=0;i<stalls.size();i++){
+            var sign=stalls.get(i);
+            if(pos.equals(sign)||pos.equals(backing(sign)))return i;
+        }
+        return -1;
+    }
+    BlockPos backing(BlockPos sign){return sign.offset(0,0,Integer.signum(sign.getZ()-z));}
+    boolean protectedBlock(BlockPos pos){
+        int dx=pos.getX()-x,dz=pos.getZ()-z,h=pos.getY()-plan.base;
+        if(dx>=-6&&dx<=-2&&dz==4&&h>=0&&h<=4||board(pos)||stallAt(pos)>=0)return true;
+        if(posts.contains(pos))return true;
+        for(var lot:plots)if(lot.sign().equals(pos))return true;
+        if(doors.isEmpty())return false;
+        var l=plan.lots.getFirst();
+        int u=(pos.getX()-x-l.x())*l.dz()-(pos.getZ()-z-l.z())*l.dx();
+        int v=(pos.getX()-x-l.x())*l.dx()+(pos.getZ()-z-l.z())*l.dz();
+        return u*(l.style()%2==0?1:-1)>=1&&Math.abs(u)<=l.span()&&v>=2&&v<=l.depth()
+            &&pos.getY()>=l.y()+4&&pos.getY()<=l.y()+8;
+    }
+    // A two-block grid of surveyed roads and buildings. No chunk loads or map items.
+    private String[] chart;
+    String[] chart(){
+        if(chart!=null)return chart;
+        int r=(plan.radius+1)/2,n=2*r+1;
+        char[][] grid=new char[n][n];
+        for(var row:grid)Arrays.fill(row,'.');
+        for(var pt:plan.paving.keySet())grid[r+Math.floorDiv(pt.z(),2)][r+Math.floorDiv(pt.x(),2)]='r';
+        var lots=new ArrayList<>(plan.lots);
+        for(var site:plan.district.sites)lots.add(site.lot());
+        for(var l:lots)for(int v=0;v<=l.depth();v++)for(int u=-l.span();u<=l.span();u++)
+            grid[r+Math.floorDiv(l.Z(u,v),2)][r+Math.floorDiv(l.X(u,v),2)]='h';
+        for(var gate:gates.values())grid[r+Math.floorDiv(gate.getZ()-z,2)][r+Math.floorDiv(gate.getX()-x,2)]='g';
+        var lines=new String[n+1];
+        lines[0]=x+", "+z;
+        for(int i=0;i<n;i++)lines[i+1]=new String(grid[i]);
+        return chart=lines;
     }
     int rank(){return plan.size.ordinal();}
     boolean has(Resident.Trade trade){return shops.containsKey(trade);}

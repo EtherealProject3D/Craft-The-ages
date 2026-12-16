@@ -69,6 +69,51 @@ public class Resident extends PathfinderMob {
     private BlockPos home,bed,work,station,square,destination,aisle;
     private final java.util.ArrayDeque<BlockPos> turns=new java.util.ArrayDeque<>();
     boolean pursuing;
+    private BlockPos stroll;
+    private int moveAt;
+    private Resident companion;
+    private int chattingUntil;
+    void converse(ServerLevel w){
+        if(tickCount>=chattingUntil){
+            companion=null;
+            if(tickCount<chattingUntil+60)return;
+            for(var other:w.getEntitiesOfClass(Resident.class,getBoundingBox().inflate(3),r->
+                    r!=this&&!(r instanceof Agent)&&!r.isSleeping()&&!r.isPassenger()&&!r.pursuing
+                    &&r.getNavigation().isDone()&&r.companion==null&&r.talking==0&&r.hasLineOfSight(this))){
+                companion=other;
+                other.companion=this;
+                chattingUntil=tickCount+70;
+                other.chattingUntil=other.tickCount+70;
+                break;
+            }
+        }
+        if(companion!=null){
+            if(!companion.isAlive()||distanceToSqr(companion)>16){companion=null;return;}
+            getLookControl().setLookAt(companion,60,45);
+            if(tickCount%60<5)swing(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
+        }
+    }
+    private BlockPos promenade(ServerLevel w){
+        if(stroll==null||tickCount>=moveAt){
+            var t=Town.find(w,home);
+            if(t==null)return square;
+            int dx=square.getX()-t.x,dz=square.getZ()-t.z;
+            var choices=new java.util.ArrayList<BlockPos>();
+            for(int u=-4;u<=4;u++)for(int v=-4;v<=4;v++){
+                var y=t.plan.paving.get(new Plan.Point(dx+u,dz+v));
+                if(y!=null&&Math.abs(u)+Math.abs(v)>=2&&(trade().ordinal()>=6||Math.max(Math.abs(dx+u),Math.abs(dz+v))<=5))choices.add(new BlockPos(square.getX()+u,y+1,square.getZ()+v));
+            }
+            stroll=square;
+            moveAt=tickCount+120+getRandom().nextInt(120);
+            for(int attempt=0;attempt<4&&!choices.isEmpty();attempt++){
+                var pick=choices.get(getRandom().nextInt(choices.size()));
+                if(!w.hasChunkAt(pick)||!w.getBlockState(pick).isAir())continue;
+                var path=getNavigation().createPath(pick,0);
+                if(path!=null&&path.canReach()){stroll=pick;break;}
+            }
+        }
+        return stroll;
+    }
     private int talking;
     private Seat claim;
     private int arriveBy;
@@ -342,7 +387,11 @@ public class Resident extends PathfinderMob {
             triedSeat=false;
         }else if(claim!=null&&approachSeat(level))return;
         boolean shift=time>=500&&time<10000;
-        var target=night?home:shift?work:square;
+        boolean walking=!night&&!shift&&!breakTime(time)&&time>=10000&&trade().ordinal()<6&&aisle==null;
+        if(!walking&&time>=10600&&time<11000&&trade().ordinal()>=6)walking=true;
+        if(!walking)stroll=null;
+        if(night||shift)companion=null;
+        var target=night?home:shift?work:walking?promenade(level):square;
         // Leave through the garden opening or tavern aisle before heading
         // across town. A direct line home can run straight into a table.
         if(seatExit!=null){
@@ -369,6 +418,8 @@ public class Resident extends PathfinderMob {
             var state=level.getBlockState(bed);
             if(state.getBlock() instanceof AbstractBedBlock&&!state.getValue(AbstractBedBlock.OCCUPIED))
                 startSleeping(bed);
+        }else if(!shift&&!breakTime(time)){
+            converse(level);
         }else if(breakTime(time)&&!triedSeat&&trade()!=Trade.INNKEEPER){
             findSeat(level);
         }else if(shift){

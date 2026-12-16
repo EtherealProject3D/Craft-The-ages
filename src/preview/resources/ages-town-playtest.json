@@ -5,7 +5,7 @@
     "tests": [
       {
         "name": "City arrival",
-        "steps": "Run /tp @s -6856 85 72 and /time set noon. Let the city load. Look for the board beside the well and the four gates."
+        "steps": "Use /tp @s -6856 85 72 and /time set noon. At the well, open the board map. The four gates are on the city walls. Visit the east gate at -6787 64 77."
       },
       {
         "name": "Smaller towns",
@@ -13,7 +13,7 @@
       },
       {
         "name": "Upper floors",
-        "steps": "Try the tavern stairs with auto-jump off. Check guest room doors, beds, headroom and both landings."
+        "steps": "In fresh terrain check the blue and green room signs, upstairs beds and merchant lofts. Walk the stairs and verify both landings."
       },
       {
         "name": "Public spaces",
@@ -21,7 +21,7 @@
       },
       {
         "name": "Market signs",
-        "steps": "At /tp @s -6860 68 73 face south. Switch to Creative or Survival. Right-click a notice board sign and open the town directory."
+        "steps": "At /tp @s -6860 68 73 face south and switch to Creative or Survival. Try all six board tabs. Select a shop on the map. Check that the red marker moves and the board resists breaking."
       }
     ]
   },
@@ -31,11 +31,11 @@
     "tests": [
       {
         "name": "At work",
-        "steps": "Set noon. Watch residents face their station and hold a sample. Sneak and interact for a greeting."
+        "steps": "At noon, right-click a working baker and choose Talk. Check merchandise displays and look for shoppers and travelers at the well."
       },
       {
         "name": "Evening walk",
-        "steps": "Set time to 10500. Look for the original six at the well and neighbors outside their doors."
+        "steps": "Use /time set 10500. Check the clock with the HUD visible, then watch residents change direction, stroll and pause to face neighbors."
       },
       {
         "name": "Take a seat",
@@ -47,7 +47,7 @@
       },
       {
         "name": "Bedtime",
-        "steps": "Set midnight. Check that seats clear and everyone heads home. Set noon and watch shops reopen."
+        "steps": "Set midnight. Check the grocer and weaver lofts and the other beds. Look for anyone stuck on the stairs. Set noon and watch shops reopen."
       }
     ]
   },
@@ -57,7 +57,7 @@
     "tests": [
       {
         "name": "First coins",
-        "steps": "Bring five ordinary wheat to the baker. Right-click the wheat sale to sell five at once. Check your coin balance."
+        "steps": "Bring six wheat to the baker. Sell one at Qty 1. Select Qty 5, then sell the other five. Verify both payments."
       },
       {
         "name": "Pay with gold",
@@ -65,7 +65,7 @@
       },
       {
         "name": "Exchange",
-        "steps": "Click Exchange to turn ten nickel into one gold coin. Right-click to reverse it. Check that your total stays the same."
+        "steps": "Use 10n > 1g, then 1g > 10n. Check the coin stacks and that the total stays the same."
       },
       {
         "name": "Stock and budget",
@@ -87,15 +87,15 @@
       },
       {
         "name": "Paid job",
-        "steps": "Take the board job. Check J for the destination and amount. Take the goods to the named worker and choose Deliver."
+        "steps": "Take a job under Work. Check J for goods and amount. Try Deliver at the worker during business hours or at the board after closing, before dawn."
       },
       {
         "name": "Local standing",
-        "steps": "Complete three deliveries in one town. Check that the board lists you as Neighbor. Compare a different town."
+        "steps": "Complete three deliveries in one town. Look for Neighbor on the Work tab and compare another town."
       },
       {
         "name": "Smith catalog",
-        "steps": "Page through a city smith's offers. Iron and steel require discoveries. Check that buying equipment never unlocks its own tier."
+        "steps": "Keep Qty 1 and try buying one unlocked item with two in stock. Then try Qty 5. A refused purchase must leave your purse intact."
       },
       {
         "name": "Dawn",
@@ -105,19 +105,19 @@
   },
   {
     "title": "Lodging and land",
-    "tip": "Use a disposable survival world for permissions. Creative players can bypass bed and plot restrictions.",
+    "tip": "Room rentals and property rules apply in Creative and Survival. Use a spare world.",
     "tests": [
       {
         "name": "Rent a room",
-        "steps": "Pay the innkeeper six nickel. Find the upstairs bed matching your choice. Check that a second room is unavailable."
+        "steps": "Check the locked doors first. Rent for 6 nickel. Only your chosen room should open. Try the bed before dawn, then verify the door locks again."
       },
       {
         "name": "Guest access",
-        "steps": "Ask another player to try the rented bed. The renter should have access until dawn. Check availability the following day."
+        "steps": "Try the other room while you hold a rental. With a second player, check they cannot use your door or bed."
       },
       {
         "name": "Find a plot",
-        "steps": "Use the board for coordinates. On the city seed try the sign at -6846 65 30. Read the boundary and price."
+        "steps": "Open Land and compare plot sizes. The first city sign is at -6846 65 30. Check that you cannot edit an unclaimed plot, even in Creative."
       },
       {
         "name": "Buy a home",
@@ -125,7 +125,7 @@
       },
       {
         "name": "Property rights",
-        "steps": "Check that the owner can build. Ask another survival player to place and break ordinary blocks inside and outside the plot."
+        "steps": "Try building inside your own plot and on an unclaimed plot. With a second player, verify that only the owner can build inside a claim."
       }
     ]
   },
@@ -135,7 +135,7 @@
     "tests": [
       {
         "name": "Lease",
-        "steps": "Rent an available stall for ten nickel. Check that a second lease in the same town is refused."
+        "steps": "Choose Stalls. Rent for 10 nickel. Find the matching numbered stall under the blue (1–2) or red (3–4) canopy and open it there. Try a second lease."
       },
       {
         "name": "Post goods",
@@ -187,7 +187,7 @@
     "tests": [
       {
         "name": "Fugitive",
-        "steps": "Open Law & bounties at the board. Take a hunt, find the named fugitive near the square and right-click empty-handed. Expect 8 nickel and no second payout here today."
+        "steps": "Open Law on the board. Take a hunt, find the named fugitive near the square and right-click empty-handed. Expect 8 nickel and no second payout here today."
       },
       {
         "name": "Theft",

@@ -22,6 +22,11 @@ public final class TownPreview implements ModInitializer {
         .sized(0.6f,1.8f).eyeHeight(1.62f).clientTrackingRange(10).noLootTable()
         .build(ResourceKey.create(Registries.ENTITY_TYPE,RESIDENT_ID));
 
+    static final Identifier VISITOR_ID=Identifier.parse("crafttheages:visitor");
+    static final EntityType<Visitor> VISITOR=EntityType.Builder.of(Visitor::new,MobCategory.MISC)
+        .sized(0.6f,1.8f).eyeHeight(1.62f).clientTrackingRange(10).noSave().noSummon().noLootTable()
+        .build(ResourceKey.create(Registries.ENTITY_TYPE,VISITOR_ID));
+
     static final Identifier AGENT_ID=Identifier.parse("crafttheages:agent");
     static final EntityType<Agent> AGENT=EntityType.Builder.of(Agent::new,MobCategory.MISC)
         .sized(0.6f,1.8f).eyeHeight(1.62f).clientTrackingRange(10).noSave().noSummon().noLootTable()
@@ -40,6 +45,10 @@ public final class TownPreview implements ModInitializer {
         ages.CommerceAccess.register();
         Law.register();
         Commerce.register();
+        Registry.register(BuiltInRegistries.ENTITY_TYPE,VISITOR_ID,VISITOR);
+        FabricDefaultAttributeRegistry.register(VISITOR,Mob.createMobAttributes()
+            .add(Attributes.MOVEMENT_SPEED,0.26).add(Attributes.FOLLOW_RANGE,64).add(Attributes.MAX_HEALTH,20));
+        Visitor.register();
         Registry.register(BuiltInRegistries.ENTITY_TYPE,AGENT_ID,AGENT);
         FabricDefaultAttributeRegistry.register(AGENT,Mob.createMobAttributes()
             .add(Attributes.MOVEMENT_SPEED,0.30).add(Attributes.FOLLOW_RANGE,64).add(Attributes.MAX_HEALTH,20));

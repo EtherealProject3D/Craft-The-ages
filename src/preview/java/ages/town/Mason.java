@@ -149,12 +149,18 @@ final class Mason {
             }else foundation(x,y,z,surface,8);
         }
         square(p.base);
+        if(p.layout>=11){
+            int stall=1;
+            for(int side:new int[]{-1,1})for(int offset:new int[]{-1,1})
+                sign(4*side+offset,p.base+1,3*side,side<0?Direction.SOUTH:Direction.NORTH,
+                    "Stall "+stall++,side<0?"Blue canopy":"Red canopy");
+        }
         if(p.district!=null){
             notice(p);
             if(p.size==District.Size.CITY)new Ramparts(this,p).build();
             for(var site:p.district.sites){
                 lot=site.lot();
-                if(!clip.intersects(cx+lot.x()-11,cz+lot.z()-11,cx+lot.x()+11,cz+lot.z()+11))continue;
+                if(!clip.intersects(cx+lot.x()-14,cz+lot.z()-14,cx+lot.x()+14,cz+lot.z()+14))continue;
                 new Quarter(this,site,p.layout>=9).build();
                 if(site.use()==District.Use.PLOT||site.use()==District.Use.CEMETERY)continue;
                 var job=Resident.Trade.valueOf(site.use().name());
@@ -178,7 +184,7 @@ final class Mason {
             if(n>=6&&n%4==2)garden();
             else house(n,p.layout>=3);
             if(p.layout>=5){
-                if(n==0)new Buildings(this,lot).guestRooms(hearthSide(n));
+                if(n==0)new Buildings(this,lot).guestRooms(hearthSide(n),p.layout>=11);
                 if(n==5)new Buildings(this,lot).bakery(hearthSide(n));
             }
             if(p.layout>=9&&n<6)new Streetscape(this,lot).market(n);
@@ -469,17 +475,102 @@ final class Mason {
         }
     }
 
+    // Fixed item frames are visual samples, separate from the town ledger.
+    private void display(int u,int h,int v,Direction face,net.minecraft.world.item.Item item){
+        var pos=at(u,v).above(h-1);
+        if(!clip.isInside(pos)||!world.getBlockState(pos).isAir())return;
+        var frame=new net.minecraft.world.entity.decoration.ItemFrame(world.getLevel(),pos,face);
+        ((ages.town.mixin.DisplayFrame)frame).crafttheages$setFixed(true);
+        frame.setSilent(true);
+        frame.setItem(new net.minecraft.world.item.ItemStack(item),false);
+        frame.addTag("crafttheages_display");
+        world.addFreshEntity(frame);
+    }
+    private void shopfront(Resident.Trade role){
+        var goods=Market.counters.get(role);
+        if(goods==null||goods.isEmpty())return;
+        var front=direction(0,-1);
+        int d=lot.depth();
+        display(1,2,d-1,front,goods.getFirst().good().item());
+        if(role==Resident.Trade.BAKER){
+            int side=hearthSide(5),edge=side*(lot.span()-1);
+            // Leave the central path and the stairs on the opposite wall clear.
+            set(edge,1,2,palette("mcwfurnitures:spruce_counter",SPRUCE_PLANKS,direction(-side,0)));
+            set(edge,2,2,POTTED_FERN);
+            set(edge,3,1,SPRUCE_SLAB.defaultBlockState().setValue(SLAB_TYPE,SlabType.TOP));
+            display(edge,3,2,direction(-side,0),net.minecraft.world.item.Items.BREAD);
+            display(edge,3,3,direction(-side,0),net.minecraft.world.item.Items.BAKED_POTATO);
+        }else if(role==Resident.Trade.GROCER||role==Resident.Trade.WEAVER||role==Resident.Trade.FLORIST){
+            int side=hearthSide(role.ordinal()),edge=side*(lot.span()-1);
+            set(edge,1,2,BARREL);
+            set(edge,2,2,role==Resident.Trade.GROCER?PUMPKIN:role==Resident.Trade.FLORIST?POTTED_POPPY:WOOL.orange());
+            display(edge,3,2,direction(-side,0),goods.get(1).good().item());
+        }else if(role.ordinal()>=Plan.BUILDINGS){
+            display(-1,2,d-1,front,goods.get(1).good().item());
+        }
+    }
+    private void loftBed(int u,int v){
+        var bed=STRAW_BED.defaultBlockState().setValue(HORIZONTAL_FACING,direction(0,1));
+        set(u,5,v,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.FOOT));
+        set(u,5,v+1,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.HEAD));
+    }
+    private void upstairs(Resident.Trade role){
+        if(role==Resident.Trade.TOWNHOUSE||role==Resident.Trade.MANOR){
+            loftBed(-2,3);
+            set(-1,5,1,CRAFTING_TABLE);
+            set(-1,6,1,LANTERN);
+            set(-1,5,3,CARPET.red());
+        }else if(role==Resident.Trade.GROCER||role==Resident.Trade.WEAVER&&lot.wing()!=0){
+            int side=hearthSide(role.ordinal());
+            loftBed(side*(lot.span()-1),2);
+            set(side,5,1,BARREL);
+            set(side,6,1,POTTED_FERN);
+            set(side,5,lot.depth()-2,CRAFTING_TABLE);
+            set(0,5,lot.depth()-3,CARPET.yellow());
+        }
+    }
     private void settle(Plan plan,Resident.Trade role,int bedU,BlockPos work,BlockPos station,BlockPos square,BlockPos aisle){
         int d=lot.depth();
-        var bed=STRAW_BED.defaultBlockState().setValue(HORIZONTAL_FACING,direction(0,-1));
-        set(bedU,1,d-1,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.FOOT));
-        set(bedU,1,d-2,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.HEAD));
         var home=at(bedU,d-3);
+        var bedroom=at(bedU,d-2);
+        var doorstep=home;
+        if(plan.layout>=11){
+            shopfront(role);
+            upstairs(role);
+            if(role==Resident.Trade.GROCER||role==Resident.Trade.WEAVER&&lot.wing()!=0){
+                int side=hearthSide(role.ordinal());
+                bedroom=at(side*(lot.span()-1),3).above(4);
+                doorstep=at(side*(lot.span()-2),3).above(4);
+            }
+            if(role==Resident.Trade.FLORIST){
+                // A short commute from a rented loft in a separate townhouse.
+                Plan.Lot best=null;
+                double distance=42*42;
+                for(var site:plan.district.sites)if(site.use()==District.Use.TOWNHOUSE){
+                    var l=site.lot();
+                    var entrance=new BlockPos(cx+l.x(),l.y()+1,cz+l.z());
+                    if(home.distSqr(entrance)<distance){distance=home.distSqr(entrance);best=l;}
+                }
+                if(best!=null){
+                    bedroom=new BlockPos(cx+best.X(-2,4),best.y()+5,cz+best.Z(-2,4));
+                    doorstep=new BlockPos(cx+best.X(-1,4),best.y()+5,cz+best.Z(-1,4));
+                }
+            }
+        }
+        if(doorstep.equals(home)){
+            var bed=STRAW_BED.defaultBlockState().setValue(HORIZONTAL_FACING,direction(0,-1));
+            set(bedU,1,d-1,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.FOOT));
+            set(bedU,1,d-2,bed.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.HEAD));
+        }else{
+            set(bedU,1,d-1,BARREL);
+            set(bedU,2,d-1,POTTED_FERN);
+        }
         // A single owning chunk spawns the household, even if the bed crosses a seam.
         if(!clip.isInside(home))return;
         var person=TownPreview.RESIDENT.create(world.getLevel(),net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         if(person!=null){
-            person.moveIn(role,plan.seed,home,at(bedU,d-2),work,station,square,aisle);
+            person.moveIn(role,plan.seed,doorstep,bedroom,work,station,square,aisle);
+            person.snapTo(home,0,0);
             world.addFreshEntity(person);
         }
     }

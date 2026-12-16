@@ -79,12 +79,39 @@ final class Plan {
             if(layout>=8)district=new District(this,occupied);
             clearance.addAll(occupied);
             if(layout>=10&&district.viable())extras=Commons.plan(this);
+            if(layout>=11&&district.viable())growHomesteads();
         }
         for(var point:paving.keySet())for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)
             clearance.add(new Point(point.x+dx,point.z+dz));
         for(var lot:lots)for(int u=-lot.span-2;u<=lot.span+2;u++)
             for(int v=-2;v<=lot.depth+2;v++)clearance.add(lot.point(u,v));
         occupied.clear();
+    }
+    // Expand into leftover terrain only, after all streets and buildings have
+    // been reserved. Existing survey coordinates and deed numbers never move.
+    private void growHomesteads(){
+        for(int i=0;i<district.sites.size();i++){
+            var site=district.sites.get(i);
+            if(site.use()!=District.Use.PLOT)continue;
+            var old=site.lot();
+            int best=0;
+            Lot choice=old;
+            for(int width=old.span();width<=6;width++)for(int depth=old.depth();depth<=12;depth++){
+                int area=(2*width+1)*(depth+1);
+                if(area<=best)continue;
+                boolean safe=true;
+                for(int u=-width-1;u<=width+1&&safe;u++)for(int v=-2;v<=depth+1;v++){
+                    if(Math.abs(u)<=old.span()+1&&v<=old.depth()+1)continue;
+                    Point pt=old.point(u,v);
+                    if(Math.max(Math.abs(pt.x),Math.abs(pt.z))>=radius||clearance.contains(pt)||paving.containsKey(pt)
+                        ||Math.abs(height(pt.x,pt.z)-old.y())>2||height(pt.x,pt.z)<sea){safe=false;break;}
+                }
+                if(safe){choice=old.expanded(width,depth,0);best=area;}
+            }
+            district.sites.set(i,new District.Site(site.use(),choice,site.variant()));
+            for(int u=-choice.span()-1;u<=choice.span()+1;u++)for(int v=-2;v<=choice.depth()+1;v++)
+                clearance.add(choice.point(u,v));
+        }
     }
     // Keep the original six households and roads. Find space for the remaining
     // trades along short side streets, keeping the road grade to one block.

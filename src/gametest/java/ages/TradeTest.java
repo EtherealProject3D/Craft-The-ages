@@ -45,6 +45,11 @@ final class TradeTest {
         return UseBlockCallback.EVENT.invoker().interact(p,p.level(),InteractionHand.MAIN_HAND,
             new BlockHitResult(Vec3.atCenterOf(pos),Direction.UP,pos,false));
     }
+    static boolean mayBreak(ServerPlayer p,BlockPos pos){
+        var w=p.level();
+        return net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker()
+            .beforeBlockBreak(w,p,pos,w.getBlockState(pos),w.getBlockEntity(pos));
+    }
     static void board(ServerPlayer p){
         p.closeContainer();
         p.teleportTo(-6859.5,68,73.5);
@@ -79,11 +84,29 @@ final class TradeTest {
             var inv=p.getInventory();
             inv.clearContent();
             inv.setItem(0,new ItemStack(Items.WHEAT,10));
+            var w=p.level();
+            int frames=0,visitors=0;
+            for(var entity:w.getAllEntities()){
+                if(entity.entityTags().contains("crafttheages_display"))frames++;
+                if(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equals("crafttheages:visitor"))visitors++;
+            }
+            check(frames>=20&&visitors>0,"frames and visitors "+frames+" / "+visitors);
+            System.out.println("COMMERCE displays "+frames+" visitors "+visitors);
+            check(!mayBreak(p,new BlockPos(-6860,68,75))&&!mayBreak(p,new BlockPos(-6860,68,76)),"board and backing");
+            check(!mayBreak(p,new BlockPos(-6844,64,31)),"unclaimed plot");
+            var stall=new BlockPos(-6861,67,69);
+            check(w.getBlockEntity(stall) instanceof net.minecraft.world.level.block.entity.SignBlockEntity,"numbered stall");
+            p.teleportTo(-6860.5,67,70.5);
+            use(p,stall);
+            check(icon(p,13).getHoverName().getString().contains("Rent stall 1"),"stall interaction");
+            click(p,47,0);
             shop(p,"Baker");
             check(icon(p,12).is(Items.WHEAT),"wheat offer");
             p.containerMenu.clicked(12,0,ContainerInput.QUICK_MOVE,p);
             check(count(p,Items.WHEAT)==10&&balance(p)==0,"shift-click");
-            click(p,12,1);
+            click(p,5,0);
+            click(p,12,0);
+            click(p,5,0);
             check(count(p,Items.WHEAT)==5&&balance(p)>=5,"earn from harvest");
             for(int i=0;i<36;i++)inv.setItem(i,new ItemStack(Items.DIRT,64));
             inv.setItem(0,new ItemStack(coin(true),3));
@@ -131,8 +154,11 @@ final class TradeTest {
             var p=s.overworld().players().getFirst();
             board(p);
             int before=balance(p);
-            click(p,8,1);
+            int coins=count(p,coin(false));
+            click(p,7,0);
+            check(count(p,coin(false))==coins+10,"gold to nickel");
             click(p,8,0);
+            check(count(p,coin(false))==coins,"nickel to gold");
             check(balance(p)==before,"exchange");
             var supply=icon(p,10).getItem();
             p.getInventory().setItem(5,new ItemStack(supply,16));
@@ -144,13 +170,26 @@ final class TradeTest {
         shot(c,"townBoard");
         server.runOnServer(s->{
             var p=s.overworld().players().getFirst();
+            click(p,15,0);
+            check(icon(p,1).is(Items.FILLED_MAP)&&icon(p,10).is(Items.SPRUCE_FENCE_GATE),"gate directory");
+        });
+        shot(c,"townAtlas");
+        server.runOnServer(s->{
+            var p=s.overworld().players().getFirst();
+            click(p,53,0);
+            check(!icon(p,10).isEmpty(),"second map page");
+            click(p,47,0);
+        });
+        server.runOnServer(s->{
+            var p=s.overworld().players().getFirst();
             int before=balance(p);
             click(p,28,0);
             click(p,13,0);
             check(balance(p)==before-10,"stall fee");
             p.getInventory().setSelectedSlot(6);
             p.getInventory().setItem(6,new ItemStack(Items.OAK_LOG,8));
-            click(p,15,1);
+            click(p,5,0);
+            click(p,15,0);
             click(p,13,0);
             check(count(p,Items.OAK_LOG)==0,"escrow goods");
             board(p);
@@ -201,6 +240,7 @@ final class TradeTest {
             check(p.containerMenu!=p.inventoryMenu,"plot sign "+p.level().getBlockState(pos));
             p.getInventory().clearContent();
             p.getInventory().setItem(0,new ItemStack(coin(true),12));
+            check(use(p,new BlockPos(-6844,64,31))==InteractionResult.FAIL,"unclaimed plot protected");
             click(p,31,0);
             check(balance(p)==120,"deed confirmation");
             click(p,31,0);
@@ -209,6 +249,8 @@ final class TradeTest {
             use(p,pos);
             check(icon(p,31).isEmpty(),"no second owner");
             p.closeContainer();
+            check(use(p,new BlockPos(-6844,64,31))!=InteractionResult.FAIL,"owner can use land");
+            check(mayBreak(p,new BlockPos(-6844,64,31))&&!mayBreak(other,new BlockPos(-6844,64,31)),"owner and guest building rights");
             check(use(other,new BlockPos(-6844,64,31))==InteractionResult.FAIL,"other player blocked");
             check(use(other,new BlockPos(-6863,73,92))==InteractionResult.FAIL,"other guest blocked");
             System.out.println("COMMERCE second player, stale quote, homestead and room access OK");
@@ -245,12 +287,42 @@ final class TradeTest {
             click(p,31,0);
             check(balance(p)==before+4,"four morning sales");
             System.out.println("COMMERCE business restock, stall proceeds and standing OK");
+            check(use(p,new BlockPos(-6863,73,92))==InteractionResult.FAIL,"unrented in creative");
+            var doors=new ArrayList<BlockPos>();
+            for(var pos:BlockPos.betweenClosed(-6870,75,82,-6854,75,99)){
+                if(p.level().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign){
+                    var label=sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false);
+                    if(label.stream().anyMatch(line->line.getString().endsWith(" room"))){
+                        for(var side:Direction.Plane.HORIZONTAL){
+                            var door=pos.relative(side).below(2);
+                            if(p.level().getBlockState(door).is(net.minecraft.world.level.block.Blocks.SPRUCE_DOOR))doors.add(door.immutable());
+                        }
+                    }
+                }
+            }
+            check(doors.size()==2&&doors.stream().allMatch(d->use(p,d)==InteractionResult.FAIL),"locked labeled doors "+doors);
             shop(p,"Innkeeper");
             before=balance(p);
             click(p,38,0);
             check(balance(p)==before-6,"rental expires");
+            check(doors.stream().filter(d->use(p,d)==InteractionResult.PASS).count()==1,"one guest key");
             p.closeContainer();
             System.out.println("COMMERCE dawn reset OK");
+            board(p);
+            click(p,13,0);
+            check(!icon(p,46).isEmpty(),"drop box");
+            p.getInventory().setItem(4,new ItemStack(icon(p,46).getItem(),24));
+        });
+        server.runCommand("time add 8000");
+        c.waitTicks(5);
+        server.runOnServer(s->{
+            var p=s.overworld().players().getFirst();
+            board(p);
+            int pay=balance(p);
+            click(p,46,0);
+            check(balance(p)>pay&&icon(p,46).isEmpty(),"after hours drop box");
+            p.closeContainer();
+            System.out.println("COMMERCE map, access and after hours delivery OK");
         });
         c.waitTicks(8);
         c.runOnClient(mc->{

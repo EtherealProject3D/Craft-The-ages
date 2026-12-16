@@ -1,14 +1,14 @@
 # The town watch
 
-**Craft the Ages · 0.3.0-preview.13 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.3.0-preview.14 · Minecraft Java 26.3 · Fabric**
 
-At the notice board, choose **Law & bounties**. You'll see your local record, the day's fugitive and any open player warrants. Awake guards, watch captains, magistrates and bounty clerks open the same page. Press **J** to check your own warrants and active hunt on the road.
+At the notice board, choose **Law**. You'll see your local record, the day's fugitive and any open player warrants. Awake guards, watch captains, magistrates and bounty clerks open the same page. Press **J** to check your own warrants and active hunt on the road.
 
 ![A hunter tracking Kit Barrow in Birchwick](preview/townWatch.png)
 
 ## Try a hunt first
 
-Restart Minecraft after updating. Use a separate test world for destructive checks. Existing Preview 10–12 towns use their saved streets and guardhouses. Older layouts need fresh terrain. Keep your existing furniture mods in place.
+Restart Minecraft after updating. Use a separate test world for destructive checks. Existing Preview 10–13 towns use their saved streets and guardhouses. Older layouts need fresh terrain. Keep your existing furniture mods in place.
 
 On seed `777777` with structures and commands enabled, visit Birchwick in Spectator. Let the town load and check your footing before switching to Survival.
 
@@ -19,7 +19,7 @@ On seed `777777` with structures and commands enabled, visit Birchwick in Specta
 /gamemode survival
 ```
 
-1. Right-click a sign by the well, select **Law & bounties** and take the named hunt. Close the menu. Search around the square for a resident labeled **Fugitive**. Allow a few seconds for a clear place to appear.
+1. Right-click a sign by the well, select **Law** and take the named hunt. Close the menu. Search around the square for a resident labeled **Fugitive**. Allow a few seconds for a clear place to appear.
 2. Approach with an empty main hand and right-click before dawn. The town pays **8 nickel** immediately. If change won't fit, make room and try again.
 3. Check the board again. Each hunter can take one contract at a time and earn one reward per town per day. You can abandon a contract from any board. At dawn unclaimed contracts expire, and each town offers another hunt.
 4. In multiplayer, choose a named player warrant instead of the daily fugitive. Capture works in the Overworld, including another town. You need a clear view within 3½ blocks and a clean record in the issuing town. Another arrest, a more serious charge or surrender cancels the outstanding assignment.
@@ -47,7 +47,7 @@ The guardhouse cell holds you until the required number of dawns has passed. Sma
 
 For testing, run `/time add 24000` once per night and wait a second between commands. This also advances every shop, stall and room rental in the world.
 
-Murder has a non-graphic resolution. The game displays the verdict and moves the player to the starting point recorded when the Overworld first ran with this version. There is no death screen, loss of inventory or change to the player's bed or property. On an upgraded world with a previously moved world spawn, the recorded point is the one available at upgrade.
+Murder has a non-graphic resolution. The game displays the verdict and moves the player to the starting point recorded when the Overworld first ran with Preview 13 or later. There is no death screen, loss of inventory or change to the player's bed or property. On an upgraded world with a previously moved world spawn, the recorded point is the one available at upgrade.
 
 ## Scope of this preview
 

@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.3.0-preview.13 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.3.0-preview.14 · Minecraft Java 26.3 · Fabric**
 
 You can arrive with wheat, sell it to a baker, take a delivery job and pay for a room before dusk. Each town remembers its own supply, spending and property records. Living in the wilderness remains a complete progression path.
 
@@ -8,17 +8,25 @@ You can arrive with wheat, sell it to a baker, take a delivery job and pay for a
 
 ## Your first coins
 
-1. Restart Minecraft. Revisit a Preview 10, 11 or 12 settlement or start a new test world with structures enabled. Older town layouts need newly generated terrain. Keep the same optional furniture mods on an existing save.
+1. Restart Minecraft. Revisit a Preview 10–13 settlement or start a new test world with structures enabled. Older layouts need fresh terrain. For numbered signs, room labels, new interiors and larger homesteads, use a newly generated settlement. Existing towns retain their buildings. Keep the same optional furniture mods on an existing save.
 2. For the [tour seed](settlements.md), use `777777` with commands enabled. Run `/gamemode spectator`, `/time set noon` and `/tp @s -6860 68 73 0 12`. Wait for the city to load. Switch to Creative or Survival on clear ground.
 3. Right-click one of the three signs by the well. The first three entries are town orders. Hover to see payment. Bring the requested goods and click the entry once to deliver. Each order can be filled once per town per day across all players.
-4. For a second way to start, bring wheat to the baker. Open **Town directory** on the board for approximate entrances. Walk to the baker and right-click at work. Use the orange wheat offer to sell. Normal items in your backpack and hotbar count.
+4. For a second way to start, bring wheat to the baker. Open **Map** on the board and select Baker in the directory. Walk to the baker and right-click at work. Use the orange wheat offer to sell. Normal items in your backpack and hotbar count.
 5. Press **J** to find the town at the end of your journal. Press **F7** for a guided playtest. Your survival checklist is under **Survival**.
 
-Prices use nickel coins, shown as **n**. **10 nickel = 1 gold**. Click **Exchange** to convert ten nickel into one gold, or right-click for the reverse. Shops make change automatically. Coins have no crafting or minting recipe.
+Prices use nickel coins, shown as **n**. **10 nickel = 1 gold**. Use **10n > 1g** to convert ten nickel into one gold. Use **1g > 10n** to make change. Shops make change automatically. Coins have no crafting or minting recipe.
+
+## The board and map
+
+**Orders** lists public requests. **Work** has your personal job, standing and service hours. **Map** shows the directory alongside a north-up street plan. **Law** opens warrants and bounties. **Stalls** lists the four rental spaces. **Land** shows vacant and claimed plots with their dimensions.
+
+![Town directory and street plan with a selected destination](preview/townAtlas.png)
+
+Pick a destination on the right to place the red marker and read its coordinates. The blue square marks the well. Brown areas are lots, pale lines are streets and the dark marks on the outskirts identify city gates. Page through the directory for shops, numbered stalls and plots. The map represents surveyed construction, so it will not reflect later player edits.
 
 ## The town watch
 
-Choose **Law & bounties** at the notice board to check your local record or accept a hunt. The innkeeper and baker also have a two-click **Steal bread** option in Survival. Confirming takes a loaf from the same stock that shops and tavern guests use. See [the law guide](law.md) for consequences and test steps.
+Choose **Law** at the notice board to check your local record or accept a hunt. The innkeeper and baker also have a two-click **Steal bread** option in Survival. Confirming takes a loaf from the same stock that shops and tavern guests use. See [the law guide](law.md) for consequences and test steps.
 
 ## At the counter
 
@@ -27,10 +35,10 @@ Choose **Law & bounties** at the notice board to check your local record or acce
 | Control | Result |
 | --- | --- |
 | Right-click a merchant | Trade while they are working, from tick 500 until 10,000. Allow time to walk to the workplace. |
-| Sneak and interact | Ask for the resident's greeting. |
+| Talk | Greet a merchant from the shop without sneaking. Sneak and interact still works. |
 | Green price with a minus | Buy from the shop. The coins leave your purse. |
 | Orange price with a plus | Sell to the shop. You receive coins. |
-| Left or right mouse button on goods | Trade exactly one or five at the quoted unit price. |
+| Qty 1 or Qty 5 | Switch the amount, then click a product. Both mouse buttons use the displayed quantity. Each visit starts at one. |
 | Hover | Check town stock, the merchant budget, discovery requirements and other details. |
 | Prev or Next | Browse the smith's catalog or the directory. |
 
@@ -38,7 +46,7 @@ Keep a spare slot for purchases and change. Shops refuse altered goods such as r
 
 ### What can I buy?
 
-The 27 trading professions have different catalogs. Guards, clerks and other non-trading residents still offer greetings. A town's size sets the highest tier a smith can offer. Your own discoveries determine what you may buy or sell.
+The 27 trading professions have different catalogs. Watch officers open the local law page. Non-trading residents can greet you. A town's size sets the highest tier a smith can offer. Your own discoveries determine what you may buy or sell.
 
 | Settlement | Smith's highest tier | Required discovery for that tier |
 | --- | --- | --- |
@@ -52,17 +60,19 @@ Higher markets also carry lower tiers. A purchased item does not grant a manufac
 
 ## Work, supply and standing
 
-**Work for** on the notice board offers a daily job per player in each town. Accept at the board. Take the goods to the named worker before dawn and click **Deliver** during service. Look in the journal for the job day, amount and destination. Journal pages reflect your last interaction and keep the latest 48 towns.
+**Work for** on the notice board offers a daily job per player in each town. Accept under **Work**. Click **Deliver** at the worker during service or use **Deliver** at the board at any hour before dawn. The same contract can only pay once. Look in the journal for the job day, amount and destination. Journal pages reflect your last interaction and keep the latest 48 towns.
 
-Board orders and paid jobs count toward your local standing. Three deliveries earn **Neighbor**. Ten earn **Supplier** and two extra nickel per board order. Standing is separate in each town. There are no criminal records yet.
+Board orders and paid jobs count toward your local standing. Three deliveries earn **Neighbor**. Ten earn **Supplier** and two extra nickel per board order. Standing is separate in each town. Warrants are tracked separately in [the town watch](law.md).
 
 Shopkeepers share a local stockroom. A sale to one shop can replenish another. Businesses have a daily budget by profession, from 60 nickel in a hamlet to 140 in a city. Purchases add to that budget. Local prices vary with both location and supply. The server applies daily changes on demand when someone next uses a town service.
+
+Daytime travelers and shoppers walk between storefronts and the well. Each can take one common item per town day, adding its price to the shop budget. They leave at least four in stock. These visitors wear a selection of the existing resident outfits.
 
 The first interaction after dawn settles outstanding days, up to seven days of catch-up. Stock moves gradually back toward half capacity through ordinary consumption and deliveries. Production depends on which professions are present. Examples include the miller turning wheat into flour, the baker turning flour into bread and the tanner turning cow hides into leather. Flour is a trade good in this preview. There is no new player crafting recipe.
 
 ## Evening at the inn
 
-The innkeeper serves through the break until tick 12,500. Pay **6 nickel** to rent the blue or green bed upstairs until dawn. A player can rent one bed per town per night. Only the renter has ordinary sleep access. Creative bypasses the bed check. The fee covers the bed, and the room remains physically accessible to other visitors.
+The innkeeper serves through the break until tick 12,500. Pay **6 nickel** to rent the blue or green bed upstairs until dawn. A player can rent one bed per town per night. Both Creative and Survival require a paid rental. Guests can use the door and bed for their room until dawn. Unregistered visitors are returned to the hall. New inns label the doors. Check the coordinates on the offer in older inns.
 
 ![Guests eating and drinking at a tavern table](preview/dining.png)
 
@@ -70,14 +80,14 @@ Watch guests gather with `/time set 10500`, then use `/time set 11200`. Give the
 
 ## A home and a business
 
-**Homesteads** cost **100 nickel**. Look for an available plot on the board and travel to the sign. The first city sign on the tour seed is at `-6846 65 30`. Review the bounds and click twice to confirm. The deed is permanent, limited to one per player in each town. There is no resale or transfer yet.
+**Homesteads** cost **100 nickel**. Look for an available plot under **Land** and travel to the sign. The first city sign on the tour seed is at `-6846 65 30`. Review the bounds and click twice to confirm. The deed is permanent, limited to one per player in each town. There is no resale or transfer yet.
 
-A claim checks ordinary Survival block breaking, use and placement within the listed boundaries. Creative bypasses these checks. This is basic building etiquette for a cooperative preview. It does not cover every mod interaction, indirect effects such as fluids and explosions, or team permissions. On an existing world, check what is already built before claiming a plot.
+Plots are protected even when unsold. Only an owner can build within a claim. The town protects its board, stall signs, plot posts and guest quarters from ordinary edits. These protections apply in Creative and Survival. This is basic building etiquette for a cooperative preview. It does not cover every mod interaction, indirect effects such as fluids and explosions, or team permissions. On an existing world, check what is already built before claiming a plot.
 
-**Market stalls** cost **10 nickel** to rent until relinquished. Four listings are available at each town board, with one stall per player per town.
+**Market stalls** cost **10 nickel** to rent until relinquished. Four listings are available at each town board, with one stall per player per town. Look under the blue canopy for stalls 1 and 2 and the red canopy for 3 and 4. Open a listing from its sign, the barrel behind it or the board. In older towns use the two decorated barrels in each canopy.
 
 1. Hold an ordinary market good such as wheat. Choose a free stall and pay the nonrefundable fee.
-2. Select a unit price from 1 to 50 nickel. The buttons change it by one, or five with right-click. List the held stack. The stall keeps it until sold or withdrawn.
+2. Select a unit price from 1 to 50 nickel. Select **Qty 1** or **Qty 5** to set the size of each price change. List the held stack. The stall keeps it until sold or withdrawn.
 3. Other players can buy single units while you are away. At dawn a business can buy up to four units from each stall when supply is below three quarters, the item is on its buying list and the price fits its bid and budget. Try wheat at one nickel. There is no guaranteed buyer.
 4. Collect proceeds in payments of up to 640 nickel. Click your listing to recover unsold goods. After withdrawing all stock and earnings, choose **Give up stall**.
 
@@ -103,6 +113,6 @@ Remove-Item Env:CTA_TOWN_TEST
 
 The trade run uses a temporary world, checks a real client purchase, and simulates a second server player for concurrent transactions and access checks. The full run covers the [town tour](town-preview.md), shifts, seating, supper and return trips. A live multiplayer server with two independent clients remains a separate test.
 
-The local Preview 13 JAR tested with the copied Fabric profile has SHA-256 `ecbce749520517f77c20c252f14eeb50cd938a427e43f17a111d01a62ee64984`. Build output can differ across environments.
+The local Preview 14 JAR tested with the copied Fabric profile has SHA-256 `0fde7dbd7a3c2d2b2db1ea8c4cce7e071e85cf0c7d892279fc186fc1266b257f`. Build output can differ across environments.
 
 All vanilla structures remain disabled in the preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.
