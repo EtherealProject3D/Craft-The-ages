@@ -139,8 +139,8 @@ public final class TownTest implements FabricClientGameTest {
             }
             if(site.label().equals("guard")&&!w.getBlockState(site.point(1,0,2)).is(Blocks.IRON_DOOR))
                 throw new AssertionError("Missing cell door");
-            if(site.label().equals("mill")&&!w.getBlockState(site.point(4,11,-2)).is(Blocks.WOOL.white()))
-                throw new AssertionError("Missing mill sail");
+            if(site.label().equals("mill")&&!w.getBlockState(site.point(0,9,-2)).is(Blocks.CHISELED_STONE_BRICKS))
+                throw new AssertionError("Missing mill hub");
             if(x>0){
                 boolean tall=site.label().equals("mill")||site.label().equals("chapel");
                 int distance=switch(site.label()){

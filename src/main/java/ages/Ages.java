@@ -20,6 +20,7 @@ public final class Ages implements ModInitializer {
     public interface GameAnimal {String species();}
     static final Map<String,Item> ITEMS = new LinkedHashMap<>();
     public static final Settings CONFIG = Settings.load();
+    public static java.util.function.ToIntFunction<net.minecraft.server.level.ServerLevel> monsterRate=w->CONFIG.hostilePercent();
     static final ToolMaterial EARLY = new ToolMaterial(BlockTags.INCORRECT_FOR_STONE_TOOL,60,3,1,4,ItemTags.STONE_TOOL_MATERIALS);
     static final ToolMaterial COBBLE = new ToolMaterial(BlockTags.INCORRECT_FOR_STONE_TOOL,100,4,1,5,ItemTags.STONE_TOOL_MATERIALS);
     public static Block pit, pile, tent;

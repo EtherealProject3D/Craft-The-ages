@@ -17,9 +17,19 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
     static Ledger read(ServerLevel w,Town t){
         var previous=w.getAttachedOrElse(Commerce.BOOKS,Map.of()).get(t.id);
         long now=Math.floorDiv(w.getOverworldClockTime(),24000);
-        if(previous!=null&&previous.day>=now)return previous;
+        if(previous!=null&&previous.day>=now){
+            if(previous.claims.containsKey("region"))return previous;
+            var migrated=previous.copy(previous.day);
+            Region.register(t,migrated);
+            migrated.save(w,t);
+            return migrated;
+        }
         var next=previous==null?new Ledger(now,new HashMap<>(),new HashMap<>()):previous.copy(now);
-        if(previous!=null)for(int n=0;n<Math.min(7,now-previous.day);n++)next.dawn(t);
+        if(previous==null||!next.claims.containsKey("region"))Region.register(t,next);
+        if(previous!=null&&now>previous.day){
+            for(int n=0;n<Math.min(7,now-previous.day);n++)next.dawn(t);
+            Region.caravan(w,t,next);
+        }
         next.save(w,t);
         return next;
     }
@@ -81,7 +91,7 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
         }
     }
     private void dawn(Town t){
-        claims.keySet().removeIf(k->k.startsWith("order.")||k.startsWith("room.")||k.startsWith("job.")||k.startsWith("bounty.")||k.startsWith("visitor."));
+        claims.keySet().removeIf(k->k.startsWith("today.")||k.startsWith("order.")||k.startsWith("room.")||k.startsWith("job.")||k.startsWith("bounty.")||k.startsWith("visitor."));
         counts.keySet().removeIf(k->k.startsWith("till."));
         supplyStalls(t);
         // Local consumption and normal deliveries tend slowly toward half stock.
@@ -101,6 +111,7 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
         process(t,SAWMILL,"oak_log",2,"oak_planks",8);
         process(t,CARPENTER,"oak_planks",8,"chest",1);
         process(t,WEAVER,"string",4,"wool_blanket",1);
+        Region.morning(t,this);
         process(t,BOOKSHOP,"sugar_cane",3,"paper",3);
     }
 }

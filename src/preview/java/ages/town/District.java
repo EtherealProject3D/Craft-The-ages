@@ -69,8 +69,13 @@ final class District {
     private final Plan p;
     District(Plan plan,Set<Point> reserved){
         p=plan;
-        if(p.size!=Size.HAMLET)new Planner(reserved);
+        if(p.size!=Size.HAMLET)new Planner(reserved,false);
     }
+    final List<Lot> gardens=new ArrayList<>(),projects=new ArrayList<>();
+    int initialPlots(){
+        return switch(p.size){case HAMLET->1;case VILLAGE->2;case MARKET->3;case BOROUGH->5;case CITY->7;default->0;};
+    }
+    void expand(){new Planner(p.clearance,true);}
     int total(){return Math.min(p.lots.size(),Plan.BUILDINGS)+sites.size();}
     boolean viable(){return total()>=p.size.min&&(p.size!=Size.CITY||gates.size()>=2);}
 
@@ -82,8 +87,10 @@ final class District {
         private final boolean[] taken,blocked;
         private final Random random;
         private int count;
+        private final boolean expansion;
 
-        Planner(Set<Point> reserved){
+        Planner(Set<Point> reserved,boolean expansion){
+            this.expansion=expansion;
             r=p.radius;stride=2*r+1;
             int area=stride*stride;
             land=new int[area];road=new int[area];prev=new int[area];queue=new int[area];dist=new int[area];
@@ -91,8 +98,9 @@ final class District {
             dirs=new int[]{1,stride,-1,-stride};
             random=new Random(p.seed^0x563891L);
             for(int i=0;i<area;i++)land[i]=p.height(x(i),z(i));
-            for(var pt:reserved)reserve(at(pt.x(),pt.z()));
+            for(var pt:reserved)if(!expansion||!p.paving.containsKey(pt))reserve(at(pt.x(),pt.z()));
             p.paving.forEach((pt,y)->road[at(pt.x(),pt.z())]=y);
+            if(expansion){System.arraycopy(taken,0,blocked,0,area);grow();return;}
             if(p.size==Size.CITY){
                 for(var axis:AXES)gate(axis[0],axis[1]);
                 for(int i=-WALL-3;i<=WALL+3;i++)for(int j=WALL-3;j<=WALL+3;j++)
@@ -151,7 +159,7 @@ final class District {
             // Lay the centreline before filling its shoulders to preserve the grade.
             for(int n=i;n!=prev[n];n=prev[n])pave(n,y(n));
             for(int n=i;n!=prev[n];n=prev[n])
-                for(int dir:dirs)pave(n+dir,y(n));
+                for(int dir:dirs)if(!expansion||!taken[n+dir])pave(n+dir,y(n));
         }
         private void gate(int dx,int dz){
             flood();
@@ -169,8 +177,60 @@ final class District {
             for(int a=WALL-4;a<=WALL+5;a++)for(int u=offset-2;u<=offset+2;u++)
                 pave(at(dx*a+dz*u,dz*a-dx*u),y(pick));
         }
-        private boolean place(Use use){
-            int w=use.width(),depth=w>3?9:7;
+        // The second survey starts only after reserving gates, landscaping,
+        // house extensions and all older deeds. It can never displace them.
+        private Lot farm;
+        private static int distance(Lot a,Lot b){return Math.abs(a.x()-b.x())+Math.abs(a.z()-b.z());}
+        private void grow(){
+            if(p.size!=Size.HAMLET){
+                for(var s:sites)if(s.use()==Use.FARMSTEAD&&(farm==null||
+                    Math.max(Math.abs(s.lot().x()),Math.abs(s.lot().z()))>Math.max(Math.abs(farm.x()),Math.abs(farm.z()))))farm=s.lot();
+                // Retain a working edge farm and hen house as a pair.
+                for(var hen:sites)if(hen.use()==Use.COOP)for(var s:sites)
+                    if(s.use()==Use.FARMSTEAD&&distance(hen.lot(),s.lot())<=26&&
+                       Math.max(Math.abs(s.lot().x()),Math.abs(s.lot().z()))>=r/2)farm=s.lot();
+                if(farm==null||Math.max(Math.abs(farm.x()),Math.abs(farm.z()))<r/2){
+                    flood();
+                    if(place(Use.FARMSTEAD,4,9,true))farm=sites.getLast().lot();
+                }
+                if(farm!=null){
+                    int coop=-1;
+                    for(int i=0;i<sites.size();i++)if(sites.get(i).use()==Use.COOP)coop=i;
+                    if(coop<0||distance(farm,sites.get(coop).lot())>26){
+                        flood();
+                        if(place(Use.COOP,3,7,true)&&coop>=0){
+                            Site newer=sites.removeLast();
+                            gardens.add(sites.set(coop,newer).lot());
+                        }
+                    }
+                    // Profession order is part of the saved world format.
+                    // Keep the indexes of the barn, farmhouse and butcher.
+                    for(int role:new int[]{12,10,6}){
+                        if(p.lots.size()<=role||distance(farm,p.lots.get(role))<22)continue;
+                        flood();
+                        if(place(Use.STORE,3,7,true)){
+                            var lot=sites.removeLast().lot();
+                            gardens.add(p.lots.set(role,lot));
+                        }
+                    }
+                }
+            }
+            int target=initialPlots()+2;
+            int preferred=Math.min(7,2+p.size.ordinal());
+            for(long n=sites.stream().filter(s->s.use()==Use.PLOT).count();n<target;n++){
+                flood();
+                boolean found=false;
+                for(int w=preferred;w>=3&&!found;w--)found=place(Use.PLOT,w,2*w,false);
+                if(!found)break;
+            }
+            for(int i=0;i<4;i++){
+                flood();
+                if(!place(Use.STORE,2,4,false))break;
+                projects.add(sites.removeLast().lot());
+            }
+        }
+        private boolean place(Use use){return place(use,use.width(),use.width()>3?9:7,false);}
+        private boolean place(Use use,int w,int depth,boolean rural){
             int limit=p.size==Size.CITY?WALL-6:r-1;
             int best=Integer.MAX_VALUE,entry=-1,dir=0;
             int first=random.nextInt(4);
@@ -185,6 +245,15 @@ final class District {
                     int side=facing%2==0?z(i):x(i);
                     if(Math.abs(side)+w+1>limit||taken[last]||road[last]!=0||Math.abs(land[last]-level)>4)continue;
                     int score=dist[i]*3;
+                    if(rural){
+                        int edge=Math.max(Math.abs(x(i)),Math.abs(z(i)));
+                        score+=Math.max(0,limit-14-edge)*6;
+                        if(farm!=null&&use!=Use.FARMSTEAD){
+                            int delta=Math.abs(x(i)-farm.x())+Math.abs(z(i)-farm.z());
+                            if(delta>46)continue;
+                            score+=delta*9;
+                        }
+                    }
                     if(use.wet()&&land[last]>=p.sea)score+=85;
                     if(score>=best)continue;
                     boolean ok=true;

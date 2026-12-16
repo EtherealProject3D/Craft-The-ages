@@ -1,0 +1,7 @@
+{
+  "type": "crafttheages:wayside",
+  "biomes": ["minecraft:plains","minecraft:sunflower_plains","minecraft:meadow","minecraft:forest","minecraft:birch_forest","minecraft:taiga"],
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none"
+}

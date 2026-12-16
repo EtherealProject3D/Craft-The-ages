@@ -140,6 +140,13 @@ final class DistrictTest {
     private static void city(ServerLevel w){
         board(w,-6856,66,72,"CITY");
         outdoors(w);
+        int sails=0,wheels=0;
+        for(var e:w.getAllEntities())if(Math.abs(e.getX()+6856)<76&&Math.abs(e.getZ()-72)<76){
+            if(e.entityTags().contains("cta_sails"))sails++;
+            if(e.entityTags().contains("cta_waterwheel"))wheels++;
+        }
+        if(sails!=1||wheels!=1)throw new AssertionError("Missing or duplicate mill rotors "+sails+"/"+wheels);
+        System.out.println("BETA windmill and waterwheel anchors OK");
         var houses=new HashSet<net.minecraft.world.level.block.Block>();
         for(var site:CITY){
             var pos=site.at(0,0,site.start());

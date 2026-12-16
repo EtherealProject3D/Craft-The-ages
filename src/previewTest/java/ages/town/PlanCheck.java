@@ -120,7 +120,46 @@ public final class PlanCheck {
         if(all.size()!=24)throw new AssertionError("Prototype coverage "+all);
         System.out.println("Verified all 24 district uses across 200 additional surveys");
     }
+    static void zoning(){
+        for(var size:District.Size.values()){
+            if(size==District.Size.LEGACY)continue;
+            int stride=2*size.radius/Plan.STEP+1,plans=0,plots=0,area=0,barns=0,near=0;
+            for(int seed=0;seed<30;seed++){
+                int[] h=new int[stride*stride];
+                for(int i=0;i<h.length;i++)h[i]=seed%2==0?73:72+(int)(4*Math.sin(i%stride*.29+seed)+3*Math.cos(i/stride*.23));
+                var p=new Plan(h,seed,63,12,size);
+                if(p.district==null||!p.district.viable())continue;
+                var copy=new Plan(h,seed,63,12,size);
+                if(!p.lots.equals(copy.lots)||!p.district.sites.equals(copy.district.sites)||!p.paving.equals(copy.paving))
+                    throw new AssertionError("Unstable survey");
+                plans++;
+                var occupied=new HashSet<Plan.Point>();
+                var lots=new ArrayList<>(p.lots);
+                lots.addAll(p.district.gardens);
+                lots.addAll(p.district.projects);
+                for(var site:p.district.sites){
+                    lots.add(site.lot());
+                    if(site.use()==District.Use.PLOT){
+                        plots++;
+                        area+=(site.lot().span()*2+1)*(site.lot().depth()+1);
+                    }
+                }
+                for(var l:lots)for(int v=0;v<=l.depth();v++)for(int u=-l.span();u<=l.span();u++){
+                    if(!occupied.add(l.point(u,v))||p.paving.containsKey(l.point(u,v)))throw new AssertionError("Zoning overlap "+size+" "+seed);
+                }
+                if(p.lots.size()>12){
+                    barns++;
+                    var barn=p.lots.get(12);
+                    var butcher=p.lots.get(6);
+                    if(Math.hypot(barn.x()-butcher.x(),barn.z()-butcher.z())<40)near++;
+                }
+            }
+            System.out.println("Zoning "+size+" "+plans+" surveys "+plots+" deeds, mean area "+area/Math.max(1,plots)+", butcher within 40 of barn "+near+"/"+barns);
+            if(plans==0||plots<plans*switch(size){case HAMLET->1;case VILLAGE->2;case MARKET->3;case BOROUGH->5;case CITY->7;default->0;}||near*4<barns*3)throw new AssertionError("Sparse district "+size);
+        }
+    }
     public static void main(String[] args) {
+        zoning();
         districts();
         int accepted = 0, taverns = 0, yards = 0, wings = 0, complete = 0;
         int[] counts=new int[Plan.BUILDINGS+1];

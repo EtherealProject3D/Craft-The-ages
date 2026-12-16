@@ -51,7 +51,7 @@ final class TradeMenu extends ChestMenu {
         town=t;npc=r;sign=pos;plot=lot;this.panel=panel;
         if(lot<=-2)stall=-2-lot;
         justice=Law.officer(npc);
-        offers=npc==null?List.of():Market.offers(t,npc.trade());
+        offers=npc==null?List.of():Market.offers(t,npc.trade(),Ledger.read(level,t).counts().getOrDefault("works",0)/2);
         paint();
         Commerce.record(player,town,view);
     }
@@ -74,7 +74,7 @@ final class TradeMenu extends ChestMenu {
         panel.clearContent();
         var purse=new Purse(player);
         icon(0,Purse.NICKEL,"Purse  "+purse.balance()+" nickel",SELL,"10 nickel = 1 gold","Change is automatic.");
-        icon(4,Items.MAP,town.name+" / "+town.plan.size,INFO,"Notice board at "+(town.x-4)+", "+(town.z+3),"See your journal with J.");
+        icon(4,Items.MAP,town.name+" / "+town.plan.size,INFO,"Notice board at "+(town.x-4)+", "+(town.z+3),"J for notes · /ages for council");
         icon(8,Purse.GOLD,"Get gold",SELL,"Exchange 10 nickel for 1 gold.");
         icon(7,Purse.NICKEL,"Get nickel",SELL,"Exchange 1 gold for 10 nickel.");
         if(npc!=null&&!justice)icon(3,Items.FEATHER,"Talk",INFO,npc.trade().greeting);
@@ -155,9 +155,9 @@ final class TradeMenu extends ChestMenu {
                 owner==null?"Rent for 10 nickel":g==null?"No listing":g.title()+"   "+view.counts().get(key+".price")+" n each",
                 (i<2?"Blue":"Red")+" canopy at "+town.coords(town.stalls.get(i)),"Click to view");
         }
-        for(int i=0;i<Math.min(7,town.plots.size());i++){
+        for(int i=0;i<town.openPlots(view);i++){
             var lot=town.plots.get(i);
-            icon(37+i,Items.SPRUCE_FENCE,"Homestead "+(i+1),INFO,view.claims().getOrDefault("name.plot."+i,"Available for 100 nickel"),
+            icon(35+i,Items.SPRUCE_FENCE,"Homestead "+(i+1),INFO,view.claims().getOrDefault("name.plot."+i,"Available for 100 nickel"),
                 (lot.east()-lot.west()+1)+" x "+(lot.south()-lot.north()+1)+" blocks","Visit the sign at "+town.coords(lot.sign()));
         }
     }
@@ -210,7 +210,7 @@ final class TradeMenu extends ChestMenu {
         town.gates.forEach((name,pos)->pins.add(new Pin(name,Items.SPRUCE_FENCE_GATE,pos)));
         town.shops.forEach((role,pos)->pins.add(new Pin(role.title,role.sample,pos)));
         for(int i=0;i<town.stalls.size();i++)pins.add(new Pin("Stall "+(i+1),Items.BARREL,town.stalls.get(i)));
-        for(int i=0;i<town.plots.size();i++)pins.add(new Pin("Homestead "+(i+1),Items.OAK_SIGN,town.plots.get(i).sign()));
+        for(int i=0;i<town.openPlots(view);i++)pins.add(new Pin("Homestead "+(i+1),Items.OAK_SIGN,town.plots.get(i).sign()));
         icon(1,Items.FILLED_MAP,"Directory",INFO,town.chart());
         for(int i=0;i<7&&page*7+i<pins.size();i++){
             var pin=pins.get(page*7+i);
@@ -226,6 +226,10 @@ final class TradeMenu extends ChestMenu {
         String owner=view.claims().get("name.plot."+plot);
         icon(13,Items.SPRUCE_FENCE,"Homestead "+(plot+1),INFO,"X "+lot.west()+" to "+lot.east()+"    Z "+lot.north()+" to "+lot.south(),
             "From "+(sign.getY()-6)+" to "+(sign.getY()+30)+" in height","Owner  "+(owner==null?"Unclaimed":owner));
+        if(plot>=town.openPlots(view)){
+            icon(31,Items.BRICK,"Reserved for expansion",INFO,"Use /ages works to fund the next two projects.");
+            return;
+        }
         if(owner==null)icon(31,confirm?Items.EMERALD:Items.OAK_SIGN,confirm?"Confirm purchase":"Buy for 100 nickel",SELL,
             "Permanent purchase. No resale.","Click twice to accept.");
     }
@@ -303,7 +307,7 @@ final class TradeMenu extends ChestMenu {
         if(justice)return watchAction(slot);
         if(slot==5){bulk=!bulk;return bulk?"Quantity  5":"Quantity  1";}
         if(slot==3&&npc!=null){
-            player.sendSystemMessage(npc.getName().copy().append(" — "+npc.trade().greeting));
+            Households.chat(player,npc);
             return npc.trade().greeting;
         }
         if(slot==46){
@@ -317,6 +321,7 @@ final class TradeMenu extends ChestMenu {
             return null;
         }
         if(npc!=null){
+            if(Law.local(player,town)!=null)return "Clear your warrant.";
             if(slot==43&&Law.eligible(player)&&(npc.trade()==Resident.Trade.INNKEEPER||npc.trade()==Resident.Trade.BAKER)){
                 if(!stealing){stealing=true;return "Theft · click again to confirm.";}
                 stealing=false;
@@ -341,6 +346,7 @@ final class TradeMenu extends ChestMenu {
                 return trade(offers.get(page*PAGE+i),bulk?5:1,purse,next);
         }else if(plot>=0){
             if(slot==31){
+                if(plot>=town.openPlots(view))return "Fund public works first.";
                 if(!confirm){confirm=true;return "Click again to pay 100 nickel.";}
                 for(int i=0;i<town.plots.size();i++)if(user.equals(view.claims().get("plot."+i)))return "You already own a plot here.";
                 next.claims().put("plot."+plot,user);

@@ -99,6 +99,6 @@ abstract class SpawnMixin {
     private static void quieter(MobCategory category,ServerLevel level,LevelChunk chunk,
             NaturalSpawner.SpawnPredicate predicate,NaturalSpawner.AfterSpawnCallback after,CallbackInfo ci){
         if(category==MobCategory.MONSTER&&level.dimension()==Level.OVERWORLD
-            &&level.getRandom().nextInt(100)>=Ages.CONFIG.hostilePercent()) ci.cancel();
+            &&level.getRandom().nextInt(100)>=Ages.monsterRate.applyAsInt(level)) ci.cancel();
     }
 }

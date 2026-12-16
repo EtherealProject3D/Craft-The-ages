@@ -39,7 +39,7 @@ final class Bandit extends Resident {
             .add(Attributes.FOLLOW_RANGE,24).add(Attributes.MAX_HEALTH,16).add(Attributes.ATTACK_DAMAGE,2));
     }
     static boolean enabled(ServerLevel w){
-        return ages.Ages.CONFIG.hostilePercent()>0&&w.getDifficulty()!=Difficulty.PEACEFUL
+        return ages.Ages.monsterRate.applyAsInt(w)>0&&w.getDifficulty()!=Difficulty.PEACEFUL
             &&w.getGameRules().get(GameRules.SPAWN_MOBS)&&w.getGameRules().get(GameRules.SPAWN_MONSTERS);
     }
     void guard(BlockPos pos,boolean highwayman){
@@ -66,7 +66,7 @@ final class Bandit extends Resident {
     @Override protected void customServerAiStep(ServerLevel w){
         super.customServerAiStep(w);
         if(tickCount%10!=0)return;
-        if(!enabled(w)){discard();return;}
+        if(!enabled(w)){setTarget(null);warned=null;getNavigation().stop();return;}
         if(camp==null)guard(blockPosition(),false);
         var pos=blockPosition();
         if(getTarget() instanceof ServerPlayer target&&intruder(target,16)&&camp.distSqr(pos)<324)return;

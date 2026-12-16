@@ -106,7 +106,7 @@ final class Law {
     }
     static Map<String,Warrant> cases(ServerLevel w){return w.getAttachedOrElse(CASES,Map.of());}
     static Warrant local(ServerPlayer p,Town t){return cases(p.level()).get(p.getStringUUID()+"@"+t.id);}
-    private static void save(ServerLevel w,Warrant a,boolean remove){
+    static void save(ServerLevel w,Warrant a,boolean remove){
         var next=new HashMap<>(cases(w));
         if(remove)next.remove(a.key());else next.put(a.key(),a);
         w.setAttached(CASES,Map.copyOf(next));
@@ -114,7 +114,7 @@ final class Law {
     static void charge(ServerPlayer p,Town t,Warrant.Crime crime){
         if(t==null||!eligible(p)||held(p))return;
         var old=local(p,t);
-        if(old!=null&&old.crime().ordinal()>=crime.ordinal())return;
+        if(old!=null&&old.crime().severity()>=crime.severity())return;
         var a=Warrant.issue(p,t,crime);
         save(p.level(),a,false);
         tell(p,"Wanted in "+t.name+" — "+crime.title+" · "+crime.sentence()+". Surrender at the notice board.");

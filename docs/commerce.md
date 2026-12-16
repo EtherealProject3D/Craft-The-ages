@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.3.0-preview.17 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.1 · Minecraft Java 26.3 · Fabric**
 
 You can arrive with wheat, sell it to a baker, take a delivery job and pay for a room before dusk. Each town remembers its own supply, spending and property records. Living in the wilderness remains a complete progression path.
 
@@ -8,7 +8,7 @@ You can arrive with wheat, sell it to a baker, take a delivery job and pay for a
 
 ## Your first coins
 
-1. Restart Minecraft. Revisit a Preview 10–16 settlement or start a new test world with structures enabled. Older layouts need fresh terrain. For numbered signs, room labels, new interiors and larger homesteads, use a newly generated settlement. Existing towns retain their buildings. Keep the same optional furniture mods on an existing save.
+1. Restart Minecraft. Revisit a Preview 10–17 settlement or start a new test world with structures enabled. Older layouts need fresh terrain. For numbered signs, room labels, new interiors and larger homesteads, use a newly generated settlement. Existing towns retain their buildings. Keep the same optional furniture mods on an existing save.
 2. For the [tour seed](settlements.md), use `777777` with commands enabled. Run `/gamemode spectator`, `/time set noon` and `/tp @s -6860 68 73 0 12`. Wait for the city to load. Switch to Creative or Survival on clear ground.
 3. Right-click one of the three signs by the well. The first three entries are town orders. Hover to see payment. Bring the requested goods and click the entry once to deliver. Each order can be filled once per town per day across all players.
 4. For a second way to start, bring wheat to the baker. Open **Map** on the board and select Baker in the directory. Walk to the baker and right-click at work. Use the orange wheat offer to sell. Normal items in your backpack and hotbar count.
@@ -82,7 +82,7 @@ Watch guests gather with `/time set 10500`, then use `/time set 11200`. Give the
 
 **Homesteads** cost **100 nickel**. Look for an available plot under **Land** and travel to the sign. The first city sign on the tour seed is at `-6846 65 30`. Review the bounds and click twice to confirm. The deed is permanent, limited to one per player in each town. There is no resale or transfer yet.
 
-Plots are protected even when unsold. Only an owner can build within a claim. The town protects its board, stall signs, plot posts and guest quarters from ordinary edits. These protections apply in Creative and Survival. This is basic building etiquette for a cooperative preview. It does not cover every mod interaction, indirect effects such as fluids and explosions, or team permissions. On an existing world, check what is already built before claiming a plot.
+Plots are protected even when unsold. The owner and explicitly trusted guests can build within a claim. Use `/ages trust Name` and `/ages revoke Name` in that town. The town protects its board, stall signs, plot posts and guest quarters from ordinary edits. These protections apply in Creative and Survival. This is basic building etiquette for a cooperative server. It does not cover every mod interaction, indirect effects such as fluids and explosions, or team permissions. On an existing world, check what is already built before claiming a plot.
 
 **Market stalls** cost **10 nickel** to rent until relinquished. Four listings are available at each town board, with one stall per player per town. Look under the blue canopy for stalls 1 and 2 and the red canopy for 3 and 4. Open a listing from its sign, the barrel behind it or the board. In older towns use the two decorated barrels in each canopy.
 
@@ -94,6 +94,8 @@ Plots are protected even when unsold. Only an owner can build within a claim. Th
 Stalls support unmodified, non-tiered market goods. They do not support equipment, custom stacks, coin sales or taking control of an NPC workshop.
 
 ## In-game checklist
+
+**F7 → Beta tests** opens ten new field checks. Start with the [two-player guide](beta-1.md). It includes the guild, workshop controls, funding, shared claims and a suggested test budget.
 
 **F7** opens nine player evaluations or resumes your last open check. Each has a prompt about how the game feels. Use **Player view** to return to the short list. The seven original town tour and fugitive checks remain in **All sections** alongside the nine evaluations and 32 automated checks.
 
@@ -111,7 +113,7 @@ Stalls support unmodified, non-tiered market goods. They do not support equipmen
 - Add notes before **Pass**. The next prompt stays within the current list. **Show passed** lets you review notes or mark a test **Untested**. **Hide passed** restores the shorter list.
 - **All sections** keeps the original eight sections. Failed and skipped personal checks stay visible there even after a release passes the corresponding check. **Next failure** also finds automated failures. Use **Show passed** to open completed sections. **Survival** opens the separate Session 2 checklist.
 - On first use in a new singleplayer world, the town checklist can hide passes from the most recently saved town checklist in the profile. **Prior** marks earlier passes. Notes and personal results stay with the original world.
-- **Save report** writes a local text file in `crafttheages-playtests` under the profile folder. All 48 checks appear in the report, with personal marks, prior passes, release results and notes kept separate. Nothing uploads automatically.
+- **Save report** writes a local text file in `crafttheages-playtests` under the profile folder. All 58 checks appear in the report, with personal marks, prior passes, release results and notes kept separate. Nothing uploads automatically.
 
 ### Reading the automated results
 
@@ -133,7 +135,7 @@ The server simulates a second player for cross-player transactions, duplicate pa
 
 ![Two separate destinations in a test instruction](preview/checklistLinks.png)
 
-Click turquoise coordinates to close F7 and travel. Press F7 again to continue the same check. From **Sections**, choose **Travel** for all nine stops, including hidden checks. Hover over a destination for its command. The links preserve the listed viewing angles and only move the person who clicked.
+Click turquoise coordinates to close F7 and travel. Press F7 again to continue the same check. From **Sections**, choose **Travel** for tour stops, including hidden checks. Hover over a destination for its command. The links preserve the listed viewing angles and only move the person who clicked.
 
 Use the Overworld on seed `777777` with structures enabled. Start in Spectator because several destinations are above the ground. On other seeds, the same coordinates can lead somewhere entirely different. Links require permission to use `/tp`. They do not change your game mode, run time commands or locate a structure for you.
 
@@ -142,7 +144,7 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. The two restart tests close the world and open the saved copy again.
 
 ```powershell
-$version = '0.3.0-preview.17'
+$version = '0.4.0-beta.1'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {
@@ -167,6 +169,6 @@ $results = @{
 
 For a new version, change the build and test version together. After all five suites pass, run the recording command without `-VerifyOnly` to update the versioned evidence in `src/preview/resources/ages-verification.json`. It records outcomes only. Keep the logs local. Build with `.\gradlew.bat -PtownPreview build`, verify the packaged JAR in an isolated profile and use `-VerifyOnly` against its logs before publishing. A failed or incomplete run blocks the recording step.
 
-The local Preview 17 JAR tested with the copied Fabric profile has SHA-256 `a778025aa5cf92568aa39d93f6502d9ff8bdc213062859ef30de900b14acb85e`. Build output can differ across environments.
+The local Beta 1 JAR for the copied Fabric profile has SHA-256 `d9a02d0311e1e9ff5259feeb52248c1768d2bff41d6ce295539dc5f3991fb62f`. Build output can differ across environments.
 
-All vanilla structures remain disabled in the preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.
+All vanilla structures remain disabled in Beta 1, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

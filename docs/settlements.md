@@ -1,12 +1,18 @@
 # Craft the Ages · Settlements and city tour
 
-**0.3.0-preview.17 · Fabric · Minecraft Java 26.3**
+**0.4.0-beta.1 · Fabric · Minecraft Java 26.3**
 
 ![City gate beside the water](preview/gate.png)
 
-Preview 15 adds [wildlife and outlaw camps](wilderness.md) to the countryside. Preview 14 introduced a map, clock, visitors and shop displays alongside [law enforcement and bounty contracts](law.md). The [market guide](commerce.md) covers trade, work, lodging, homesteads and player stalls. Restart Minecraft and revisit a Preview 10–16 town for the interfaces, access rules and visitors. Generate fresh terrain for new furnishings, signs, larger plots and living quarters. Existing buildings stay as built.
+Preview 15 adds [wildlife and outlaw camps](wilderness.md) to the countryside. Preview 14 introduced a map, clock, visitors and shop displays alongside [law enforcement and bounty contracts](law.md). The [market guide](commerce.md) covers trade, work, lodging, homesteads and player stalls. Restart Minecraft and revisit a Preview 10–17 town for the interfaces, access rules and visitors. Generate fresh terrain for new furnishings, signs, larger plots and living quarters. Existing buildings stay as built.
 
 For the tour seed, press **F7 → Travel** to reach the city, east gate, hamlet, village and other checklist stops. See [teleport links](commerce.md#teleport-links) for permissions and starting mode.
+
+## Beta 1 land and neighborhoods
+
+Find open deeds with `/ages land`. The initial targets are 1, 2, 3, 5 and 7 homesteads in ascending settlement order. Two more can open through [public projects](beta-1.md#homesteads-and-public-works). This land supplements the original survey counts below. Check the barn, hen house and butcher near the outer farm. Open the board map for the exact doors in your world.
+
+The windmill and watermill in new layouts have moving sails and paddles. Look for clearance at the walls and axle from both sides. These animations do not drive machinery. Existing preview mills keep their block-built wheels and sails.
 
 ## Getting around Birchwick
 
@@ -31,13 +37,13 @@ In new towns, look for a grocer's loft over the shop. A weaver with a side wing 
 
 Restart Minecraft. Use a **new default world**, seed **`777777`**, with commands allowed and **Generate Structures** on. Run `/gamemode spectator` and `/time set noon`. Let the terrain load before moving. Change to Creative on a clear street before opening doors or talking to residents.
 
-| Settlement | Plot range | Tour stop on this seed | Overhead view |
+| Settlement | Original survey range | Tour stop on this seed | Overhead view |
 | --- | --- | --- | --- |
 | Hamlet | 6 | Six original households | `/tp @s 1385 112 -1446 155 44` |
 | Village | 8–12 | Smaller trades and gardens | `/tp @s 1369 107 1114 155 44` |
 | Market town | 15–21 | Eastern town with the [Preview 5 buildings](town-preview.md#preview-5-building-tour) | `/tp @s 1736 100 195 -40 34` |
 | Borough | 26–32 | Larger group of workshops and homes | `/tp @s 4793 107 74 155 44` |
-| Walled city | 41–44 | Full prototype set, 44 plots, 41 residents and four gates | `/tp @s -6839 109 106 155 44` |
+| Walled city | 41–44 | Full prototype set, 41 residents and four gates | `/tp @s -6839 109 106 155 44` |
 
 The board by the well shows the size and occupied or reserved plot count. A shared wheat garden, the board and fortifications are outside that count. The original six workers meet at the well after work. Other residents step outside their own doors.
 

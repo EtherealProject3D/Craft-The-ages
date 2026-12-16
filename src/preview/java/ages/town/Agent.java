@@ -29,7 +29,7 @@ final class Agent extends Resident {
         actor.owner=p;
         actor.warrant=a;
         actor.job=j;
-        actor.uniform(a!=null?Trade.BARRACKS:Trade.TANNERY);
+        actor.uniform(a!=null?Trade.TRACKER:Trade.FUGITIVE);
         actor.setCustomName(Component.literal(a!=null?"Bounty hunter · "+a.place():j.name()+" · Fugitive"));
         actor.setCustomNameVisible(true);
         var center=a!=null?p.blockPosition():j.board();

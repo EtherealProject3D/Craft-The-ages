@@ -14,14 +14,25 @@ public final class TownClient implements ClientModInitializer {
         ages.JournalClient.supplements.add((player,pages)->{
             int seen=player.getAttachedOrElse(Wildlife.SEEN,0);
             if((seen&1)!=0)pages.add(net.minecraft.network.chat.Component.literal(
-                "Field notes · Deer\n\nWatch the edge of the meadow. Move quietly to get closer.\n\nAt a bench, put a knife and a carcass at opposite ends of one row. Cook the game and save five hides for a tent."));
+                "Field notes · Deer\n\nHold wheat to avoid startling deer. Feed a pair for a fawn.\n\nAt a bench, put a knife and a carcass at opposite ends of one row. Cook the game and save five hides for a tent."));
             if((seen&2)!=0)pages.add(net.minecraft.network.chat.Component.literal(
-                "Field notes · Boar\n\nThey roam in small groups and defend themselves if provoked. A boar provides pork and pig hide. A butcher buys both."));
+                "Field notes · Boar\n\nFeed a nearby pair carrots to breed them. A boar provides pork and pig hide. A butcher buys both."));
             if((seen&4)!=0)pages.add(net.minecraft.network.chat.Component.literal(
                 "Field notes · Bear\n\nA scatter of deer may mean a bear is near. These solitary animals hunt in woodland. Give them room. Tanners buy wild hides."));
             var proof=player.getAttached(Bandit.PROOF);
             if(proof!=null)pages.add(net.minecraft.network.chat.Component.literal(
                 "Camp capture\n\n"+proof+" detained.\n\nVisit a guard or open Law & bounties at the market board. Report your capture for 12 nickel. One bounty payment per town per day."));
+            if(!player.getAttachedOrElse(Commerce.NOTES,java.util.List.of()).isEmpty())
+                pages.add(net.minecraft.network.chat.Component.literal(
+                    "Town circular\n\nOpen chat and type /ages for a clickable menu.\n\nGuild · paid work\nWorks · project funding\nMap · town bearings\nAccess · land & partners\nCourt · local charges"));
+            if(ages.CommerceAccess.discovered(player,19)){
+                pages.add(net.minecraft.network.chat.Component.literal(
+                    "Frontier smithing\n\nUpgrade template\nD S D\nD N D\nD D D\n\nD diamond\nS tool steel ingot\nN netherrack\n\nUse at a smithing table with diamond gear and netherite."));
+                pages.add(net.minecraft.network.chat.Component.literal(
+                    "Brewing supplies\n\nBlaze rod\n· G M\n· S Q\nM G ·\nG glowstone dust\nM magma block\nS tool steel ingot\nQ quartz\n\nNether wart\nCrimson fungi either side of magma over soul sand."));
+                pages.add(net.minecraft.network.chat.Component.literal(
+                    "Beyond the market\n\nEnder pearl\n· A ·\nG Q G\n· A ·\nA amethyst shard\nG gold ingot\nQ quartz\n\nEcho shard\nSurround sculk with four amethyst shards in a cross."));
+            }
             for(String entry:player.getAttachedOrElse(Law.NOTICES,java.util.List.of()))
                 pages.add(net.minecraft.network.chat.Component.literal(entry));
             for(String entry:player.getAttachedOrElse(Commerce.NOTES,java.util.List.of()))
@@ -42,6 +53,8 @@ public final class TownClient implements ClientModInitializer {
             EntityRendererRegistry.register(type,c->new WildRenderer(c,type));
         EntityRendererRegistry.register(TownPreview.SEAT,NoopRenderer::new);
         EntityRendererRegistry.register(TownPreview.VISITOR,Renderer::new);
+        EntityRendererRegistry.register(MillRotor.TYPE,MillRenderer::new);
+        EntityRendererRegistry.register(Peddler.TYPE,Renderer::new);
         EntityRendererRegistry.register(Bandit.TYPE,Renderer::new);
         EntityRendererRegistry.register(TownPreview.AGENT,Renderer::new);
         EntityRendererRegistry.register(TownPreview.RESIDENT,Renderer::new);

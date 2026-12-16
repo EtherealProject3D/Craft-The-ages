@@ -8,10 +8,11 @@ import net.minecraft.server.level.*;
 record Warrant(String user,String name,String town,String place,BlockPos square,BlockPos cell,
                Crime crime,long issued,long release,long deadline){
     enum Crime {
-        THEFT("Petty theft",1), LIVESTOCK("Livestock theft",2), ASSAULT("Assault",3), MURDER("Murder",0);
+        THEFT("Petty theft",1), LIVESTOCK("Livestock theft",2), ASSAULT("Assault",3), MURDER("Murder",0), TRESPASS("Trespass",1), DAMAGE("Property damage",1);
         final String title;
         final int nights;
         Crime(String title,int nights){this.title=title;this.nights=nights;}
+        int severity(){return nights==0?4:nights;}
         String sentence(){return nights==0?"Capital sentence · return to world spawn":nights+(nights==1?" night":" nights");}
     }
     static final Codec<Warrant> CODEC=RecordCodecBuilder.create(i->i.group(
@@ -42,6 +43,6 @@ record Warrant(String user,String name,String town,String place,BlockPos square,
     }
     Warrant atSquare(){return new Warrant(user,name,town,place,square,square,crime,issued,release,deadline);}
     boolean held(){return deadline!=0;}
-    int reward(){return (crime.ordinal()+1)*4;}
+    int reward(){return crime.severity()*4;}
     String key(){return user+"@"+town;}
 }

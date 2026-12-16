@@ -29,7 +29,7 @@ final class ChecklistTest {
             check(same.checks.stream().filter(t->t.route()!=null).count()==32,"32 assigned tests");
             if(same.automaticCount(Pass)>0){
                 var baseline=new PlaytestLog(root,"local/reference",3);
-                check(baseline.automaticCount(Pass)==32&&baseline.checks.size()==48,"all release suites passed");
+                check(baseline.automaticCount(Pass)==32&&baseline.checks.size()==58,"all release suites passed");
                 int i=baseline.checks.indexOf(baseline.checks.stream().filter(t->t.name().equals("First coins")).findFirst().orElseThrow());
                 check(!baseline.visible(i)&&baseline.result(i)==Untested,"automatic results separate");
                 baseline.mark(i,Fail);
@@ -90,6 +90,10 @@ final class ChecklistTest {
             press(c,"Sections");
             press(c,"Player view");
         }
+        press(c,"Beta tests");
+        c.runOnClient(mc->check(has(mc.gui.screen(),"Land rush")&&has(mc.gui.screen(),"Balance"),"multiplayer checklist"));
+        press(c,"All sections");
+        press(c,"Player view");
         shot(c,"playerEvaluation");
         c.runOnClient(mc->{
             var screen=mc.gui.screen();

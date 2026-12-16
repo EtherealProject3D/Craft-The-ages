@@ -25,7 +25,7 @@ final class WildTest {
     private static Mob animal(ServerLevel w,String species,BlockPos at){
         var type=BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse("crafttheages:"+species));
         var m=(Mob)type.create(w,EntitySpawnReason.COMMAND);
-        if(species.equals("deer"))m.setUUID(new UUID(0x721000001L,42L));
+        if(species.equals("deer"))m.setUUID(new UUID(0x721000001L,at.asLong()&~1L));
         m.snapTo(at,22,0);
         m.setYBodyRot(22);
         m.setYHeadRot(22);
@@ -46,6 +46,10 @@ final class WildTest {
         var input=new SingleRecipeInput(new ItemStack(Ages.item("raw_game")));
         check(recipes.getRecipeFor(RecipeType.CAMPFIRE_COOKING,input,w).orElseThrow().value().assemble(input).is(Ages.item("roast_game")),"campfire");
         check(recipes.getRecipeFor(RecipeType.SMELTING,input,w).isPresent()&&recipes.getRecipeFor(RecipeType.SMOKING,input,w).isPresent(),"cook");
+        var d=new ItemStack(Items.DIAMOND);
+        var steel=new ItemStack(Ages.item("tool_steel_ingot"));
+        var pattern=CraftingInput.of(3,3,List.of(d,steel,d,d,new ItemStack(Items.NETHERRACK),d,d,d,d));
+        check(recipes.getRecipeFor(RecipeType.CRAFTING,pattern,w).orElseThrow().value().assemble(pattern).is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),"template");
         var h=new ItemStack(Ages.item("wild_hide"));
         var i=new ItemStack(Items.STICK);
         var tent=CraftingInput.of(3,3,List.of(h,i,h,h,i,h,i,h,i));
@@ -91,6 +95,14 @@ final class WildTest {
             w.getGameRules().set(SPAWN_MOBS,true,s);
             w.getGameRules().set(SPAWN_MONSTERS,true,s);
             food(w);
+            var stop=ResourceKey.create(Registries.STRUCTURE,Identifier.parse("crafttheages:wayside"));
+            var route=w.findNearestMapStructure(HolderSet.direct(w.registryAccess().get(stop).orElseThrow()),new BlockPos(0,80,0),128,false);
+            check(route!=null,"wayside");
+            var column=route.offset(6,0,12);
+            boolean lantern=false;
+            for(int y=64;y<215&&!lantern;y++)lantern=w.getBlockState(new BlockPos(column.getX(),y,column.getZ())).is(Blocks.LANTERN);
+            check(lantern,"wayside lamp "+route);
+            System.out.println("BETA wayside generated at "+route);
             var key=ResourceKey.create(Registries.STRUCTURE,Identifier.parse("crafttheages:outlaw_camp"));
             var found=w.findNearestMapStructure(HolderSet.direct(w.registryAccess().get(key).orElseThrow()),new BlockPos(0,80,0),80,false);
             check(found!=null,"outlaw camp");
@@ -171,6 +183,12 @@ final class WildTest {
         server.runOnServer(s->{
             var w=s.overworld();
             check(herd[2].getTarget()==herd[0]||herd[2].getTarget()==herd[1],"foraging");
+            var mate=animal(w,"deer",camp.offset(3,0,6));
+            var player=w.players().getFirst();
+            player.getInventory().setItem(0,new ItemStack(Items.WHEAT,4));
+            for(var parent:List.of(herd[0],mate))parent.interact(player,InteractionHand.MAIN_HAND,parent.position());
+            check(w.getEntitiesOfClass(Mob.class,new AABB(camp).inflate(12),b->kind(b).equals("deer")&&b.isBaby()).size()==1,"breeding");
+            System.out.println("BETA deer breeding and upgrade template OK");
             herd[0].hurtServer(w,w.damageSources().generic(),100);
             check(!w.getEntitiesOfClass(ItemEntity.class,new AABB(camp).inflate(10),
                 e->e.getItem().is(Ages.item("damaged_deer_carcass"))).isEmpty(),"carcass drop");

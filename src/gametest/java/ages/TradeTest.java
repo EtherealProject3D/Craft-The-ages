@@ -81,6 +81,78 @@ final class TradeTest {
     }
     private static int number(String text){return Integer.parseInt(text.replaceAll("[^0-9]",""));}
     private static int quote(ServerPlayer p,int slot){return number(label(p,slot));}
+    static void council(ServerPlayer p,String input){
+        p.level().getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack(),"ages "+input);
+    }
+    static void beta(ServerPlayer p){
+        var inv=p.getInventory();
+        inv.clearContent();
+        council(p,"career baker");
+        council(p,"charter");
+        check(balance(p)==0,"failed charter");
+        inv.setItem(0,new ItemStack(coin(true),20));
+        inv.setItem(1,new ItemStack(Items.WHEAT,6));
+        inv.setItem(2,new ItemStack(Items.BRICK,16));
+        council(p,"charter");
+        check(balance(p)==140,"charter debit");
+        council(p,"charter");
+        check(balance(p)==140,"no duplicate charter");
+        council(p,"shift");
+        int paid=balance(p);
+        council(p,"shift");
+        check(paid>140&&balance(p)==paid&&count(p,Items.WHEAT)==4,"one shift");
+        council(p,"supply");
+        council(p,"make");
+        council(p,"collect");
+        council(p,"collect");
+        check(count(p,Items.BREAD)==1&&count(p,Items.WHEAT)==0,"stable workshop stock");
+        council(p,"hire");
+        for(int i=0;i<4;i++)council(p,"fund granary");
+        check(balance(p)==paid-66&&count(p,Items.BRICK)==4,"capped project and payroll");
+        council(p,"guild");
+        council(p,"works");
+        council(p,"land");
+        council(p,"town");
+        council(p,"map");
+        var second=customer(p);
+        second.getInventory().setItem(0,new ItemStack(coin(true),20));
+        var pos=new BlockPos(-6844,64,31);
+        // Exercise trust through the same menu purchase and commands as a player.
+        var open=new BlockPos(-6878,65,14);
+        second.setPos(open.getX(),open.getY(),open.getZ());
+        use(second,open);
+        check(second.containerMenu!=second.inventoryMenu,"second plot sign");
+        click(second,31,0);click(second,31,0);
+        second.containerMenu=second.inventoryMenu;
+        var inside=new BlockPos(-6880,64,13);
+        check(mayBreak(second,inside)&&!mayBreak(p,inside),"second deed");
+        String name=p.getGameProfile().name();
+        council(second,"trust "+name);
+        check(mayBreak(p,inside),"trusted build");
+        council(second,"revoke "+name);
+        check(!mayBreak(p,inside)&&mayBreak(p,pos),"revoked build");
+        council(second,"career carpenter");
+        council(second,"charter");
+        council(second,"partner "+name);
+        inv.setItem(6,new ItemStack(Items.OAK_LOG,8));
+        council(p,"supply Guest");
+        check(count(p,Items.OAK_LOG)==8,"offline partner safe");
+        board(p);
+        int deeds=0;
+        for(int i=35;i<=43;i++)if(icon(p,i).is(Items.SPRUCE_FENCE))deeds++;
+        check(deeds==7,"seven city deeds "+deeds);
+        p.closeContainer();
+        inv.clearContent();
+        inv.setItem(0,new ItemStack(coin(true),6));
+        inv.setItem(1,new ItemStack(Items.BRICK,12));
+        for(int i=0;i<3;i++)council(p,"fund guildhall");
+        board(p);
+        check(icon(p,42).is(Items.SPRUCE_FENCE),"growth unlocks extra land");
+        p.closeContainer();
+        System.out.println("BETA seven city deeds and expansion OK");
+        inv.clearContent();
+        System.out.println("BETA charter, shifts, inventory, payroll, public works, trust and revocation OK");
+    }
     private static void budget(ServerPlayer p){
         var inv=p.getInventory();
         int before=balance(p),budget=number(detail(p,6));
@@ -341,6 +413,7 @@ final class TradeTest {
             check(mayBreak(p,new BlockPos(-6844,64,31))&&!mayBreak(other,new BlockPos(-6844,64,31)),"owner and guest building rights");
             check(use(other,new BlockPos(-6844,64,31))==InteractionResult.FAIL,"other player blocked");
             check(use(other,new BlockPos(-6863,73,92))==InteractionResult.FAIL,"other guest blocked");
+            beta(p);
             System.out.println("COMMERCE second player, stale quote, homestead and room access OK");
         });
         server.runCommand("gamemode spectator @a");
@@ -370,6 +443,16 @@ final class TradeTest {
             System.out.println("COMMERCE return trip OK");
         });
         server.runCommand("time add 24000");
+        server.runOnServer(s->{
+            var p=s.overworld().players().getFirst();
+            p.closeContainer();
+            p.teleportTo(-6859.5,68,73.5);
+            int before=count(p,Items.BREAD);
+            council(p,"collect");
+            check(count(p,Items.BREAD)==before+1,"paid assistant at dawn");
+            council(p,"town");
+            System.out.println("BETA paid dawn production OK");
+        });
         server.runOnServer(s->{
             var p=s.overworld().players().getFirst();
             board(p);

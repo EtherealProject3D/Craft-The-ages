@@ -46,6 +46,9 @@ const roles={
  townhouse:['bd7751','4e2a24','679696','ead9b6','516438','cca253','516438'],
  manor:['a56643','352524','879565','ead9b6','772e40','e3bc56','772e40'],
  bandit:['bb7957','462627','62836e','6b4835','423729','bb7542','342827'],
+ tracker:['c38b68','40252b','36514c','243537','60352a','deb664','33251b'],
+ fugitive:['dd9367','412d25','7c5245','755f43','423729','a37746','271c20'],
+ peddler:['b57450','3d2922','dfb269','305565','662c27','d6aa58','3c2923'],
  highwayman:['e5a276','663527','546678','343742','4d242f','bba262','262332'],
  farmstead:['d8966b','7e3d26','679696','a8b1b2','45703b','d5b962','45703b']
 }
@@ -89,7 +92,7 @@ for(const [job,[skin,hair,eyes,shirt,cloth,trim,cap]] of Object.entries(roles)){
   if(flowers&&y===1&&x%3!==1)return x%2===0?'f67792':'ffdf77'
   if(y===(smith?1:2))return baker?'c9b794':trim
   if(y<(smith?1:2))return cap
-  if(job==='bandit'||job==='highwayman')return face!=='front'||y<=2||x===0||x===7?cap:y>4?cloth:null
+  if(job==='bandit'||job==='highwayman'||job==='fugitive'||job==='tracker')return face!=='front'||y<=2||x===0||x===7?cap:y>4?cloth:null
   if(face==='front')return y<5&&long&&(x===0||x===7)?hair:null
   return long&&face==='back'?hair:null
  })

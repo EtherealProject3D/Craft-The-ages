@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DSD",
+    "DND",
+    "DDD"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "S": "crafttheages:tool_steel_ingot",
+    "N": "minecraft:netherrack"
+  },
+  "result": {
+    "id": "minecraft:netherite_upgrade_smithing_template"
+  }
+}

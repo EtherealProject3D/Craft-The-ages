@@ -75,10 +75,11 @@ final class Wildlife {
             var chunk=w.getChunkAt(p);
             if(chunk.getAttachedOrElse(RETURN,0L)>w.getGameTime())continue;
             var nearby=w.getEntitiesOfClass(Beast.class,new AABB(p).inflate(96,40,96));
-            if(nearby.size()>=8)return;
+            int limit=w.getAttachedOrElse(Council.HERDS,8);
+            if(nearby.size()>=limit)return;
             var type=woods&&rng.nextInt(6)==0&&nearby.stream().noneMatch(e->e.getType()==BEAR)?BEAR:
                 rng.nextInt(woods?2:4)==0?BOAR:DEER;
-            int count=Math.min(8-nearby.size(),type==BEAR?1:2+rng.nextInt(3));
+            int count=Math.min(limit-nearby.size(),type==BEAR?1:2+rng.nextInt(3));
             boolean added=false;
             for(int n=0;n<count;n++){
                 var site=n==0?p:ground(w,p.offset(rng.nextInt(11)-5,0,rng.nextInt(11)-5));

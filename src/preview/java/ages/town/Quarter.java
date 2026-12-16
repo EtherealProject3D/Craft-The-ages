@@ -287,7 +287,7 @@ final class Quarter {
             base(u,-2,COBBLESTONE);base(u,-1,STONE_BRICKS);
             if(u!= -5&&u!= -1)set(u,0,-1,WATER);
         }
-        for(int a=-2;a<=2;a++)for(int b=-2;b<=2;b++){
+        if(!m.rotor(-3,3,-1,true))for(int a=-2;a<=2;a++)for(int b=-2;b<=2;b++){
             int dist=a*a+b*b;
             if(dist>5)continue;
             set(a-3,b+3,-1,dist>=4?SPRUCE_PLANKS:a*b==0?DARK_OAK_LOG:AIR);

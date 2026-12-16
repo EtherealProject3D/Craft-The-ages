@@ -59,7 +59,10 @@ public class Resident extends PathfinderMob {
         MANOR("Merchant","Bartholomew","Isolde",Items.COMPASS,"Our wagons are due back tomorrow."),
         FARMSTEAD("Smallholder","Marion","Helen",Items.WHEAT_SEEDS,"The garden feeds our household."),
         BANDIT("Bandit","Rook","Corin",Items.PAPER,"Leave our camp."),
-        HIGHWAYMAN("Highwayman","Crow","Reed",Items.PAPER,"Turn back.");
+        HIGHWAYMAN("Highwayman","Crow","Reed",Items.PAPER,"Turn back."),
+        TRACKER("Bounty hunter","Rowan","Hugh",Items.PAPER,"I have a commission."),
+        FUGITIVE("Fugitive","Hal","Gideon",Items.PAPER,"I should be going."),
+        PEDDLER("Peddler","Perry","Morgan",Items.BREAD,"Fresh bread.");
 
         final String title,first,second,greeting;
         final Item sample;
@@ -173,6 +176,9 @@ public class Resident extends PathfinderMob {
     }
 
     BlockPos hometown(){return home;}
+    java.util.List<BlockPos> post(){
+        return aisle==null?java.util.List.of(home,bed,work,station,square):java.util.List.of(home,bed,work,station,square,aisle);
+    }
     void uniform(Trade role){getEntityData().set(TRADE,role.ordinal());}
     Trade trade(){return Trade.values()[getEntityData().get(TRADE)];}
 
@@ -393,7 +399,8 @@ public class Resident extends PathfinderMob {
         if(!walking&&time>=10600&&time<11000&&trade().ordinal()>=6)walking=true;
         if(!walking)stroll=null;
         if(night||shift)companion=null;
-        var target=night?home:shift?work:walking?promenade(level):square;
+        boolean retreat=level.isThundering()&&!shift&&!night||getLastHurtByMob()!=null&&tickCount-getLastHurtByMobTimestamp()<100;
+        var target=night||retreat?home:shift?work:walking?promenade(level):square;
         // Leave through the garden opening or tavern aisle before heading
         // across town. A direct line home can run straight into a table.
         if(seatExit!=null){
@@ -432,6 +439,7 @@ public class Resident extends PathfinderMob {
                 setYRot(yaw);
                 setYBodyRot(yaw);
                 getLookControl().setLookAt(Vec3.atCenterOf(station).add(0,0.65,0));
+                if(tickCount%200==0&&(trade()==Trade.FARMER||trade()==Trade.FARMSTEAD))Households.tend(level,work);
                 if(tickCount%65==0)swing(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
             }
         }
@@ -453,6 +461,9 @@ public class Resident extends PathfinderMob {
             getLookControl().setLookAt(player,60,45);
             if(player instanceof net.minecraft.server.level.ServerPlayer p&&!player.isSecondaryUseActive()
                     &&Commerce.visit(p,this))return InteractionResult.SUCCESS;
+            if(player instanceof net.minecraft.server.level.ServerPlayer p&&p.isSecondaryUseActive()){
+                Households.chat(p,this);return InteractionResult.SUCCESS;
+            }
             String line=getMainHandItem().is(trade().sample)?trade().greeting:
                 destination!=null&&destination.equals(home)?"It's late. Time to turn in.":"Good to see you in town. I'm the "+trade().title.toLowerCase(java.util.Locale.ROOT)+".";
             player.sendSystemMessage(getName().copy().append(" — "+line));

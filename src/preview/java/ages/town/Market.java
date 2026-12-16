@@ -20,7 +20,7 @@ final class Market {
         String title(){return Character.toUpperCase(key.charAt(0))+key.substring(1).replace('_',' ');}
         int price(Town town,Ledger ledger){
             int local=Math.floorMod(Long.hashCode(town.plan.seed)^key.hashCode(),5)-2;
-            int percent=100+local*6+20-40*ledger.stock(this)/capacity;
+            int percent=100+Region.adjust(this,ledger)+local*6+20-40*ledger.stock(this)/capacity;
             return Math.max(2,(value*percent+50)/100);
         }
     }
@@ -94,10 +94,13 @@ final class Market {
         }
     }
     static List<Line> offers(Town town,Resident.Trade trade){
+        return offers(town,trade,0);
+    }
+    static List<Line> offers(Town town,Resident.Trade trade,int bonus){
         int max=switch(town.plan.size){
             case HAMLET->1;case VILLAGE->2;case MARKET->3;case BOROUGH->5;case CITY->6;default->0;
         };
-        return counters.getOrDefault(trade,List.of()).stream().filter(l->l.good.tier<=max).toList();
+        return counters.getOrDefault(trade,List.of()).stream().filter(l->l.good.tier<=max+bonus).toList();
     }
     record Job(Resident.Trade client,Good good,int count,int pay){}
     static Job job(Town town,long day){

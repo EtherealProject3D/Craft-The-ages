@@ -302,5 +302,51 @@
         "route": "law"
       }
     ]
+  },
+  {
+    "title": "Beta field tests",
+    "tip": "Use a fresh test world with seed 777777. Replace Name and Owner with player names.",
+    "tests": [
+      {
+        "name": "Land rush",
+        "steps": "Use /tp @s -6856 85 72 in Spectator, then land safely. Both players open the same available plot sign and confirm. Expect one owner and one payment. Check the Land tab again."
+      },
+      {
+        "name": "Home access",
+        "steps": "Owner runs /ages trust Name. Guest places and opens a chest. Owner runs /ages revoke Name. Guest should lose access to the chest and land. Rejoin and try again."
+      },
+      {
+        "name": "Partnership",
+        "steps": "Run /ages career baker then /ages charter with 60 nickel. Run /ages partner Name. Partner brings 4 wheat and uses /ages supply Owner then /ages make Owner. Only the owner can collect the bread."
+      },
+      {
+        "name": "Workshop dawn",
+        "steps": "Owner uses /ages hire with 6 nickel. Leave two wheat in the workshop, cross dawn and rejoin. Run /ages collect twice. Expect one new loaf and no duplicate."
+      },
+      {
+        "name": "Council race",
+        "steps": "Choose one project in /ages works. At two pledges have both players fund it together with 4 bricks and 20 nickel each. Only one final payment should clear."
+      },
+      {
+        "name": "Local justice",
+        "steps": "In Survival, attempt entry into another player's locked chest twice near a witness, 2 seconds apart. Look for a warning then a local warrant. Open /ages court and try the fine."
+      },
+      {
+        "name": "Live bounty",
+        "steps": "On a spare world, steal a loaf. Have the second player take the public warrant at the board and capture you empty-handed. Reconnect. Verify only one reward and release at dawn."
+      },
+      {
+        "name": "Farm district",
+        "steps": "Check the butcher, barn and hen house in the city directory. Walk between them. Compare the land tab with the village near /tp @s 1369 107 1114. Note long detours or poor access."
+      },
+      {
+        "name": "Country lanes",
+        "steps": "Compare /ages map on both clients after visiting two towns. Try /locate structure crafttheages:wayside. Check shelter entrances and look for paths, plank crossings and signposts."
+      },
+      {
+        "name": "Balance",
+        "steps": "Choose a profession from /ages guild. Work one shift, try again, and return after dawn. Check local shortages and incoming cargo with /ages town. Compare wages to food prices."
+      }
+    ]
   }
 ]

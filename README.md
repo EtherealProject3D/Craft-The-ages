@@ -7,13 +7,14 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-> **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
-> The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
+**[Beta 1 · 0.4.0-beta.1 · Multiplayer field guide](docs/beta-1.md)**
 
-> **[Session 3 · Town Life 0.3.0-preview.17](docs/commerce.md)**
-> Track deer through meadows, watch bears hunt in the woods and bring wild hides to a tanner. Outlaws guard camps well outside town. [Explore the wilderness](docs/wilderness.md) for recipes, a test location and the 12-nickel capture reward. Camps need new chunks. Wildlife can return to familiar terrain.
->
-> Open **Map** at the well to find a shop or gate. Meet travelers, rent a numbered stall and turn in work at the board after closing. Visit the [market](docs/commerce.md) or follow the [city tour](docs/settlements.md). Press **J** for discoveries, warrants and your current hunt. Press **F7** for [nine player evaluations](docs/commerce.md#in-game-checklist) covering wildlife, town routines, plots, travel and independent survival. **Automated results** shows 32 release checks. All 48 checks and your saved notes remain available under **All sections**. Click the turquoise coordinates or choose **Travel** to reach any tour stop, including those on hidden checks. Restart Minecraft. Preview 10–16 towns keep their layout. Explore fresh terrain for larger plots, numbered signs, merchandise displays and new living quarters. Build with `./gradlew -PtownPreview build`. Vanilla structures are disabled in every dimension, including strongholds.
+Start a bakery with a friend, buy a homestead or fund a new granary. Large towns offer more land. On the tour seed, Birchwick starts with seven deeds and opens more as players complete public works. Follow country lanes to scattered shelters, look for the windmill sails and check the market for incoming cargo.
+
+- **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
+- **Press F7 → Beta tests** for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
+- **Play together** with the same Beta 1 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. For a tour, create a default world with structures enabled, commands allowed and seed `777777`. See [tour stops](docs/settlements.md) and [wilderness encounters](docs/wilderness.md).
+- **Build Beta 1** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. Beta 1 disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
@@ -131,22 +132,22 @@ Residents have 36 roles with distinct clothing, beds and daily routines. Right-c
 
 - **Earn coins through trade.** Sell goods to businesses, complete contracts, or take a job. Players cannot mint currency. Ten nickel coins equal one gold coin.
 - **Supply a business.** A farmer sells wheat to a miller, a baker buys flour, and the tavern buys bread. Local stock and purchasing budgets give merchants a reason to seek regular suppliers.
-- **Settle down.** Buy a residential plot and build a home. Rent a stall to sell goods to neighbors and local businesses. Taking over an existing workshop is a later goal.
+- **Settle down.** Buy a residential plot and build a home. Rent a stall to sell goods to neighbors and local businesses. Charter your own workshop at the guild and pay for production shifts.
 - **Keep traveling.** Rent a bed, check the notice board by the well, and compare prices in neighboring towns. Each market has its own supply and local prices.
 
-In multiplayer, friends could run neighboring businesses and share building permissions. A player living alone in the woods can still reach every technological age independently.
+In multiplayer, friends can run neighboring businesses and share building permissions. A player living alone in the woods can still reach every technological age independently.
 
 ### Neighbors, reputation, and local law
 
-Residents have assigned beds and workplaces. Future updates can give them memories of important interactions, so a smith might recognize a regular supplier.
+Residents have assigned beds and workplaces. Use **Talk** or sneak and interact on different days. People can remember regular visitors and recent trouble. A vacancy can be filled after dawn when the home is clear.
 
 The town watch keeps local warrants separate from delivery standing. You can be wanted in one town and welcome in another. After a minute, a traveling bounty hunter can follow you across the Overworld. Other players can also take your case from the issuing town’s notice board.
 
-Petty theft carries one night in jail. Livestock theft carries two because losing an animal can cost a family its livelihood. Assault carries three nights, the maximum. The preview handles a murder conviction by returning you to the world starting point without changing your inventory, bed or property. See the [playtest guide](docs/law.md) for the current rules and limitations.
+Petty theft carries one night in jail. Livestock theft carries two because losing an animal can cost a family its livelihood. Assault carries three nights, the maximum. Beta 1 handles a murder conviction by returning you to the world starting point without changing your inventory, bed or property. See the [playtest guide](docs/law.md) for the current rules and limitations.
 
 ### A quieter wilderness
 
-Survival, craftsmanship, and community take priority over frequent combat. The preview reduces vanilla monster spawning under open sky. Outlaws warn approaching travelers and stop pursuing them beyond the camp. Future work includes regional travel and abandoned ruins. A proposed peaceful option keeps hunger and food preparation relevant.
+Survival, craftsmanship, and community take priority over frequent combat. Beta 1 reduces vanilla monster spawning under open sky. Outlaws warn approaching travelers and stop pursuing them beyond the camp. Look for roadside camps and ruins. Operators can use **Quiet** in `/ages settings` to suppress natural Overworld monster spawns while keeping hunger on Normal difficulty.
 
 ## Development roadmap
 
@@ -155,7 +156,7 @@ The work is grouped into four main builds, followed by focused fixes and balance
 1. **Primitive Survival** — gathering, camp life, shelter, early equipment, a quieter Overworld, and the journal. First alpha available.
 2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling. Second alpha available.
 3. **Civilization and Commerce** — five settlement sizes and 36 resident roles are available in the [settlements preview](docs/settlements.md). The [commerce preview](docs/commerce.md) adds 27 trading roles, daily work, shared stock, rooms, deeds and player stalls. The [town watch](docs/law.md) adds local law, custody and bounty contracts.
-4. **The Living World** — [the first wildlife and camp encounters](docs/wilderness.md) are playable in Preview 15. Plans include deeper NPC routines, expanded law and reputation, regional travel, and multiplayer integration.
+4. **The Living World** — [Beta 1](docs/beta-1.md) combines wildlife and settlement growth with travel, workshops, shared land access and local justice. The next pass focuses on multiplayer timing, visual checks and balance.
 
 Mechanical industry is a potential later expansion.
 

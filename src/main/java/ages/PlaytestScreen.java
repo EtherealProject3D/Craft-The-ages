@@ -145,17 +145,18 @@ final class PlaytestScreen extends Screen {
     }
     private void travelDirectory(){
         travelMessage="";
+        var destinations=new java.util.HashSet<String>();
         int row=0;
         for(var test:checks){
             var tokens=WORD.matcher(test.steps());
             int stop=0;
             while(tokens.find()){
                 String destination=tokens.group(1);
-                if(destination==null)continue;
+                if(destination==null||!destinations.add(destination))continue;
                 String title=test.stops()!=null&&stop<test.stops().size()?test.stops().get(stop):test.name();
                 stop++;
                 int left=(row%2)*((w+4)/2);
-                int top=43+(row/2)*27;
+                int top=40+(row/2)*22;
                 var button=button(title,left,top,(w-4)/2,()->travel(destination));
                 button.setTooltip(Tooltip.create(Component.literal("/tp @s "+destination)));
                 row++;
@@ -181,7 +182,11 @@ final class PlaytestScreen extends Screen {
         notes.setValue(log.get(key));
         notes.setValueListener(value->{log.put(key,value);delay=12;});
     }
+    private void betaButton(){
+        button("Beta tests",w-176,-2,86,()->{chapter=chapters.size()-1;show(Page.LIST);});
+    }
     private void playerPage(){
+        betaButton();
         var tasks=evaluations().stream().filter(log::visible).toList();
         button(log.showPassed()?"Hide passed":"Show passed",w-86,-2,86,this::togglePassed);
         for(int i=0;i<tasks.size();i++){
@@ -224,8 +229,9 @@ final class PlaytestScreen extends Screen {
             case PLAYER -> playerPage();
             case AUTOMATED -> automaticPage();
             case HOME -> {
+                if(log.session==3)betaButton();
                 if(log.session==3)button("Player view",w-84,-2,84,()->show(Page.PLAYER));
-                for(int i=0;i<chapters.size();i++){
+                for(int i=0;i<chapters.size()-(log.session==3?1:0);i++){
                     int n=i;
                     var group=chapters.get(i);
                     long count=group.tests().stream().filter(t->log.visible(checks.indexOf(t))).count();
@@ -325,13 +331,13 @@ final class PlaytestScreen extends Screen {
     }
     private void drawPlayer(GuiGraphicsExtractor g){
         int count=(int)evaluations().stream().filter(log::visible).count();
-        text(g,"PLAYER EVALUATION   /   "+count+" shown",0,3,GOLD);
+        text(g,"EVALUATE   /   "+count,0,3,GOLD);
         int failures=log.automaticCount(Result.Fail);
         String summary="Automated   "+log.automaticCount(Result.Pass)+" passed   "+failures+" failed   "+
             log.automaticCount(Result.Untested)+" pending";
         text(g,summary,0,21,failures>0?RED:log.automaticCount(Result.Untested)>0?GOLD:GREEN);
         if(count==0)wrap(g,"All player evaluations passed. Use Show passed to review them.",55);
-        String hint="Add notes before Pass. Find all 48 checks in All sections.";
+        String hint="Add notes before Pass. Use Beta tests for multiplayer.";
         if(!indices(log::failed).isEmpty())hint="Open All sections and choose Next failure to review issues.";
         text(g,log.message.isEmpty()?hint:log.message,0,184,log.error?RED:MUTED);
     }
@@ -355,7 +361,7 @@ final class PlaytestScreen extends Screen {
             case PLAYER -> drawPlayer(g);
             case AUTOMATED -> drawAutomation(g);
             case HOME -> {
-                text(g,"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
+                text(g,log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
                 if(log.session!=3)text(g,version,w-font.width(version),3,MUTED);
                 int earlier=log.priorCount();
 

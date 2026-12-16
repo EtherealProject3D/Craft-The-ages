@@ -47,8 +47,15 @@ public final class TownPreview implements ModInitializer {
         Bandit.register();
         Registry.register(BuiltInRegistries.STRUCTURE_TYPE,OutlawCamp.ID,OutlawCamp.TYPE);
         Registry.register(BuiltInRegistries.STRUCTURE_PIECE,OutlawCamp.ID,OutlawCamp.PIECE);
+        Registry.register(BuiltInRegistries.STRUCTURE_TYPE,Wayside.ID,Wayside.TYPE);
+        Registry.register(BuiltInRegistries.STRUCTURE_PIECE,Wayside.ID,Wayside.PIECE);
         Law.register();
         Commerce.register();
+        Council.register();
+        Roads.register();
+        Peddler.register();
+        MillRotor.register();
+        Households.register();
         Registry.register(BuiltInRegistries.ENTITY_TYPE,VISITOR_ID,VISITOR);
         FabricDefaultAttributeRegistry.register(VISITOR,Mob.createMobAttributes()
             .add(Attributes.MOVEMENT_SPEED,0.26).add(Attributes.FOLLOW_RANGE,64).add(Attributes.MAX_HEALTH,20));

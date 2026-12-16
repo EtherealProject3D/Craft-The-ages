@@ -1,0 +1,133 @@
+package ages.town;
+
+import java.util.*;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.*;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import static net.minecraft.world.level.block.Blocks.*;
+
+final class Roads {
+    // Evaluate in world coordinates so neighbouring chunks agree on the trail
+    // without loading one another. Leave cliffs, deep water and structures alone.
+    static int bend(int along){return (int)Math.round(10*Math.sin(along/47.0)+4*Math.cos(along/21.0));}
+    static int distance(int lateral,int along){return Math.abs(Math.floorMod(lateral-bend(along),384)-192);}
+    private static final Map<ServerLevel,Deque<BlockPos>> pending=new WeakHashMap<>();
+    static void register(){
+        ServerChunkEvents.CHUNK_LOAD.register((w,chunk,fresh)->{
+            if(!fresh||w!=w.getServer().overworld()||!chunk.getAllReferences().isEmpty())return;
+            var pos=chunk.getPos();
+            int x=pos.getMiddleBlockX(),z=pos.getMiddleBlockZ();
+            var origin=w.getRespawnData().pos();
+            if(Math.hypot(x-origin.getX(),z-origin.getZ())<720)return;
+            if(distance(x,z)>16&&distance(z,x)>16)return;
+            for(int i=0;i<16;i++)for(int j=0;j<16;j++)surface(w,chunk,x-8+i,z-8+j);
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server->{
+            var w=server.overworld();
+            // SignBlockEntity.setText notifies the level. During CHUNK_LOAD that
+            // would wait for the very same chunk to finish becoming available.
+            var queue=pending.get(w);
+            if(queue!=null)for(int n=0;n<32&&!queue.isEmpty();n++){
+                var pos=queue.removeFirst();
+                if(w.hasChunkAt(pos)&&w.getBlockEntity(pos) instanceof SignBlockEntity sign)label(w,pos,sign);
+            }
+            if(w.getGameTime()%200!=0)return;
+            for(var p:w.players()){
+                if(p.isSpectator())continue;
+                var town=Town.find(w,p.blockPosition());
+                if(town!=null){Works.advance(w,town);continue;}
+                if(Math.floorMod(w.getOverworldClockTime(),24000)>11000||!w.getEntitiesOfClass(Peddler.class,p.getBoundingBox().inflate(96)).isEmpty())continue;
+                int x=p.getBlockX(),z=p.getBlockZ();
+                boolean north=distance(x,z)<distance(z,x);
+                if(Math.min(distance(x,z),distance(z,x))>20)continue;
+                int along=(north?z:x)+24;
+                int cross=(north?x:z);
+                cross=384*Math.floorDiv(cross-bend(north?z:x),384)+192+bend(along);
+                var point=new BlockPos(north?cross:along,0,north?along:cross);
+                if(!w.hasChunkAt(point))continue;
+                var pos=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,point);
+                if(!w.getBlockState(pos.below()).is(DIRT_PATH)||Town.find(w,pos)!=null)continue;
+                var trader=Peddler.TYPE.create(w,EntitySpawnReason.EVENT);
+                if(trader==null)continue;
+                trader.north=north;
+                trader.snapTo(pos,0,0);
+                if(w.noCollision(trader))w.addFreshEntity(trader);
+            }
+        });
+    }
+    private static void surface(ServerLevel w,LevelChunk chunk,int x,int z){
+        int dx=distance(x,z),dz=distance(z,x),d=Math.min(dx,dz);
+        boolean marker=d==2&&Math.floorMod(dx<dz?z:x,96)==0;
+        if(d>1&&!marker)return;
+        int y=chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x&15,z&15);
+        if(y<w.getSeaLevel()-1||y>w.getSeaLevel()+55)return;
+        var ground=new BlockPos(x,y,z);
+        var soil=chunk.getBlockState(ground);
+        var air=chunk.getBlockState(ground.above());
+        if(!air.isAir()&&!air.is(SHORT_GRASS))return;
+        if(soil.is(WATER)&&!marker){
+            int depth=y-chunk.getHeight(Heightmap.Types.OCEAN_FLOOR,x&15,z&15);
+            if(depth>0&&depth<=5)chunk.setBlockState(ground,OAK_PLANKS.defaultBlockState(),2);
+            return;
+        }
+        if(!soil.is(GRASS_BLOCK)&&!soil.is(DIRT)&&!soil.is(PODZOL)&&!soil.is(COARSE_DIRT))return;
+        if(!air.isAir())chunk.setBlockState(ground.above(),AIR.defaultBlockState(),2);
+        if(!marker){
+            chunk.setBlockState(ground,(d==0||Math.floorMod(x*31+z,5)!=0?DIRT_PATH:COARSE_DIRT).defaultBlockState(),2);
+            return;
+        }
+        chunk.setBlockState(ground.above(),OAK_SIGN.defaultBlockState(),2);
+        pending.computeIfAbsent(w,k->new ArrayDeque<>()).addLast(ground.above());
+    }
+    private static void label(ServerLevel w,BlockPos point,SignBlockEntity sign){
+        int x=point.getX(),z=point.getZ(),dx=distance(x,z),dz=distance(z,x);
+        var target=nearest(w,x,z).stream().findFirst().orElse(null);
+        String name=target==null?"Old road":target.claims().get("place");
+        int a=target==null?0:target.counts().get("x")-x,b=target==null?0:target.counts().get("z")-z;
+        String way=target==null?(dx<dz?"North / South":"East / West"):Region.bearing(a,b)+" "+Math.round(Math.hypot(a,b))+" m";
+        var lines=List.<Component>of(Component.literal(name),Component.literal(way),Component.empty(),Component.literal("/ages map"));
+        var text=new SignText(lines,lines,net.minecraft.world.item.DyeColor.BLACK,false);
+        for(var side:List.of(SignTextSlot.FRONT,SignTextSlot.BACK))sign.setText(text,side);
+    }
+    static List<Ledger> nearest(ServerLevel w,int x,int z){
+        return w.getAttachedOrElse(Commerce.BOOKS,Map.of()).values().stream().filter(b->b.claims().containsKey("place"))
+            .sorted(Comparator.comparingDouble(b->Math.hypot(b.counts().get("x")-x,b.counts().get("z")-z))).limit(8).toList();
+    }
+    static void atlas(ServerPlayer p){
+        var towns=nearest(p.level(),p.getBlockX(),p.getBlockZ());
+        Law.tell(p,"Regional gazetteer · X "+p.getBlockX()+", Z "+p.getBlockZ()+" · North is -Z");
+        if(towns.isEmpty())Law.tell(p,"No towns recorded yet. Follow the country lanes beyond the starting region.");
+        if(towns.isEmpty())return;
+        // A compact north-up overview in chat. Hover a marker for its address.
+        int scale=1;
+        for(var b:towns)scale=Math.max(scale,(Math.max(Math.abs(b.counts().get("x")-p.getBlockX()),
+            Math.abs(b.counts().get("z")-p.getBlockZ()))+2)/3);
+        var cells=new String[7][7];
+        for(var b:towns){
+            int x=3+Math.round((b.counts().get("x")-p.getBlockX())/(float)scale);
+            int z=3+Math.round((b.counts().get("z")-p.getBlockZ())/(float)scale);
+            String address=Region.directions(b,p.getBlockX(),p.getBlockZ())+" · "+b.counts().get("x")+", "+b.counts().get("z");
+            cells[z][x]=cells[z][x]==null?address:cells[z][x]+"\n"+address;
+            Law.tell(p,address);
+        }
+        Law.tell(p,"North ↑   ·   "+scale+" blocks per square   ·   Blue marks your position");
+        for(int z=0;z<7;z++){
+            var row=Component.empty();
+            for(int x=0;x<7;x++){
+                String title=cells[z][x];
+                int color=x==3&&z==3?0x62dbfa:title==null?0x4d7163:0xffce73;
+                row.append(Component.literal("■ ").withStyle(s->{
+                    var style=s.withColor(color);
+                    return title==null?style:style.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal(title)));
+                }));
+            }
+            p.sendSystemMessage(row);
+        }
+    }
+}

@@ -23,7 +23,21 @@ final class Mason {
     private final BoundingBox clip;
     private final int cx,cz;
     private Plan.Lot lot;
-    private boolean newSeating;
+    private boolean newSeating,animated;
+    boolean rotor(int u,int h,int v,boolean water){
+        if(!animated)return false;
+        var pos=at(u,v).above(h-1);
+        if(clip.isInside(pos)){
+            var rotor=MillRotor.TYPE.create(world.getLevel(),net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+            if(rotor!=null){
+                rotor.getEntityData().set(MillRotor.WATER,water);
+                rotor.snapTo(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,direction(0,-1).toYRot(),0);
+                rotor.addTag(water?"cta_waterwheel":"cta_sails");
+                world.addFreshEntity(rotor);
+            }
+        }
+        return true;
+    }
     private static final Block[] PLASTER={DYED_TERRACOTTA.white(),CALCITE,SMOOTH_SANDSTONE,PACKED_MUD};
     private static final Block[] CLOTH={WOOL.red(),WOOL.blue(),WOOL.green(),WOOL.yellow(),WOOL.cyan()};
     private static final String[] ROOFS={"spruce_planks","bricks","deepslate","dark_oak_planks","orange_terracotta"};
@@ -123,6 +137,7 @@ final class Mason {
 
     void build(Plan p){
         newSeating=p.layout>=10;
+        animated=p.layout>=12;
         trimTrees(p);
         for(var e:p.paving.entrySet()){
             int x=e.getKey().x(),z=e.getKey().z();
@@ -167,6 +182,14 @@ final class Mason {
                 int d=lot.depth();
                 settle(p,job,-2,at(1,d-2),at(2,d-2),at(0,-2),null);
             }
+        }
+        if(p.layout>=12)for(var site:p.district.projects){
+            for(int u=-2;u<=2;u++)for(int v=0;v<=4;v++)
+                foundation(site.X(u,v),site.y(),site.Z(u,v),Math.abs(u)==2||v==0||v==4?STONE_BRICKS:PACKED_MUD,7);
+        }
+        if(p.layout>=12)for(var garden:p.district.gardens){
+            lot=garden;
+            if(clip.intersects(cx+lot.x()-12,cz+lot.z()-12,cx+lot.x()+12,cz+lot.z()+12))garden();
         }
         for(int n=0;n<p.lots.size();n++){
             lot=p.lots.get(n);

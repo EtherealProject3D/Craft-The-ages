@@ -78,8 +78,37 @@ final class Plan {
             if(layout>=5)infill();
             if(layout>=8)district=new District(this,occupied);
             clearance.addAll(occupied);
-            if(layout>=10&&district.viable())extras=Commons.plan(this);
-            if(layout>=11&&district.viable())growHomesteads();
+            if(layout>=12&&district.viable()){
+                var reserved=new HashSet<>(clearance);
+                extras=Commons.plan(this);
+                growHomesteads();
+                // Small decorative objects can give way to an approach lane.
+                // Keep gardens, fountains, house wings and all existing deeds.
+                for(var feature:extras)if(feature.extension()||feature.kind()==Commons.Kind.GREEN||feature.kind()==Commons.Kind.FOUNTAIN){
+                    var l=feature.plot();
+                    for(int u=-l.span();u<=l.span();u++)for(int v=0;v<=l.depth();v++)reserved.add(l.point(u,v));
+                }
+                for(var s:district.sites)if(s.use()==District.Use.PLOT){
+                    var l=s.lot();
+                    for(int u=-l.span()-1;u<=l.span()+1;u++)for(int v=-2;v<=l.depth()+1;v++)reserved.add(l.point(u,v));
+                }
+                clearance.clear();clearance.addAll(reserved);
+                district.expand();
+                extras=extras.stream().filter(f->{
+                    if(f.extension()||f.kind()==Commons.Kind.GREEN||f.kind()==Commons.Kind.FOUNTAIN)return true;
+                    var l=f.plot();
+                    for(int u=-l.span();u<=l.span();u++)for(int v=0;v<=l.depth();v++)
+                        if(clearance.contains(l.point(u,v))||paving.containsKey(l.point(u,v)))return false;
+                    return true;
+                }).toList();
+                for(var f:extras){
+                    var l=f.plot();
+                    for(int u=-l.span();u<=l.span();u++)for(int v=0;v<=l.depth();v++)clearance.add(l.point(u,v));
+                }
+            }else{
+                if(layout>=10&&district.viable())extras=Commons.plan(this);
+                if(layout>=11&&district.viable())growHomesteads();
+            }
         }
         for(var point:paving.keySet())for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)
             clearance.add(new Point(point.x+dx,point.z+dz));

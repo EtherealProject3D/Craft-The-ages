@@ -15,13 +15,14 @@ import net.minecraft.world.phys.*;
 // their own bed, employment, supper and seats when the town unloads.
 final class Visitor extends Resident {
     private Town town;
+    private boolean carrier;
     private BlockPos target;
     private int stop,leaveAt,identity;
     private boolean finished;
     private Trade shop;
     private String errand="Looking for a place to stay.";
-    private static final Trade[] CLOTHES={Trade.TOWNHOUSE,Trade.MANOR,Trade.FARMSTEAD,Trade.CARPENTER,Trade.TAILOR,Trade.BOOKSHOP};
-    private static final String[] NAMES={"Beck","Alys","Willem","Anja","Rowan","Petra"};
+    private static final Trade[] CLOTHES={Trade.TOWNHOUSE,Trade.MANOR,Trade.FARMSTEAD,Trade.CARPENTER,Trade.TAILOR,Trade.BOOKSHOP,Trade.FARMER,Trade.WEAVER,Trade.STORE,Trade.GROCER};
+    private static final String[] NAMES={"Beck","Alys","Willem","Anja","Rowan","Petra","Ewan","Maia","Reynard","Kit"};
     Visitor(EntityType<? extends Visitor> type,Level level){super(type,level);}
     @Override BlockPos hometown(){return town==null?null:town.shops.get(Trade.INNKEEPER);}
 
@@ -38,11 +39,27 @@ final class Visitor extends Resident {
                 var center=new BlockPos(t.x,t.plan.base+1,t.z);
                 if(!w.hasChunkAt(center))continue;
                 var crowd=w.getEntitiesOfClass(Visitor.class,new AABB(center).inflate(t.plan.radius+8),v->v.town==t||v.town!=null&&v.town.id.equals(t.id));
-                int count=1+t.rank();
+                var book=Ledger.read(w,t);
+                int count=1+t.rank()+Math.min(4,book.counts().getOrDefault("settlers",0));
+                if(book.claims().containsKey("cargo")&&crowd.stream().noneMatch(v->v.carrier)){
+                    var origin=t.gates.isEmpty()?center.offset(2,0,-3):t.gates.values().iterator().next();
+                    if(w.hasChunkAt(origin)){
+                        var courier=TownPreview.VISITOR.create(w,EntitySpawnReason.EVENT);
+                        if(courier!=null){
+                            courier.town=t;
+                            courier.carrier=true;
+                            courier.uniform(Trade.PEDDLER);
+                            courier.setCustomName(Component.literal("Caravan merchant · "+book.claims().get("caravan")));
+                            courier.setCustomNameVisible(true);
+                            courier.snapTo(origin,0,0);
+                            if(w.noCollision(courier))w.addFreshEntity(courier);
+                        }
+                    }
+                }
                 for(int i=0;i<Math.min(count,NAMES.length);i++){
                     int id=i;
                     if(crowd.stream().anyMatch(v->v.entityTags().contains("cta_guest_"+id)))continue;
-                    var pos=center.offset((i%3-1)*2,0,i<3?-2:2);
+                    var pos=center.offset((i%3-1)*2,0,i<3?-2:i<6?2:i<9?-4:4);
                     if(!w.hasChunkAt(pos))continue;
                     var v=TownPreview.VISITOR.create(w,EntitySpawnReason.EVENT);
                     if(v==null)break;
@@ -51,7 +68,7 @@ final class Visitor extends Resident {
                     v.stop=i;
                     v.addTag("cta_guest_"+i);
                     v.uniform(CLOTHES[i]);
-                    v.setCustomName(Component.literal(NAMES[i]+(i%3==0?" · Traveler":" · Shopper")));
+                    v.setCustomName(Component.literal(NAMES[i]+(i>t.rank()?" · Settler":i%3==0?" · Traveler":" · Shopper")));
                     v.snapTo(pos,0,0);
                     if(w.noCollision(v)){w.addFreshEntity(v);break;}
                 }
@@ -64,7 +81,7 @@ final class Visitor extends Resident {
         shops.removeIf(role->Market.offers(town,role).isEmpty());
         shop=null;
         stop++;
-        if(time>=10000||stop%3==0||shops.isEmpty()){
+        if(carrier||time>=10000||stop%3==0||shops.isEmpty()){
             target=new BlockPos(town.x+(stop%3-1)*2,town.plan.base+1,town.z+(stop%2==0?2:-2));
             errand="I'm meeting friends by the well.";
         }else{
@@ -110,13 +127,32 @@ final class Visitor extends Resident {
             return;
         }
         getNavigation().stop();
-        if(time<10000)browse(w);
+        if(time<10000&&!carrier)browse(w);
         if(tickCount%20==0)converse(w);
     }
     @Override protected InteractionResult mobInteract(Player p,InteractionHand hand){
         if(hand==InteractionHand.MAIN_HAND&&!level().isClientSide()){
             getLookControl().setLookAt(p,60,45);
-            p.sendSystemMessage(getName().copy().append(" — "+errand));
+            if(carrier&&p instanceof ServerPlayer player){
+                var book=Ledger.read(player.level(),town);
+                var g=Market.goods.get(book.claims().get("cargo"));
+                if(g==null||book.stock(g)==0){Law.tell(player,"No cargo left.");return InteractionResult.SUCCESS;}
+                int cost=g.price(town,book);
+                if(!p.isSecondaryUseActive()){
+                    Law.tell(player,"Today's shipment · "+g.title()+" · "+cost+" nickel each. Sneak and interact to buy one.");
+                }else if(!Law.held(player)&&Law.local(player,town)==null&&!player.isSpectator()){
+                    var purse=new Purse(player);
+                    String error=purse.pay(cost);
+                    if(error!=null||!purse.give(g.item(),1))Law.tell(player,error==null?Purse.FULL:error);
+                    else{
+                        var next=book.copy(book.day());
+                        next.change(g,-1);
+                        purse.commit();
+                        next.save(player.level(),town);
+                        Law.tell(player,"Bought "+g.title()+" for "+cost+" nickel.");
+                    }
+                }
+            }else p.sendSystemMessage(getName().copy().append(" — "+errand));
         }
         return InteractionResult.SUCCESS;
     }

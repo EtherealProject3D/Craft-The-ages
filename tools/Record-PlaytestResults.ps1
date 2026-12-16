@@ -1,7 +1,7 @@
 # Record only suite outcomes. Logs, player names and world data stay local.
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+-preview\.\d+$')][string]$Version,
+    [Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+-(preview|beta)\.\d+$')][string]$Version,
     [Parameter(Mandatory)][string]$Trade,
     [Parameter(Mandatory)][string]$City,
     [Parameter(Mandatory)][string]$Law,
@@ -23,6 +23,19 @@ function Read-SuiteResult([string]$Name,[string]$Path,[string[]]$Evidence){
     }
     foreach($marker in $Evidence){
         if(!$log.Contains($marker)){throw "Missing $Name evidence in $Path ($marker)"}
+    }
+    if($Version -match '-beta\.'){
+        $extra=@{
+            city=@('BETA windmill and waterwheel anchors OK')
+            trade=@('BETA seven city deeds and expansion OK','BETA charter, shifts, inventory, payroll, public works, trust and revocation OK','BETA paid dawn production OK')
+            law=@('BETA rejected and paid court fine OK')
+            wild=@('BETA wayside generated','BETA deer breeding and upgrade template OK')
+        }
+        if($extra.ContainsKey($Name)){
+            foreach($marker in $extra[$Name]){
+                if(!$log.Contains($marker)){throw "Missing beta evidence in $Path ($marker)"}
+            }
+        }
     }
     $checks=@($catalog.tests | Where-Object { $_.route -eq $Name })
     if(!$checks.Count){throw "Unknown suite $Name"}

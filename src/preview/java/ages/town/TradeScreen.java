@@ -134,7 +134,7 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
                 boolean show=switch(group){
                     case 1->slot==13||slot==14||slot==16;
                     case 4->slot==19||slot>=28&&slot<=31;
-                    case 5->slot>=37;
+                    case 5->slot>=35;
                     default->slot<=12;
                 };
                 if(!show)continue;

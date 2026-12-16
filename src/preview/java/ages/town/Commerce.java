@@ -120,6 +120,7 @@ final class Commerce {
         var town=nearby(p,pos);
         if(town==null)return false;
         if(edit&&(town.protectedBlock(pos)||town.room(pos)>=0)){
+            Households.warning(p,town,true);
             message(p,"Protected town property.");
             return true;
         }
@@ -130,7 +131,8 @@ final class Commerce {
                 message(p,"Unclaimed homestead. Purchase at its sign first.");
                 return true;
             }
-            if(!owner.equals(p.getStringUUID())){
+            if(!owner.equals(p.getStringUUID())&&!Council.trusted(book,owner,p.getStringUUID())){
+                Households.warning(p,town,edit);
                 message(p,"Private homestead of "+book.claims().get("name.plot."+i));
                 return true;
             }
@@ -144,6 +146,10 @@ final class Commerce {
         if(town==null)return false;
         if(Law.officer(merchant)){
             TradeMenu.open(p,town,merchant,null,-1);
+            return true;
+        }
+        if(Law.local(p,town)!=null){
+            Law.tell(p,"The guild refuses service while you are wanted here. Use /ages court.");
             return true;
         }
         if(!merchant.serving()||Market.offers(town,merchant.trade()).isEmpty()){
@@ -179,6 +185,6 @@ final class Commerce {
         notes.add(entry);
         if(notes.size()>48)notes.removeFirst();
         p.setAttached(NOTES,List.copyOf(notes));
-        if(notes.size()>before.size())message(p,"Town recorded in your journal. Press J.");
+        if(notes.size()>before.size())message(p,"Town recorded in your journal. J for notes, /ages for council.");
     }
 }

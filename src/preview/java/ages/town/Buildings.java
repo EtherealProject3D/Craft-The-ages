@@ -251,7 +251,7 @@ final class Buildings {
         for(int v=-2;v<=1;v++)put(0,9,v,axle);
         // Rotate one sail through four quarter turns. Keep the cloth on
         // the same trailing edge, leaving a sky gap between neighbouring tips.
-        for(int quarter=0;quarter<4;quarter++){
+        if(!m.rotor(0,9,-2,false))for(int quarter=0;quarter<4;quarter++){
             for(int i=1;i<=4;i++)for(int j=0;j<=Math.min(i-1,2);j++){
                 int u=i,h=i-j;
                 for(int turn=0;turn<quarter;turn++){

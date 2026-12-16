@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " GM",
+    " SQ",
+    "MG "
+  ],
+  "key": {
+    "G": "minecraft:glowstone_dust",
+    "M": "minecraft:magma_block",
+    "S": "crafttheages:tool_steel_ingot",
+    "Q": "minecraft:quartz"
+  },
+  "result": {
+    "id": "minecraft:blaze_rod"
+  }
+}

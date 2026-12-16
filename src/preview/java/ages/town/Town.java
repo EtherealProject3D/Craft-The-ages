@@ -120,6 +120,10 @@ final class Town {
         for(int i=0;i<n;i++)lines[i+1]=new String(grid[i]);
         return chart=lines;
     }
+    int openPlots(Ledger book){
+        if(plan.layout<12)return plots.size();
+        return Math.min(plots.size(),plan.district.initialPlots()+book.counts().getOrDefault("works",0)/2);
+    }
     int rank(){return plan.size.ordinal();}
     boolean has(Resident.Trade trade){return shops.containsKey(trade);}
     String location(){return name+" ("+x+", "+z+")";}

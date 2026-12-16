@@ -1,6 +1,6 @@
 # Beyond the town gates
 
-**Craft the Ages · 0.3.0-preview.17 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.1 · Minecraft Java 26.3 · Fabric**
 
 Restart Minecraft after updating. Wildlife can move into existing terrain. Outlaw camps generate only in fresh terrain with structures enabled. You can live in the wilderness without ever visiting a town or a camp.
 
@@ -50,7 +50,13 @@ In Survival, the outlaws warn you within 12 blocks. After four seconds the highw
 
 Camp occupants are placed once. A cleared camp stays empty. Peaceful difficulty, disabled mob or monster spawning, or setting `overworldMonsterPercent` to zero leaves camps unguarded. The preview also filters three out of four otherwise eligible natural vanilla monster placement checks under open Overworld sky. The existing Overworld setting still applies. The extra filter leaves caves and other dimensions alone.
 
-## Check the preview
+## New in Beta 1
+
+Use `/ages map` for the shared gazetteer and `/locate structure crafttheages:wayside` for new shelters, farm remnants and ruins. With seed `777777` a test site is near X 72, Z -840. Its type varies with coordinates. Roads can stop at unsuitable ground.
+
+Feed a pair of nearby deer wheat or boars carrots. The herd cap applies to breeding too. Wild deer also react to wolves, and young deer avoid foxes. See [travel and survival](beta-1.md#travel-and-survival) for controls, recipes and limits.
+
+## Check the beta
 
 Use **F7 → Wildlife** and **Outlaw camp** to rate the two encounters. Look under **Automated results** for game processing, forest trade and camp rewards. The full tour remains under **All sections**. To reproduce the automated route with JDK 25, run the following in PowerShell.
 
