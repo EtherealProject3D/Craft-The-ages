@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Objects;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.PlainTextButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -14,7 +16,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import static ages.PlaytestLog.*;
 
 final class PlaytestScreen extends Screen {
-    private enum Page { HOME, LIST, CHECK, WORLD, RECIPES }
+    private enum Page { HOME, LIST, CHECK, WORLD, RECIPES, TRAVEL }
     private record Card(String name,String[][] rows){}
     private record Reference(String title,Card[] cards,String[] lines){}
     private static final int GOLD=0xffffcc75, IVORY=0xfff7f2df, MUTED=0xffb6d0c8, GREEN=0xff83e0ac, RED=0xffff9180;
@@ -36,7 +38,11 @@ final class PlaytestScreen extends Screen {
         chapters=log.chapters;
         checks=log.checks;
         index=log.last();
-        if(log.get("resume").equals("yes"))page=Page.CHECK;
+        int resume=resumeIndex();
+        if(resume>=0){
+            index=resume;
+            if(log.get("resume").equals("yes"))page=Page.CHECK;
+        }
     }
     private static List<Reference> readRecipes(){
         try(var in=PlaytestScreen.class.getResourceAsStream("/ages-reference.json");
@@ -62,13 +68,96 @@ final class PlaytestScreen extends Screen {
     private void select(int next){
         index=next;
         log.put("last",Integer.toString(index));
+        log.put("lastName",log.key(index));
         show(Page.CHECK);
+    }
+    private int scan(int start,int direction){
+        for(int n=start;n>=0&&n<checks.size();n+=direction)if(log.visible(n))return n;
+        return -1;
+    }
+    private int resumeIndex(){
+        int next=scan(index,1);
+        return next>=0?next:scan(0,1);
+    }
+    private void togglePassed(){
+        log.put("showPassed",log.showPassed()?"no":"yes");
+        show(page);
+    }
+    private void recordResult(Result value){
+        log.mark(index,value);
+        log.save();
+        if(value==Result.Pass&&!log.showPassed()&&!log.error){
+            int next=scan(index+1,1);
+            if(next<0)show(Page.HOME);
+            else select(next);
+        }
     }
     private void find(Result target){
         for(int step=log.get("last").isEmpty()?0:1;step<=checks.size();step++){
             int next=(index+step)%checks.size();
-            if(log.result(next)==target){select(next);return;}
+            if(log.visible(next)&&log.result(next)==target){select(next);return;}
         }
+    }
+    // Only numeric destinations in bundled instructions become links. Notes and
+    // other commands never enter the command handler.
+    private static final String NUMBER="-?[0-9]+(?:\\.[0-9]+)?";
+    private static final java.util.regex.Pattern WORD=java.util.regex.Pattern.compile(
+        "(?:/tp @s )?("+NUMBER+" "+NUMBER+" "+NUMBER+"(?: "+NUMBER+" "+NUMBER+")?)(?=[.,;!?]?(?: |$))|\\S+");
+    private record Run(String text,int x,int y){}
+    private final java.util.List<Run> steps=new java.util.ArrayList<>();
+    private String travelMessage="";
+    private void setupSteps(String instructions){
+        steps.clear();
+        travelMessage="";
+        var tokens=WORD.matcher(instructions);
+        int left=0,top=37;
+        boolean links=false;
+        while(tokens.find()){
+            String word=tokens.group(),destination=tokens.group(1);
+            int size=font.width(word);
+            if(left>0&&instructions.charAt(tokens.start()-1)==' ')left+=font.width(" ");
+            if(left+size>w){left=0;top+=10;}
+            if(destination==null)steps.add(new Run(word,left,top));
+            else {
+                links=true;
+                var label=Component.literal(word).withStyle(net.minecraft.ChatFormatting.AQUA,net.minecraft.ChatFormatting.UNDERLINE);
+                var link=addRenderableWidget(new PlainTextButton(x+left,y+top,size,10,label,b->travel(destination),font));
+                link.setTooltip(Tooltip.create(Component.literal("Teleport on seed 777777. Use Spectator for elevated stops. Commands required.")));
+            }
+            left+=size;
+        }
+        if(!links)steps.clear();
+    }
+    private void travelDirectory(){
+        travelMessage="";
+        int row=0;
+        for(var test:checks){
+            var tokens=WORD.matcher(test.steps());
+            int stop=0;
+            while(tokens.find()){
+                String destination=tokens.group(1);
+                if(destination==null)continue;
+                String title=test.stops()!=null&&stop<test.stops().size()?test.stops().get(stop):test.name();
+                stop++;
+                int left=(row%2)*((w+4)/2);
+                int top=43+(row/2)*27;
+                var button=button(title,left,top,(w-4)/2,()->travel(destination));
+                button.setTooltip(Tooltip.create(Component.literal("/tp @s "+destination)));
+                row++;
+            }
+        }
+        button("All sections",0,196,w,()->show(Page.HOME));
+    }
+    private void travel(String destination){
+        var connection=minecraft.getConnection();
+        if(connection==null||connection.getCommands().getRoot().getChild("tp")==null){
+            travelMessage="Teleport requires commands or server permission.";
+            return;
+        }
+        log.save();
+        if(log.error)return;
+        connection.sendCommand("tp @s "+destination);
+        onClose();
     }
     private void editor(String key,String placeholder,int top,int height){
         var notes=addRenderableWidget(MultiLineEditBox.builder().setX(x).setY(y+top)
@@ -86,14 +175,18 @@ final class PlaytestScreen extends Screen {
                 for(int i=0;i<chapters.size();i++){
                     int n=i;
                     var group=chapters.get(i);
-                    long done=group.tests().stream().filter(t->log.result(checks.indexOf(t))!=Result.Untested).count();
-                    cell(group.title()+"  "+done+"/"+group.tests().size(),i%2,2,42+i/2*23,()->{chapter=n;show(Page.LIST);});
+                    long count=group.tests().stream().filter(t->log.visible(checks.indexOf(t))).count();
+                    cell(group.title()+"  "+count,i%2,2,42+i/2*23,()->{chapter=n;show(Page.LIST);}).active=count>0;
                 }
                 int tools=chapters.size()>7?4:3;
                 if(tools==4)cell("World notes",3,4,138,()->show(Page.WORLD));
                 else cell("World notes",1,2,111,()->show(Page.WORLD));
-                cell("Resume #"+(index+1),0,tools,138,()->select(index));
-                cell("Next untested",1,tools,138,()->find(Result.Untested)).active=log.count(Result.Untested)>0;
+                int resume=resumeIndex();
+                cell(resume<0?"All passed":"Resume #"+(resume+1),0,tools,138,()->select(resume)).active=resume>=0;
+                int remaining=log.count(Result.Untested)-(log.showPassed()?0:log.priorCount());
+                cell("Next untested",1,tools,138,()->find(Result.Untested)).active=remaining>0;
+                button(log.showPassed()?"Hide passed":"Show passed",0,161,92,this::togglePassed);
+                if(log.session==3)button("Travel",w-70,161,70,()->show(Page.TRAVEL));
                 cell("Next failure",2,tools,138,()->find(Result.Fail)).active=log.count(Result.Fail)>0;
                 int cols=towns?4:3;
                 cell("Recipes",0,cols,196,()->show(Page.RECIPES));
@@ -103,12 +196,13 @@ final class PlaytestScreen extends Screen {
                 cell("Done",cols-1,cols,196,this::onClose);
             }
             case LIST -> {
-                var tests=chapters.get(chapter).tests();
+                button(log.showPassed()?"Hide passed":"Show passed",w-88,-2,88,this::togglePassed);
+                var tests=chapters.get(chapter).tests().stream().filter(t->log.visible(checks.indexOf(t))).toList();
                 for(int i=0;i<tests.size();i++){
                     var test=tests.get(i);
                     int n=checks.indexOf(test);
                     var result=log.result(n);
-                    String tag=result==Result.Untested?"":result+"  ";
+                    String tag=log.prior(n)?"Prior  ":result==Result.Untested?"":result+"  ";
                     cell(tag+(n+1)+". "+test.name(),i%2,2,70+i/2*24,()->select(n));
                 }
                 cell("All sections",0,3,196,()->show(Page.HOME));
@@ -117,20 +211,20 @@ final class PlaytestScreen extends Screen {
             }
             case CHECK -> {
                 for(int i=0;i<chapters.size();i++)if(chapters.get(i).tests().contains(checks.get(index)))chapter=i;
+                setupSteps(checks.get(index).steps());
                 int col=0;
                 for(var value:Result.values()){
-                    cell(value==Result.Untested?"Untested":value.name(),col++,4,111,()->{
-                        log.mark(index,value);
-                        log.save();
-                    });
+                    cell(value.name(),col++,4,111,()->recordResult(value));
                 }
                 editor("note."+log.key(index),"Notes or actual result",136,42);
                 cell("Sections",0,5,196,()->show(Page.HOME));
                 cell("List",1,5,196,()->show(Page.LIST));
                 cell("Recipes",2,5,196,()->show(Page.RECIPES));
-                cell("Previous",3,5,196,()->select(index-1)).active=index>0;
-                cell("Next",4,5,196,()->select(index+1)).active=index<checks.size()-1;
+                int previous=scan(index-1,-1),next=scan(index+1,1);
+                cell("Previous",3,5,196,()->select(previous)).active=previous>=0;
+                cell("Next",4,5,196,()->select(next)).active=next>=0;
             }
+            case TRAVEL -> travelDirectory();
             case WORLD -> {
                 editor("world","Seed, biome, difficulty, other mods and timing",62,116);
                 button("All sections",0,196,w,()->show(Page.HOME));
@@ -184,21 +278,33 @@ final class PlaytestScreen extends Screen {
             case HOME -> {
                 text(g,"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
                 text(g,version,w-font.width(version),3,MUTED);
-                text(g,log.summary(),0,18,IVORY);
+                int earlier=log.priorCount();
+                int pending=log.count(Result.Untested)-earlier;
+                text(g,earlier==0?log.summary():log.count(Result.Pass)+" passed   "+earlier+" prior   "+
+                    log.count(Result.Fail)+" failed   "+log.count(Result.Skip)+" skipped   "+pending+" left",0,18,IVORY);
                 g.fill(x,y+32,x+w,y+35,0xff37504b);
                 int start=0;
                 for(var r:List.of(Result.Pass,Result.Fail,Result.Skip)){
-                    int end=start+log.count(r);
+                    int end=start+log.count(r)+(r==Result.Pass?earlier:0);
                     g.fill(x+w*start/checks.size(),y+32,x+w*end/checks.size(),y+35,r==Result.Pass?GREEN:r==Result.Fail?RED:GOLD);
                     start=end;
                 }
-                text(g,log.message.isEmpty()?"Progress saves locally. Esc returns to the game.":log.message,0,166,log.error?RED:GREEN);
-                text(g,"Reports in the profile folder / crafttheages-playtests",0,180,MUTED);
+                int hidden=log.showPassed()?0:earlier+log.count(Result.Pass);
+                text(g,(checks.size()-hidden)+" shown   /   "+hidden+" hidden",102,167,IVORY);
+                String hint=earlier>0?"Prior passes are from an earlier world.":"Progress saves locally. Esc returns to the game.";
+                text(g,log.message.isEmpty()?hint:log.message,0,183,log.error?RED:GREEN);
             }
             case LIST -> {
                 var group=chapters.get(chapter);
                 text(g,"SESSION "+log.session+"   /   "+group.title(),0,3,GOLD);
                 wrap(g,group.tip(),22);
+                if(group.tests().stream().noneMatch(t->log.visible(checks.indexOf(t))))
+                    wrap(g,"All passed. Use Show passed to review this section.",70);
+            }
+            case TRAVEL -> {
+                text(g,"TRAVEL   /   Seed 777777",0,3,GOLD);
+                wrap(g,"Commands required. Use Spectator for elevated stops. Hover to see the coordinates.",18);
+                if(!travelMessage.isEmpty()||log.error)text(g,log.error?log.message:travelMessage,0,181,RED);
             }
             case WORLD -> {
                 text(g,"SESSION "+log.session+"   /   World notes",0,3,GOLD);
@@ -208,9 +314,12 @@ final class PlaytestScreen extends Screen {
                 var test=checks.get(index);
                 var result=log.result(index);
                 text(g,chapters.get(chapter).title()+"   /   "+(index+1)+" of "+checks.size(),0,3,GOLD);
-                text(g,result.name(),w-font.width(result.name()),3,result==Result.Fail?RED:result==Result.Pass?GREEN:MUTED);
+                String state=log.prior(index)?"Prior pass":result.name();
+                text(g,state,w-font.width(state),3,result==Result.Fail?RED:log.passed(index)?GREEN:MUTED);
                 text(g,test.name(),0,20,IVORY);
-                wrap(g,test.steps(),37);
+                if(steps.isEmpty())wrap(g,test.steps(),37);
+                else for(var run:steps)text(g,run.text,run.x,run.y,IVORY);
+                if(!travelMessage.isEmpty())text(g,travelMessage,0,94,RED);
                 int unit=(w+4)/4;
                 g.fill(x+result.ordinal()*unit,y+107,x+(result.ordinal()+1)*unit-4,y+110,result==Result.Fail?RED:result==Result.Pass?GREEN:GOLD);
             }

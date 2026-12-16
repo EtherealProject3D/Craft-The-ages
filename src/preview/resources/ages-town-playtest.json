@@ -5,11 +5,19 @@
     "tests": [
       {
         "name": "City arrival",
-        "steps": "Use /tp @s -6856 85 72 and /time set noon. At the well, open the board map. The four gates are on the city walls. Visit the east gate at -6787 64 77."
+        "steps": "Use /tp @s -6856 85 72 and /time set noon. At the well, open the board map. The four gates are on the city walls. Visit the east gate at -6787 64 77.",
+        "stops": [
+          "City center",
+          "East gate"
+        ]
       },
       {
         "name": "Smaller towns",
-        "steps": "Compare the hamlet at /tp @s 1385 112 -1446 and village at /tp @s 1369 107 1114. Check that streets meet doors."
+        "steps": "Compare the hamlet at /tp @s 1385 112 -1446 and village at /tp @s 1369 107 1114. Check that streets meet doors.",
+        "stops": [
+          "Hamlet",
+          "Village"
+        ]
       },
       {
         "name": "Upper floors",
@@ -17,11 +25,17 @@
       },
       {
         "name": "Public spaces",
-        "steps": "Inspect the fountain, handcarts and street benches. Try the cherry garden at /tp @s -6845 74 131 90 9."
+        "steps": "Inspect the fountain, handcarts and street benches. Try the cherry garden at /tp @s -6845 74 131 90 9.",
+        "stops": [
+          "Cherry garden"
+        ]
       },
       {
         "name": "Market signs",
-        "steps": "At /tp @s -6860 68 73 face south and switch to Creative or Survival. Try all six board tabs. Select a shop on the map. Check that the red marker moves and the board resists breaking."
+        "steps": "At /tp @s -6860 68 73 face south and switch to Creative or Survival. Try all six board tabs. Select a shop on the map. Check that the red marker moves and the board resists breaking.",
+        "stops": [
+          "Market board"
+        ]
       },
       {
         "name": "Wildlife",
@@ -37,7 +51,10 @@
       },
       {
         "name": "Outlaw camp",
-        "steps": "Use /locate structure crafttheages:outlaw_camp in fresh terrain. Approach in Survival on Normal. Check for a warning, then retreat more than 16 blocks. Neither outlaw should follow you home."
+        "steps": "Try -1399.5 66 957.25 180 8 on seed 777777 or use /locate structure crafttheages:outlaw_camp in fresh terrain. Approach in Survival on Normal. Check for a warning, then retreat more than 16 blocks. Neither outlaw should follow you home.",
+        "stops": [
+          "Outlaw camp"
+        ]
       },
       {
         "name": "Camp reward",
@@ -63,7 +80,10 @@
       },
       {
         "name": "Supper",
-        "steps": "Visit /tp @s -6861 69 88 145 10 after guests sit. Run /time set 11800 and watch them eat or drink."
+        "steps": "Visit /tp @s -6861 69 88 145 10 after guests sit. Run /time set 11800 and watch them eat or drink.",
+        "stops": [
+          "Tavern"
+        ]
       },
       {
         "name": "Bedtime",
@@ -137,7 +157,10 @@
       },
       {
         "name": "Find a plot",
-        "steps": "Open Land and compare plot sizes. The first city sign is at -6846 65 30. Check that you cannot edit an unclaimed plot, even in Creative."
+        "steps": "Open Land and compare plot sizes. The first city sign is at -6846 65 30. Check that you cannot edit an unclaimed plot, even in Creative.",
+        "stops": [
+          "First plot"
+        ]
       },
       {
         "name": "Buy a home",

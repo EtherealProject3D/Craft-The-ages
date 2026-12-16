@@ -29,6 +29,7 @@ public final class JournalTest implements FabricClientGameTest {
         c.waitForScreen(PlaytestScreen.class);
         c.waitTicks(3);
         c.takeScreenshot(TestScreenshotOptions.of("checklist"));
+        press(c,"Show passed");
         press(c,"First morning");
         press(c,"Wooden tools retired");
         press(c,"Pass");

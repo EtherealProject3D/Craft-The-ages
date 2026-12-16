@@ -211,10 +211,15 @@ public final class TownTest implements FabricClientGameTest {
                 t.preset()!=null&&t.preset().is(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL)).findFirst().orElseThrow());
             settings.setGenerateStructures(true);
             settings.setSeed("777777");
+            if("checklist".equals(System.getenv("CTA_TOWN_TEST")))settings.setAllowCommands(true);
         }).create()){
             c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,500);
             world.getServer().runCommand("gamemode spectator @a");
             world.getServer().runCommand("time set noon");
+            if("checklist".equals(System.getenv("CTA_TOWN_TEST"))){
+                ChecklistTest.run(c,world.getServer());
+                return;
+            }
             c.getInput().pressKey(InputConstants.KEY_F1);
             if("wild".equals(System.getenv("CTA_TOWN_TEST"))){
                 WildTest.run(c,world.getServer());

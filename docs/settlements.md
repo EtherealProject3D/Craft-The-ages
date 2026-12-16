@@ -1,10 +1,12 @@
 # Craft the Ages · Settlements and city tour
 
-**0.3.0-preview.15 · Fabric · Minecraft Java 26.3**
+**0.3.0-preview.16 · Fabric · Minecraft Java 26.3**
 
 ![City gate beside the water](preview/gate.png)
 
-Preview 15 adds [wildlife and outlaw camps](wilderness.md) to the countryside. Preview 14 introduced a map, clock, visitors and shop displays alongside [law enforcement and bounty contracts](law.md). The [market guide](commerce.md) covers trade, work, lodging, homesteads and player stalls. Restart Minecraft and revisit a Preview 10–14 town for the interfaces, access rules and visitors. Generate fresh terrain for new furnishings, signs, larger plots and living quarters. Existing buildings stay as built.
+Preview 15 adds [wildlife and outlaw camps](wilderness.md) to the countryside. Preview 14 introduced a map, clock, visitors and shop displays alongside [law enforcement and bounty contracts](law.md). The [market guide](commerce.md) covers trade, work, lodging, homesteads and player stalls. Restart Minecraft and revisit a Preview 10–15 town for the interfaces, access rules and visitors. Generate fresh terrain for new furnishings, signs, larger plots and living quarters. Existing buildings stay as built.
+
+For the tour seed, press **F7 → Travel** to reach the city, east gate, hamlet, village and other checklist stops. See [teleport links](commerce.md#teleport-links) for permissions and starting mode.
 
 ## Getting around Birchwick
 

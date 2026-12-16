@@ -1,6 +1,6 @@
 # Beyond the town gates
 
-**Craft the Ages · 0.3.0-preview.15 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.3.0-preview.16 · Minecraft Java 26.3 · Fabric**
 
 Restart Minecraft after updating. Wildlife can move into existing terrain. Outlaw camps generate only in fresh terrain with structures enabled. You can live in the wilderness without ever visiting a town or a camp.
 

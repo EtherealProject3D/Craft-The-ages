@@ -10,10 +10,10 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 > **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
 > The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
 
-> **[Session 3 · Town Life 0.3.0-preview.15](docs/commerce.md)**
+> **[Session 3 · Town Life 0.3.0-preview.16](docs/commerce.md)**
 > Track deer through meadows, watch bears hunt in the woods and bring wild hides to a tanner. Outlaws guard camps well outside town. [Explore the wilderness](docs/wilderness.md) for recipes, a test location and the 12-nickel capture reward. Camps need new chunks. Wildlife can return to familiar terrain.
 >
-> Open **Map** at the well to find a shop or gate. Meet travelers, rent a numbered stall and turn in work at the board after closing. Visit the [market](docs/commerce.md) or follow the [city tour](docs/settlements.md). Press **J** for discoveries, warrants and your current hunt. Press **F7** for 48 town and wilderness checks. Restart Minecraft. Preview 10–14 towns keep their layout. Explore fresh terrain for larger plots, numbered signs, merchandise displays and new living quarters. Build with `./gradlew -PtownPreview build`. Vanilla structures are disabled in every dimension, including strongholds.
+> Open **Map** at the well to find a shop or gate. Meet travelers, rent a numbered stall and turn in work at the board after closing. Visit the [market](docs/commerce.md) or follow the [city tour](docs/settlements.md). Press **J** for discoveries, warrants and your current hunt. Press **F7** for the [48 town and wilderness checks](docs/commerce.md#in-game-checklist). Passed checks are hidden by default. Click the turquoise coordinates or choose **Travel** to reach any tour stop, including those on hidden checks. Restart Minecraft. Preview 10–15 towns keep their layout. Explore fresh terrain for larger plots, numbered signs, merchandise displays and new living quarters. Build with `./gradlew -PtownPreview build`. Vanilla structures are disabled in every dimension, including strongholds.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 

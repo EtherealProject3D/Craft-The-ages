@@ -10,7 +10,7 @@ import java.util.*;
 import net.fabricmc.loader.api.FabricLoader;
 
 final class PlaytestLog {
-    record Check(String name,String steps){}
+    record Check(String name,String steps,List<String> stops){}
     record Chapter(String title,String tip,List<Check> tests){}
     enum Result { Untested, Pass, Fail, Skip }
     static final boolean towns=PlaytestLog.class.getResource("/ages-town-playtest.json")!=null;
@@ -45,6 +45,31 @@ final class PlaytestLog {
                 readOnly=true;
                 failure("Cannot load progress. Export before closing.");
             }
+        }else if(session==3&&world.startsWith("local/")){
+            inheritFilter();
+        }
+    }
+    // Only the latest town checklist contributes to a new local world's filter.
+    // Keep actual results, notes and the exported pass count specific to this world.
+    private void inheritFilter(){
+        if(!Files.isDirectory(file.getParent()))return;
+        try(var files=Files.newDirectoryStream(file.getParent(),"session3-*.properties")){
+            Path latest=null;
+            for(var path:files){
+                if(!Files.isRegularFile(path)||Files.isSymbolicLink(path))continue;
+                if(latest==null||Files.getLastModifiedTime(path).compareTo(Files.getLastModifiedTime(latest))>0)
+                    latest=path;
+            }
+            if(latest==null)return;
+            var prior=new Properties();
+            try(var in=Files.newBufferedReader(latest)){prior.load(in);}
+            for(var check:checks){
+                String name=check.name;
+                if("Pass".equals(prior.getProperty("result."+name,prior.getProperty("prior."+name))))
+                    put("prior."+name,"Pass");
+            }
+        }catch(IOException|IllegalArgumentException|DirectoryIteratorException e){
+            message="Prior checklist unavailable. Showing all tests.";
         }
     }
     private void failure(String text){message=text;error=true;}
@@ -61,8 +86,22 @@ final class PlaytestLog {
         try{return Result.valueOf(get("result."+key(i)));}
         catch(IllegalArgumentException e){return Result.Untested;}
     }
-    void mark(int i,Result result){put("result."+key(i),result.name());}
+    boolean prior(int i){return get("result."+key(i)).isEmpty()&&get("prior."+key(i)).equals("Pass");}
+    boolean passed(int i){return result(i)==Result.Pass||prior(i);}
+    boolean visible(int i){return showPassed()||!passed(i);}
+    boolean showPassed(){return get("showPassed").equals("yes");}
+    int priorCount(){
+        int n=0;
+        for(int i=0;i<checks.size();i++)if(prior(i))n++;
+        return n;
+    }
+    void mark(int i,Result result){
+        put("result."+key(i),result.name());
+        values.remove("prior."+key(i));
+    }
     int last(){
+        String name=get("lastName");
+        for(int i=0;i<checks.size();i++)if(key(i).equals(name))return i;
         try{return Math.clamp(Integer.parseInt(get("last")),0,checks.size()-1);}
         catch(NumberFormatException e){return 0;}
     }
@@ -92,12 +131,14 @@ final class PlaytestLog {
         save();
         var text=new StringBuilder("Craft the Ages · Session "+session+" · ").append(version).append("\n\n")
             .append(get("world")).append("\n\n").append(summary()).append("\n");
+        if(priorCount()>0)text.append(priorCount()).append(" untested here passed in a previous world.\n");
         int i=0;
         for(var chapter:chapters){
             text.append("\n").append(chapter.title).append("\n");
             for(var test:chapter.tests){
                 text.append("\n[").append(result(i)).append("] ").append(i+1).append(". ")
                     .append(test.name).append("\n").append(test.steps).append("\n");
+                if(prior(i))text.append("Passed in a previous world.\n");
                 var note=get("note."+key(i++));
                 if(!note.isBlank())text.append(note).append("\n");
             }

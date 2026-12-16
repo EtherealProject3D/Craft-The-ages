@@ -336,6 +336,9 @@ final class TradeTest {
         shot(c,"townTests");
         JournalTest.press(c,"Law and bounties");
         JournalTest.press(c,"All sections");
+        if(c.computeOnClient(mc->mc.gui.screen().children().stream().anyMatch(e->
+            e instanceof net.minecraft.client.gui.components.Button b&&b.getMessage().getString().equals("Show passed"))))
+            JournalTest.press(c,"Show passed");
         JournalTest.press(c,"Buying and selling");
         JournalTest.press(c,"First coins");
         JournalTest.press(c,"Pass");
