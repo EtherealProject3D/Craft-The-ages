@@ -35,7 +35,7 @@ final class LawTest {
         check(count(p,Items.BREAD)==n+1,"LAW bread");
         watch(p,"Petty theft");
     }
-    static void run(ClientGameTestContext c,TestServerContext server){
+    static void surrender(ClientGameTestContext c,TestServerContext server){
         server.runCommand("tp @a -6856 93 72");
         c.waitTicks(280);
         server.runCommand("tp @a -6859 68 73");
@@ -71,6 +71,14 @@ final class LawTest {
             System.out.println("LAW theft and surrender OK");
         });
         c.waitTicks(20);
+    }
+    static void afterRestart(ClientGameTestContext c,TestServerContext server){
+        server.runOnServer(s->{
+            var p=s.overworld().players().getFirst();
+            cell(p);
+            check(!mayBreak(p,p.blockPosition()),"LAW cell protected after reconnect");
+            System.out.println("LAW custody survived a saved world restart");
+        });
         server.runCommand("tp @a -6859 68 73");
         c.waitTicks(20);
         server.runOnServer(s->cell(s.overworld().players().getFirst()));
@@ -98,6 +106,25 @@ final class LawTest {
         c.waitTicks(24);
         server.runOnServer(s->{
             var p=s.overworld().players().getFirst();
+            watch(p,"No local warrant");
+            p.closeContainer();
+            var personal=EntityTypes.COW.create(p.level(),EntitySpawnReason.COMMAND);
+            personal.snapTo(p.blockPosition().east(),0,0);
+            p.level().addFreshEntity(personal);
+            p.getInventory().setItem(7,new ItemStack(Items.LEAD));
+            p.getInventory().setSelectedSlot(7);
+            UseEntityCallback.EVENT.invoker().interact(p,p.level(),InteractionHand.MAIN_HAND,personal,null);
+            personal.setLeashedTo(p,true);
+        });
+        c.waitTicks(5);
+        server.runOnServer(s->{
+            var p=s.overworld().players().getFirst();
+            for(var e:p.level().getAllEntities())if(e instanceof Mob m&&m.getLeashHolder()==p){
+                m.dropLeash();
+                m.discard();
+                break;
+            }
+            p.getInventory().setSelectedSlot(0);
             watch(p,"No local warrant");
             p.closeContainer();
             var cow=find(p,"Cow");

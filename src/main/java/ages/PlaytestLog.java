@@ -10,7 +10,16 @@ import java.util.*;
 import net.fabricmc.loader.api.FabricLoader;
 
 final class PlaytestLog {
-    record Check(String name,String steps,List<String> stops){}
+    record Check(String name,String steps,List<String> stops,String route,String evaluation){}
+    private record Verification(String version,Map<String,Result> routes){}
+    private final Map<String,Result> verification;
+    private static Map<String,Result> loadVerification(){
+        try(var in=PlaytestLog.class.getResourceAsStream("/ages-verification.json")){
+            if(in==null)return Map.of();
+            var results=new Gson().fromJson(new InputStreamReader(in,StandardCharsets.UTF_8),Verification.class);
+            return version.equals(results.version)?Map.copyOf(results.routes):Map.of();
+        }catch(IOException e){throw new UncheckedIOException(e);}
+    }
     record Chapter(String title,String tip,List<Check> tests){}
     enum Result { Untested, Pass, Fail, Skip }
     static final boolean towns=PlaytestLog.class.getResource("/ages-town-playtest.json")!=null;
@@ -34,6 +43,7 @@ final class PlaytestLog {
     boolean error;
     PlaytestLog(Path root,String world,int session){
         this.session=session;
+        verification=session==3?loadVerification():Map.of();
         chapters=readChapters(session);
         checks=chapters.stream().flatMap(c->c.tests.stream()).toList();
         // Keep world paths and server addresses out of filenames and reports.
@@ -88,7 +98,27 @@ final class PlaytestLog {
     }
     boolean prior(int i){return get("result."+key(i)).isEmpty()&&get("prior."+key(i)).equals("Pass");}
     boolean passed(int i){return result(i)==Result.Pass||prior(i);}
-    boolean visible(int i){return showPassed()||!passed(i);}
+    Result automated(int i){
+        String route=checks.get(i).route;
+        return route==null?Result.Untested:verification.getOrDefault(route,Result.Untested);
+    }
+    int automaticCount(Result status){
+        int n=0;
+        for(int i=0;i<checks.size();i++)if(checks.get(i).route!=null&&automated(i)==status)n++;
+        return n;
+    }
+    boolean failed(int i){return result(i)==Result.Fail||automated(i)==Result.Fail;}
+    boolean visible(int i){
+        if(showPassed()||failed(i)||result(i)==Result.Skip)return true;
+        if(automated(i)==Result.Pass)return false;
+        return !passed(i);
+    }
+    boolean needsReview(int i){return visible(i)&&!failed(i)&&result(i)==Result.Untested&&automated(i)!=Result.Pass;}
+    String status(int i){
+        if(result(i)==Result.Fail||result(i)==Result.Skip)return result(i).name();
+        if(checks.get(i).route!=null&&automated(i)!=Result.Untested)return "Auto "+automated(i).name();
+        return prior(i)?"Prior pass":result(i).name();
+    }
     boolean showPassed(){return get("showPassed").equals("yes");}
     int priorCount(){
         int n=0;
@@ -111,7 +141,7 @@ final class PlaytestLog {
         return n;
     }
     String summary(){
-        return count(Result.Pass)+" passed   "+count(Result.Fail)+" failed   "+count(Result.Skip)+" skipped   "+count(Result.Untested)+" left";
+        return (session==3?"Your marks · ":"")+count(Result.Pass)+" passed   "+count(Result.Fail)+" failed   "+count(Result.Skip)+" skipped   "+count(Result.Untested)+(session==3?" unmarked":" left");
     }
     void save(){
         if(!dirty||readOnly)return;
@@ -131,6 +161,9 @@ final class PlaytestLog {
         save();
         var text=new StringBuilder("Craft the Ages · Session "+session+" · ").append(version).append("\n\n")
             .append(get("world")).append("\n\n").append(summary()).append("\n");
+        if(session==3)text.append("Automated results for this release · ").append(automaticCount(Result.Pass))
+            .append(" passed, ").append(automaticCount(Result.Fail)).append(" failed, ")
+            .append(automaticCount(Result.Untested)).append(" pending\n");
         if(priorCount()>0)text.append(priorCount()).append(" untested here passed in a previous world.\n");
         int i=0;
         for(var chapter:chapters){
@@ -138,6 +171,8 @@ final class PlaytestLog {
             for(var test:chapter.tests){
                 text.append("\n[").append(result(i)).append("] ").append(i+1).append(". ")
                     .append(test.name).append("\n").append(test.steps).append("\n");
+                if(test.route!=null)text.append("Automated [").append(automated(i)).append("] · ").append(test.route).append("\n");
+                if(test.evaluation!=null)text.append("Player evaluation · ").append(test.evaluation).append("\n");
                 if(prior(i))text.append("Passed in a previous world.\n");
                 var note=get("note."+key(i++));
                 if(!note.isBlank())text.append(note).append("\n");

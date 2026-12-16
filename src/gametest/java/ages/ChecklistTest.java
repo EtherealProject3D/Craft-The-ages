@@ -25,6 +25,17 @@ final class ChecklistTest {
             old.put("note."+old.key(1),"Retain this note");
             old.save();
             var same=new PlaytestLog(root,"local/previous",3);
+            check(same.checks.stream().filter(t->t.evaluation()!=null).count()==9,"nine player evaluations");
+            check(same.checks.stream().filter(t->t.route()!=null).count()==32,"32 assigned tests");
+            if(same.automaticCount(Pass)>0){
+                var baseline=new PlaytestLog(root,"local/reference",3);
+                check(baseline.automaticCount(Pass)==32&&baseline.checks.size()==48,"all release suites passed");
+                int i=baseline.checks.indexOf(baseline.checks.stream().filter(t->t.name().equals("First coins")).findFirst().orElseThrow());
+                check(!baseline.visible(i)&&baseline.result(i)==Untested,"automatic results separate");
+                baseline.mark(i,Fail);
+                check(baseline.failed(i)&&baseline.visible(i),"personal failure takes priority");
+                System.out.println("CHECKLIST release results verified");
+            }
             check(!same.visible(2)&&same.visible(7)&&same.visible(8)&&same.count(Pass)==7,"existing results");
             same.export();
             try(var reports=Files.newDirectoryStream(root.resolve("crafttheages-playtests"),"*.txt")){
@@ -32,7 +43,7 @@ final class ChecklistTest {
                 check(report.contains("Retain this note")&&report.contains("[Pass] 2."),"complete export");
             }
             var fresh=new PlaytestLog(root,"local/fresh",3);
-            check(fresh.priorCount()==7&&fresh.count(Pass)==0&&!fresh.visible(0)&&fresh.visible(7)
+            check(fresh.priorCount()==7&&fresh.count(Pass)==0&&!fresh.visible(0)&&!fresh.prior(7)&&fresh.result(7)==Untested
                 &&fresh.get("note."+old.key(1)).isEmpty(),"prior filter only");
             fresh.mark(0,Untested);
             fresh.save();
@@ -75,7 +86,22 @@ final class ChecklistTest {
         filters();
         c.waitTicks(12);
         open(c);
-        if(c.computeOnClient(mc->has(mc.gui.screen(),"Sections")))press(c,"Sections");
+        if(c.computeOnClient(mc->has(mc.gui.screen(),"Sections"))){
+            press(c,"Sections");
+            press(c,"Player view");
+        }
+        shot(c,"playerEvaluation");
+        c.runOnClient(mc->{
+            var screen=mc.gui.screen();
+            check(has(screen,"Automated results")&&has(screen,"Trade routes")&&has(screen,"Bedtime"),"player tasks");
+            check(!has(screen,"First coins")&&!has(screen,"Theft"),"hide automated");
+        });
+        press(c,"Automated results");
+        shot(c,"automatedResults");
+        press(c,"Next");
+        press(c,"Previous");
+        press(c,"Player view");
+        press(c,"All sections");
         if(!showingAll(c))press(c,"Show passed");
         press(c,"Towns and wilderness");
         press(c,"City arrival");
@@ -129,14 +155,28 @@ final class ChecklistTest {
         server.runOnServer(s->check(s.overworld().players().getFirst().blockPosition().equals(
             new net.minecraft.core.BlockPos(-6787,64,77)),"travel to hidden check"));
         open(c);
-        press(c,"Show passed");
-        press(c,"Towns and wilderness");
+        if(!showingAll(c))press(c,"Show passed");
         press(c,"Outlaw camp");
         clickLink(c,"-1399.5",1);
         server.runOnServer(s->{
             var p=s.overworld().players().getFirst();
             check(p.distanceToSqr(-1399.5,66,957.25)<0.05,"decimal coordinates "+p.position());
         });
+        open(c);
+        c.runOnClient(mc->check(has(mc.gui.screen(),"Player view"),"resume player evaluation"));
+        press(c,"Next");
+        press(c,"Player view");
+        press(c,"Wildlife");
+        press(c,"Untested");
+        press(c,"Player view");
+        press(c,"Hide passed");
+        press(c,"Wildlife");
+        press(c,"Pass");
+        c.runOnClient(mc->check(has(mc.gui.screen(),"-1399.5"),"advance inside player list"));
+        press(c,"Player view");
+        c.runOnClient(mc->check(!has(mc.gui.screen(),"Wildlife"),"passed evaluation hidden"));
+        press(c,"Save report");
+        press(c,"Done");
         System.out.println("CHECKLIST passed link clicks, resume, filtering, notes, yaw, pitch and decimals");
     }
     private static boolean showingAll(ClientGameTestContext c){

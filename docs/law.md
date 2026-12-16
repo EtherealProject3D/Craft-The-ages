@@ -1,6 +1,6 @@
 # The town watch
 
-**Craft the Ages · 0.3.0-preview.16 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.3.0-preview.17 · Minecraft Java 26.3 · Fabric**
 
 At the notice board, choose **Law**. You'll see your local record, the day's fugitive and any open player warrants. Awake guards, watch captains, magistrates and bounty clerks open the same page. Press **J** to check your own warrants and active hunt on the road.
 
@@ -12,7 +12,7 @@ In Preview 15, an empty-handed right-click can detain a bandit or highwayman at 
 
 ## Try a hunt first
 
-Restart Minecraft after updating. Use a separate test world for destructive checks. Existing Preview 10–15 towns use their saved streets and guardhouses. Older layouts need fresh terrain. Keep your existing furniture mods in place.
+Restart Minecraft after updating. Use a separate test world for destructive checks. Existing Preview 10–16 towns use their saved streets and guardhouses. Older layouts need fresh terrain. Keep your existing furniture mods in place.
 
 On seed `777777` with structures and commands enabled, visit Birchwick in Spectator. Let the town load and check your footing before switching to Survival.
 
@@ -58,7 +58,7 @@ Murder has a non-graphic resolution. The game displays the verdict and moves the
 - Crimes are reported immediately. There is no witness or trial system. Taking an arbitrary chest item or breaking scenery doesn't issue a theft warrant.
 - New town livestock carry an origin marker. In an older settlement the watch recognizes cows, sheep and horses in the corresponding public pens. Keep personal animals out of those pens.
 - The daily fugitive is specific to the hunter who accepted the job. Traveling hunters and fugitives are temporary actors. The game can replace them after unloading. They currently wear watch captain and tanner clothing.
-- Use **F7 → Law and bounties** for eight checks. On a disposable save, try reconnecting during a sentence and have another player try to claim the same bounty. Save a report with the test results.
+- In F7, open **All sections**, turn on **Show passed** and choose **Law and bounties** to see the eight checks. Seven are covered by the release tests, including a world restart during custody. On a disposable save, try reconnecting during a sentence and have another player try to claim the same bounty. Save a report with the test results.
 
 ## Reproduce the automated checks
 

@@ -206,13 +206,40 @@ public final class TownTest implements FabricClientGameTest {
     }
 
     @Override public void runTest(ClientGameTestContext c) {
-        try(var world=c.worldBuilder().adjustSettings(settings->{
+        var builder=c.worldBuilder().adjustSettings(settings->{
             settings.setWorldType(settings.getNormalPresetList().stream().filter(t->
                 t.preset()!=null&&t.preset().is(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL)).findFirst().orElseThrow());
             settings.setGenerateStructures(true);
             settings.setSeed("777777");
             if("checklist".equals(System.getenv("CTA_TOWN_TEST")))settings.setAllowCommands(true);
-        }).create()){
+        });
+        String route=System.getenv("CTA_TOWN_TEST");
+        if("trade".equals(route)||"law".equals(route)){
+            boolean law="law".equals(route);
+            net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
+            int coins=0;
+            try(var world=builder.create()){
+                c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,500);
+                var server=world.getServer();
+                server.runCommand("gamemode spectator @a");
+                server.runCommand("time set noon");
+                c.getInput().pressKey(InputConstants.KEY_F1);
+                if(law)LawTest.surrender(c,server);
+                else {
+                    TradeTest.run(c,server);
+                    coins=server.computeOnServer(s->TradeTest.balance(s.overworld().players().getFirst()));
+                }
+                save=world.getWorldSave();
+            }
+            try(var reopened=save.open()){
+                c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,600);
+                c.waitTicks(45);
+                if(law)LawTest.afterRestart(c,reopened.getServer());
+                else TradeTest.afterRestart(c,reopened.getServer(),coins);
+            }
+            return;
+        }
+        try(var world=builder.create()){
             c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,500);
             world.getServer().runCommand("gamemode spectator @a");
             world.getServer().runCommand("time set noon");
@@ -223,14 +250,6 @@ public final class TownTest implements FabricClientGameTest {
             c.getInput().pressKey(InputConstants.KEY_F1);
             if("wild".equals(System.getenv("CTA_TOWN_TEST"))){
                 WildTest.run(c,world.getServer());
-                return;
-            }
-            if("law".equals(System.getenv("CTA_TOWN_TEST"))){
-                LawTest.run(c,world.getServer());
-                return;
-            }
-            if("trade".equals(System.getenv("CTA_TOWN_TEST"))){
-                TradeTest.run(c,world.getServer());
                 return;
             }
             boolean cityOnly="city".equals(System.getenv("CTA_TOWN_TEST"));

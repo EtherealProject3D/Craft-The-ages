@@ -1,6 +1,6 @@
 # Beyond the town gates
 
-**Craft the Ages · 0.3.0-preview.16 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.3.0-preview.17 · Minecraft Java 26.3 · Fabric**
 
 Restart Minecraft after updating. Wildlife can move into existing terrain. Outlaw camps generate only in fresh terrain with structures enabled. You can live in the wilderness without ever visiting a town or a camp.
 
@@ -52,7 +52,7 @@ Camp occupants are placed once. A cleared camp stays empty. Peaceful difficulty,
 
 ## Check the preview
 
-Use **F7 → Towns and wilderness** for five wilderness checks. The original town tests remain available. To reproduce the automated route with JDK 25, run the following in PowerShell.
+Use **F7 → Wildlife** and **Outlaw camp** to rate the two encounters. Look under **Automated results** for game processing, forest trade and camp rewards. The full tour remains under **All sections**. To reproduce the automated route with JDK 25, run the following in PowerShell.
 
 ```powershell
 $env:CTA_TOWN_TEST = 'wild'

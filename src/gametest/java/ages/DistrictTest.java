@@ -362,15 +362,20 @@ final class DistrictTest {
         c.takeScreenshot(TestScreenshotOptions.of("dining"));
         c.waitTicks(55);
         server.runOnServer(s->checkSeats(s.overworld(),true));
-        if(cityOnly)removeOccupiedSeat(c,server);
-        else{
+        {
             var ids=server.computeOnServer(s->seatedResidents(s.overworld()));
             server.runCommand("tp @a 1368 110 -1480");
             server.waitFor(s->seatedResidents(s.overworld()).isEmpty(),600);
             server.runCommand("tp @a -6856 85 72");
             server.waitFor(s->seatedResidents(s.overworld()).containsAll(ids),600);
+            server.runOnServer(s->{
+                checkSeats(s.overworld(),true);
+                if(ids.isEmpty()||!seatedResidents(s.overworld()).equals(ids))
+                    throw new AssertionError("Seated visitors changed across chunk unload");
+            });
             System.out.println("TOWN seated residents reloaded "+ids.size());
         }
+        if(cityOnly)removeOccupiedSeat(c,server);
         server.runCommand("tp @a -6856 85 72");
         c.waitTicks(45);
         server.runCommand("time set midnight");

@@ -39,26 +39,31 @@
       },
       {
         "name": "Wildlife",
-        "steps": "In daylight explore meadows and woodland in Survival. Find a herd, check J after watching it, then compare approaching deer upright and crouching."
+        "steps": "In daylight explore meadows and woodland in Survival. Find a herd, check J after watching it, then compare approaching deer upright and crouching.",
+        "evaluation": "How long did it take to find a herd? Compare approaching deer upright and crouching. Watch how the group reacts. Does wildlife feel too scarce, too common or about right?"
       },
       {
         "name": "Game and hides",
-        "steps": "At the crafting table, place a knife and deer carcass on opposite ends of one row. Expect two raw game and two wild hides, or one each for a damaged carcass. Try cooking and tent making."
+        "steps": "At the crafting table, place a knife and deer carcass on opposite ends of one row. Expect two raw game and two wild hides, or one each for a damaged carcass. Try cooking and tent making.",
+        "route": "wild"
       },
       {
         "name": "Forest trade",
-        "steps": "Take raw game to a butcher and wild hides to a tanner. Check the sale, nickel payment and change of stock."
+        "steps": "Take raw game to a butcher and wild hides to a tanner. Check the sale, nickel payment and change of stock.",
+        "route": "wild"
       },
       {
         "name": "Outlaw camp",
         "steps": "Try -1399.5 66 957.25 180 8 on seed 777777 or use /locate structure crafttheages:outlaw_camp in fresh terrain. Approach in Survival on Normal. Check for a warning, then retreat more than 16 blocks. Neither outlaw should follow you home.",
         "stops": [
           "Outlaw camp"
-        ]
+        ],
+        "evaluation": "On seed 777777 try -1399.5 66 957.25 180 8 in Spectator. Land outside the camp, then approach in Survival on Normal. Is the warning clear? Can you retreat comfortably? Does the camp fit the forest?"
       },
       {
         "name": "Camp reward",
-        "steps": "Right-click an outlaw with an empty hand. Check J and report at Law & bounties for 12 nickel. Check the entry clears and a second payment is blocked today."
+        "steps": "Right-click an outlaw with an empty hand. Check J and report at Law & bounties for 12 nickel. Check the entry clears and a second payment is blocked today.",
+        "route": "wild"
       }
     ]
   },
@@ -72,22 +77,26 @@
       },
       {
         "name": "Evening walk",
-        "steps": "Use /time set 10500. Check the clock with the HUD visible, then watch residents change direction, stroll and pause to face neighbors."
+        "steps": "Use /time set 10500. Check the clock with the HUD visible, then watch residents change direction, stroll and pause to face neighbors.",
+        "evaluation": "Use /time set 10500. Watch the square with the clock visible. Do people pause to talk, wander naturally or bunch up? Note where they get stuck."
       },
       {
         "name": "Take a seat",
-        "steps": "Set time to 11200. Wait 20 seconds. Check that chairs are occupied by one person at a time and benches face the road."
+        "steps": "Set time to 11200. Wait 20 seconds. Check that chairs are occupied by one person at a time and benches face the road.",
+        "evaluation": "Use /time set 11200 and wait 20 seconds. Look around the garden at -6845 74 131 90 9. Check sitting height, armrests and which way people face. Note clipping or empty benches."
       },
       {
         "name": "Supper",
         "steps": "Visit /tp @s -6861 69 88 145 10 after guests sit. Run /time set 11800 and watch them eat or drink.",
         "stops": [
           "Tavern"
-        ]
+        ],
+        "evaluation": "Visit /tp @s -6861 69 88 145 10 after guests sit. Run /time set 11800. Does the tavern feel busy? Watch for awkward eating, crowded tables or people facing walls."
       },
       {
         "name": "Bedtime",
-        "steps": "Set midnight. Check the grocer and weaver lofts and the other beds. Look for anyone stuck on the stairs. Set noon and watch shops reopen."
+        "steps": "Set midnight. Check the grocer and weaver lofts and the other beds. Look for anyone stuck on the stairs. Set noon and watch shops reopen.",
+        "evaluation": "Set midnight. Check the grocer and weaver lofts, the stairs and the streets. Does the town feel like it is settling in? Set noon and watch the shops reopen."
       }
     ]
   },
@@ -97,23 +106,28 @@
     "tests": [
       {
         "name": "First coins",
-        "steps": "Bring six wheat to the baker. Sell one at Qty 1. Select Qty 5, then sell the other five. Verify both payments."
+        "steps": "Bring six wheat to the baker. Sell one at Qty 1. Select Qty 5, then sell the other five. Verify both payments.",
+        "route": "trade"
       },
       {
         "name": "Pay with gold",
-        "steps": "Buy bread with gold coins. Check the price against the nickel change. Hover over items to see supply."
+        "steps": "Buy bread with gold coins. Check the price against the nickel change. Hover over items to see supply.",
+        "route": "trade"
       },
       {
         "name": "Exchange",
-        "steps": "Use 10n > 1g, then 1g > 10n. Check the coin stacks and that the total stays the same."
+        "steps": "Use 10n > 1g, then 1g > 10n. Check the coin stacks and that the total stays the same.",
+        "route": "trade"
       },
       {
         "name": "Stock and budget",
-        "steps": "Sell several batches to the same business. Look for declining prices or a full stockroom. Check the buying budget."
+        "steps": "Sell several batches to the same business. Look for declining prices or a full stockroom. Check the buying budget.",
+        "route": "trade"
       },
       {
         "name": "Safety checks",
-        "steps": "Try trading with a full backpack or a renamed stack. Check that rejected trades leave both coins and goods intact."
+        "steps": "Try trading with a full backpack or a renamed stack. Check that rejected trades leave both coins and goods intact.",
+        "route": "trade"
       }
     ]
   },
@@ -123,23 +137,28 @@
     "tests": [
       {
         "name": "New orders",
-        "steps": "Read the first three board entries. Bring the requested goods and deliver once. Check that a second click cannot pay again."
+        "steps": "Read the first three board entries. Bring the requested goods and deliver once. Check that a second click cannot pay again.",
+        "route": "trade"
       },
       {
         "name": "Paid job",
-        "steps": "Take a job under Work. Check J for goods and amount. Try Deliver at the worker during business hours or at the board after closing, before dawn."
+        "steps": "Take a job under Work. Check J for goods and amount. Try Deliver at the worker during business hours or at the board after closing, before dawn.",
+        "route": "trade"
       },
       {
         "name": "Local standing",
-        "steps": "Complete three deliveries in one town. Look for Neighbor on the Work tab and compare another town."
+        "steps": "Complete three deliveries in one town. Look for Neighbor on the Work tab and compare another town.",
+        "route": "trade"
       },
       {
         "name": "Smith catalog",
-        "steps": "Keep Qty 1 and try buying one unlocked item with two in stock. Then try Qty 5. A refused purchase must leave your purse intact."
+        "steps": "Keep Qty 1 and try buying one unlocked item with two in stock. Then try Qty 5. A refused purchase must leave your purse intact.",
+        "route": "trade"
       },
       {
         "name": "Dawn",
-        "steps": "Advance by one day. Check for fresh orders and a new job. Check that stock changes and merchants have spending money again."
+        "steps": "Advance by one day. Check for fresh orders and a new job. Check that stock changes and merchants have spending money again.",
+        "route": "trade"
       }
     ]
   },
@@ -149,26 +168,31 @@
     "tests": [
       {
         "name": "Rent a room",
-        "steps": "Check the locked doors first. Rent for 6 nickel. Only your chosen room should open. Try the bed before dawn, then verify the door locks again."
+        "steps": "Check the locked doors first. Rent for 6 nickel. Only your chosen room should open. Try the bed before dawn, then verify the door locks again.",
+        "route": "trade"
       },
       {
         "name": "Guest access",
-        "steps": "Try the other room while you hold a rental. With a second player, check they cannot use your door or bed."
+        "steps": "Try the other room while you hold a rental. With a second player, check they cannot use your door or bed.",
+        "route": "trade"
       },
       {
         "name": "Find a plot",
         "steps": "Open Land and compare plot sizes. The first city sign is at -6846 65 30. Check that you cannot edit an unclaimed plot, even in Creative.",
         "stops": [
           "First plot"
-        ]
+        ],
+        "evaluation": "Open Land and compare plot sizes. The first city sign is at -6846 65 30. Imagine building a small farm here. Is there room for a house and garden? How do the boundaries and access feel?"
       },
       {
         "name": "Buy a home",
-        "steps": "Click Buy and review the price before confirming. Verify a single 100 nickel charge and look for your home in J."
+        "steps": "Click Buy and review the price before confirming. Verify a single 100 nickel charge and look for your home in J.",
+        "route": "trade"
       },
       {
         "name": "Property rights",
-        "steps": "Try building inside your own plot and on an unclaimed plot. With a second player, verify that only the owner can build inside a claim."
+        "steps": "Try building inside your own plot and on an unclaimed plot. With a second player, verify that only the owner can build inside a claim.",
+        "route": "trade"
       }
     ]
   },
@@ -178,23 +202,28 @@
     "tests": [
       {
         "name": "Lease",
-        "steps": "Choose Stalls. Rent for 10 nickel. Find the matching numbered stall under the blue (1–2) or red (3–4) canopy and open it there. Try a second lease."
+        "steps": "Choose Stalls. Rent for 10 nickel. Find the matching numbered stall under the blue (1–2) or red (3–4) canopy and open it there. Try a second lease.",
+        "route": "trade"
       },
       {
         "name": "Post goods",
-        "steps": "Hold eight wheat. Set the unit price to one nickel and post the stack. Verify it leaves your inventory."
+        "steps": "Hold eight wheat. Set the unit price to one nickel and post the stack. Verify it leaves your inventory.",
+        "route": "trade"
       },
       {
         "name": "Local customers",
-        "steps": "With space in town stock, wait until dawn. Check for up to four sales to a business. Collect your earnings once."
+        "steps": "With space in town stock, wait until dawn. Check for up to four sales to a business. Collect your earnings once.",
+        "route": "trade"
       },
       {
         "name": "Player purchase",
-        "steps": "Have a friend buy one unit. Check that the price, stock and seller earnings agree. Reopen an old menu to refresh its quote."
+        "steps": "Have a friend buy one unit. Check that the price, stock and seller earnings agree. Reopen an old menu to refresh its quote.",
+        "route": "trade"
       },
       {
         "name": "Close stall",
-        "steps": "Recover the remaining stack and collect proceeds. Give up the empty stall and check that another player can rent it."
+        "steps": "Recover the remaining stack and collect proceeds. Give up the empty stall and check that another player can rent it.",
+        "route": "trade"
       }
     ]
   },
@@ -204,23 +233,28 @@
     "tests": [
       {
         "name": "Leave and return",
-        "steps": "Travel away while guests are seated. Come back before bedtime. Look for duplicates or missing residents."
+        "steps": "Travel away while guests are seated. Come back before bedtime. Look for duplicates or missing residents.",
+        "route": "city"
       },
       {
         "name": "Restart",
-        "steps": "Close and reopen the world. Check your deed, stall contents, purse and completed orders."
+        "steps": "Close and reopen the world. Check your deed, stall contents, purse and completed orders.",
+        "route": "trade"
       },
       {
         "name": "Trade routes",
-        "steps": "Compare prices in two towns for the same goods. Record whether transporting a shipment feels worth the journey."
+        "steps": "Compare prices in two towns for the same goods. Record whether transporting a shipment feels worth the journey.",
+        "evaluation": "Compare the same goods in two towns. Would the profit justify the travel time? Note the route, goods, prices and anything that made the journey feel worthwhile or tedious."
       },
       {
         "name": "Wilderness",
-        "steps": "Try advancing without using a town. Record anything that unexpectedly requires coins or a merchant."
+        "steps": "Try advancing without using a town. Record anything that unexpectedly requires coins or a merchant.",
+        "evaluation": "Try living away from towns. Can you progress at a comfortable pace without earning coins? Note any point where a merchant feels essential, or a stretch of gathering stops being fun."
       },
       {
         "name": "Report",
-        "steps": "Check that F7 restores your marks and notes. Use Save report. Try Survival to revisit the separate Session 2 checklist."
+        "steps": "Check that F7 restores your marks and notes. Use Save report. Try Survival to revisit the separate Session 2 checklist.",
+        "route": "checklist"
       }
     ]
   },
@@ -234,31 +268,38 @@
       },
       {
         "name": "Theft",
-        "steps": "At the baker or inn choose Steal bread. Verify one click only asks for confirmation. Confirm, then check that one loaf and a local warrant appear."
+        "steps": "At the baker or inn choose Steal bread. Verify one click only asks for confirmation. Confirm, then check that one loaf and a local warrant appear.",
+        "route": "law"
       },
       {
         "name": "Surrender",
-        "steps": "Surrender at the board, check that you cannot edit the cell, then leave and rejoin. After one dawn you should be back near the market."
+        "steps": "Surrender at the board, check that you cannot edit the cell, then leave and rejoin. After one dawn you should be back near the market.",
+        "route": "law"
       },
       {
         "name": "Livestock",
-        "steps": "Attach a lead to a town cow, sheep or horse. Expect two nights. Check that an ordinary farm animal outside town is exempt."
+        "steps": "Attach a lead to a town cow, sheep or horse. Expect two nights. Check that an ordinary farm animal outside town is exempt.",
+        "route": "law"
       },
       {
         "name": "Town watch",
-        "steps": "In a spare world, hit a resident and approach an awake guard. Check for arrest and release after exactly three dawns."
+        "steps": "In a spare world, hit a resident and approach an awake guard. Check for arrest and release after exactly three dawns.",
+        "route": "law"
       },
       {
         "name": "On the run",
-        "steps": "Leave town while wanted. Check another board for a clean record. After a minute look for a traveling hunter. Being caught should return you to the first town."
+        "steps": "Leave town while wanted. Check another board for a clean record. After a minute look for a traveling hunter. Being caught should return you to the first town.",
+        "route": "law"
       },
       {
         "name": "Player bounty",
-        "steps": "With a second player, take their posted warrant and right-click them empty-handed. Check the payment and sentence, then try claiming again."
+        "steps": "With a second player, take their posted warrant and right-click them empty-handed. Check the payment and sentence, then try claiming again.",
+        "route": "law"
       },
       {
         "name": "Capital sentence",
-        "steps": "Only in a disposable world, cause a resident death. Surrender and check for return to the original world spawn with your inventory intact."
+        "steps": "Only in a disposable world, cause a resident death. Surrender and check for return to the original world spawn with your inventory intact.",
+        "route": "law"
       }
     ]
   }

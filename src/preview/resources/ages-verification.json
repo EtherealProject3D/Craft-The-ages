@@ -1,0 +1,10 @@
+{
+  "version": "0.3.0-preview.17",
+  "routes": {
+    "trade": "Pass",
+    "city": "Pass",
+    "law": "Pass",
+    "wild": "Pass",
+    "checklist": "Pass"
+  }
+}

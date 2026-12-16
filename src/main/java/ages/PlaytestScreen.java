@@ -16,14 +16,23 @@ import net.minecraft.world.level.storage.LevelResource;
 import static ages.PlaytestLog.*;
 
 final class PlaytestScreen extends Screen {
-    private enum Page { HOME, LIST, CHECK, WORLD, RECIPES, TRAVEL }
+    private enum Page { HOME, LIST, CHECK, WORLD, RECIPES, TRAVEL, PLAYER, AUTOMATED }
     private record Card(String name,String[][] rows){}
     private record Reference(String title,Card[] cards,String[] lines){}
     private static final int GOLD=0xffffcc75, IVORY=0xfff7f2df, MUTED=0xffb6d0c8, GREEN=0xff83e0ac, RED=0xffff9180;
     private static final List<Reference> recipes=readRecipes();
     private final PlaytestLog log;
     private Page page=Page.HOME,returnPage=Page.HOME;
-    private int index,chapter,recipe,delay,x,y,w;
+    private int index,chapter,recipe,delay,x,y,w,automaticPage;
+    private boolean evaluating;
+    private List<Integer> evaluations(){return indices(i->checks.get(i).evaluation()!=null);}
+    private List<Integer> indices(java.util.function.IntPredicate filter){
+        return java.util.stream.IntStream.range(0,checks.size()).filter(filter).boxed().toList();
+    }
+    private String instructions(){
+        var t=checks.get(index);
+        return evaluating?t.evaluation():t.steps();
+    }
 
     private final List<Chapter> chapters;
     private final List<Check> checks;
@@ -38,6 +47,9 @@ final class PlaytestScreen extends Screen {
         chapters=log.chapters;
         checks=log.checks;
         index=log.last();
+        if(session==3)page=Page.PLAYER;
+        evaluating=log.get("resume").equals("yes")&&log.get("evaluation").equals("yes")
+            &&checks.get(index).evaluation()!=null;
         int resume=resumeIndex();
         if(resume>=0){
             index=resume;
@@ -61,6 +73,8 @@ final class PlaytestScreen extends Screen {
     private void show(Page target){
         if(target==Page.RECIPES&&page!=Page.RECIPES)returnPage=page;
         page=target;
+        if(target!=Page.CHECK&&target!=Page.RECIPES)evaluating=false;
+        log.put("evaluation",evaluating?"yes":"no");
         log.put("resume",page==Page.CHECK||page==Page.RECIPES&&returnPage==Page.CHECK?"yes":"no");
         log.save();
         rebuildWidgets();
@@ -72,7 +86,8 @@ final class PlaytestScreen extends Screen {
         show(Page.CHECK);
     }
     private int scan(int start,int direction){
-        for(int n=start;n>=0&&n<checks.size();n+=direction)if(log.visible(n))return n;
+        for(int n=start;n>=0&&n<checks.size();n+=direction)
+            if(log.visible(n)&&(!evaluating||checks.get(n).evaluation()!=null))return n;
         return -1;
     }
     private int resumeIndex(){
@@ -88,14 +103,14 @@ final class PlaytestScreen extends Screen {
         log.save();
         if(value==Result.Pass&&!log.showPassed()&&!log.error){
             int next=scan(index+1,1);
-            if(next<0)show(Page.HOME);
+            if(next<0)show(evaluating?Page.PLAYER:Page.HOME);
             else select(next);
         }
     }
     private void find(Result target){
         for(int step=log.get("last").isEmpty()?0:1;step<=checks.size();step++){
             int next=(index+step)%checks.size();
-            if(log.visible(next)&&log.result(next)==target){select(next);return;}
+            if(target==Result.Fail?log.failed(next):log.needsReview(next)){select(next);return;}
         }
     }
     // Only numeric destinations in bundled instructions become links. Notes and
@@ -166,12 +181,50 @@ final class PlaytestScreen extends Screen {
         notes.setValue(log.get(key));
         notes.setValueListener(value->{log.put(key,value);delay=12;});
     }
+    private void playerPage(){
+        var tasks=evaluations().stream().filter(log::visible).toList();
+        button(log.showPassed()?"Hide passed":"Show passed",w-86,-2,86,this::togglePassed);
+        for(int i=0;i<tasks.size();i++){
+            int n=tasks.get(i);
+            String tag=log.status(n);
+            cell((tag.equals("Untested")?"":tag+"  ")+log.key(n),i%2,2,42+i/2*23,()->{
+                evaluating=true;
+                select(n);
+            });
+        }
+        cell("All sections",0,2,162,()->show(Page.HOME));
+        cell("Automated results",1,2,162,()->{automaticPage=0;show(Page.AUTOMATED);});
+        cell("Travel",0,4,196,()->show(Page.TRAVEL));
+        cell("Save report",1,4,196,log::export);
+        cell("Survival",2,4,196,()->minecraft.gui.setScreen(new PlaytestScreen(2)));
+        cell("Done",3,4,196,this::onClose);
+    }
+    private List<Integer> automation(){
+        return indices(i->checks.get(i).route()!=null).stream()
+            .sorted(java.util.Comparator.comparingInt(i->log.automated(i)==Result.Fail?0:1)).toList();
+    }
+    private void automaticPage(){
+        var rows=automation();
+        for(int i=0;i<10&&automaticPage*10+i<rows.size();i++){
+            int n=rows.get(automaticPage*10+i);
+            var status=log.automated(n);
+            String tag=status==Result.Untested?"Pending":status.name();
+            cell(tag+"  "+log.key(n),i%2,2,48+i/2*27,()->select(n))
+                .setTooltip(Tooltip.create(Component.literal("Test suite · "+checks.get(n).route()+" / "+tag)));
+        }
+        cell("Player view",0,3,196,()->show(Page.PLAYER));
+        cell("Previous",1,3,196,()->{automaticPage--;rebuildWidgets();}).active=automaticPage>0;
+        cell("Next",2,3,196,()->{automaticPage++;rebuildWidgets();}).active=(automaticPage+1)*10<rows.size();
+    }
     @Override protected void init(){
         w=Math.min(394,width-24);
         x=(width-w)/2;
         y=(height-218)/2;
         switch(page){
+            case PLAYER -> playerPage();
+            case AUTOMATED -> automaticPage();
             case HOME -> {
+                if(log.session==3)button("Player view",w-84,-2,84,()->show(Page.PLAYER));
                 for(int i=0;i<chapters.size();i++){
                     int n=i;
                     var group=chapters.get(i);
@@ -183,11 +236,10 @@ final class PlaytestScreen extends Screen {
                 else cell("World notes",1,2,111,()->show(Page.WORLD));
                 int resume=resumeIndex();
                 cell(resume<0?"All passed":"Resume #"+(resume+1),0,tools,138,()->select(resume)).active=resume>=0;
-                int remaining=log.count(Result.Untested)-(log.showPassed()?0:log.priorCount());
-                cell("Next untested",1,tools,138,()->find(Result.Untested)).active=remaining>0;
+                cell("Next untested",1,tools,138,()->find(Result.Untested)).active=!indices(log::needsReview).isEmpty();
                 button(log.showPassed()?"Hide passed":"Show passed",0,161,92,this::togglePassed);
                 if(log.session==3)button("Travel",w-70,161,70,()->show(Page.TRAVEL));
-                cell("Next failure",2,tools,138,()->find(Result.Fail)).active=log.count(Result.Fail)>0;
+                cell("Next failure",2,tools,138,()->find(Result.Fail)).active=!indices(log::failed).isEmpty();
                 int cols=towns?4:3;
                 cell("Recipes",0,cols,196,()->show(Page.RECIPES));
                 cell("Save report",1,cols,196,log::export);
@@ -202,7 +254,7 @@ final class PlaytestScreen extends Screen {
                     var test=tests.get(i);
                     int n=checks.indexOf(test);
                     var result=log.result(n);
-                    String tag=log.prior(n)?"Prior  ":result==Result.Untested?"":result+"  ";
+                    String tag=result==Result.Untested&&!log.prior(n)&&test.route()==null?"":log.status(n)+"  ";
                     cell(tag+(n+1)+". "+test.name(),i%2,2,70+i/2*24,()->select(n));
                 }
                 cell("All sections",0,3,196,()->show(Page.HOME));
@@ -211,14 +263,14 @@ final class PlaytestScreen extends Screen {
             }
             case CHECK -> {
                 for(int i=0;i<chapters.size();i++)if(chapters.get(i).tests().contains(checks.get(index)))chapter=i;
-                setupSteps(checks.get(index).steps());
+                setupSteps(instructions());
                 int col=0;
                 for(var value:Result.values()){
                     cell(value.name(),col++,4,111,()->recordResult(value));
                 }
                 editor("note."+log.key(index),"Notes or actual result",136,42);
                 cell("Sections",0,5,196,()->show(Page.HOME));
-                cell("List",1,5,196,()->show(Page.LIST));
+                cell(evaluating?"Player view":"List",1,5,196,()->show(evaluating?Page.PLAYER:Page.LIST));
                 cell("Recipes",2,5,196,()->show(Page.RECIPES));
                 int previous=scan(index-1,-1),next=scan(index+1,1);
                 cell("Previous",3,5,196,()->select(previous)).active=previous>=0;
@@ -271,25 +323,53 @@ final class PlaytestScreen extends Screen {
             }
         }
     }
+    private void drawPlayer(GuiGraphicsExtractor g){
+        int count=(int)evaluations().stream().filter(log::visible).count();
+        text(g,"PLAYER EVALUATION   /   "+count+" shown",0,3,GOLD);
+        int failures=log.automaticCount(Result.Fail);
+        String summary="Automated   "+log.automaticCount(Result.Pass)+" passed   "+failures+" failed   "+
+            log.automaticCount(Result.Untested)+" pending";
+        text(g,summary,0,21,failures>0?RED:log.automaticCount(Result.Untested)>0?GOLD:GREEN);
+        if(count==0)wrap(g,"All player evaluations passed. Use Show passed to review them.",55);
+        String hint="Add notes before Pass. Find all 48 checks in All sections.";
+        if(!indices(log::failed).isEmpty())hint="Open All sections and choose Next failure to review issues.";
+        text(g,log.message.isEmpty()?hint:log.message,0,184,log.error?RED:MUTED);
+    }
+    private void drawAutomation(GuiGraphicsExtractor g){
+        var rows=automation();
+        text(g,"AUTOMATED   /   "+(automaticPage+1)+" of "+((rows.size()+9)/10),0,3,GOLD);
+        text(g,version,w-font.width(version),3,MUTED);
+        wrap(g,"Release checks in separate worlds. Select a test to inspect it or record your own result.",18);
+        for(int i=0;i<10&&automaticPage*10+i<rows.size();i++){
+            var status=log.automated(rows.get(automaticPage*10+i));
+            int left=i%2*((w+4)/2),top=45+i/2*27;
+            int color=status==Result.Pass?GREEN:status==Result.Fail?RED:GOLD;
+            g.fill(x+left,y+top,x+left+(w-4)/2,y+top+3,color);
+        }
+        text(g,"Green · Passed       Red · Failed       Gold · Pending",0,182,MUTED);
+    }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
         g.fill(x-9,y-7,x+w+9,y+225,0xfa112322);
         g.outline(x-9,y-7,w+18,232,0xff92744f);
         switch(page){
+            case PLAYER -> drawPlayer(g);
+            case AUTOMATED -> drawAutomation(g);
             case HOME -> {
                 text(g,"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
-                text(g,version,w-font.width(version),3,MUTED);
+                if(log.session!=3)text(g,version,w-font.width(version),3,MUTED);
                 int earlier=log.priorCount();
-                int pending=log.count(Result.Untested)-earlier;
-                text(g,earlier==0?log.summary():log.count(Result.Pass)+" passed   "+earlier+" prior   "+
-                    log.count(Result.Fail)+" failed   "+log.count(Result.Skip)+" skipped   "+pending+" left",0,18,IVORY);
+
+                text(g,log.session==3?log.automaticCount(Result.Pass)+" automated   "+log.count(Result.Pass)+" personal   "+
+                    indices(log::failed).size()+" failed   "+log.count(Result.Skip)+" skipped":log.summary(),0,18,IVORY);
                 g.fill(x,y+32,x+w,y+35,0xff37504b);
                 int start=0;
                 for(var r:List.of(Result.Pass,Result.Fail,Result.Skip)){
-                    int end=start+log.count(r)+(r==Result.Pass?earlier:0);
+                    int end=start+indices(i->r==Result.Fail?log.failed(i):!log.failed(i)&&(r==Result.Skip?log.result(i)==Result.Skip:
+                        log.result(i)!=Result.Skip&&(log.passed(i)||log.automated(i)==Result.Pass))).size();
                     g.fill(x+w*start/checks.size(),y+32,x+w*end/checks.size(),y+35,r==Result.Pass?GREEN:r==Result.Fail?RED:GOLD);
                     start=end;
                 }
-                int hidden=log.showPassed()?0:earlier+log.count(Result.Pass);
+                int hidden=checks.size()-indices(log::visible).size();
                 text(g,(checks.size()-hidden)+" shown   /   "+hidden+" hidden",102,167,IVORY);
                 String hint=earlier>0?"Prior passes are from an earlier world.":"Progress saves locally. Esc returns to the game.";
                 text(g,log.message.isEmpty()?hint:log.message,0,183,log.error?RED:GREEN);
@@ -313,11 +393,13 @@ final class PlaytestScreen extends Screen {
             case CHECK -> {
                 var test=checks.get(index);
                 var result=log.result(index);
-                text(g,chapters.get(chapter).title()+"   /   "+(index+1)+" of "+checks.size(),0,3,GOLD);
-                String state=log.prior(index)?"Prior pass":result.name();
-                text(g,state,w-font.width(state),3,result==Result.Fail?RED:log.passed(index)?GREEN:MUTED);
+                String heading=evaluating?"Player evaluation   /   "+(evaluations().indexOf(index)+1)+" of "+evaluations().size()
+                    :chapters.get(chapter).title()+"   /   "+(index+1)+" of "+checks.size();
+                text(g,heading,0,3,GOLD);
+                String state=log.status(index);
+                text(g,state,w-font.width(state),3,log.failed(index)?RED:log.passed(index)||log.automated(index)==Result.Pass?GREEN:MUTED);
                 text(g,test.name(),0,20,IVORY);
-                if(steps.isEmpty())wrap(g,test.steps(),37);
+                if(steps.isEmpty())wrap(g,instructions(),37);
                 else for(var run:steps)text(g,run.text,run.x,run.y,IVORY);
                 if(!travelMessage.isEmpty())text(g,travelMessage,0,94,RED);
                 int unit=(w+4)/4;

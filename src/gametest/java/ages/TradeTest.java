@@ -75,6 +75,50 @@ final class TradeTest {
         second.setPos(-6859.5,68,73.5);
         return second;
     }
+    private static String label(ServerPlayer p,int slot){return icon(p,slot).getHoverName().getString();}
+    private static String detail(ServerPlayer p,int slot){
+        return icon(p,slot).get(net.minecraft.core.component.DataComponents.LORE).lines().getFirst().getString();
+    }
+    private static int number(String text){return Integer.parseInt(text.replaceAll("[^0-9]",""));}
+    private static int quote(ServerPlayer p,int slot){return number(label(p,slot));}
+    private static void budget(ServerPlayer p){
+        var inv=p.getInventory();
+        int before=balance(p),budget=number(detail(p,6));
+        var flour=icon(p,13).getItem();
+        var stock=detail(p,13).split("/");
+        int room=number(stock[1])-number(stock[0]);
+        inv.setItem(3,new ItemStack(flour,64));
+        click(p,5,0);
+        for(int i=0;i<room/5;i++){
+            int unit=quote(p,13);
+            click(p,13,0);
+            before+=5*unit;
+            budget-=5*unit;
+            check(balance(p)==before&&number(detail(p,6))==budget,"merchant till "+i);
+        }
+        click(p,13,0);
+        check(room>=10&&balance(p)==before&&count(p,flour)==64-room/5*5
+            &&number(detail(p,6))==budget&&label(p,49).contains("stock is full"),"full stock refusal");
+        click(p,5,0);
+        System.out.println("COMMERCE batch bids, budget and storage limits OK");
+    }
+    static void afterRestart(ClientGameTestContext c,TestServerContext server,int coins){
+        server.runOnServer(s->{
+            var p=s.overworld().players().getFirst();
+            check(balance(p)==coins&&coins>0,"restart purse");
+            check(mayBreak(p,new BlockPos(-6844,64,31))&&!mayBreak(customer(p),new BlockPos(-6844,64,31)),"restart deed");
+            board(p);
+            check(icon(p,10).getHoverName().getString().startsWith("Filled"),"restart order");
+            check(icon(p,13).getHoverName().getString().startsWith("Completed"),"restart job");
+            click(p,29,0);
+            check(icon(p,13).is(Items.WHEAT),"restart stall owner and contents");
+            int before=count(p,Items.WHEAT);
+            click(p,13,0);
+            check(count(p,Items.WHEAT)==before+4,"restart unsold quantity");
+            p.closeContainer();
+            System.out.println("COMMERCE verified restart of purse, plot, orders, job and stall");
+        });
+    }
     static void run(ClientGameTestContext c,TestServerContext server){
         server.runCommand("tp @a -6856 93 72");
         c.waitTicks(280);
@@ -104,21 +148,43 @@ final class TradeTest {
             check(icon(p,12).is(Items.WHEAT),"wheat offer");
             p.containerMenu.clicked(12,0,ContainerInput.QUICK_MOVE,p);
             check(count(p,Items.WHEAT)==10&&balance(p)==0,"shift-click");
+            var altered=new ItemStack(Items.WHEAT,6);
+            altered.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,Component.literal("Seed stock"));
+            inv.setItem(0,altered);
+            click(p,12,0);
+            check(count(p,Items.WHEAT)==6&&balance(p)==0,"renamed stack declined");
+            inv.setItem(0,new ItemStack(Items.WHEAT,6));
+            int earnings=quote(p,12);
+            click(p,12,0);
+            check(count(p,Items.WHEAT)==5&&balance(p)==earnings,"single sale");
             click(p,5,0);
+            earnings+=5*quote(p,12);
             click(p,12,0);
             click(p,5,0);
-            check(count(p,Items.WHEAT)==5&&balance(p)>=5,"earn from harvest");
+            check(count(p,Items.WHEAT)==0&&balance(p)==earnings,"bulk harvest");
+            budget(p);
             for(int i=0;i<36;i++)inv.setItem(i,new ItemStack(Items.DIRT,64));
             inv.setItem(0,new ItemStack(coin(true),3));
             click(p,10,0);
             check(balance(p)==30&&count(p,Items.BREAD)==0,"reject full inventory");
             inv.clearContent();
             inv.setItem(0,new ItemStack(coin(true),8));
+            int price=quote(p,10);
             click(p,10,0);
-            check(balance(p)>70&&balance(p)<80&&count(p,Items.BREAD)==1,"pay with change");
+            check(balance(p)==80-price&&count(p,coin(false))==10-price&&count(p,Items.BREAD)==1,"pay with change");
             System.out.println("COMMERCE market sales, bulk, purchase, change, full inventory and shift clicks OK");
             shop(p,"Blacksmith");
             check(icon(p,10).is(Items.COPPER_INGOT),"smith");
+            inv.setItem(8,new ItemStack(coin(true),30));
+            var pick=icon(p,20).getItem();
+            check(BuiltInRegistries.ITEM.getKey(pick).getPath().equals("copper_pickaxe"),"first tool");
+            int cost=quote(p,20),cash=balance(p);
+            click(p,20,0);
+            check(count(p,pick)==1&&balance(p)==cash-cost,"single tool from limited stock");
+            click(p,5,0);
+            click(p,20,0);
+            check(count(p,pick)==1&&balance(p)==cash-cost,"oversize purchase blocked");
+            click(p,5,0);
             int before=balance(p);
             click(p,12,0);
             check(balance(p)==before&&count(p,Items.IRON_INGOT)==0,"iron discovery required");
@@ -166,6 +232,16 @@ final class TradeTest {
             int after=balance(p);
             click(p,10,0);
             check(after>before&&balance(p)==after&&count(p,supply)==8,"daily order paid once");
+            for(int slot:new int[]{11,12}){
+                p.getInventory().setItem(slot,new ItemStack(icon(p,slot).getItem(),16));
+                int cash=balance(p);
+                click(p,slot,0);
+                check(balance(p)>cash&&label(p,slot).startsWith("Filled"),"order "+slot);
+                cash=balance(p);
+                click(p,slot,0);
+                check(balance(p)==cash,"repeat order "+slot);
+            }
+            check(label(p,14).startsWith("Neighbor"),"three deliveries");
         });
         shot(c,"townBoard");
         server.runOnServer(s->{
@@ -186,6 +262,12 @@ final class TradeTest {
             click(p,28,0);
             click(p,13,0);
             check(balance(p)==before-10,"stall fee");
+            board(p);
+            click(p,29,0);
+            click(p,13,0);
+            check(balance(p)==before-10&&label(p,13).startsWith("Rent stall"),"no second lease");
+            board(p);
+            click(p,28,0);
             p.getInventory().setSelectedSlot(6);
             p.getInventory().setItem(6,new ItemStack(Items.OAK_LOG,8));
             click(p,5,0);
@@ -210,6 +292,12 @@ final class TradeTest {
             click(p,13,0);
             check(count(p,Items.OAK_LOG)==7,"reclaim remaining goods");
             click(p,35,0);
+            other.containerMenu=other.inventoryMenu;
+            other.getInventory().setItem(2,new ItemStack(coin(true),1));
+            use(other,new BlockPos(-6860,68,75));
+            click(other,28,0);
+            click(other,13,0);
+            check(balance(other)==4&&icon(other,13).is(Items.ITEM_FRAME),"released stall leased by second player");
             System.out.println("COMMERCE daily delivery, exchange and stall escrow OK");
             // Keep a second cheap listing for a morning business purchase.
             board(p);
@@ -257,7 +345,16 @@ final class TradeTest {
         });
         server.runCommand("gamemode spectator @a");
         server.runCommand("tp @a 1368 105 -1480");
-        c.waitTicks(100);
+        c.waitTicks(170);
+        server.runCommand("gamemode creative @a");
+        server.runOnServer(s->{
+            var p=s.overworld().players().getFirst();
+            p.teleportTo(1364.5,71,-1478.5);
+            use(p,new BlockPos(1364,71,-1477));
+            check(label(p,14).startsWith("Visitor"),"standing scoped to city");
+            p.closeContainer();
+        });
+        server.runCommand("gamemode spectator @a");
         server.runCommand("tp @a -6856 92 72");
         c.waitTicks(110);
         server.runCommand("gamemode creative @a");
@@ -285,7 +382,8 @@ final class TradeTest {
             before=balance(p);
             click(p,29,0);
             click(p,31,0);
-            check(balance(p)==before+4,"four morning sales");
+            click(p,31,0);
+            check(balance(p)==before+4&&detail(p,13).endsWith("4"),"four morning sales, one collection");
             System.out.println("COMMERCE business restock, stall proceeds and standing OK");
             check(use(p,new BlockPos(-6863,73,92))==InteractionResult.FAIL,"unrented in creative");
             var doors=new ArrayList<BlockPos>();
@@ -306,6 +404,16 @@ final class TradeTest {
             click(p,38,0);
             check(balance(p)==before-6,"rental expires");
             check(doors.stream().filter(d->use(p,d)==InteractionResult.PASS).count()==1,"one guest key");
+            var other=customer(p);
+            check(doors.stream().allMatch(d->use(other,d)==InteractionResult.FAIL),"second player lacks door key");
+            int allowed=0,locked=0;
+            for(var pos:BlockPos.betweenClosed(-6873,73,82,-6850,73,100)){
+                if(!(p.level().getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.AbstractBedBlock))continue;
+                if(use(other,pos)==InteractionResult.FAIL){
+                    if(use(p,pos)==InteractionResult.PASS)allowed++;else locked++;
+                }
+            }
+            check(allowed==2&&locked>=2,"both halves of rented and locked beds "+allowed+"/"+locked);
             p.closeContainer();
             System.out.println("COMMERCE dawn reset OK");
             board(p);
@@ -334,6 +442,7 @@ final class TradeTest {
         c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F7);
         c.waitForScreen(PlaytestScreen.class);
         shot(c,"townTests");
+        JournalTest.press(c,"All sections");
         JournalTest.press(c,"Law and bounties");
         JournalTest.press(c,"All sections");
         if(c.computeOnClient(mc->mc.gui.screen().children().stream().anyMatch(e->

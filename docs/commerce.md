@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.3.0-preview.16 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.3.0-preview.17 · Minecraft Java 26.3 · Fabric**
 
 You can arrive with wheat, sell it to a baker, take a delivery job and pay for a room before dusk. Each town remembers its own supply, spending and property records. Living in the wilderness remains a complete progression path.
 
@@ -8,7 +8,7 @@ You can arrive with wheat, sell it to a baker, take a delivery job and pay for a
 
 ## Your first coins
 
-1. Restart Minecraft. Revisit a Preview 10–15 settlement or start a new test world with structures enabled. Older layouts need fresh terrain. For numbered signs, room labels, new interiors and larger homesteads, use a newly generated settlement. Existing towns retain their buildings. Keep the same optional furniture mods on an existing save.
+1. Restart Minecraft. Revisit a Preview 10–16 settlement or start a new test world with structures enabled. Older layouts need fresh terrain. For numbered signs, room labels, new interiors and larger homesteads, use a newly generated settlement. Existing towns retain their buildings. Keep the same optional furniture mods on an existing save.
 2. For the [tour seed](settlements.md), use `777777` with commands enabled. Run `/gamemode spectator`, `/time set noon` and `/tp @s -6860 68 73 0 12`. Wait for the city to load. Switch to Creative or Survival on clear ground.
 3. Right-click one of the three signs by the well. The first three entries are town orders. Hover to see payment. Bring the requested goods and click the entry once to deliver. Each order can be filled once per town per day across all players.
 4. For a second way to start, bring wheat to the baker. Open **Map** on the board and select Baker in the directory. Walk to the baker and right-click at work. Use the orange wheat offer to sell. Normal items in your backpack and hotbar count.
@@ -95,15 +95,39 @@ Stalls support unmodified, non-tiered market goods. They do not support equipmen
 
 ## In-game checklist
 
-![Session 3 checklist and the Survival switch](preview/townTests.png)
+**F7** opens nine player evaluations or resumes your last open check. Each has a prompt about how the game feels. Use **Player view** to return to the short list. The seven original town tour and fugitive checks remain in **All sections** alongside the nine evaluations and 32 automated checks.
 
-Use **F7** for 48 checks across eight sections, including [Law and bounties](law.md). The two sessions keep separate marks and notes. **Save report** writes a local text file in `crafttheages-playtests` under the profile folder. Reports are never uploaded automatically.
+![Player evaluation screen with nine tasks and the automated summary](preview/townTests.png)
+
+| Try this | What to look for |
+| --- | --- |
+| Wildlife and Outlaw camp | How long do you search? Is the warning readable and the retreat comfortable? |
+| Evening walk, Take a seat, Supper and Bedtime | Watch the streets, garden, tavern and lofts. Where do people bunch up, clip through furniture or look out of place? |
+| Find a plot | Could your planned home and farm fit? Can you see the property line? |
+| Trade routes and Wilderness | Is the trip profitable? Can you enjoy progression without a town? |
 
 ### Picking up where you left off
 
-- Reopen your existing world. F7 hides passed checks by default. Each section shows its visible count. Failed, skipped and untested checks stay available. **Resume**, **Previous** and **Next** skip hidden entries.
-- Add notes before pressing **Pass**. With the filter on, Pass moves to the next visible check, or back to the sections at the end. **Show passed** lets you review notes or change a result to **Untested**. **Hide passed** restores the shorter list.
-- On the first visit to F7 in a new singleplayer world, the town checklist also hides passes from the most recently saved town checklist in the profile. **Prior** marks these entries. Notes and results stay with the original world. A report includes all checks and identifies prior passes as untested here. Survival and multiplayer checklists use their own results.
+- Add notes before **Pass**. The next prompt stays within the current list. **Show passed** lets you review notes or mark a test **Untested**. **Hide passed** restores the shorter list.
+- **All sections** keeps the original eight sections. Failed and skipped personal checks stay visible there even after a release passes the corresponding check. **Next failure** also finds automated failures. Use **Show passed** to open completed sections. **Survival** opens the separate Session 2 checklist.
+- On first use in a new singleplayer world, the town checklist can hide passes from the most recently saved town checklist in the profile. **Prior** marks earlier passes. Notes and personal results stay with the original world.
+- **Save report** writes a local text file in `crafttheages-playtests` under the profile folder. All 48 checks appear in the report, with personal marks, prior passes, release results and notes kept separate. Nothing uploads automatically.
+
+### Reading the automated results
+
+![Automated checks in the release](preview/automatedResults.png)
+
+Results describe the tested mod version in disposable worlds. They do not run tests in your save. Hover for the test suite. A different release without matching results displays pending status. A personal failure always stays available for review.
+
+| Suite | Checks | Main coverage |
+| --- | ---: | --- |
+| Trade | 20 | Single and bulk sales, change, currency exchange, budgets, full stock, invalid stacks, progression, contracts, reputation, dawn, rentals, property, stall purchases and closing, saving and reopening |
+| Law | 7 | Theft, surrender, reconnecting in custody, livestock, patrols, pursuit, player capture, payment limits and sentencing |
+| Wild | 3 | Carcass yields, cooking and shelter recipes, merchant purchases and reporting a captured outlaw |
+| City | 1 | Returning to the same seated residents after their chunks unload |
+| Checklist | 1 | Personal results, local report export, filters, notes, navigation and teleport links |
+
+The server simulates a second player for cross-player transactions, duplicate payments, ownership and access checks. Two independently connected clients and long-term balance remain useful playtests.
 
 ### Teleport links
 
@@ -115,20 +139,34 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 
 ## Automated playtest
 
-Use JDK 25. Run from the project root in PowerShell.
+Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. The two restart tests close the world and open the saved copy again.
 
 ```powershell
-.\gradlew.bat -PtownPreview build
-$env:CTA_TOWN_TEST = 'checklist'
-.\gradlew.bat -PtownPreview -PgameTest runClient
-$env:CTA_TOWN_TEST = 'trade'
-.\gradlew.bat -PtownPreview -PgameTest runClient
-Remove-Item Env:CTA_TOWN_TEST
-.\gradlew.bat -PtownPreview -PgameTest runClient
+$version = '0.3.0-preview.17'
+$logs = 'build/verification'
+New-Item -ItemType Directory -Force -Path $logs | Out-Null
+try {
+    foreach ($route in 'trade','city','law','wild','checklist') {
+        $env:CTA_TOWN_TEST = $route
+        .\gradlew.bat --console plain -PtownPreview -PgameTest runClient *> "$logs/$route.log"
+        if ($LASTEXITCODE -ne 0) { throw "Check $logs/$route.log" }
+    }
+} finally {
+    Remove-Item Env:CTA_TOWN_TEST -ErrorAction SilentlyContinue
+}
+$results = @{
+    Version = $version
+    Trade = "$logs/trade.log"
+    City = "$logs/city.log"
+    Law = "$logs/law.log"
+    Wild = "$logs/wild.log"
+    Checklist = "$logs/checklist.log"
+}
+.\tools\Record-PlaytestResults.ps1 @results -VerifyOnly
 ```
 
-The trade run uses a temporary world, checks a real client purchase, and simulates a second server player for concurrent transactions and access checks. The full run covers the [town tour](town-preview.md), shifts, seating, supper and return trips. A live multiplayer server with two independent clients remains a separate test.
+For a new version, change the build and test version together. After all five suites pass, run the recording command without `-VerifyOnly` to update the versioned evidence in `src/preview/resources/ages-verification.json`. It records outcomes only. Keep the logs local. Build with `.\gradlew.bat -PtownPreview build`, verify the packaged JAR in an isolated profile and use `-VerifyOnly` against its logs before publishing. A failed or incomplete run blocks the recording step.
 
-The local Preview 16 JAR tested with the copied Fabric profile has SHA-256 `df4d36e633169c3940f9530436abd522c97770866dd2f56706ecb9ad711318ee`. Build output can differ across environments.
+The local Preview 17 JAR tested with the copied Fabric profile has SHA-256 `a778025aa5cf92568aa39d93f6502d9ff8bdc213062859ef30de900b14acb85e`. Build output can differ across environments.
 
 All vanilla structures remain disabled in the preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.
