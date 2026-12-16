@@ -12,6 +12,16 @@ public final class TownClient implements ClientModInitializer {
     @Override public void onInitializeClient(){
         net.minecraft.client.gui.screens.MenuScreens.register(TownPreview.MARKET,TradeScreen::new);
         ages.JournalClient.supplements.add((player,pages)->{
+            int seen=player.getAttachedOrElse(Wildlife.SEEN,0);
+            if((seen&1)!=0)pages.add(net.minecraft.network.chat.Component.literal(
+                "Field notes · Deer\n\nWatch the edge of the meadow. Move quietly to get closer.\n\nAt a bench, put a knife and a carcass at opposite ends of one row. Cook the game and save five hides for a tent."));
+            if((seen&2)!=0)pages.add(net.minecraft.network.chat.Component.literal(
+                "Field notes · Boar\n\nThey roam in small groups and defend themselves if provoked. A boar provides pork and pig hide. A butcher buys both."));
+            if((seen&4)!=0)pages.add(net.minecraft.network.chat.Component.literal(
+                "Field notes · Bear\n\nA scatter of deer may mean a bear is near. These solitary animals hunt in woodland. Give them room. Tanners buy wild hides."));
+            var proof=player.getAttached(Bandit.PROOF);
+            if(proof!=null)pages.add(net.minecraft.network.chat.Component.literal(
+                "Camp capture\n\n"+proof+" detained.\n\nVisit a guard or open Law & bounties at the market board. Report your capture for 12 nickel. One bounty payment per town per day."));
             for(String entry:player.getAttachedOrElse(Law.NOTICES,java.util.List.of()))
                 pages.add(net.minecraft.network.chat.Component.literal(entry));
             for(String entry:player.getAttachedOrElse(Commerce.NOTES,java.util.List.of()))
@@ -28,8 +38,11 @@ public final class TownClient implements ClientModInitializer {
                 g.fill(x-5,3,x+mc.font.width(clock)+5,16,0x990e211e);
                 g.text(mc.font,clock,x,6,0xffffde98,true);
             });
+        for(var type:java.util.List.of(Wildlife.DEER,Wildlife.BOAR,Wildlife.BEAR))
+            EntityRendererRegistry.register(type,c->new WildRenderer(c,type));
         EntityRendererRegistry.register(TownPreview.SEAT,NoopRenderer::new);
         EntityRendererRegistry.register(TownPreview.VISITOR,Renderer::new);
+        EntityRendererRegistry.register(Bandit.TYPE,Renderer::new);
         EntityRendererRegistry.register(TownPreview.AGENT,Renderer::new);
         EntityRendererRegistry.register(TownPreview.RESIDENT,Renderer::new);
     }

@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.material.PushReaction;
 
 public final class Ages implements ModInitializer {
+    public interface GameAnimal {String species();}
     static final Map<String,Item> ITEMS = new LinkedHashMap<>();
     public static final Settings CONFIG = Settings.load();
     static final ToolMaterial EARLY = new ToolMaterial(BlockTags.INCORRECT_FOR_STONE_TOOL,60,3,1,4,ItemTags.STONE_TOOL_MATERIALS);

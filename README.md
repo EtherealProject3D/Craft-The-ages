@@ -10,8 +10,10 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 > **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
 > The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
 
-> **[Session 3 · Town Life 0.3.0-preview.14](docs/commerce.md)**
-> Open **Map** at the well to find a shop or gate. Meet travelers, rent a numbered stall and turn in work at the board after closing. Visit the [market](docs/commerce.md) or follow the [city tour](docs/settlements.md). Press **J** for discoveries, warrants and your current hunt. Press **F7** for 43 town checks. Restart Minecraft. Preview 10–13 towns keep their layout. Explore fresh terrain for larger plots, numbered signs, merchandise displays and new living quarters. Build with `./gradlew -PtownPreview build`. Vanilla structures are disabled in every dimension, including strongholds.
+> **[Session 3 · Town Life 0.3.0-preview.15](docs/commerce.md)**
+> Track deer through meadows, watch bears hunt in the woods and bring wild hides to a tanner. Outlaws guard camps well outside town. [Explore the wilderness](docs/wilderness.md) for recipes, a test location and the 12-nickel capture reward. Camps need new chunks. Wildlife can return to familiar terrain.
+>
+> Open **Map** at the well to find a shop or gate. Meet travelers, rent a numbered stall and turn in work at the board after closing. Visit the [market](docs/commerce.md) or follow the [city tour](docs/settlements.md). Press **J** for discoveries, warrants and your current hunt. Press **F7** for 48 town and wilderness checks. Restart Minecraft. Preview 10–14 towns keep their layout. Explore fresh terrain for larger plots, numbered signs, merchandise displays and new living quarters. Build with `./gradlew -PtownPreview build`. Vanilla structures are disabled in every dimension, including strongholds.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
@@ -144,7 +146,7 @@ Petty theft carries one night in jail. Livestock theft carries two because losin
 
 ### A quieter wilderness
 
-Survival, craftsmanship, and community take priority over frequent combat. The plan is to reduce routine monster encounters, add wildlife and travelers, and concentrate more dangerous encounters in places such as deep caves and abandoned ruins. A proposed peaceful option keeps hunger and food preparation relevant.
+Survival, craftsmanship, and community take priority over frequent combat. The preview reduces vanilla monster spawning under open sky. Outlaws warn approaching travelers and stop pursuing them beyond the camp. Future work includes regional travel and abandoned ruins. A proposed peaceful option keeps hunger and food preparation relevant.
 
 ## Development roadmap
 
@@ -153,7 +155,7 @@ The work is grouped into four main builds, followed by focused fixes and balance
 1. **Primitive Survival** — gathering, camp life, shelter, early equipment, a quieter Overworld, and the journal. First alpha available.
 2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling. Second alpha available.
 3. **Civilization and Commerce** — five settlement sizes and 36 resident roles are available in the [settlements preview](docs/settlements.md). The [commerce preview](docs/commerce.md) adds 27 trading roles, daily work, shared stock, rooms, deeds and player stalls. The [town watch](docs/law.md) adds local law, custody and bounty contracts.
-4. **The Living World** — wildlife, deeper NPC routines, expanded law and reputation, regional travel, and multiplayer integration.
+4. **The Living World** — [the first wildlife and camp encounters](docs/wilderness.md) are playable in Preview 15. Plans include deeper NPC routines, expanded law and reputation, regional travel, and multiplayer integration.
 
 Mechanical industry is a potential later expansion.
 

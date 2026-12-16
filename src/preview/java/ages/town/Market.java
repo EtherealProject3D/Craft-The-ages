@@ -45,7 +45,7 @@ final class Market {
     }
     static {
         for(String s:List.of("wheat 2","wheat_seeds 2","carrot 3","potato 3","apple 4","beetroot 3","sweet_berries 3",
-            "beef 5","porkchop 5","chicken 4","egg 3","cod 4","salmon 5","cow_hide 5","pig_hide 4","leather 7",
+            "raw_game 6","wild_hide 6","beef 5","porkchop 5","chicken 4","egg 3","cod 4","salmon 5","cow_hide 5","pig_hide 4","leather 7",
             "feather 3","string 3","wool_blanket 13","oak_log 4","spruce_log 4","birch_log 4","oak_planks 2","spruce_planks 2",
             "stick 2","charcoal 4","coal 5","copper_ingot 5","tin_ingot 7","bronze_ingot 10","iron_ingot 12",
             "paper 3","book 12","ink_sac 5","sugar_cane 3","poppy 3","dandelion 3","cornflower 3","red_dye 4",
@@ -63,7 +63,7 @@ final class Market {
         shop(FARMER,"wheat wheat_seeds carrot potato","wheat_seeds");
         shop(MILLER,"flour","wheat");
         shop(WATERMILL,"flour oak_planks","wheat oak_log");
-        shop(BUTCHER,"beef porkchop chicken cooked_beef cooked_porkchop","beef porkchop chicken cow_hide pig_hide");
+        shop(BUTCHER,"beef porkchop chicken cooked_beef cooked_porkchop","beef porkchop chicken cow_hide pig_hide raw_game");
         shop(HERDER,"cow_hide pig_hide wool_blanket","wheat carrot");
         shop(GROOM,"leather","wheat apple carrot");
         shop(GRANARY,"wheat wheat_seeds","wheat potato beetroot");
@@ -72,7 +72,7 @@ final class Market {
         shop(BREWERY,"honey_bottle glass_bottle","glass_bottle honey_bottle sweet_berries");
         shop(CARPENTER,"chest barrel ladder oak_planks spruce_planks","oak_log spruce_log birch_log");
         shop(SAWMILL,"oak_planks spruce_planks stick","oak_log spruce_log birch_log");
-        shop(TANNERY,"leather","cow_hide pig_hide rabbit_hide");
+        shop(TANNERY,"leather","cow_hide pig_hide rabbit_hide wild_hide");
         shop(TAILOR,"wool_blanket leather","leather string red_dye");
         shop(BOOKSHOP,"book paper","paper leather ink_sac sugar_cane");
         shop(LIBRARY,"book paper","book paper");

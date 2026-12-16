@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.3.0-preview.14 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.3.0-preview.15 · Minecraft Java 26.3 · Fabric**
 
 You can arrive with wheat, sell it to a baker, take a delivery job and pay for a room before dusk. Each town remembers its own supply, spending and property records. Living in the wilderness remains a complete progression path.
 
@@ -8,7 +8,7 @@ You can arrive with wheat, sell it to a baker, take a delivery job and pay for a
 
 ## Your first coins
 
-1. Restart Minecraft. Revisit a Preview 10–13 settlement or start a new test world with structures enabled. Older layouts need fresh terrain. For numbered signs, room labels, new interiors and larger homesteads, use a newly generated settlement. Existing towns retain their buildings. Keep the same optional furniture mods on an existing save.
+1. Restart Minecraft. Revisit a Preview 10–14 settlement or start a new test world with structures enabled. Older layouts need fresh terrain. For numbered signs, room labels, new interiors and larger homesteads, use a newly generated settlement. Existing towns retain their buildings. Keep the same optional furniture mods on an existing save.
 2. For the [tour seed](settlements.md), use `777777` with commands enabled. Run `/gamemode spectator`, `/time set noon` and `/tp @s -6860 68 73 0 12`. Wait for the city to load. Switch to Creative or Survival on clear ground.
 3. Right-click one of the three signs by the well. The first three entries are town orders. Hover to see payment. Bring the requested goods and click the entry once to deliver. Each order can be filled once per town per day across all players.
 4. For a second way to start, bring wheat to the baker. Open **Map** on the board and select Baker in the directory. Walk to the baker and right-click at work. Use the orange wheat offer to sell. Normal items in your backpack and hotbar count.
@@ -68,7 +68,7 @@ Shopkeepers share a local stockroom. A sale to one shop can replenish another. B
 
 Daytime travelers and shoppers walk between storefronts and the well. Each can take one common item per town day, adding its price to the shop budget. They leave at least four in stock. These visitors wear a selection of the existing resident outfits.
 
-The first interaction after dawn settles outstanding days, up to seven days of catch-up. Stock moves gradually back toward half capacity through ordinary consumption and deliveries. Production depends on which professions are present. Examples include the miller turning wheat into flour, the baker turning flour into bread and the tanner turning cow hides into leather. Flour is a trade good in this preview. There is no new player crafting recipe.
+The first interaction after dawn settles outstanding days, up to seven days of catch-up. Stock moves gradually back toward half capacity through ordinary consumption and deliveries. Production depends on which professions are present. Examples include the miller turning wheat into flour, the baker turning flour into bread and the tanner turning cow hides into leather. Flour is a trade good in this preview. Players can sell [raw game and wild hides](wilderness.md) to butchers and tanners respectively.
 
 ## Evening at the inn
 
@@ -97,7 +97,7 @@ Stalls support unmodified, non-tiered market goods. They do not support equipmen
 
 ![Session 3 checklist and the Survival switch](preview/townTests.png)
 
-Use **F7** for 43 checks across eight sections, including [Law and bounties](law.md). The two sessions keep separate marks and notes. **Save report** writes a local text file in `crafttheages-playtests` under the profile folder. Reports are never uploaded automatically.
+Use **F7** for 48 checks across eight sections, including [Law and bounties](law.md). The two sessions keep separate marks and notes. **Save report** writes a local text file in `crafttheages-playtests` under the profile folder. Reports are never uploaded automatically.
 
 ## Automated playtest
 
@@ -113,6 +113,6 @@ Remove-Item Env:CTA_TOWN_TEST
 
 The trade run uses a temporary world, checks a real client purchase, and simulates a second server player for concurrent transactions and access checks. The full run covers the [town tour](town-preview.md), shifts, seating, supper and return trips. A live multiplayer server with two independent clients remains a separate test.
 
-The local Preview 14 JAR tested with the copied Fabric profile has SHA-256 `0fde7dbd7a3c2d2b2db1ea8c4cce7e071e85cf0c7d892279fc186fc1266b257f`. Build output can differ across environments.
+The local Preview 15 JAR tested with the copied Fabric profile has SHA-256 `86d3e0e1eeb15f986e649cca2bc866c4f3af9d75f61c82982ffbe2d91107e6fb`. Build output can differ across environments.
 
 All vanilla structures remain disabled in the preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

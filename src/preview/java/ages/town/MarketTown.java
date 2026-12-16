@@ -14,9 +14,12 @@ final class MarketTown extends Structure {
     MarketTown(StructureSettings settings){super(settings);}
     @Override public StructureType<?> type(){return TownPreview.TYPE;}
 
+    static ChunkPos origin(GenerationContext c){
+        return origins.computeIfAbsent(c.randomState(),c.chunkGenerator()::getOrigin);
+    }
     @Override protected Optional<GenerationStub> findGenerationPoint(GenerationContext c){
         var generator=c.chunkGenerator();
-        ChunkPos origin=origins.computeIfAbsent(c.randomState(),generator::getOrigin);
+        ChunkPos origin=origin(c);
         long dx=c.chunkPos().getMiddleBlockX()-(long)origin.getMiddleBlockX();
         long dz=c.chunkPos().getMiddleBlockZ()-(long)origin.getMiddleBlockZ();
         if(dx*dx+dz*dz<1600L*1600||!c.couldValidBiomeExistOnTopOfChunkCenter())return Optional.empty();

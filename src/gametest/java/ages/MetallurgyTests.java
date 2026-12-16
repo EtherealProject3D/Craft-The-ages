@@ -115,6 +115,8 @@ public class MetallurgyTests {
                 case "rabbit" -> Items.RABBIT_HIDE;
                 case "chicken" -> Items.FEATHER;
                 case "sheep" -> Ages.item("wool_blanket");
+                case "deer","bear" -> Ages.item("wild_hide");
+                case "boar" -> Ages.item("pig_hide");
                 default -> Ages.item(animal+"_hide");
             };
             int count=animal.equals("rabbit")?(damaged?0:1):(damaged?1:2);

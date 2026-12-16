@@ -1,6 +1,6 @@
 [
   {
-    "title": "Finding towns",
+    "title": "Towns and wilderness",
     "tip": "Use a test world with seed 777777, commands and Generate Structures enabled. Start in Spectator.",
     "tests": [
       {
@@ -22,6 +22,26 @@
       {
         "name": "Market signs",
         "steps": "At /tp @s -6860 68 73 face south and switch to Creative or Survival. Try all six board tabs. Select a shop on the map. Check that the red marker moves and the board resists breaking."
+      },
+      {
+        "name": "Wildlife",
+        "steps": "In daylight explore meadows and woodland in Survival. Find a herd, check J after watching it, then compare approaching deer upright and crouching."
+      },
+      {
+        "name": "Game and hides",
+        "steps": "At the crafting table, place a knife and deer carcass on opposite ends of one row. Expect two raw game and two wild hides, or one each for a damaged carcass. Try cooking and tent making."
+      },
+      {
+        "name": "Forest trade",
+        "steps": "Take raw game to a butcher and wild hides to a tanner. Check the sale, nickel payment and change of stock."
+      },
+      {
+        "name": "Outlaw camp",
+        "steps": "Use /locate structure crafttheages:outlaw_camp in fresh terrain. Approach in Survival on Normal. Check for a warning, then retreat more than 16 blocks. Neither outlaw should follow you home."
+      },
+      {
+        "name": "Camp reward",
+        "steps": "Right-click an outlaw with an empty hand. Check J and report at Law & bounties for 12 nickel. Check the entry clears and a second payment is blocked today."
       }
     ]
   },

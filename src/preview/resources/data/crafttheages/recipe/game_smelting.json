@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "crafttheages:raw_game",
+  "result": {
+    "id": "crafttheages:roast_game"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

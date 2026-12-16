@@ -57,7 +57,9 @@ public class Resident extends PathfinderMob {
         LIBRARY("Librarian","Lydia","Anne",Items.FEATHER,"Please return the books to their shelves."),
         TOWNHOUSE("Householder","Emil","Grace",Items.BOWL,"I like living close to the market."),
         MANOR("Merchant","Bartholomew","Isolde",Items.COMPASS,"Our wagons are due back tomorrow."),
-        FARMSTEAD("Smallholder","Marion","Helen",Items.WHEAT_SEEDS,"The garden feeds our household.");
+        FARMSTEAD("Smallholder","Marion","Helen",Items.WHEAT_SEEDS,"The garden feeds our household."),
+        BANDIT("Bandit","Rook","Corin",Items.PAPER,"Leave our camp."),
+        HIGHWAYMAN("Highwayman","Crow","Reed",Items.PAPER,"Turn back.");
 
         final String title,first,second,greeting;
         final Item sample;

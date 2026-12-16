@@ -1,0 +1,7 @@
+{
+  "placement": {
+    "type":"minecraft:random_spread","salt":5019007,"spacing":24,"separation":11,
+    "exclusion_zone":{"other_set":"crafttheages:market_towns","chunk_count":8}
+  },
+  "structures": [{"structure":"crafttheages:outlaw_camp","weight":1}]
+}

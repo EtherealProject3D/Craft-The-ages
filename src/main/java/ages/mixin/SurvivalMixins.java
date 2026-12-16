@@ -52,7 +52,7 @@ abstract class CarcassMixin {
         LivingEntity animal=(LivingEntity)(Object)this;
         EntityType<?> type=animal.getType();
         String name=type==EntityTypes.COW?"cow":type==EntityTypes.PIG?"pig":type==EntityTypes.SHEEP?"sheep":
-            type==EntityTypes.CHICKEN?"chicken":type==EntityTypes.RABBIT?"rabbit":null;
+            type==EntityTypes.CHICKEN?"chicken":type==EntityTypes.RABBIT?"rabbit":animal instanceof Ages.GameAnimal game?game.species():null;
         if(name==null||animal.isBaby()) return;
         ItemStack tool=source.getWeaponItem();
         boolean full=tool!=null&&(tool.is(ItemTags.SPEARS)||tool.is(ItemTags.SWORDS)||tool.is(ItemTags.AXES))

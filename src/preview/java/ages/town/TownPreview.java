@@ -43,6 +43,10 @@ public final class TownPreview implements ModInitializer {
     @Override public void onInitialize(){
         Registry.register(BuiltInRegistries.MENU,Identifier.parse("crafttheages:market"),MARKET);
         ages.CommerceAccess.register();
+        Wildlife.register();
+        Bandit.register();
+        Registry.register(BuiltInRegistries.STRUCTURE_TYPE,OutlawCamp.ID,OutlawCamp.TYPE);
+        Registry.register(BuiltInRegistries.STRUCTURE_PIECE,OutlawCamp.ID,OutlawCamp.PIECE);
         Law.register();
         Commerce.register();
         Registry.register(BuiltInRegistries.ENTITY_TYPE,VISITOR_ID,VISITOR);

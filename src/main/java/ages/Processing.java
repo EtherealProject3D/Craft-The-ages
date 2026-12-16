@@ -11,8 +11,8 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
 class Processing extends CustomRecipe {
-    static final Map<String,Item> MEAT=Map.of("cow",Items.BEEF,"pig",Items.PORKCHOP,"sheep",Items.MUTTON,
-        "rabbit",Items.RABBIT,"chicken",Items.CHICKEN);
+    static final Map<String,Item> MEAT=new LinkedHashMap<>(Map.of("cow",Items.BEEF,"pig",Items.PORKCHOP,"sheep",Items.MUTTON,
+        "rabbit",Items.RABBIT,"chicken",Items.CHICKEN));
     static final Map<String,Item> PLANKS=new HashMap<>();
     private static final Processing INSTANCE=new Processing();
     private static final RecipeSerializer<Processing> TYPE=new RecipeSerializer<>(MapCodec.unit(INSTANCE),StreamCodec.unit(INSTANCE));
@@ -59,6 +59,8 @@ class Processing extends CustomRecipe {
                 if(!damaged&&!material.is(Ages.item(name+"_carcass"))) continue;
                 int count=damaged?1:2;
                 ItemStack extra=switch(name){
+                    case "deer","bear" -> new ItemStack(Ages.item("wild_hide"),count);
+                    case "boar" -> new ItemStack(Ages.item("pig_hide"),count);
                     case "chicken" -> new ItemStack(Items.FEATHER,count);
                     case "rabbit" -> damaged?ItemStack.EMPTY:new ItemStack(Items.RABBIT_HIDE);
                     case "sheep" -> new ItemStack(Ages.item("wool_blanket"),count);

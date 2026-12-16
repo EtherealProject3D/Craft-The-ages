@@ -1,14 +1,18 @@
 # The town watch
 
-**Craft the Ages · 0.3.0-preview.14 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.3.0-preview.15 · Minecraft Java 26.3 · Fabric**
 
 At the notice board, choose **Law**. You'll see your local record, the day's fugitive and any open player warrants. Awake guards, watch captains, magistrates and bounty clerks open the same page. Press **J** to check your own warrants and active hunt on the road.
 
 ![A hunter tracking Kit Barrow in Birchwick](preview/townWatch.png)
 
+## Captures outside town
+
+In Preview 15, an empty-handed right-click can detain a bandit or highwayman at a [wilderness camp](wilderness.md). You can carry one capture at a time. Open **Law & bounties** and choose **Report** for 12 nickel. Anyone with an active contract must finish or abandon it first. A warrant in the paying town blocks the claim. A camp reward uses the same daily payment as a board bounty. If a payment fails, the capture stays in your journal.
+
 ## Try a hunt first
 
-Restart Minecraft after updating. Use a separate test world for destructive checks. Existing Preview 10–13 towns use their saved streets and guardhouses. Older layouts need fresh terrain. Keep your existing furniture mods in place.
+Restart Minecraft after updating. Use a separate test world for destructive checks. Existing Preview 10–14 towns use their saved streets and guardhouses. Older layouts need fresh terrain. Keep your existing furniture mods in place.
 
 On seed `777777` with structures and commands enabled, visit Birchwick in Spectator. Let the town load and check your footing before switching to Survival.
 

@@ -178,6 +178,11 @@ final class TradeMenu extends ChestMenu {
         else if(personal==null)icon(12,Items.MAP,"Hunt "+Bounties.name(town,view.day()),SELL,
             "Fugitive · "+Bounties.FEE+" nickel","Search near this board. Capture before dawn.",
             "Right-click empty-handed to collect.");
+        String proof=player.getAttached(Bandit.PROOF);
+        if(proof!=null)icon(14,Items.LEAD,"Report "+proof,SELL,"Collect "+Bandit.REWARD+" nickel for a camp capture.",
+            "Shares the daily bounty limit.");
+        else icon(14,Items.CAMPFIRE,"Outlaw camps",INFO,"Look for canvas shelters beyond town.",
+            "Right-click an outlaw empty-handed.","Report one capture here for "+Bandit.REWARD+" nickel.");
         posted=Law.cases(level).values().stream().filter(a->!a.held()&&a.town().equals(town.id)&&!a.user().equals(user))
             .sorted(Comparator.comparingLong(Warrant::issued).thenComparing(Warrant::key)).toList();
         page=Math.min(page,Math.max(0,(posted.size()-1)/LISTINGS));
@@ -261,6 +266,7 @@ final class TradeMenu extends ChestMenu {
                 if(p.containerMenu!=this)return;
                 if(result==null){
                     purse.commit();
+                    if(justice&&slot==14)player.removeAttached(Bandit.PROOF);
                     next.save(level,town);
                     Commerce.record(player,town,next);
                     notice="Done. Purse  "+purse.balance()+" n";
@@ -283,6 +289,16 @@ final class TradeMenu extends ChestMenu {
         if(slot==47){
             if(plot<=-2){player.closeContainer();return "Stall closed";}
             justice=false;page=0;directory=false;stall=-1;return "Market board";
+        }
+        if(justice&&slot==14){
+            var proof=player.getAttached(Bandit.PROOF);
+            if(proof==null)return "No camp captures to report.";
+            if(!Law.eligible(player)||Law.held(player)||Law.local(player,town)!=null)return "Clear your local warrant first.";
+            if(Bounties.active(player)!=null)return "Finish or abandon your active contract.";
+            if(view.claims().containsKey(Bounties.paid(player)))return "Already paid here today.";
+            if(!purse.earn(Bandit.REWARD))return Purse.FULL;
+            next.claims().put(Bounties.paid(player),proof);
+            return null;
         }
         if(justice)return watchAction(slot);
         if(slot==5){bulk=!bulk;return bulk?"Quantity  5":"Quantity  1";}
