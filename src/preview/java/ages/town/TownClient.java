@@ -12,10 +12,13 @@ public final class TownClient implements ClientModInitializer {
     @Override public void onInitializeClient(){
         net.minecraft.client.gui.screens.MenuScreens.register(TownPreview.MARKET,TradeScreen::new);
         ages.JournalClient.supplements.add((player,pages)->{
+            for(String entry:player.getAttachedOrElse(Law.NOTICES,java.util.List.of()))
+                pages.add(net.minecraft.network.chat.Component.literal(entry));
             for(String entry:player.getAttachedOrElse(Commerce.NOTES,java.util.List.of()))
                 pages.add(net.minecraft.network.chat.Component.literal(entry));
         });
         EntityRendererRegistry.register(TownPreview.SEAT,NoopRenderer::new);
+        EntityRendererRegistry.register(TownPreview.AGENT,Renderer::new);
         EntityRendererRegistry.register(TownPreview.RESIDENT,Renderer::new);
     }
 

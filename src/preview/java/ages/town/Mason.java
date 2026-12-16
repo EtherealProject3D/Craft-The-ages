@@ -464,6 +464,7 @@ final class Mason {
         if(animal!=null){
             animal.snapTo(center,direction(0,-1).toYRot(),0);
             animal.setPersistenceRequired();
+            animal.setAttached(Law.STOCK,corner);
             world.addFreshEntity(animal);
         }
     }

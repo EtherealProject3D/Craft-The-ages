@@ -89,10 +89,12 @@ final class PlaytestScreen extends Screen {
                     long done=group.tests().stream().filter(t->log.result(checks.indexOf(t))!=Result.Untested).count();
                     cell(group.title()+"  "+done+"/"+group.tests().size(),i%2,2,42+i/2*23,()->{chapter=n;show(Page.LIST);});
                 }
-                cell("World notes",1,2,111,()->show(Page.WORLD));
-                cell("Resume #"+(index+1),0,3,138,()->select(index));
-                cell("Next untested",1,3,138,()->find(Result.Untested)).active=log.count(Result.Untested)>0;
-                cell("Next failure",2,3,138,()->find(Result.Fail)).active=log.count(Result.Fail)>0;
+                int tools=chapters.size()>7?4:3;
+                if(tools==4)cell("World notes",3,4,138,()->show(Page.WORLD));
+                else cell("World notes",1,2,111,()->show(Page.WORLD));
+                cell("Resume #"+(index+1),0,tools,138,()->select(index));
+                cell("Next untested",1,tools,138,()->find(Result.Untested)).active=log.count(Result.Untested)>0;
+                cell("Next failure",2,tools,138,()->find(Result.Fail)).active=log.count(Result.Fail)>0;
                 int cols=towns?4:3;
                 cell("Recipes",0,cols,196,()->show(Page.RECIPES));
                 cell("Save report",1,cols,196,log::export);

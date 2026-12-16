@@ -180,5 +180,43 @@
         "steps": "Check that F7 restores your marks and notes. Use Save report. Try Survival to revisit the separate Session 2 checklist."
       }
     ]
+  },
+  {
+    "title": "Law and bounties",
+    "tip": "Test in Survival on a spare world. Use /time add 24000 for each dawn.",
+    "tests": [
+      {
+        "name": "Fugitive",
+        "steps": "Open Law & bounties at the board. Take a hunt, find the named fugitive near the square and right-click empty-handed. Expect 8 nickel and no second payout here today."
+      },
+      {
+        "name": "Theft",
+        "steps": "At the baker or inn choose Steal bread. Verify one click only asks for confirmation. Confirm, then check that one loaf and a local warrant appear."
+      },
+      {
+        "name": "Surrender",
+        "steps": "Surrender at the board, check that you cannot edit the cell, then leave and rejoin. After one dawn you should be back near the market."
+      },
+      {
+        "name": "Livestock",
+        "steps": "Attach a lead to a town cow, sheep or horse. Expect two nights. Check that an ordinary farm animal outside town is exempt."
+      },
+      {
+        "name": "Town watch",
+        "steps": "In a spare world, hit a resident and approach an awake guard. Check for arrest and release after exactly three dawns."
+      },
+      {
+        "name": "On the run",
+        "steps": "Leave town while wanted. Check another board for a clean record. After a minute look for a traveling hunter. Being caught should return you to the first town."
+      },
+      {
+        "name": "Player bounty",
+        "steps": "With a second player, take their posted warrant and right-click them empty-handed. Check the payment and sentence, then try claiming again."
+      },
+      {
+        "name": "Capital sentence",
+        "steps": "Only in a disposable world, cause a resident death. Surrender and check for return to the original world spawn with your inventory intact."
+      }
+    ]
   }
 ]

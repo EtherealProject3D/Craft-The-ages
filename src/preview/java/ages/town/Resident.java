@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.storage.*;
 import net.minecraft.world.phys.Vec3;
 
-public final class Resident extends PathfinderMob {
+public class Resident extends PathfinderMob {
     enum Trade {
         INNKEEPER("Innkeeper","Marta","Edith",Items.GLASS_BOTTLE,"There's room at the long table. Come in and warm up."),
         SMITH("Blacksmith","Aldric","Bram",Items.IRON_INGOT,"The forge is hot. I'll be here until the evening bell."),
@@ -68,6 +68,7 @@ public final class Resident extends PathfinderMob {
     private static final EntityDataAccessor<Integer> TRADE=SynchedEntityData.defineId(Resident.class,EntityDataSerializers.INT);
     private BlockPos home,bed,work,station,square,destination,aisle;
     private final java.util.ArrayDeque<BlockPos> turns=new java.util.ArrayDeque<>();
+    boolean pursuing;
     private int talking;
     private Seat claim;
     private int arriveBy;
@@ -124,6 +125,8 @@ public final class Resident extends PathfinderMob {
         goalSelector.addGoal(4,new RandomLookAroundGoal(this));
     }
 
+    BlockPos hometown(){return home;}
+    void uniform(Trade role){getEntityData().set(TRADE,role.ordinal());}
     Trade trade(){return Trade.values()[getEntityData().get(TRADE)];}
 
     void moveIn(Trade trade,long seed,BlockPos home,BlockPos bed,BlockPos work,BlockPos station,BlockPos square,BlockPos aisle){
@@ -318,6 +321,14 @@ public final class Resident extends PathfinderMob {
         super.customServerAiStep(level);
         if(home==null||isPassenger())return;
         if(stepOff!=null)leaveSeat(level);
+        if((trade()==Trade.GUARD||trade()==Trade.BARRACKS)&&Law.patrol(level,this)){
+            claim=null;
+            turns.clear();
+            destination=null;
+            seatExit=null;
+            talking=0;
+            return;
+        }
         if(talking>0){talking--;return;}
         if(aisle==null&&tickCount%5!=0)return;
         int time=Math.floorMod(level.getOverworldClockTime(),24000);

@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.3.0-preview.12 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.3.0-preview.13 · Minecraft Java 26.3 · Fabric**
 
 You can arrive with wheat, sell it to a baker, take a delivery job and pay for a room before dusk. Each town remembers its own supply, spending and property records. Living in the wilderness remains a complete progression path.
 
@@ -8,13 +8,17 @@ You can arrive with wheat, sell it to a baker, take a delivery job and pay for a
 
 ## Your first coins
 
-1. Restart Minecraft. Revisit a Preview 10 or 11 settlement or start a new test world with structures enabled. Older town layouts need newly generated terrain. Keep the same optional furniture mods on an existing save.
+1. Restart Minecraft. Revisit a Preview 10, 11 or 12 settlement or start a new test world with structures enabled. Older town layouts need newly generated terrain. Keep the same optional furniture mods on an existing save.
 2. For the [tour seed](settlements.md), use `777777` with commands enabled. Run `/gamemode spectator`, `/time set noon` and `/tp @s -6860 68 73 0 12`. Wait for the city to load. Switch to Creative or Survival on clear ground.
 3. Right-click one of the three signs by the well. The first three entries are town orders. Hover to see payment. Bring the requested goods and click the entry once to deliver. Each order can be filled once per town per day across all players.
 4. For a second way to start, bring wheat to the baker. Open **Town directory** on the board for approximate entrances. Walk to the baker and right-click at work. Use the orange wheat offer to sell. Normal items in your backpack and hotbar count.
 5. Press **J** to find the town at the end of your journal. Press **F7** for a guided playtest. Your survival checklist is under **Survival**.
 
 Prices use nickel coins, shown as **n**. **10 nickel = 1 gold**. Click **Exchange** to convert ten nickel into one gold, or right-click for the reverse. Shops make change automatically. Coins have no crafting or minting recipe.
+
+## The town watch
+
+Choose **Law & bounties** at the notice board to check your local record or accept a hunt. The innkeeper and baker also have a two-click **Steal bread** option in Survival. Confirming takes a loaf from the same stock that shops and tavern guests use. See [the law guide](law.md) for consequences and test steps.
 
 ## At the counter
 
@@ -83,7 +87,7 @@ Stalls support unmodified, non-tiered market goods. They do not support equipmen
 
 ![Session 3 checklist and the Survival switch](preview/townTests.png)
 
-Use **F7** for 35 checks across seven sections. The two sessions keep separate marks and notes. **Save report** writes a local text file in `crafttheages-playtests` under the profile folder. Reports are never uploaded automatically.
+Use **F7** for 43 checks across eight sections, including [Law and bounties](law.md). The two sessions keep separate marks and notes. **Save report** writes a local text file in `crafttheages-playtests` under the profile folder. Reports are never uploaded automatically.
 
 ## Automated playtest
 
@@ -99,6 +103,6 @@ Remove-Item Env:CTA_TOWN_TEST
 
 The trade run uses a temporary world, checks a real client purchase, and simulates a second server player for concurrent transactions and access checks. The full run covers the [town tour](town-preview.md), shifts, seating, supper and return trips. A live multiplayer server with two independent clients remains a separate test.
 
-The local Preview 12 JAR tested with the copied Fabric profile has SHA-256 `5885b392519b2d86882d6a6d49d8795743ea1e4da6782905e14a0de9237be2a1`. Build output can differ across environments.
+The local Preview 13 JAR tested with the copied Fabric profile has SHA-256 `ecbce749520517f77c20c252f14eeb50cd938a427e43f17a111d01a62ee64984`. Build output can differ across environments.
 
 All vanilla structures remain disabled in the preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

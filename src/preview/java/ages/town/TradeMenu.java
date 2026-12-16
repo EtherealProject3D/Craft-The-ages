@@ -25,7 +25,10 @@ final class TradeMenu extends ChestMenu {
     private final List<Market.Line> offers;
     private Ledger view;
     private int page,stall=-1,price=1;
-    private boolean directory,confirm;
+    private boolean directory,confirm,justice,stealing;
+    private Warrant personal;
+    private List<Warrant> posted=List.of();
+    private static final int LISTINGS=14;
     private String notice="Hover for details";
     private static final int PAGE=21;
     private static final ChatFormatting BUY=ChatFormatting.GREEN,SELL=ChatFormatting.GOLD,INFO=ChatFormatting.AQUA;
@@ -46,13 +49,14 @@ final class TradeMenu extends ChestMenu {
         super(TownPreview.MARKET,id,p.getInventory(),panel,6);
         this.player=p;level=p.level();user=p.getStringUUID();
         town=t;npc=r;sign=pos;plot=lot;this.panel=panel;
+        justice=Law.officer(npc);
         offers=npc==null?List.of():Market.offers(t,npc.trade());
         paint();
         Commerce.record(player,town,view);
     }
     @Override public boolean stillValid(Player p){
-        if(p!=player||player.level()!=level||!p.isAlive()||p.isSpectator())return false;
-        if(npc!=null)return npc.level()==level&&npc.serving()&&player.distanceToSqr(npc)<=36;
+        if(p!=player||player.level()!=level||!p.isAlive()||p.isSpectator()||Law.held(player))return false;
+        if(npc!=null)return npc.level()==level&&(Law.officer(npc)?npc.isAlive()&&!npc.isSleeping():npc.serving())&&player.distanceToSqr(npc)<=36;
         return player.distanceToSqr(sign.getX()+0.5,sign.getY()+0.5,sign.getZ()+0.5)<=36
             &&level.getBlockState(sign).getBlock() instanceof SignBlock;
     }
@@ -72,7 +76,8 @@ final class TradeMenu extends ChestMenu {
         icon(4,Items.MAP,town.name+" / "+town.plan.size,INFO,"Notice board at "+(town.x-4)+", "+(town.z+3),"See your journal with J.");
         icon(8,Purse.GOLD,"Exchange coins",SELL,"Left click   10 nickel to 1 gold","Right click   1 gold to 10 nickel");
         icon(49,Items.PAPER,notice,INFO,"Only standard, unmodified goods are accepted.","Payments use the hotbar and backpack.");
-        if(npc!=null)shop();
+        if(justice)watch();
+        else if(npc!=null)shop();
         else if(plot>=0)homestead();
         else if(directory)directory();
         else if(stall>=0)stall();
@@ -108,6 +113,9 @@ final class TradeMenu extends ChestMenu {
         if(job.client()==role&&view.job(user).equals("taken"))
             icon(46,job.good().item(),"Deliver contract",SELL,job.count()+" x "+job.good().title(),
                 "Payment  "+job.pay()+" nickel");
+        if((role==Resident.Trade.INNKEEPER||role==Resident.Trade.BAKER)&&Law.eligible(player))
+            icon(43,Items.BREAD,stealing?"Confirm theft":"Steal bread",ChatFormatting.RED,
+                "Petty theft · 1 night","Steal one loaf from town stock.","Click twice to confirm.");
         pages(offers.size());
     }
     private int reward(Market.Order order){return order.reward()+(view.deliveries(user)>=10?2:0);}
@@ -128,6 +136,7 @@ final class TradeMenu extends ChestMenu {
             "3 deliveries for Neighbor, 10 for Supplier.","Suppliers get 2 extra nickel per board order.");
         icon(15,Items.WRITABLE_BOOK,"Town directory",INFO,"Find local businesses and their doorways.");
         icon(16,Items.CLOCK,"Trading hours",INFO,"At work from 500 to 10,000.","Innkeeper also serves until 12,500.","This board stays open all day.");
+        icon(20,Items.IRON_BARS,"Law & bounties",INFO,"Check warrants, surrender or hunt fugitives.");
         icon(19,Items.OAK_SIGN,"Market stalls",INFO,"Local businesses shop at dawn.","Rent until you give the stall back.");
         for(int i=0;i<4;i++){
             String key="stall."+i;
@@ -142,6 +151,44 @@ final class TradeMenu extends ChestMenu {
             icon(37+i,Items.SPRUCE_FENCE,"Homestead "+(i+1),INFO,view.claims().getOrDefault("name.plot."+i,"Available for 100 nickel"),
                 "Visit the sign at "+town.coords(lot.sign()));
         }
+    }
+    private void watch(){
+        personal=Law.local(player,town);
+        icon(4,Items.IRON_BARS,town.name+" / Town watch",INFO,"Warrants are local. Hunters travel.");
+        icon(10,Items.PAPER,personal==null?"No local warrant":personal.crime().title,INFO,
+            personal==null?"In good standing":personal.crime().sentence(),"Theft 1 night · livestock 2 · assault 3",
+            "Murder returns you to world spawn.");
+        if(personal!=null)icon(11,Items.IRON_BARS,"Surrender",ChatFormatting.RED,personal.crime().sentence(),
+            "Start serving your sentence now.");
+        var job=Bounties.active(player);
+        var paid=view.claims().get(Bounties.paid(player));
+        if(job!=null)icon(12,Items.COMPASS,job.name(),SELL,job.fugitive()?"Search near the board":"Wanted player",
+            "Board at "+town.coords(job.board()),"Right-click empty-handed before dawn.");
+        if(job!=null)icon(13,Items.BARRIER,"Abandon bounty",INFO,"You will receive no reward.");
+        else if(paid!=null)icon(12,Purse.NICKEL,"Bounty paid",SELL,paid,"New bounty at dawn.");
+        else if(personal==null)icon(12,Items.MAP,"Hunt "+Bounties.name(town,view.day()),SELL,
+            "Fugitive · "+Bounties.FEE+" nickel","Search near this board. Capture before dawn.",
+            "Right-click empty-handed to collect.");
+        posted=Law.cases(level).values().stream().filter(a->!a.held()&&a.town().equals(town.id)&&!a.user().equals(user))
+            .sorted(Comparator.comparingLong(Warrant::issued).thenComparing(Warrant::key)).toList();
+        page=Math.min(page,Math.max(0,(posted.size()-1)/LISTINGS));
+        for(int i=0;i<LISTINGS&&i+page*LISTINGS<posted.size();i++){
+            var a=posted.get(i+page*LISTINGS);
+            icon(place(i+7),Items.PAPER,a.name(),SELL,a.crime().title+" · "+a.reward()+" nickel",
+                "Click to take this player bounty.","Right-click them empty-handed before dawn.");
+        }
+        if(page>0)icon(45,Items.ARROW,"Previous page",INFO);
+        if((page+1)*LISTINGS<posted.size())icon(53,Items.ARROW,"Next page",INFO);
+        if(npc==null)icon(47,Items.OAK_SIGN,"Back to market",INFO);
+        icon(49,Items.PAPER,notice,INFO,"One payout per hunter per town per day.");
+    }
+    private String watchAction(int slot){
+        if(slot==11&&personal!=null)return Law.arrest(player,personal)?"Surrendered":"Warrant changed.";
+        if(slot==12)return Bounties.take(player,town,null);
+        if(slot==13)return Bounties.cancel(player);
+        for(int i=0;i<LISTINGS&&i+page*LISTINGS<posted.size();i++)
+            if(slot==place(i+7))return Bounties.take(player,town,posted.get(i+page*LISTINGS));
+        return "Warrants apply only in the issuing town.";
     }
     private void directory(){
         var roles=new ArrayList<>(town.shops.keySet());
@@ -194,6 +241,7 @@ final class TradeMenu extends ChestMenu {
                 var next=view.copy(view.day());
                 var purse=new Purse(player);
                 var result=act(slot,button==1,purse,next);
+                if(p.containerMenu!=this)return;
                 if(result==null){
                     purse.commit();
                     next.save(level,town);
@@ -208,13 +256,25 @@ final class TradeMenu extends ChestMenu {
     }
     // A null result commits both private copies. A message discards both.
     private String act(int slot,boolean right,Purse purse,Ledger next){
+        if(slot!=43)stealing=false;
         if(slot==8){
             if(!purse.take(right?Purse.GOLD:Purse.NICKEL,right?1:10))return "Not enough coins to exchange.";
             return purse.give(right?Purse.NICKEL:Purse.GOLD,right?10:1)?null:Purse.FULL;
         }
         if(slot==45||slot==53){page+=slot==45?-1:1;return "Page "+(page+1);}
-        if(slot==47){page=0;directory=false;stall=-1;return "Market board";}
+        if(slot==47){justice=false;page=0;directory=false;stall=-1;return "Market board";}
+        if(justice)return watchAction(slot);
         if(npc!=null){
+            if(slot==43&&Law.eligible(player)&&(npc.trade()==Resident.Trade.INNKEEPER||npc.trade()==Resident.Trade.BAKER)){
+                if(!stealing){stealing=true;return "Theft · click again to confirm.";}
+                stealing=false;
+                var bread=Market.goods.get("bread");
+                if(view.stock(bread)==0)return "Sold out.";
+                if(!purse.give(Items.BREAD,1))return Purse.FULL;
+                next.change(bread,-1);
+                Law.charge(player,town,Warrant.Crime.THEFT);
+                return null;
+            }
             if(slot==46){
                 var job=Market.job(town,view.day());
                 if(!view.job(user).equals("taken")||npc.trade()!=job.client())return "No active job here.";
@@ -252,6 +312,7 @@ final class TradeMenu extends ChestMenu {
                 next.claims().put("job."+user,"taken");
                 return null;
             }
+            if(slot==20){justice=true;page=0;return "Town watch";}
             if(slot==15){directory=true;return "Town directory";}
             if(slot>=28&&slot<32){stall=slot-28;price=1;return "Stall "+(stall+1);}
             if(slot>=10&&slot<=12){

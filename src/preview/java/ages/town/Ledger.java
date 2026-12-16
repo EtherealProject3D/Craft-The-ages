@@ -81,7 +81,7 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
         }
     }
     private void dawn(Town t){
-        claims.keySet().removeIf(k->k.startsWith("order.")||k.startsWith("room.")||k.startsWith("job."));
+        claims.keySet().removeIf(k->k.startsWith("order.")||k.startsWith("room.")||k.startsWith("job.")||k.startsWith("bounty."));
         counts.keySet().removeIf(k->k.startsWith("till."));
         supplyStalls(t);
         // Local consumption and normal deliveries tend slowly toward half stock.

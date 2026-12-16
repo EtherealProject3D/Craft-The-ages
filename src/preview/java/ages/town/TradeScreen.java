@@ -75,7 +75,7 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
         tab(g,8,x+w-85,y+6,79,"Exchange",mx,my);
         boolean shop=icon(2).is(Items.EMERALD);
         String heading=shop?"BUY -   /   SELL +      Nickel      Left  1     Right  5":
-            !icon(15).isEmpty()&&icon(15).is(Items.WRITABLE_BOOK)?"ORDERS    /    WORK    /    SHOPS    /    STALLS    /    LAND":label(4);
+            !icon(15).isEmpty()&&icon(15).is(Items.WRITABLE_BOOK)?"ORDERS    /    WORK    /    LAW    /    STALLS    /    LAND":label(4);
         text(g,heading,x+10,y+32,w-20,GOLD);
         if(shop){
             text(g,"BUY -",x+10,y+32,32,0xff78dda7);

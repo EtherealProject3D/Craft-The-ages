@@ -75,8 +75,13 @@ final class Commerce {
     }
     static void message(ServerPlayer p,String text){p.sendOverlayMessage(Component.literal(text));}
     static boolean visit(ServerPlayer p,Resident merchant){
-        var town=Town.find(p.level(),merchant.blockPosition());
+        if(Law.held(p))return false;
+        var town=Law.officer(merchant)?Law.home(p,merchant):Town.find(p.level(),merchant.blockPosition());
         if(town==null)return false;
+        if(Law.officer(merchant)){
+            TradeMenu.open(p,town,merchant,null,-1);
+            return true;
+        }
         if(!merchant.serving()||Market.offers(town,merchant.trade()).isEmpty()){
             record(p,town,Ledger.read(p.level(),town));
             if(!merchant.serving())message(p,"Visit during work hours. The notice board is always open.");

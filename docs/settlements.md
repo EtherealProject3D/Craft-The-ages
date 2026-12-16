@@ -4,7 +4,7 @@
 
 ![City gate beside the water](preview/gate.png)
 
-[Preview 12](commerce.md) adds trade, work, lodging, homesteads and player stalls to Preview 10 and 11 settlements. Restart Minecraft and revisit an existing town. For earlier layouts, explore fresh terrain or use the tour seed below.
+[Preview 13](law.md) adds guards who enforce the law, jail sentences and bounty contracts to Preview 10–12 towns. The [market guide](commerce.md) covers trade, work, lodging, homesteads and player stalls. Restart Minecraft and revisit an existing town. For earlier layouts, explore fresh terrain or use the tour seed below.
 
 ## Find all five sizes
 

@@ -55,7 +55,7 @@ final class TradeTest {
         c.waitTicks(12);
         c.takeScreenshot(TestScreenshotOptions.of(name));
     }
-    private static ServerPlayer customer(ServerPlayer host){
+    static ServerPlayer customer(ServerPlayer host){
         var level=host.level();
         var second=new ServerPlayer(level.getServer(),level,
                 new com.mojang.authlib.GameProfile(UUID.randomUUID(),"Guest"),
@@ -65,6 +65,7 @@ final class TradeTest {
                 return OptionalInt.of(42);
             }
             @Override public void sendOverlayMessage(Component text){}
+            @Override public void sendSystemMessage(Component text){}
         };
         second.setPos(-6859.5,68,73.5);
         return second;
@@ -261,6 +262,8 @@ final class TradeTest {
         c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F7);
         c.waitForScreen(PlaytestScreen.class);
         shot(c,"townTests");
+        JournalTest.press(c,"Law and bounties");
+        JournalTest.press(c,"All sections");
         JournalTest.press(c,"Buying and selling");
         JournalTest.press(c,"First coins");
         JournalTest.press(c,"Pass");

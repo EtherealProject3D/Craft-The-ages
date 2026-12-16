@@ -10,8 +10,8 @@ Many days later, you might supply a town with tools from your own smithy. Or you
 > **Playable alpha · 0.2.0-alpha.5 · Metallurgy**
 > The second build adds tin, nickel, furnaces, forging, armor, bookbinding and tool steel recycling. Press **J** for discoveries or **F7** for the optional in-game playtest checklist. Start a new world for ore generation. The default build keeps vanilla structure generation.
 
-> **[Session 3 · Civilization and Commerce 0.3.0-preview.12](docs/commerce.md)**
-> Earn your first coins by delivering supplies, find a room at the inn and save for a plot of your own. Visit the [market](docs/commerce.md) or follow the [city tour](docs/settlements.md). Press **J** for discoveries and **F7** for the 35 town checks. Restart Minecraft and revisit a Preview 10 or 11 town, or use a new test world. Build with `./gradlew -PtownPreview build`. Vanilla structures are disabled in every dimension, including strongholds.
+> **[Session 3 · Town Watch 0.3.0-preview.13](docs/law.md)**
+> Collect a bounty for the town watch or find out how far a warrant follows you. Visit the [market](docs/commerce.md) or follow the [city tour](docs/settlements.md). Press **J** for discoveries, warrants and your current hunt. Press **F7** for 43 town checks. Restart Minecraft and revisit a Preview 10, 11 or 12 town, or use a new test world. Build with `./gradlew -PtownPreview build`. Vanilla structures are disabled in every dimension, including strongholds.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
@@ -121,7 +121,7 @@ The journal should help a player learn every essential process in the wilderness
 
 The first settlements can appear 1,600 blocks from the world generator's spawn origin. Look for hamlets, villages and market towns nearby. Boroughs can appear from 3,400 blocks out and walled cities from 5,000. Each town starts with a terrain survey. Streets bend around slopes, and buildings face their approach paths. Macaw’s Roofs, Doors, Windows, Lights and Furniture supply optional details. Vanilla blocks fill in when those mods are absent.
 
-Residents have 36 roles with distinct clothing, beds and daily routines. Right-click a merchant at work to trade. Sneak and interact to say hello. The original six meet by the well after work. Others step outside their doors. Later, some walk to the tavern or a nearby bench before going home. Visit the [market square and chapel](docs/town-preview.md) or follow the [city tour](docs/settlements.md) past the watermill, apothecary and courthouse. The [market guide](docs/commerce.md) covers daily jobs, shops, lodging, homesteads and player stalls. Law enforcement is still planned.
+Residents have 36 roles with distinct clothing, beds and daily routines. Right-click a merchant at work to trade. Sneak and interact to say hello. The original six meet by the well after work. Others step outside their doors. Later, some walk to the tavern or a nearby bench before going home. Visit the [market square and chapel](docs/town-preview.md) or follow the [city tour](docs/settlements.md) past the watermill, apothecary and courthouse. The [market guide](docs/commerce.md) covers daily jobs, shops, lodging, homesteads and player stalls. Select **Law & bounties** at the board or speak to the watch to [check warrants, surrender or take a bounty](docs/law.md).
 
 **Town size determines what a shop can stock. Personal advancements determine what you can buy.** Early goods through bronze are open where stocked. Advanced equipment requires the relevant discovery. Buying a finished item won't award a manufacturing milestone.
 
@@ -138,9 +138,9 @@ In multiplayer, friends could run neighboring businesses and share building perm
 
 Residents have assigned beds and workplaces. Future updates can give them memories of important interactions, so a smith might recognize a regular supplier.
 
-Preview 12 tracks local delivery standing. The law system will add separate town records. A player can be wanted in one town and welcome in another. Local warrants can lead to bounty contracts and visits from traveling NPC bounty hunters.
+The town watch keeps local warrants separate from delivery standing. You can be wanted in one town and welcome in another. After a minute, a traveling bounty hunter can follow you across the Overworld. Other players can also take your case from the issuing town’s notice board.
 
-Petty theft carries one night in jail. Livestock theft carries two because losing an animal can cost a family its livelihood. **No jail sentence exceeds three in-game nights.** Murder carries a separate capital sentence followed by a return to the world's original spawn. Inventory and property consequences remain open design questions.
+Petty theft carries one night in jail. Livestock theft carries two because losing an animal can cost a family its livelihood. Assault carries three nights, the maximum. The preview handles a murder conviction by returning you to the world starting point without changing your inventory, bed or property. See the [playtest guide](docs/law.md) for the current rules and limitations.
 
 ### A quieter wilderness
 
@@ -152,8 +152,8 @@ The work is grouped into four main builds, followed by focused fixes and balance
 
 1. **Primitive Survival** — gathering, camp life, shelter, early equipment, a quieter Overworld, and the journal. First alpha available.
 2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling. Second alpha available.
-3. **Civilization and Commerce** — five settlement sizes and 36 resident roles are available in the [settlements preview](docs/settlements.md). The [commerce preview](docs/commerce.md) adds 27 trading roles, daily work, shared stock, rooms, deeds and player stalls.
-4. **The Living World** — wildlife, deeper NPC routines, local laws, reputation, regional travel, and multiplayer integration.
+3. **Civilization and Commerce** — five settlement sizes and 36 resident roles are available in the [settlements preview](docs/settlements.md). The [commerce preview](docs/commerce.md) adds 27 trading roles, daily work, shared stock, rooms, deeds and player stalls. The [town watch](docs/law.md) adds local law, custody and bounty contracts.
+4. **The Living World** — wildlife, deeper NPC routines, expanded law and reputation, regional travel, and multiplayer integration.
 
 Mechanical industry is a potential later expansion.
 

@@ -216,6 +216,10 @@ public final class TownTest implements FabricClientGameTest {
             world.getServer().runCommand("gamemode spectator @a");
             world.getServer().runCommand("time set noon");
             c.getInput().pressKey(InputConstants.KEY_F1);
+            if("law".equals(System.getenv("CTA_TOWN_TEST"))){
+                LawTest.run(c,world.getServer());
+                return;
+            }
             if("trade".equals(System.getenv("CTA_TOWN_TEST"))){
                 TradeTest.run(c,world.getServer());
                 return;
