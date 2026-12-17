@@ -9,7 +9,22 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 
 public final class TownClient implements ClientModInitializer {
+    // Publish a selectable preset once. Never replace a player-edited copy.
+    private static void offerRealms(){
+        var loader=net.fabricmc.loader.api.FabricLoader.getInstance();
+        if(!loader.isModLoaded("reterraforged"))return;
+        var path=loader.getConfigDir().resolve("reterraforged/presets/Medieval Realms.json");
+        try(var in=TownClient.class.getResourceAsStream("/medieval-realms.json")){
+            java.nio.file.Files.createDirectories(path.getParent());
+            java.nio.file.Files.copy(in,path);
+        }catch(java.nio.file.FileAlreadyExistsException existing){
+            // Owned by the player.
+        }catch(java.io.IOException failure){
+            System.getLogger("crafttheages").log(System.Logger.Level.WARNING,"Cannot offer Medieval Realms",failure);
+        }
+    }
     @Override public void onInitializeClient(){
+        offerRealms();
         net.minecraft.client.gui.screens.MenuScreens.register(TownPreview.MARKET,TradeScreen::new);
         ages.JournalClient.supplements.add((player,pages)->{
             int seen=player.getAttachedOrElse(Wildlife.SEEN,0);

@@ -25,6 +25,9 @@ final class Plan {
     District district;
     List<Commons.Place> extras=List.of();
     final Map<Point,Integer> paving=new LinkedHashMap<>();
+    // A positive rise is placed on the lower tile. Preserve the flat landing by each door.
+    record Rise(int dx,int dz,boolean stair){}
+    final Map<Point,Rise> rises=new HashMap<>();
     final List<Lot> lots=new ArrayList<>();
     final Set<Point> clearance=new HashSet<>();
     private final Set<Point> occupied=new HashSet<>();
@@ -65,12 +68,17 @@ final class Plan {
         for(int[] axis:axes)street(axis[0],axis[1],candidates);
         Collections.shuffle(candidates,rng);
         for(var lot:candidates){
-            if(!fits(lot))continue;
+            if(!fits(lot)){
+                if(layout<14)continue;
+                // Lift the floor on an uphill lot, keeping the street below the landing.
+                lot=new Lot(lot.x,lot.z,lot.dx,lot.dz,lot.span,lot.depth,lot.y+1,lot.style,lot.gap,lot.wing);
+                if(!fits(lot))continue;
+            }
             lots.add(lot);
             for(int u=-lot.span-1;u<=lot.span+1;u++)
                 for(int v=-2;v<=lot.depth+1;v++)occupied.add(lot.point(u,v));
             for(int v=-lot.gap;v<0;v++)for(int u=-1;u<=1;u++)
-                paving.putIfAbsent(lot.point(u,v),lot.y);
+                paving.putIfAbsent(lot.point(u,v),layout>=14&&v< -1?Math.clamp(height(lot.X(u,v),lot.Z(u,v)),Math.max(sea,lot.y-1),lot.y):lot.y);
             if(lots.size()>=Math.min(13,size.core))break;
         }
         // Keep the old survey and road sequence, including in previously saved starts.
@@ -115,7 +123,68 @@ final class Plan {
             clearance.add(new Point(point.x+dx,point.z+dz));
         for(var lot:lots)for(int u=-lot.span-2;u<=lot.span+2;u++)
             for(int v=-2;v<=lot.depth+2;v++)clearance.add(lot.point(u,v));
+        if(layout>=14&&district!=null&&district.viable())grade();
         occupied.clear();
+    }
+    private void grade(){
+        Set<Point> landings=new HashSet<>();
+        for(var l:lots)landing(l,landings);
+        for(var s:district.sites)landing(s.lot(),landings);
+        for(var l:district.projects)landing(l,landings);
+        for(var g:district.gates)for(int u=-2;u<=2;u++)for(int d=District.WALL-4;d<=District.WALL+5;d++)
+            landings.add(new Point(g.dx()*d+g.dz()*(g.shift()+u),g.dz()*d-g.dx()*(g.shift()+u)));
+        for(var pt:paving.keySet())if(pt.x*pt.x+pt.z*pt.z<=32)landings.add(pt);
+        // Lower raised shoulders and fit gentle rises without severing a walkable link.
+        for(int pass=0;pass<3;pass++)for(var e:paving.entrySet()){
+            var pt=e.getKey();
+            if(landings.contains(pt))continue;
+            int y=e.getValue(),h=Math.max(sea,height(pt.x,pt.z));
+            if(y==h||Math.abs(h-y)>2)continue;
+            int next=y+Integer.compare(h,y);
+            boolean fits=true;
+            for(var axis:District.AXES){
+                var n=paving.get(new Point(pt.x+axis[0],pt.z+axis[1]));
+                if(n!=null&&Math.abs(n-next)>1){fits=false;break;}
+            }
+            if(fits)e.setValue(next);
+        }
+        // A flat threshold cannot itself carry a step. Grade its immediate neighbours
+        // first, then propagate a one-block maximum rise down each connecting lane.
+        var pending=new ArrayDeque<>(paving.keySet());
+        while(!pending.isEmpty()){
+            var pt=pending.removeFirst();
+            int limit=paving.get(pt)+(landings.contains(pt)?0:1);
+            for(var axis:District.AXES){
+                var n=new Point(pt.x+axis[0],pt.z+axis[1]);
+                if(paving.getOrDefault(n,limit)>limit&&!landings.contains(n)){
+                    paving.put(n,limit);
+                    pending.addLast(n);
+                }
+            }
+        }
+        for(var e:paving.entrySet()){
+            var pt=e.getKey();
+            if(landings.contains(pt))continue;
+            int y=e.getValue(),dx=0,dz=0,count=0;
+            boolean steep=false;
+            for(var axis:District.AXES){
+                int a=axis[0],b=axis[1];
+                int n=paving.getOrDefault(new Point(pt.x+a,pt.z+b),y);
+                if(n<y)steep=true;
+                if(n==y+1){
+                    if(landings.contains(new Point(pt.x+a,pt.z+b)))steep=true;
+                    count++;dx=a;dz=b;
+                    if(paving.getOrDefault(new Point(pt.x+2*a,pt.z+2*b),n)>n)steep=true;
+                }
+            }
+            if(count>0)rises.put(pt,new Rise(dx,dz,steep&&count==1));
+        }
+    }
+    private void landing(Lot l,Set<Point> fixed){
+        for(int u=-1;u<=1;u++){
+            Point pt=l.point(u,-1);
+            if(paving.containsKey(pt)){paving.put(pt,l.y);if(u==0)fixed.add(pt);}
+        }
     }
     // Expand into leftover terrain only, after all streets and buildings have
     // been reserved. Existing survey coordinates and deed numbers never move.
@@ -192,7 +261,8 @@ final class Plan {
             int next=v>=-2?l.y:Math.max(sea,y+Integer.compare(height(l.X(0,v),l.Z(0,v)),y));
             if(Math.abs(next-y)>1)return false;
             y=next;
-            for(int u=-1;u<=1;u++){
+            int left=layout>=14&&l.gap>=5&&v< -2?0:-1;
+            for(int u=left;u<=1;u++){
                 var p=l.point(u,v);
                 if(build)paving.putIfAbsent(p,y);
                 else if(occupied.contains(p)||paving.getOrDefault(p,y)!=y
@@ -257,7 +327,7 @@ final class Plan {
         var p=lot.point(u,v);
         if(Math.max(Math.abs(p.x),Math.abs(p.z))>R||occupied.contains(p)||paving.containsKey(p))return false;
         int y=height(p.x,p.z);
-        return y>=sea-1&&y>=lot.y-4&&y<=lot.y+2;
+        return y>=sea-1&&y>=lot.y-4&&y<=lot.y+(layout>=14?1:2);
     }
 
     // Choose a bend every few blocks, favoring gentle grades and dry ground.
@@ -279,8 +349,10 @@ final class Plan {
             int x=dx*d+dz*shift,z=dz*d-dx*shift,h=height(x,z);
             if(h<sea-1||Math.abs(h-y)>3)break;
             if(d>=8)y+=Integer.compare(h,y);
-            for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
-                paving.putIfAbsent(new Point(x+i,z+j),Math.max(y,sea));
+            int width=layout>=14&&size.ordinal()>=District.Size.VILLAGE.ordinal()?2:1;
+            for(int i=-width;i<=width;i++)for(int j=-width;j<=width;j++)
+                if(Math.abs(i*dx+j*dz)<=1&&(layout<14||size!=District.Size.VILLAGE||i*dz-j*dx<2))
+                    paving.putIfAbsent(new Point(x+i,z+j),Math.max(y,sea));
             for(int side:new int[]{-1,1}){
                 if(d!=(side<0?left:right))continue;
                 int gap=5+rng.nextInt(3),nx=dz*side,nz=-dx*side;
@@ -295,7 +367,7 @@ final class Plan {
             var p=lot.point(u,v);
             if(Math.max(Math.abs(p.x),Math.abs(p.z))>R||occupied.contains(p)||paving.containsKey(p))return false;
             int h=height(p.x,p.z);
-            if(h<sea-1||h>lot.y+2||h<lot.y-4)return false;
+            if(h<sea-1||h>lot.y+(layout>=14?1:2)||h<lot.y-4)return false;
         }
         for(int v=-lot.gap;v<0;v++)for(int u=-1;u<=1;u++){
             var p=lot.point(u,v);

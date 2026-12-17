@@ -15,9 +15,19 @@ final class ChecklistTest {
     private static void check(boolean ok,String message){
         if(!ok)throw new AssertionError("Checklist "+message);
     }
-    private static void filters(){
+    static void filters(){
         try{
             Path root=Files.createTempDirectory("cta-checks");
+            var tour=new PlaytestLog(root,"local/tour",4);
+            tour.mark(0,Pass);
+            tour.put("note."+tour.key(0),"Private note");
+            tour.save();
+            var survival=new PlaytestLog(root,"local/survival",4);
+            survival.mark(survival.checks.size()-1,Fail);
+            survival.save();
+            var nextTour=new PlaytestLog(root,"local/second",4);
+            check(!nextTour.visible(0)&&nextTour.failed(nextTour.checks.size()-1)
+                &&nextTour.get("note."+tour.key(0)).isEmpty(),"terrain retest");
             var old=new PlaytestLog(root,"local/previous",3);
             for(int i=0;i<7;i++)old.mark(i,Pass);
             old.mark(7,Fail);

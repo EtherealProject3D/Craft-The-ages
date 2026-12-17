@@ -21,6 +21,11 @@ final class Ramparts {
                 if(gate!=null&&Math.abs(u-gate.shift())<=5)continue;
                 int x=dx*WALL+dz*u,z=dz*WALL-dx*u;
                 int y=Math.max(p.sea,p.height(x,z));
+                if(p.layout>=14){
+                    // Long level courses. Follow the survey in six-block steps.
+                    int mid=Math.floorDiv(u,6)*6+3;
+                    y=Math.max(p.sea,p.height(dx*WALL+dz*mid,dz*WALL-dx*mid));
+                }
                 for(int a=-1;a<=1;a++){
                     int xx=x+a*dx,zz=z+a*dz;
                     if(!m.inside(xx,zz))continue;

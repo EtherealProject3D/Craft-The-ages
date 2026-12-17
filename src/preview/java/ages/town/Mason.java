@@ -146,6 +146,10 @@ final class Mason {
             Block surface=x*x+z*z<60?(r<7?COBBLESTONE:r<9?ANDESITE:STONE_BRICKS):
                 (r<3?GRAVEL:r<6?COARSE_DIRT:r<9?PACKED_MUD:COBBLESTONE);
             int y=e.getValue();
+            if(p.layout>=14){
+                pave(p,e.getKey(),y,r);
+                continue;
+            }
             if(x*x+z*z>=60 && y==p.sea && (p.height(x,z)<p.sea ||
                     !world.getFluidState(new BlockPos(cx+x,y-1,cz+z)).isEmpty())){
                 // Boardwalks leave water between the piles instead of filling in the shore.
@@ -164,6 +168,7 @@ final class Mason {
             }else foundation(x,y,z,surface,8);
         }
         square(p.base);
+        if(p.layout>=14)platform(p);
         if(p.layout>=11){
             int stall=1;
             for(int side:new int[]{-1,1})for(int offset:new int[]{-1,1})
@@ -218,6 +223,17 @@ final class Mason {
             if(!clip.intersects(cx+lot.x()-8,cz+lot.z()-8,cx+lot.x()+8,cz+lot.z()+8))continue;
             new Outdoors(this,place).build();
         }
+        // Facade and yard clearance can erase steps. Restore only clear street tiles.
+        for(var pt:p.rises.keySet()){
+            int x=pt.x(),z=pt.z();
+            if(!inside(x,z))continue;
+            int y=p.paving.get(pt);
+            var floor=new BlockPos(cx+x,y,cz+z);
+            if(!world.getBlockState(floor.above()).isAir())continue;
+            var state=world.getBlockState(floor);
+            if(state.is(COBBLESTONE)||state.is(ANDESITE)||state.is(SPRUCE_PLANKS))
+                step(p.rises.get(pt),x,y,z,state.is(SPRUCE_PLANKS),state.is(ANDESITE));
+        }
     }
     void sign(int x,int y,int z,Direction face,String first,String second){
         if(!inside(x,z))return;
@@ -250,6 +266,60 @@ final class Mason {
             world.addFreshEntity(hen);
         }
     }
+    private void pave(Plan p,Plan.Point pt,int y,int variation){
+        int x=pt.x(),z=pt.z();
+        boolean light=variation<3;
+        var base=new BlockPos(cx+x,y,cz+z);
+        boolean bridge=x*x+z*z>=60&&(!world.getFluidState(base).isEmpty()
+            ||world.getBlockState(base.below(2)).isAir()&&world.getBlockState(base.below()).isAir());
+        if(bridge){
+            for(int i=1;i<=5;i++)put(x,y+i,z,AIR);
+            put(x,y,z,SPRUCE_PLANKS);
+            if(x%5==0||z%5==0)for(int i=1;i<=18;i++){
+                if(world.getBlockState(base.below(i)).isSolidRender())break;
+                put(x,y-i,z,SPRUCE_LOG);
+            }
+        }else{
+            foundation(x,y,z,light?ANDESITE:COBBLESTONE,8);
+            // Retain exposed banks, never build a kerb across another street.
+            for(var d:Direction.Plane.HORIZONTAL){
+                int a=x+d.getStepX(),b=z+d.getStepZ();
+                if(p.paving.containsKey(new Plan.Point(a,b))||p.height(a,b)<y+2)continue;
+                for(int h=1;h<=Math.min(4,p.height(a,b)-y);h++)
+                    put(a,y+h,b,COBBLESTONE);
+            }
+        }
+    }
+    private void step(Plan.Rise rise,int x,int y,int z,boolean bridge,boolean light){
+        if(rise.stair()){
+            var facing=rise.dx()>0?Direction.EAST:rise.dx()<0?Direction.WEST:rise.dz()>0?Direction.SOUTH:Direction.NORTH;
+            var stairs=bridge?SPRUCE_STAIRS:light?ANDESITE_STAIRS:COBBLESTONE_STAIRS;
+            put(x,y+1,z,stairs.defaultBlockState().setValue(HORIZONTAL_FACING,facing));
+        }else put(x,y+1,z,bridge?SPRUCE_SLAB:light?ANDESITE_SLAB:COBBLESTONE_SLAB);
+    }
+
+    // The north-east corner is opposite the board and outside both stall rows.
+    private void platform(Plan p){
+        int y=p.base;
+        for(int x=3;x<=5;x++)for(int z=-5;z<=-3;z++)
+            put(x,y+1,z,x==4?SPRUCE_PLANKS:DARK_OAK_PLANKS);
+        put(4,y+1,-2,SPRUCE_STAIRS.defaultBlockState().setValue(HORIZONTAL_FACING,Direction.NORTH));
+        boolean block=p.size==District.Size.CITY||
+            (p.size.ordinal()>=District.Size.MARKET.ordinal()&&(p.seed&1)==0);
+        if(block){
+            put(4,y+2,-4,STRIPPED_DARK_OAK_LOG);
+            for(int x:new int[]{3,5}){
+                put(x,y+2,-5,DARK_OAK_FENCE);
+                put(x,y+3,-5,LANTERN);
+            }
+        }else{
+            for(int x:new int[]{3,5})for(int h=2;h<=5;h++)put(x,y+h,-4,DARK_OAK_LOG);
+            put(4,y+5,-4,DARK_OAK_LOG.defaultBlockState().setValue(AXIS,Direction.Axis.X));
+            put(4,y+4,-4,IRON_CHAIN);
+            put(4,y+3,-4,IRON_CHAIN);
+        }
+    }
+
     private void square(int y){
         // Open-sided roof over the stone well. The four street mouths stay clear.
         for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){

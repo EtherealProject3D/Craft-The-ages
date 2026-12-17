@@ -17,7 +17,7 @@ final class Peddler extends Resident {
     static final EntityType<Peddler> TYPE=EntityType.Builder.of(Peddler::new,MobCategory.MISC)
         .sized(.6f,1.8f).noSave().noLootTable().build(ResourceKey.create(Registries.ENTITY_TYPE,ID));
     boolean north;
-    private int stock=6;
+    private int stock=6,step=-1;
     Peddler(EntityType<? extends Peddler> type,Level level){
         super(type,level);
         uniform(Trade.PEDDLER);
@@ -33,9 +33,17 @@ final class Peddler extends Resident {
         super.customServerAiStep(w);
         if(tickCount%80!=0)return;
         if(tickCount>4800||Math.floorMod(w.getOverworldClockTime(),24000)>12000){discard();return;}
-        int a=north?getBlockZ():getBlockX(),d=Roads.bend(a-6)-Roads.bend(a);
-        var next=blockPosition().offset(north?d:-6,0,north?-6:d);
-        if(w.hasChunkAt(next))getNavigation().moveTo(next.getX()+.5,w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,next).getY(),next.getZ()+.5,.82);
+        int a=north?getBlockZ():getBlockX();
+        for(int attempt=0;attempt<2;attempt++,step=-step){
+            int d=Roads.bend(a+step*6)-Roads.bend(a);
+            var next=blockPosition().offset(north?d:step*6,0,north?step*6:d);
+            if(!w.hasChunkAt(next))continue;
+            var target=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,next);
+            if(Math.abs(target.getY()-getBlockY())>3||!w.getFluidState(target.below()).isEmpty())continue;
+            var path=getNavigation().createPath(target,0);
+            if(path!=null&&path.canReach()&&getNavigation().moveTo(path,.82))return;
+        }
+        getNavigation().stop();
     }
     @Override protected InteractionResult mobInteract(Player user,InteractionHand hand){
         if(user instanceof ServerPlayer p&&hand==InteractionHand.MAIN_HAND&&!Law.held(p)&&!p.isSpectator()){

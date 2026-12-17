@@ -161,12 +161,22 @@ final class District {
             for(int n=i;n!=prev[n];n=prev[n])
                 for(int dir:dirs)if(!expansion||!taken[n+dir])pave(n+dir,y(n));
         }
+        private boolean levelGate(int dx,int dz,int shift,int roadY){
+            int low=roadY,high=roadY;
+            for(int u=shift-6;u<=shift+6;u++)for(int a=WALL-4;a<=WALL+5;a++){
+                int h=p.height(dx*a+dz*u,dz*a-dx*u);
+                low=Math.min(low,h);high=Math.max(high,h);
+                if(h<p.sea||high-low>2)return false;
+            }
+            return true;
+        }
         private void gate(int dx,int dz){
             flood();
             int pick=-1,offset=0,cost=Integer.MAX_VALUE;
             for(int s=-WALL+12;s<=WALL-12;s++){
                 int i=at(dx*(WALL-4)+dz*s,dz*(WALL-4)-dx*s);
                 if(prev[i]<0)continue;
+                if(p.layout>=14&&!levelGate(dx,dz,s,y(i)))continue;
                 int rise=Math.abs(p.height(dx*WALL+dz*s,dz*WALL-dx*s)-y(i));
                 int score=dist[i]+Math.abs(s)/2+rise*4;
                 if(score<cost&&rise<=4){pick=i;offset=s;cost=score;}
@@ -260,7 +270,7 @@ final class District {
                     for(int v=1;v<=depth+4&&ok;v++)for(int u=-w-1;u<=w+1;u++){
                         int n=i+forward*v+right*u;
                         int delta=land[n]-level;
-                        if(taken[n]||road[n]!=0||delta>2||delta< -4||land[n]<p.sea-(use.wet()?3:1)){
+                        if(taken[n]||road[n]!=0||delta>(p.layout>=14?1:2)||delta< -4||land[n]<p.sea-(use.wet()?3:1)){
                             ok=false;break;
                         }
                     }

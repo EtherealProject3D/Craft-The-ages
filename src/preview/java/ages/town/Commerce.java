@@ -10,14 +10,16 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.*;
 import net.minecraft.world.*;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.*;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.properties.BedPart;
 
-final class Commerce {
+public final class Commerce {
     static AttachmentType<Map<String,Ledger>> BOOKS;
     static AttachmentType<List<String>> NOTES;
     static void register(){
+        ages.Camping.protectedSite=Commerce::denied;
         BOOKS=AttachmentRegistry.<Map<String,Ledger>>builder()
             .persistent(Codec.unboundedMap(Codec.STRING,Ledger.CODEC))
             .buildAndRegister(Identifier.parse("crafttheages:town_books"));
@@ -67,8 +69,11 @@ final class Commerce {
                 TradeMenu.open(p,town,null,pos,i);
                 return InteractionResult.SUCCESS;
             }
-            if(p.getItemInHand(hand).getItem() instanceof BlockItem&&restricted(p,pos.relative(hit.getDirection()),true))
-                return InteractionResult.FAIL;
+            var stack=p.getItemInHand(hand);
+            boolean tool=stack.is(ItemTags.HOES)||stack.is(ItemTags.AXES)||stack.is(ItemTags.SHOVELS)
+                ||stack.is(Items.SHEARS)||stack.is(Items.FLINT_AND_STEEL)||stack.is(Items.BONE_MEAL);
+            if(tool&&!(state.getBlock() instanceof DoorBlock)&&!(state.getBlock() instanceof FenceGateBlock)
+                    &&!(state.getBlock() instanceof TrapDoorBlock)&&denied(p,pos))return InteractionResult.FAIL;
             return restricted(p,pos,false)?InteractionResult.FAIL:InteractionResult.PASS;
         });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server->{
@@ -116,6 +121,13 @@ final class Commerce {
             }
         }
     }
+    public static boolean blastProtected(ServerLevel level,BlockPos pos){
+        var town=Town.find(level,pos);
+        return town!=null&&(town.protectedBlock(pos)||!town.tunnel(level,pos));
+    }
+    public static boolean denied(ServerPlayer p,BlockPos pos){
+        return restricted(p,pos,true);
+    }
     private static boolean restricted(ServerPlayer p,BlockPos pos,boolean edit){
         var town=nearby(p,pos);
         if(town==null)return false;
@@ -124,7 +136,8 @@ final class Commerce {
             message(p,"Protected town property.");
             return true;
         }
-        for(int i=0;i<town.plots.size();i++)if(town.plots.get(i).inside(pos)){
+        if(edit&&town.tunnel(p.level(),pos))return false;
+        for(int i=0;i<town.plots.size();i++)if(edit?town.plots.get(i).column(pos):town.plots.get(i).inside(pos)){
             var book=Ledger.read(p.level(),town);
             String owner=book.claims().get("plot."+i);
             if(owner==null){
@@ -136,8 +149,13 @@ final class Commerce {
                 message(p,"Private homestead of "+book.claims().get("name.plot."+i));
                 return true;
             }
+            return false;
         }
-        return false;
+        if(edit){
+            Households.warning(p,town,true);
+            message(p,"Protected land · Build on your plot or tunnel 10 blocks below ground.");
+        }
+        return edit;
     }
     static void message(ServerPlayer p,String text){p.sendOverlayMessage(Component.literal(text));}
     static boolean visit(ServerPlayer p,Resident merchant){

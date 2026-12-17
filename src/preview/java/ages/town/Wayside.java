@@ -76,6 +76,12 @@ final class Wayside extends Structure {
                         for(int h=4;h<y&&(z==-4||z==2);h++)set(w,c.offset(x,h,z),SPRUCE_PLANKS);
                     }
                     set(w,c.offset(0,3,2),DARK_OAK_LOG);
+                    var door=SPRUCE_DOOR.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.DoorBlock.FACING,Direction.NORTH);
+                    set(w,c.offset(0,2,2),SPRUCE_PLANKS);
+                    w.setBlock(c.offset(0,0,2),door,2);
+                    w.setBlock(c.offset(0,1,2),door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER),2);
                     for(int side:new int[]{-1,1}){
                         set(w,c.offset(side*2,0,0),SPRUCE_SLAB);
                         set(w,c.offset(side*2,0,-1),SPRUCE_SLAB);

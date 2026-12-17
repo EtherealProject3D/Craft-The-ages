@@ -66,4 +66,8 @@ for(const metal of ['tin','nickel']){
  {type:mc+'height_range',height:{type:mc+'uniform',min_inclusive:{absolute:tin?20:-48},max_inclusive:{absolute:tin?136:64}}},
  {type:mc+'biome'}]})
 }
+save(data+'worldgen/placed_feature/upper_nickel',{feature:id+'nickel_ore',placement:[
+ {type:mc+'count',count:5},{type:mc+'in_square'},
+ {type:mc+'height_range',height:{type:mc+'uniform',min_inclusive:{absolute:32},max_inclusive:{absolute:96}}},
+ {type:mc+'biome'}]})
 save(base+'lang/en_us',book)

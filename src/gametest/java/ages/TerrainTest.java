@@ -9,6 +9,19 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 final class TerrainTest {
+    private static boolean realms(){return "realms".equals(System.getenv("CTA_TOWN_TEST"));}
+    private static void applyRealms(Object screen){
+        try(var in=TerrainTest.class.getResourceAsStream("/medieval-realms.json")){
+            var settings=Class.forName("raccoonman.reterraforged.data.worldgen.preset.settings.Preset");
+            var codec=(com.mojang.serialization.Codec<?>)settings.getField("DIRECT_CODEC").get(null);
+            var json=com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in,java.nio.charset.StandardCharsets.UTF_8));
+            var preset=codec.parse(com.mojang.serialization.JsonOps.INSTANCE,json).getOrThrow();
+            var create=Class.forName("raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld");
+            create.getMethod("apply",net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class,
+                net.minecraft.network.chat.Component.class,settings).invoke(null,screen,
+                    net.minecraft.network.chat.Component.literal("Medieval Realms"),preset);
+        }catch(Exception e){throw new AssertionError("Medieval Realms preset",e);}
+    }
     // The preset exports asynchronously. Fabric's normal builder expects the
     // creation screen to be ready on the very same frame.
     static TestSingleplayerContext create(ClientGameTestContext c){
@@ -23,6 +36,11 @@ final class TerrainTest {
             ui.setGenerateStructures(true);
             return mc.getLevelSource().getBaseDir().resolve(ui.getTargetFolder());
         });
+        if(realms()){
+            c.runOnClient(mc->applyRealms(mc.gui.screen()));
+            c.waitTicks(60);
+            c.waitFor(mc->mc.gui.screen() instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen,1200);
+        }
         c.clickScreenButton("selectWorld.create");
         c.waitTicks(20);
         c.waitFor(mc->mc.gui.screen() instanceof net.minecraft.client.gui.screens.ConfirmScreen
@@ -36,6 +54,7 @@ final class TerrainTest {
     }
 
     static void check(ClientGameTestContext client, TestServerContext test){
+        ChecklistTest.filters();
         var loader=FabricLoader.getInstance();
         for(String id:new String[]{"reterraforged","distanthorizons","voxy"})
             loader.getModContainer(id).ifPresent(m->System.out.println("TERRAIN "+id+" "+m.getMetadata().getVersion()));
@@ -72,8 +91,8 @@ final class TerrainTest {
                 var hit=level.findNearestMapStructure(HolderSet.direct(level.registryAccess().get(target).orElseThrow()),start,128,false);
                 if(hit==null)throw new AssertionError("Missing "+id);
                 int x=(hit.getX()>>4)*16+8,z=(hit.getZ()>>4)*16+8;
-                if(id.equals("wayside")&&(x!=344||z!=40) || id.equals("outlaw_camp")&&(x!=-760||z!=184)
-                        || id.equals("market_town")&&(x!=6264||z!=72))throw new AssertionError("Tour stop moved "+id+" "+x+" "+z);
+                if(!realms()&&(id.equals("wayside")&&(x!=344||z!=40) || id.equals("outlaw_camp")&&(x!=-760||z!=184)
+                        || id.equals("market_town")&&(x!=6264||z!=72)))throw new AssertionError("Tour stop moved "+id+" "+x+" "+z);
                 System.out.println("TERRAIN "+id+" "+x+" "+z);
             }
         });
@@ -93,11 +112,62 @@ final class TerrainTest {
             for(int y=level.getSeaLevel();y<level.getMaxY();y++){
                 if(level.getBlockState(new BlockPos(center[0],y,center[2])).is(Blocks.WATER_CAULDRON)){
                     center[1]=y;
+                    var pl=level.players().getFirst();
+                    var ground=new BlockPos(center[0],y-1,center[2]);
+                    var original=level.getChunkSource().getGenerator().getBaseHeight(ground.getX(),ground.getZ(),
+                        net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,level,level.getChunkSource().randomState())-1;
+                    var floor=ground.atY(Math.min(original,y-1));
+                    if(!Camping.protectedSite.test(pl,floor.below(9))||Camping.protectedSite.test(pl,floor.below(10)))
+                        throw new AssertionError("Town depth");
+                    if(!level.getBlockState(ground.offset(4,1,-4)).is(Blocks.SPRUCE_PLANKS))
+                        throw new AssertionError("Missing square platform");
+                    System.out.println("TERRAIN depth and platform OK");
                     System.out.println("TERRAIN well "+center[0]+" "+y+" "+center[2]);
                     return;
                 }
             }
             throw new AssertionError("Missing market well");
+        });
+        if(realms()){
+            test.runOnServer(server->{
+                if(!TerrainProfile.tour(server).equals("Medieval Realms"))throw new AssertionError("Default stops active on Medieval Realms");
+            });
+            client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F7);
+            client.waitForScreen(PlaytestScreen.class);
+            JournalTest.press(client,"Travel");
+            client.waitTicks(3);
+            JournalTest.press(client,"Highgate");
+            client.waitTicks(25);
+            test.runOnServer(server->{
+                if(!server.overworld().players().getFirst().blockPosition().equals(new BlockPos(-792,130,-248)))
+                    throw new AssertionError("Highgate F7");
+            });
+            test.runCommand("execute as @a at @s run ages terrain");
+            client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+            client.waitTicks(25);
+            client.takeScreenshot("realms");
+            System.out.println("TERRAIN Medieval Realms OK");
+            return;
+        }
+        test.runOnServer(server->{
+            var host=server.overworld().players().getFirst();
+            var owner=TradeTest.customer(host);
+            var sign=new BlockPos(-1219,90,-1090);
+            owner.setPos(sign.getX(),sign.getY(),sign.getZ());
+            owner.getInventory().setItem(0,new net.minecraft.world.item.ItemStack(TradeTest.coin(true),20));
+            var inside=sign.offset(-1,-2,3);
+            if(TradeTest.mayBreak(owner,inside))throw new AssertionError("Unclaimed deed open");
+            TradeTest.use(owner,sign);
+            TradeTest.click(owner,31,0);
+            TradeTest.click(owner,31,0);
+            owner.containerMenu=owner.inventoryMenu;
+            if(!TradeTest.mayBreak(owner,inside)||!Camping.protectedSite.test(host,inside))
+                throw new AssertionError("Private deed");
+            TradeTest.council(owner,"trust "+host.getGameProfile().name());
+            if(Camping.protectedSite.test(host,inside))throw new AssertionError("Trusted guest");
+            TradeTest.council(owner,"revoke "+host.getGameProfile().name());
+            if(!Camping.protectedSite.test(host,inside))throw new AssertionError("Revoke");
+            System.out.println("TERRAIN deed, guest and revocation OK");
         });
         if(center[0]!=-1224||center[1]!=88||center[2]!=-1128)throw new AssertionError("Tour well moved");
         client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F7);
@@ -129,10 +199,41 @@ final class TerrainTest {
         client.waitTicks(15);
         client.takeScreenshot("eastern-town");
         client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+        test.runCommand("tp @a 344 130 40 0 80");
+        client.waitTicks(55);
+        test.runOnServer(server->{
+            var w=server.overworld();
+            int doors=0;
+            for(int y=w.getSeaLevel();y<w.getMaxY();y++)
+                if(w.getBlockState(new BlockPos(344,y,42)).is(Blocks.SPRUCE_DOOR))doors++;
+            if(doors!=2)throw new AssertionError("Wayside entrance "+doors);
+            System.out.println("TERRAIN wayside door OK");
+        });
+        client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+        test.runCommand("tp @a -756 91 202 180 65");
+        client.waitTicks(85);
+        test.runOnServer(server->{
+            var w=server.overworld();
+            int deck=0;
+            for(int x=-758;x<=-755;x++)for(int z=192;z<=199;z++)
+                if(w.getBlockState(new BlockPos(x,76,z)).is(Blocks.OAK_PLANKS))deck++;
+            if(deck<6)throw new AssertionError("Ravine bridge "+deck);
+            System.out.println("TERRAIN ravine bridge OK "+deck);
+        });
+        client.takeScreenshot("ravine");
+        client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
         System.out.println("TERRAIN town generated OK");
     }
     static void reloaded(ClientGameTestContext client,TestServerContext test){
         client.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,900);
+        if(realms()){
+            test.runOnServer(server->{
+                if(!TerrainProfile.active(server.registryAccess())||!TerrainProfile.tour(server).equals("Medieval Realms"))
+                    throw new AssertionError("Realms reload");
+                System.out.println("TERRAIN Realms reload OK");
+            });
+            return;
+        }
         test.runCommand("tp @a -1224 130 -1156 0 55");
         client.waitTicks(60);
         test.runOnServer(server->{

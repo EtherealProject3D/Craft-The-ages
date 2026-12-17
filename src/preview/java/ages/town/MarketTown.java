@@ -43,26 +43,13 @@ final class MarketTown extends Structure {
         int sea=generator.getSeaLevel();
         long seed=c.random().nextLong();
         var size=District.Size.choose(dx*dx+dz*dz,seed);
-        if(ages.TerrainProfile.active(c.registryAccess())){
-            var bounds=c.heightAccessor();
-            return TerrainSurvey.site(size,seed,sea,bounds.getMaxY(),
-                (u,v)->generator.getBaseHeight(x+u,z+v,Heightmap.Types.OCEAN_FLOOR_WG,bounds,c.randomState())-1,
-                (u,v)->generator.getBaseHeight(x+u,z+v,Heightmap.Types.WORLD_SURFACE_WG,bounds,c.randomState())-1
-            ).map(plan->{
-                var center=new BlockPos(x,plan.base,z);
-                return new GenerationStub(center,b->b.addPiece(new TownPiece(center,plan,bounds.getMinY(),bounds.getMaxY())));
-            });
-        }
-        int stride=2*size.radius/Plan.STEP+1;
-        int[] heights=new int[stride*stride];
-        for(int j=0;j<stride;j++)for(int i=0;i<stride;i++){
-            int y=generator.getBaseHeight(x+i*Plan.STEP-size.radius,z+j*Plan.STEP-size.radius,
-                Heightmap.Types.OCEAN_FLOOR_WG,c.heightAccessor(),c.randomState())-1;
-            heights[j*stride+i]=y;
-        }
-        var plan=new Plan(heights,seed,sea,12,size);
-        if(plan.lots.size()<6||!plan.district.viable())return Optional.empty();
-        var center=new BlockPos(x,plan.base,z);
-        return Optional.of(new GenerationStub(center,b->b.addPiece(new TownPiece(center,plan))));
+        var bounds=c.heightAccessor();
+        return TerrainSurvey.site(size,seed,sea,bounds.getMaxY(),
+            (u,v)->generator.getBaseHeight(x+u,z+v,Heightmap.Types.OCEAN_FLOOR_WG,bounds,c.randomState())-1,
+            (u,v)->generator.getBaseHeight(x+u,z+v,Heightmap.Types.WORLD_SURFACE_WG,bounds,c.randomState())-1
+        ).map(plan->{
+            var center=new BlockPos(x,plan.base,z);
+            return new GenerationStub(center,b->b.addPiece(new TownPiece(center,plan,bounds.getMinY(),bounds.getMaxY())));
+        });
     }
 }

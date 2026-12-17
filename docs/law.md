@@ -1,6 +1,8 @@
 # The town watch
 
-**Craft the Ages · 0.4.0-beta.2-preview.1 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.2-preview.2 · Minecraft Java 26.3 · Fabric**
+
+**Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [Preview 2 field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
 **World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Highbrook use the [ReTerraForged tour](terrain.md).
 
@@ -54,7 +56,7 @@ The guardhouse cell holds you until the required number of dawns has passed. Sma
 
 For testing, run `/time add 24000` once per night and wait a second between commands. This also advances every shop, stall and room rental in the world.
 
-Murder has a non-graphic resolution. The game displays the verdict and moves the player to the starting point recorded when the Overworld first ran with Preview 13 or later. There is no death screen, loss of inventory or change to the player's bed or property. On an upgraded world with a previously moved world spawn, the recorded point is the one available at upgrade.
+New squares include a permanent gallows or execution block as scenery. Three strikes, recognition after banishment and new sentencing scenes are planned for a later preview. Murder has a non-graphic resolution. The game displays the verdict and moves the player to the starting point recorded when the Overworld first ran with Preview 13 or later. There is no death screen, loss of inventory or change to the player's bed or property. On an upgraded world with a previously moved world spawn, the recorded point is the one available at upgrade.
 
 ## Scope of this preview
 

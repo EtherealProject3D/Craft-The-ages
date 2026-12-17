@@ -17,8 +17,11 @@ final class Town {
     final Map<String,BlockPos> gates=new LinkedHashMap<>();
     final Map<Resident.Trade,BlockPos> shops=new EnumMap<>(Resident.Trade.class);
     record Plot(BlockPos sign,int west,int east,int north,int south){
+        boolean column(BlockPos pos){
+            return pos.getX()>=west&&pos.getX()<=east&&pos.getZ()>=north&&pos.getZ()<=south;
+        }
         boolean inside(BlockPos pos){
-            return pos.equals(sign)||pos.getX()>=west&&pos.getX()<=east&&pos.getZ()>=north&&pos.getZ()<=south
+            return pos.equals(sign)||column(pos)
                 &&pos.getY()>=sign.getY()-6&&pos.getY()<=sign.getY()+30;
         }
     }
@@ -90,6 +93,17 @@ final class Town {
         return -1;
     }
     BlockPos backing(BlockPos sign){return sign.offset(0,0,Integer.signum(sign.getZ()-z));}
+    private final Map<Long,Integer> ground=new HashMap<>();
+    boolean tunnel(ServerLevel level,BlockPos pos){
+        int u=pos.getX()-x,v=pos.getZ()-z;
+        // A generated base height stays fixed through landscaping, mining and reloading.
+        int original=ground.computeIfAbsent(BlockPos.asLong(u,0,v),key->
+            level.getChunkSource().getGenerator().getBaseHeight(pos.getX(),pos.getZ(),
+                net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,
+                level,level.getChunkSource().randomState())-1);
+        int floor=plan.paving.getOrDefault(new Plan.Point(u,v),original);
+        return pos.getY()<=Math.min(floor,original)-10;
+    }
     boolean protectedBlock(BlockPos pos){
         int dx=pos.getX()-x,dz=pos.getZ()-z,h=pos.getY()-plan.base;
         if(dx>=-6&&dx<=-2&&dz==4&&h>=0&&h<=4||board(pos)||stallAt(pos)>=0)return true;

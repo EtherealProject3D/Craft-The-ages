@@ -55,8 +55,33 @@ final class PlaytestLog {
                 readOnly=true;
                 failure("Cannot load progress. Export before closing.");
             }
+        }else if(session==4&&world.startsWith("local/")){
+            inheritTerrain();
         }else if(session==3&&world.startsWith("local/")){
             inheritFilter();
+        }
+    }
+    // Terrain tours and first-day checks often take place in different saves.
+    // Carry only the most recent explicit mark per check, never notes or identities.
+    private void inheritTerrain(){
+        if(!Files.isDirectory(file.getParent()))return;
+        var dates=new HashMap<String,java.nio.file.attribute.FileTime>();
+        try(var files=Files.newDirectoryStream(file.getParent(),"session4-*.properties")){
+            for(var path:files){
+                if(!Files.isRegularFile(path)||Files.isSymbolicLink(path))continue;
+                var prior=new Properties();
+                try(var in=Files.newBufferedReader(path)){prior.load(in);}
+                var time=Files.getLastModifiedTime(path);
+                for(var check:checks){
+                    var name=check.name;
+                    var value=prior.getProperty("result."+name);
+                    if(value==null||dates.containsKey(name)&&dates.get(name).compareTo(time)>=0)continue;
+                    dates.put(name,time);
+                    put("prior."+name,value);
+                }
+            }
+        }catch(IOException|IllegalArgumentException|DirectoryIteratorException e){
+            message="Some earlier terrain marks unavailable.";
         }
     }
     // Only the latest town checklist contributes to a new local world's filter.
@@ -107,7 +132,8 @@ final class PlaytestLog {
         for(int i=0;i<checks.size();i++)if(checks.get(i).route!=null&&automated(i)==status)n++;
         return n;
     }
-    boolean failed(int i){return result(i)==Result.Fail||automated(i)==Result.Fail;}
+    boolean failed(int i){return result(i)==Result.Fail||automated(i)==Result.Fail
+        ||result(i)==Result.Untested&&get("prior."+key(i)).equals("Fail");}
     boolean visible(int i){
         if(showPassed()||failed(i)||result(i)==Result.Skip)return true;
         if(automated(i)==Result.Pass)return false;
@@ -117,6 +143,7 @@ final class PlaytestLog {
     String status(int i){
         if(result(i)==Result.Fail||result(i)==Result.Skip)return result(i).name();
         if(checks.get(i).route!=null&&automated(i)!=Result.Untested)return "Auto "+automated(i).name();
+        if(failed(i))return "Retest";
         return prior(i)?"Prior pass":result(i).name();
     }
     boolean showPassed(){return get("showPassed").equals("yes");}

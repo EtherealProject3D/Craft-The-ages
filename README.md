@@ -7,22 +7,22 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 2 Preview 1 · 0.4.0-beta.2-preview.1 · Terrain field guide](docs/terrain.md)**
+**[Beta 2 Preview 2 · 0.4.0-beta.2-preview.2 · Terrain field guide](docs/terrain.md)**
 
-Create a world with **ReTerraForged Default**, seed `777777`, structures and commands enabled. Use **F7 → Travel → Foxhill** in Spectator to visit the forest market, or fly above Highbrook's walls. Type `/ages terrain` to check the active preset, elevation and nearby settlement. The terrain checklist has nine new checks with separate per-world results.
+Select **Medieval Realms** in ReTerraForged when creating a world. The preset gives lowlands more room, widens riverbanks and raises mountain ranges. On seed `777777`, enable structures and commands, enter Spectator and choose **F7 → Travel → Highgate**. The [field guide](docs/terrain.md) also covers Default and custom worlds.
 
-![Foxhill market between the hills and the forest](docs/preview/foxhill.png)
+![Highgate in the Medieval Realms preset](docs/preview/highgate.png)
 
-The generator checks market squares for cliffs and water, including lakes above sea level. A smaller settlement can fit where a city would spill over the edge. ReTerraForged is optional for existing worlds and required for the new tour. Keep the stone axe for now. Branch harvesting and the flint hatchet are planned for a later preview.
+Look for cobblestone and andesite streets with slabs on gentle slopes and stairs on steeper approaches. Walled cities need a defensible perimeter. Highbrook on the Default tour now fits an unwalled borough. Public terrain is protected. Build on your own homestead or tunnel at least ten blocks underground.
 
 ### Multiplayer and original terrain
 
-Start a bakery with a friend, buy a homestead or fund a new granary. Large towns offer more land. On the original terrain tour, Birchwick starts with seven deeds and opens more as players complete public works. Follow country lanes to scattered shelters, look for the windmill sails and check the market for incoming cargo.
+Start a bakery with a friend, buy a homestead or fund a new granary. Large towns offer more land. On the earlier ordinary-terrain tour, Birchwick starts with seven deeds and opens more as players complete public works. Follow country lanes to scattered shelters, look for the windmill sails and check the market for incoming cargo.
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Preview 1 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. For the original [multiplayer tour](docs/beta-1.md), turn off ReTerraForged during world creation and create a normal world with structures enabled, commands allowed and seed `777777`. See [tour stops](docs/settlements.md) and [wilderness encounters](docs/wilderness.md).
-- **Build Beta 2 Preview 1** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The preview disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Preview 2 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 2 Preview 2** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The preview disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 

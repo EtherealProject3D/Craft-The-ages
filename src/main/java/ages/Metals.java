@@ -58,6 +58,8 @@ public final class Metals {
             BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_OVERWORLD),GenerationStep.Decoration.UNDERGROUND_ORES,
                 ResourceKey.create(Registries.PLACED_FEATURE,Ages.id(ore+"_ore")));
         }
+        BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_OVERWORLD),GenerationStep.Decoration.UNDERGROUND_ORES,
+            ResourceKey.create(Registries.PLACED_FEATURE,Ages.id("upper_nickel")));
         for(String name:List.of("raw_tin","tin_ingot","raw_nickel","nickel_ingot","bronze_ingot",
             "coal_dust","mild_steel_ingot","tool_steel_ingot","tool_steel_scrap")) Ages.add(name,p->p);
         Ages.add("mortar_and_pestle",p->p.durability(128));

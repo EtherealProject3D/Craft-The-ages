@@ -1,6 +1,8 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.2-preview.1 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.2-preview.2 · Minecraft Java 26.3 · Fabric**
+
+**Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [Preview 2 field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
 **World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Highbrook use the [ReTerraForged tour](terrain.md).
 
@@ -84,7 +86,7 @@ Watch guests gather with `/time set 10500`, then use `/time set 11200`. Give the
 
 **Homesteads** cost **100 nickel**. Look for an available plot under **Land** and travel to the sign. The first city sign on the tour seed is at `-6846 65 30`. Review the bounds and click twice to confirm. The deed is permanent, limited to one per player in each town. There is no resale or transfer yet.
 
-Plots are protected even when unsold. The owner and explicitly trusted guests can build within a claim. Use `/ages trust Name` and `/ages revoke Name` in that town. The town protects its board, stall signs, plot posts and guest quarters from ordinary edits. These protections apply in Creative and Survival. This is basic building etiquette for a cooperative server. It does not cover every mod interaction, indirect effects such as fluids and explosions, or team permissions. On an existing world, check what is already built before claiming a plot.
+Town protection covers public land, natural blocks, streets and buildings in Survival and Creative. Use your deed or ask the owner to run `/ages trust Name`. Use `/ages revoke Name` to end access. Signs, plot posts and guest rooms remain protected. At least ten blocks under original ground and any lower street surface, tunnels are public, even beneath a deed. The rule applies to the entire town footprint. Explosions are filtered throughout the protected layer, including owned plots. Test indirect effects such as fluid spread, fire, pistons and third-party building tools separately.
 
 **Market stalls** cost **10 nickel** to rent until relinquished. Four listings are available at each town board, with one stall per player per town. Look under the blue canopy for stalls 1 and 2 and the red canopy for 3 and 4. Open a listing from its sign, the barrel behind it or the board. In older towns use the two decorated barrels in each canopy.
 
@@ -121,7 +123,7 @@ Stalls support unmodified, non-tiered market goods. They do not support equipmen
 
 ![Automated checks in the release](preview/automatedResults.png)
 
-Results describe the tested mod version in disposable worlds. They do not run tests in your save. Hover for the test suite. A different release without matching results displays pending status. A personal failure always stays available for review.
+Preview 2 leaves these 32 earlier checks pending. Its targeted terrain tests cover the new tour, ownership, guest access, checklist filters and other changes described in the [field guide](terrain.md). Results describe the tested mod version in disposable worlds. They do not run tests in your save. Hover for the test suite. A different release without matching results displays pending status. A personal failure always stays available for review.
 
 | Suite | Checks | Main coverage |
 | --- | ---: | --- |
@@ -146,7 +148,7 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. The two restart tests close the world and open the saved copy again.
 
 ```powershell
-$version = '0.4.0-beta.2-preview.1'
+$version = '0.4.0-beta.2-preview.2'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {
@@ -171,6 +173,6 @@ $results = @{
 
 For a new version, change the build and test version together. After all five suites pass, run the recording command without `-VerifyOnly` to update the versioned evidence in `src/preview/resources/ages-verification.json`. It records outcomes only. Keep the logs local. Build with `.\gradlew.bat -PtownPreview build`, verify the packaged JAR in an isolated profile and use `-VerifyOnly` against its logs before publishing. A failed or incomplete run blocks the recording step.
 
-The local Beta 2 Preview 1 JAR for the copied Fabric profile has SHA-256 `6e138d7e58c278eb70ff5a1575b20357cefca8a84d78644ec27fb6328fc1b3f2`. Build output can differ across environments.
+The local Beta 2 Preview 2 JAR for the copied Fabric profile has SHA-256 `62441069f88f84a5d174f29de0ec2a2cddcd2dd16d95005f1a269bb3a62d0955`. Build output can differ across environments.
 
 All vanilla structures remain disabled in this preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

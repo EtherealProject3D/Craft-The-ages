@@ -32,12 +32,32 @@ final class TerrainSurvey {
                 for(int row=0;row<stride;row++)
                     System.arraycopy(survey,(row+offset)*n+offset,heights,row*stride,stride);
             }
-            var plan=new Plan(heights,seed,sea,13,size);
+            if(size==Size.CITY&&!defensible(sea,floor,surface))continue;
+            var plan=new Plan(heights,seed,sea,14,size);
             if(plan.lots.size()<6 || plan.district==null || !plan.district.viable())continue;
             if(plan.clearance.stream().anyMatch(p->plan.height(p.x(),p.z())+26>ceiling))continue;
             return Optional.of(plan);
         }
         return Optional.empty();
+    }
+
+    // Check the actual wall line, including drops between five-block survey samples.
+    // Stop on the first unsuitable course before doing the more expensive layout.
+    private static boolean defensible(int sea,IntBinaryOperator ground,IntBinaryOperator surface){
+        int low=Integer.MAX_VALUE,high=Integer.MIN_VALUE;
+        int w=District.WALL;
+        for(var axis:District.AXES){
+            int dx=axis[0],dz=axis[1],previous=0;
+            for(int u=-w;u<=w;u++){
+                int x=dx*w+dz*u,z=dz*w-dx*u,h=ground.applyAsInt(x,z);
+                low=Math.min(low,h);
+                high=Math.max(high,h);
+                if(h<sea||high-low>6||u> -w&&Math.abs(previous-h)>2||surface.applyAsInt(x,z)>h)return false;
+                if(u%3==0&&ground.applyAsInt(x+dx*5,z+dz*5)>=h+5)return false;
+                previous=h;
+            }
+        }
+        return true;
     }
 
     private static int width(Size size){return 2*size.radius/Plan.STEP+1;}

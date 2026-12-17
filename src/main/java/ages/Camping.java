@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 public final class Camping {
+    public static java.util.function.BiPredicate<ServerPlayer,BlockPos> protectedSite=(player,pos)->false;
     public static boolean basic(ItemStack axe) {
         return axe.is(Ages.item("stone_hatchet"))||axe.is(Ages.item("cobblestone_hatchet"))
             ||axe.is(Items.STONE_AXE)||axe.is(Items.WOODEN_AXE);

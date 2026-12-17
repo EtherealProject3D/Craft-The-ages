@@ -214,7 +214,7 @@ public final class TownTest implements FabricClientGameTest {
             if("checklist".equals(System.getenv("CTA_TOWN_TEST")))settings.setAllowCommands(true);
         });
         String route=System.getenv("CTA_TOWN_TEST");
-        if("terrain".equals(route)){
+        if("terrain".equals(route)||"realms".equals(route)){
             net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave terrainSave;
             try(var world=TerrainTest.create(c)){
                 c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,1200);

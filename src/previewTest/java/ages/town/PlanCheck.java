@@ -14,7 +14,7 @@ public final class PlanCheck {
             throw new AssertionError("Insufficient headroom");
         java.util.function.IntBinaryOperator plateau=(x,z)->301;
         var high=TerrainSurvey.site(size,2,290,400,plateau,plateau).orElseThrow();
-        if(high.base!=301 || high.layout!=13)throw new AssertionError("Custom world height");
+        if(high.base!=301 || high.layout!=14)throw new AssertionError("Custom world height");
         var flat=TerrainSurvey.site(size,2,63,319,bank,bank).orElseThrow();
         if(flat.size!=size)throw new AssertionError("Unnecessary downsizing");
         java.util.function.IntBinaryOperator shelf=(x,z)->Math.max(Math.abs(x),Math.abs(z))>49?40:94;
@@ -24,6 +24,54 @@ public final class PlanCheck {
                 || !copy.district.sites.equals(smaller.district.sites) || !copy.paving.equals(smaller.paving))
             throw new AssertionError("Shelf settlement did not shrink or reload");
         System.out.println("Terrain survey passed: river, cliff, ceiling, plains, shelf and reload");
+    }
+    private static void streets(){
+        for(int scenario=0;scenario<4;scenario++){
+            int index=scenario;
+            java.util.function.IntBinaryOperator land=(x,z)->switch(index){
+                case 0 -> x==District.WALL&&z==17?65:82;
+                case 1 -> x< -50?89:82;
+                case 2 -> x==District.WALL+5?90:82;
+                default -> 82;
+            };
+            var result=TerrainSurvey.site(District.Size.CITY,2,63,319,land,
+                index==3?(x,z)->x==District.WALL&&z==3?85:82:land).orElseThrow();
+            if(result.size==District.Size.CITY)throw new AssertionError("Unsafe fort "+scenario);
+        }
+        int total=0,slabs=0,stairs=0;
+        for(int seed=0;seed<35;seed++){
+            int k=seed;
+            java.util.function.IntBinaryOperator rolling=(x,z)->83+(int)(3*Math.sin((x+3*k)/8.)+2*Math.cos((z-k)/9.));
+            var result=TerrainSurvey.site(District.Size.MARKET,seed,63,319,rolling,rolling);
+            if(result.isEmpty())continue;
+            var p=result.get();
+            var saved=new Plan(p.heights.clone(),p.seed,p.sea,p.layout,p.size);
+            if(!saved.rises.equals(p.rises)||!saved.paving.equals(p.paving))throw new AssertionError("Street drift");
+            var reachable=new HashSet<Plan.Point>();
+            var todo=new ArrayDeque<Plan.Point>();
+            todo.add(new Plan.Point(0,0));
+            while(!todo.isEmpty()){
+                var at=todo.remove();
+                if(!reachable.add(at))continue;
+                for(var step:District.AXES){
+                    var to=new Plan.Point(at.x()+step[0],at.z()+step[1]);
+                    if(!p.paving.containsKey(to))continue;
+                    int delta=p.paving.get(to)-p.paving.get(at);
+                    if(delta==0||delta==1&&p.rises.containsKey(at)||delta== -1&&p.rises.containsKey(to))todo.add(to);
+                }
+            }
+            var lots=new ArrayList<>(p.lots);
+            for(var site:p.district.sites)lots.add(site.lot());
+            for(var l:lots){
+                var door=l.point(0,-1);
+                if(!reachable.contains(door)||p.rises.containsKey(door)||p.paving.get(door)!=l.y())
+                    throw new AssertionError("Unwalkable landing "+seed+" "+l);
+            }
+            for(var r:p.rises.values())if(r.stair())stairs++;else slabs++;
+            total++;
+        }
+        if(total<10||stairs==0||slabs==0)throw new AssertionError("Insufficient road samples");
+        System.out.println("Preview 2 walkable approaches: "+total+" plans, "+slabs+" slabs, "+stairs+" stairs");
     }
     private static void districts(){
         var sizes=new TreeSet<String>();
@@ -182,6 +230,7 @@ public final class PlanCheck {
     }
     public static void main(String[] args) {
         terrain();
+        streets();
         zoning();
         districts();
         int accepted = 0, taverns = 0, yards = 0, wings = 0, complete = 0;

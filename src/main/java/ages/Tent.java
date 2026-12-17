@@ -58,6 +58,7 @@ final class Tent extends Block {
             if(!w.hasChunkAt(p)||!w.getBlockState(p.below()).isFaceSturdy(w,p.below(),Direction.UP)) return false;
             for(int y=0;y<=3;y++){
                 BlockPos cell=p.above(y);
+                if(player instanceof net.minecraft.server.level.ServerPlayer user&&Camping.protectedSite.test(user,cell))return false;
                 if(!w.isInWorldBounds(cell)||!w.getWorldBorder().isWithinBounds(cell)||!w.mayInteract(player,cell)
                     ||!w.getBlockState(cell).isAir()) return false;
             }

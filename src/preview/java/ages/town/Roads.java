@@ -18,6 +18,59 @@ final class Roads {
     static int bend(int along){return (int)Math.round(10*Math.sin(along/47.0)+4*Math.cos(along/21.0));}
     static int distance(int lateral,int along){return Math.abs(Math.floorMod(lateral-bend(along),384)-192);}
     private static final Map<ServerLevel,Deque<BlockPos>> pending=new WeakHashMap<>();
+    private record Lane(boolean north,int band,int along){
+        BlockPos at(int y,int side){
+            int across=band+bend(along)+side;
+            return new BlockPos(north?across:along,y,north?along:across);
+        }
+        Lane next(int delta){return new Lane(north,band,along+delta);}
+    }
+    // Only span newly surveyed road tiles. Never reopen existing terrain or load
+    // a neighbour from CHUNK_LOAD. A short delay lets both banks arrive.
+    private static final Map<ServerLevel,Set<Lane>> surveys=new WeakHashMap<>();
+    private static final Map<ServerLevel,Map<net.minecraft.world.level.ChunkPos,Long>> freshRoads=new WeakHashMap<>();
+    private static boolean recent(ServerLevel w,BlockPos pos){
+        var stamp=freshRoads.get(w).get(net.minecraft.world.level.ChunkPos.containing(pos));
+        return stamp!=null&&w.getGameTime()-stamp<100&&w.hasChunkAt(pos);
+    }
+    private static void crossing(ServerLevel w,Lane start){
+        var bank=start.at(0,0);
+        if(!recent(w,bank))return;
+        int y=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,bank).getY()-1;
+        if(!w.getBlockState(bank.atY(y)).is(DIRT_PATH))return;
+        int low=y;
+        for(int gap=1;gap<=13;gap++){
+            var point=start.next(gap).at(0,0);
+            if(!recent(w,point)||!w.getChunkAt(point).getAllReferences().isEmpty())return;
+            int h=w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,point).getY()-1;
+            if(h>=y-1){
+                if(gap<2||low>y-3||h>y+1||!w.getBlockState(point.atY(h)).is(DIRT_PATH))return;
+                for(int i=1;i<gap;i++)for(int side=-1;side<=1;side++){
+                    var pos=start.next(i).at(y,side);
+                    if(!recent(w,pos)||!w.getChunkAt(pos).getAllReferences().isEmpty())return;
+                    for(int k=0;k<=2;k++){
+                        var state=w.getBlockState(pos.above(k));
+                        if(!state.isAir()&&!state.is(SHORT_GRASS)&&!state.is(WATER)
+                                &&!(k==0&&(state.is(DIRT_PATH)||state.is(COARSE_DIRT)||state.is(GRASS_BLOCK))))return;
+                    }
+                }
+                for(int i=1;i<gap;i++)for(int side=-1;side<=1;side++){
+                    var pos=start.next(i).at(y,side);
+                    w.setBlock(pos,OAK_PLANKS.defaultBlockState(),2);
+                    if(side!=0&&(i==1||i==gap-1||i%5==0)){
+                        for(int down=1;down<=18&&pos.getY()-down>w.getMinY();down++){
+                            var foot=pos.below(down);
+                            var state=w.getBlockState(foot);
+                            if(!state.isAir()&&!state.is(WATER))break;
+                            w.setBlock(foot,OAK_LOG.defaultBlockState(),2);
+                        }
+                    }
+                }
+                return;
+            }
+            low=Math.min(low,h);
+        }
+    }
     static void register(){
         ServerChunkEvents.CHUNK_LOAD.register((w,chunk,fresh)->{
             if(!fresh||w!=w.getServer().overworld()||!chunk.getAllReferences().isEmpty())return;
@@ -26,12 +79,23 @@ final class Roads {
             var origin=w.getRespawnData().pos();
             if(Math.hypot(x-origin.getX(),z-origin.getZ())<720)return;
             if(distance(x,z)>16&&distance(z,x)>16)return;
+            freshRoads.computeIfAbsent(w,key->new HashMap<>()).put(pos,w.getGameTime());
             for(int i=0;i<16;i++)for(int j=0;j<16;j++)surface(w,chunk,x-8+i,z-8+j);
         });
         ServerTickEvents.END_SERVER_TICK.register(server->{
             var w=server.overworld();
             // SignBlockEntity.setText notifies the level. During CHUNK_LOAD that
             // would wait for the very same chunk to finish becoming available.
+            var lanes=surveys.get(w);
+            if(lanes!=null&&!lanes.isEmpty()){
+                for(int n=0;n<96&&!lanes.isEmpty();n++){
+                    var lane=lanes.iterator().next();
+                    lanes.remove(lane);
+                    crossing(w,lane);
+                }
+            }
+            var fresh=freshRoads.get(w);
+            if(fresh!=null&&w.getGameTime()%100==0)fresh.values().removeIf(time->w.getGameTime()-time>=100);
             var queue=pending.get(w);
             if(queue!=null)for(int n=0;n<32&&!queue.isEmpty();n++){
                 var pos=queue.removeFirst();
@@ -79,6 +143,16 @@ final class Roads {
         if(!soil.is(GRASS_BLOCK)&&!soil.is(DIRT)&&!soil.is(PODZOL)&&!soil.is(COARSE_DIRT))return;
         if(!air.isAir())chunk.setBlockState(ground.above(),AIR.defaultBlockState(),2);
         if(!marker){
+            if(d==0){
+                boolean north=dx==0;
+                int along=north?z:x;
+                var lane=new Lane(north,(north?x:z)-bend(along),along);
+                var queue=surveys.computeIfAbsent(w,k->new LinkedHashSet<>());
+                queue.add(lane);
+                // The other end may be across a chunk seam.
+                if(Math.floorMod(along,16)<13)for(int i=1;i<=13;i++)
+                    if(Math.floorDiv(along-i,16)!=Math.floorDiv(along,16))queue.add(lane.next(-i));
+            }
             chunk.setBlockState(ground,(d==0||Math.floorMod(x*31+z,5)!=0?DIRT_PATH:COARSE_DIRT).defaultBlockState(),2);
             return;
         }
