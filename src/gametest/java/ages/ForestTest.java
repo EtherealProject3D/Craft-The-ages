@@ -1,0 +1,175 @@
+package ages;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.context.*;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.*;
+
+/** Exercise both the installed JAR and the development build through public game APIs. */
+final class ForestTest {
+    static final String[] TREES="birch oak spruce cherry poplar acacia dark_oak jungle pine redwood willow".split(" ");
+    static final BlockPos START=new BlockPos(0,196,0);
+    private static BlockPos root(int i){return START.offset((i%6)*11,0,-(i/6)*14);}
+    private static Block block(String id){return Objects.requireNonNull(BuiltInRegistries.BLOCK.getValue(Identifier.parse(id)),id);}
+    private static String id(BlockState s){return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();}
+    private static int value(BlockState state,String name){
+        var property=state.getBlock().getStateDefinition().getProperty(name);
+        if(property==null)throw new AssertionError(name+" in "+state);
+        return (Integer)state.getValue(property);
+    }
+    static void survey(ServerLevel level,int x,int z){
+        var counts=new TreeMap<String,Integer>();
+        var pos=new BlockPos.MutableBlockPos();
+        for(int u=x-55;u<x+55;u++)for(int v=z-55;v<z+55;v++){
+            if(!level.hasChunkAt(pos.set(u,80,v)))continue;
+            for(int y=level.getSeaLevel()-2;y<175;y++){
+                var state=level.getBlockState(pos.set(u,y,v));
+                if(state.is(BlockTags.LOGS)&&id(state).endsWith("_stem")&&value(state,"tree_age")>0)
+                    counts.merge(id(state),1,Integer::sum);
+            }
+        }
+        System.out.println("FOREST natural trees "+x+" "+z+" "+counts);
+        if(counts.isEmpty())throw new AssertionError("No natural trees");
+    }
+    static void clearance(ServerLevel w,int x,int z){
+        int sampled=0;
+        var cursor=new BlockPos.MutableBlockPos();
+        for(int i=x-72;i<=x+72;i++)for(int j=z-72;j<=z+72;j++){
+            if(!w.hasChunkAt(cursor.set(i,80,j)))continue;
+            for(int y=w.getSeaLevel()-2;y<w.getSeaLevel()+60;y++){
+                var base=w.getBlockState(cursor.set(i,y,j));
+                if(!base.is(Blocks.DIRT_PATH)&&!base.is(Blocks.SPRUCE_PLANKS)&&!base.is(Blocks.COBBLESTONE)
+                        &&!base.is(Blocks.STONE_BRICKS)&&!base.is(Blocks.OAK_STAIRS))continue;
+                sampled++;
+                for(int h=1;h<=3;h++){
+                    var above=w.getBlockState(cursor.set(i,y+h,j));
+                    if(id(above).endsWith("_crown")||id(above).endsWith("_limb")||id(above).endsWith("_stem"))
+                        throw new AssertionError("Tree over floor or road at "+cursor+" "+above);
+                }
+            }
+        }
+        if(sampled<100)throw new AssertionError("Missing town");
+        System.out.println("FOREST floor and road clearance OK "+sampled);
+    }
+    private static void advance(ServerLevel w,BlockPos p){
+        var state=w.getBlockState(p);
+        ((BonemealableBlock)state.getBlock()).performBonemeal(w,w.getRandom(),p,state,BonemealSource.INTERACTION);
+    }
+    private static void naturalGrowth(ServerLevel level,BlockPos p){
+        var state=level.getBlockState(p);
+        int age=value(state,"tree_age");
+        for(int n=0;n<500&&level.getBlockState(p)==state;n++)
+            state.randomTick(level,p,level.getRandom());
+        if(value(level.getBlockState(p),"tree_age")!=age+1)throw new AssertionError("Random growth "+p);
+    }
+    private static void products(ServerLevel w,BlockPos p,Block sapling){
+        boolean foliage=false,branch=false;
+        for(var pos:BlockPos.betweenClosed(p.offset(-3,1,-3),p.offset(3,20,3))){
+            var part=w.getBlockState(pos);
+            if(!foliage&&id(part).endsWith("_crown")){
+                if(!part.is(BlockTags.LEAVES)||!part.getCollisionShape(w,pos).isEmpty())
+                    throw new AssertionError("Foliage "+part);
+                foliage=true;
+            }
+            if(!branch&&id(part).endsWith("_limb")){
+                var drops=Block.getDrops(part,w,pos,null);
+                if(drops.size()!=1||!drops.getFirst().is(Items.STICK))throw new AssertionError("Branch "+drops);
+                branch=true;
+            }
+        }
+        if(!foliage||!branch)throw new AssertionError("Missing foliage or branch "+sapling);
+    }
+    static void orchard(ClientGameTestContext client,TestServerContext test){
+        test.runCommand("gamemode spectator @a");
+        test.runCommand("gamerule minecraft:random_tick_speed 0");
+        test.runCommand("time set noon");
+        test.runCommand("tp @a 24 204 26 0 10");
+        client.waitTicks(80);
+        test.runOnServer(server->{
+            var w=server.overworld();
+            for(int i=0;i<TREES.length;i++){
+                var p=root(i);
+                for(var ground:BlockPos.betweenClosed(p.offset(-5,-1,-5),p.offset(5,-1,5)))
+                    w.setBlock(ground,Blocks.GRASS_BLOCK.defaultBlockState(),2);
+                var tree=block((i>=8?"crafttheages:":"minecraft:")+TREES[i]+"_sapling");
+                w.setBlockAndUpdate(p,tree.defaultBlockState());
+                var drops=Block.getDrops(w.getBlockState(p),w,p,null);
+                if(drops.size()!=1||!drops.getFirst().is(tree.asItem()))throw new AssertionError("Sapling "+tree+" "+drops);
+            }
+        });
+        client.waitTicks(10);
+        for(int stage=1;stage<=3;stage++){
+            int age=stage;
+            test.runOnServer(server->{
+                var w=server.overworld();
+                for(int i=0;i<TREES.length;i++){
+                    var p=root(i);
+                    if(age==2){
+                        var roof=p.above(4);
+                        w.setBlockAndUpdate(roof,Blocks.GLASS.defaultBlockState());
+                        advance(w,p);
+                        if(value(w.getBlockState(p),"tree_age")!=1||!w.getBlockState(roof).is(Blocks.GLASS))
+                            throw new AssertionError("Grew through roof "+TREES[i]);
+                        w.setBlockAndUpdate(roof,Blocks.AIR.defaultBlockState());
+                    }
+                    if(i==0&&age>1)naturalGrowth(w,p);
+                    else advance(w,p);
+                    var state=w.getBlockState(p);
+                    if(!id(state).equals(TREES[i]+"_stem")||value(state,"tree_age")!=age
+                        ||value(state,"girth")<age||!state.is(BlockTags.LOGS))
+                        throw new AssertionError("Stage "+age+" at "+p+" got "+state);
+                    if(age==3){
+                        products(w,p,block((i>=8?"crafttheages:":"minecraft:")+TREES[i]+"_sapling"));
+                        String base=i==10?"oak":i>=8?"spruce":TREES[i];
+                        var log=block("minecraft:"+base+"_log");
+                        var drops=Block.getDrops(state,w,p,null);
+                        if(drops.size()!=1||!drops.getFirst().is(log.asItem()))throw new AssertionError("Drops "+drops);
+                        boolean soft=Set.of("birch","spruce","poplar").contains(base);
+                        if(Camping.mayHarvest(state,new ItemStack(Items.STONE_AXE))!=soft||
+                            !Camping.mayHarvest(state,new ItemStack(Items.IRON_AXE)))throw new AssertionError("Tools "+base);
+                    }
+                }
+                System.out.println("FOREST orchard stage "+age+" OK");
+            });
+            client.waitTicks(10);
+        }
+        test.runOnServer(server->{
+            var w=server.overworld();
+            var p=root(11);
+            w.setBlockAndUpdate(p.below(),Blocks.DIRT.defaultBlockState());
+            w.setBlockAndUpdate(p,Blocks.OAK_SAPLING.defaultBlockState());
+            advance(w,p);
+            advance(w,p);
+            if(value(w.getBlockState(p),"tree_age")!=2)throw new AssertionError("Medium oak");
+        });
+        test.runCommand("tp @a 16 200 21 180 -4");
+        client.getInput().pressKey(InputConstants.KEY_F1);
+        client.waitTicks(25);
+        client.takeScreenshot("woodland");
+        test.runCommand("tp @a 4 197 6 145 -22");
+        client.waitTicks(20);
+        client.takeScreenshot("birch");
+        client.getInput().pressKey(InputConstants.KEY_F1);
+    }
+    static void reloaded(TestServerContext test){
+        test.runOnServer(server->{
+            var level=server.overworld();
+            for(int i=0;i<TREES.length;i++){
+                var state=level.getBlockState(root(i));
+                if(!id(state).equals(TREES[i]+"_stem")||value(state,"tree_age")!=3)
+                    throw new AssertionError("Lost tree "+TREES[i]);
+            }
+            var p=root(11);
+            if(value(level.getBlockState(p),"tree_age")!=2)throw new AssertionError("Reloaded medium oak");
+            naturalGrowth(level,p);
+            System.out.println("FOREST all 11 species reloaded and oak resumed OK");
+        });
+    }
+}

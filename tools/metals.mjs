@@ -70,4 +70,11 @@ save(data+'worldgen/placed_feature/upper_nickel',{feature:id+'nickel_ore',placem
  {type:mc+'count',count:5},{type:mc+'in_square'},
  {type:mc+'height_range',height:{type:mc+'uniform',min_inclusive:{absolute:32},max_inclusive:{absolute:96}}},
  {type:mc+'biome'}]})
+for(const tree of 'oak birch spruce poplar dark_oak acacia jungle cherry pine redwood willow'.split(' ')){
+ const parts=['stem','limb']
+ if(tree!=='poplar')parts.push('crown')
+ if(['pine','redwood','willow'].includes(tree))parts.push('sapling')
+ for(const part of parts)book['block.crafttheages.'+tree+'_'+part]=title(tree+'_'+part)
+}
+for(const c of ['red','yellow','orange'])book['block.crafttheages.'+c+'_poplar_crown']=title(c+'_poplar_crown')
 save(base+'lang/en_us',book)

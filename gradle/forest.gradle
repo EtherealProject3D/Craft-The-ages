@@ -1,0 +1,126 @@
+// Generate ordinary baked block models. No pack images or custom renderer required.
+def target = layout.buildDirectory.dir('generated/forest')
+def forestAssets = tasks.register('forestAssets') {
+    inputs.file('gradle/forest.gradle')
+    outputs.dir(target)
+    doLast {
+        def write = { String name, Object value ->
+            File dest = target.get().file(name + '.json').asFile
+            dest.parentFile.mkdirs()
+            dest.setText(groovy.json.JsonOutput.toJson(value) + '\n', 'UTF-8')
+        }
+        def model = { name, body -> write("assets/crafttheages/models/block/"+name,body) }
+        def states = { name, variants -> write("assets/crafttheages/blockstates/"+name,[variants:variants]) }
+        def slice = { from,to,axis,angle,origin,faces ->
+            def element=[from:from,to:to,faces:faces]
+            if(angle!=0)element.rotation=[axis:axis,angle:angle,origin:origin]
+            element
+        }
+        def face = { texture,uv -> [texture:'#'+texture,uv:uv] }
+        // Four narrow rectangular prisms share an axis. Only the outer pair of
+        // faces on each prism is bark. The ends use strips with a common UV scale.
+        [2.25,3.75,5.65,7.75].eachWithIndex { r,k ->
+            def elements=[]
+            def half=r*0.414214
+            [0,45].each { angle ->
+                def offset=angle==0?0:7
+                def side=face('bark',[offset,0,offset+half*2,16])
+                elements<<slice([8-half,0,8-r],[8+half,16,8+r],'y',angle,[8,8,8],[north:side,south:side])
+                elements<<slice([8-r,0,8-half],[8+r,16,8+half],'y',angle,[8,8,8],[east:side,west:side])
+            }
+            for(int i=-3;i<=3;i++){
+                def a=i*r*2/7
+                def w=Math.min(r.doubleValue(),(r+half-Math.abs(a.doubleValue())).doubleValue())
+                def cap=face('end',[8-w,8+a-r/7,8+w,8+a+r/7])
+                elements<<slice([8-w,0,8+a-r/7],[8+w,16,8+a+r/7],'y',0,[],[up:cap,down:cap])
+            }
+            model("bole_"+(k+1),[textures:[particle:'#bark'],elements:elements])
+        }
+        // Local north points out from the trunk. Two rising pieces meet at the
+        // shared block edge. Their overlap hides the seam on a tapered arm.
+        ['twig':1.65,'bough':2.6,'tip':1.45].each { part,r ->
+            def y=part=='tip'?3.32:12.68
+            def quads=[]
+            [-1,0,1].each { strip ->
+                def h=strip==0?r:r*0.67
+                def x=strip*r*2/3
+                def skin=face('bark',[0,0,16,2*h])
+                skin.rotation=90
+                def ends=face('end',[8+x-r/3,8-h,8+x+r/3,8+h])
+                def faces=[north:ends,south:ends,up:face('bark',[0,0,2*r/3,16]),down:face('bark',[0,0,2*r/3,16])]
+                if(strip!=1)faces.west=skin
+                if(strip!= -1)faces.east=skin
+                quads<<slice([8+x-r/3,y-h,-1.35],[8+x+r/3,y+h,part=='tip'?17.35:22.5],
+                    'x',22.5,[8,y,8],faces)
+            }
+            model(part,[textures:[particle:'#bark'],elements:quads])
+        }
+        // Double-sided leaf sprays slope in different planes. No cube faces.
+        ['broad','needle','veil'].each { shape ->
+            def elements=[]
+            def leaf=[texture:'#leaf',tintindex:0,uv:[0,0,16,16]]
+            def plane={ from,to,axis,angle,sides ->
+                def e=slice(from,to,axis,angle,[8,8,8],sides)
+                e.shade_direction_override='up'
+                elements<<e
+            }
+            def r=shape=='needle'?10:11
+            plane([8-r,-2,8],[8+r,18,8],'y',45,[north:leaf,south:leaf])
+            plane([8,-2,8-r],[8,18,8+r],'y',45,[west:leaf,east:leaf])
+            def slope=shape=='needle'?45:shape=='veil'?32:19
+            plane([-2,8,-2],[18,8,18],'x',slope,[up:leaf,down:leaf])
+            if(shape!='veil')plane([-1,7,-1],[17,7,17],'z',-slope,[up:leaf,down:leaf])
+            model(shape,[ambientocclusion:false,textures:[particle:'#leaf'],elements:elements])
+        }
+        def timber=[],leaves=[],saplings=[]
+        def block='crafttheages:block/'
+        def variant={ name -> [model:block+name] }
+        def drop={ name,item,chance ->
+            def pool=[rolls:1,entries:[[type:'minecraft:item',name:item]],
+                condition:chance==1 ? [type:'minecraft:survives_explosion'] : [type:'minecraft:random_chance',chance:chance]]
+            write('data/crafttheages/loot_table/blocks/'+name,[type:'minecraft:block',pools:[pool]])
+        }
+        def extra=[pine:'spruce',redwood:'spruce',willow:'oak']
+        'oak birch spruce poplar dark_oak acacia jungle cherry pine redwood willow'.split(' ').each { tree ->
+            def wood=extra[tree]?:tree
+            def bark='minecraft:block/'+wood+'_log'
+            def trunk=tree+'_stem', arm=tree+'_limb'
+            timber.addAll(['crafttheages:'+trunk,'crafttheages:'+arm])
+            def stems=[:],arms=[:]
+            (1..4).each { width ->
+                def name=trunk+'_'+width
+                model(name,[parent:block+'bole_'+width,textures:[bark:bark,end:bark+'_top']])
+                stems['girth='+width]=variant(name)
+            }
+            ['twig','bough','tip'].eachWithIndex { part,i ->
+                def name=arm+'_'+part
+                model(name,[parent:block+part,textures:[bark:bark,end:bark+'_top']])
+                ['north','east','south','west'].eachWithIndex { dir,k ->
+                    arms['part='+i+',facing='+dir]=[model:block+name,y:90*k]
+                }
+            }
+            states(trunk,stems)
+            states(arm,arms)
+            drop(arm,'minecraft:stick',1)
+            (tree=='poplar' ? ['red_poplar','yellow_poplar','orange_poplar'] : [wood]).each { foliage ->
+                def name=(tree=='poplar'?foliage:tree)+'_crown'
+                def shape=wood=='spruce'?'needle':tree in ['willow','birch','poplar']?'veil':'broad'
+                leaves<<'crafttheages:'+name
+                model(name,[parent:block+shape,textures:[leaf:'minecraft:block/'+foliage+'_leaves']])
+                states(name,['':[0,90,180,270].collect{ [model:block+name,y:it] }])
+                if(extra[tree])drop(name,'crafttheages:'+tree+'_sapling',0.055)
+            }
+            if(extra[tree]){
+                def name=tree+'_sapling'
+                saplings<<'crafttheages:'+name
+                states(name,['':[model:'minecraft:block/'+wood+'_sapling']])
+                write('assets/crafttheages/items/'+name,[model:[type:'minecraft:model',model:'minecraft:item/'+wood+'_sapling']])
+                drop(name,'crafttheages:'+name,1)
+            }
+        }
+        ['logs':timber,'mineable/axe':timber,'leaves':leaves,'saplings':saplings].each { key,values ->
+            write('data/minecraft/tags/block/'+key,[values:values])
+        }
+    }
+}
+sourceSets.main.resources.srcDir(forestAssets)

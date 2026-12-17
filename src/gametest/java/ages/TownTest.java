@@ -214,15 +214,32 @@ public final class TownTest implements FabricClientGameTest {
             if("checklist".equals(System.getenv("CTA_TOWN_TEST")))settings.setAllowCommands(true);
         });
         String route=System.getenv("CTA_TOWN_TEST");
+        if("forest".equals(route)){
+            net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
+            try(var world=builder.create()){
+                c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,700);
+                world.getServer().runCommand("tp @a 0 205 0");
+                c.waitTicks(60);
+                world.getServer().runOnServer(s->ForestTest.survey(s.overworld(),0,0));
+                ForestTest.orchard(c,world.getServer());
+                save=world.getWorldSave();
+            }
+            try(var reopened=save.open()){
+                ForestTest.reloaded(reopened.getServer());
+            }
+            return;
+        }
         if("terrain".equals(route)||"realms".equals(route)){
             net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave terrainSave;
             try(var world=TerrainTest.create(c)){
                 c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,1200);
                 TerrainTest.check(c,world.getServer());
+                if("realms".equals(route))ForestTest.orchard(c,world.getServer());
                 terrainSave=world.getWorldSave();
             }
             try(var reopened=terrainSave.open()){
                 TerrainTest.reloaded(c,reopened.getServer());
+                if("realms".equals(route))ForestTest.reloaded(reopened.getServer());
             }
             return;
         }

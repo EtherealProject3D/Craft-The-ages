@@ -1,6 +1,7 @@
 package ages.town;
 
 import java.util.*;
+import ages.forest.TreeForm;
 
 public final class PlanCheck {
     private static void terrain(){
@@ -228,7 +229,29 @@ public final class PlanCheck {
             if(plans==0||plots<plans*switch(size){case HAMLET->1;case VILLAGE->2;case MARKET->3;case BOROUGH->5;case CITY->7;default->0;}||near*4<barns*3)throw new AssertionError("Sparse district "+size);
         }
     }
+    private static void forests(){
+        int checked=0;
+        for(var species:TreeForm.Species.values())for(int seed=0;seed<100;seed++){
+            int height=0,girth=0;
+            for(int age=1;age<=3;age++){
+                var tree=new TreeForm(species,seed,age);
+                int width=tree.parts.get(new TreeForm.Cell(0,0,0)).scale();
+                if(tree.height<=height||width<=girth||!tree.parts.equals(new TreeForm(species,seed,age).parts))
+                    throw new AssertionError("Tree growth "+species+" "+seed);
+                height=tree.height;girth=width;
+                tree.parts.forEach((pos,part)->{
+                    if(Math.abs(pos.x())>4||Math.abs(pos.z())>4||pos.y()<0||pos.y()>tree.height)
+                        throw new AssertionError("Outside loaded area "+pos);
+                    if(part.kind()==TreeForm.Kind.LEAF&&(part.scale()<1||part.scale()>6))
+                        throw new AssertionError("Disconnected crown "+pos);
+                });
+                checked++;
+            }
+        }
+        System.out.println("Checked "+checked+" repeatable tree forms, dimensions and leaf distances");
+    }
     public static void main(String[] args) {
+        forests();
         terrain();
         streets();
         zoning();

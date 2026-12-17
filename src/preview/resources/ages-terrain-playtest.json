@@ -76,5 +76,43 @@
         "steps": "Check copper, then tin (Y 20 to 136). Use an iron pick for nickel. Search cave walls around Y 32 to 80 as well as deeper stone. Record the elevation."
       }
     ]
+  },
+  {
+    "title": "Woodland",
+    "tip": "Use fresh chunks or plant saplings. Try the Woodland stop on Medieval Realms, seed 777777.",
+    "tests": [
+      {
+        "name": "Forest edges",
+        "steps": "Walk the outer shops, roofs and street corners. Check indoors for clipped branches or leaves. Record coordinates, seed and preset if you find any."
+      },
+      {
+        "name": "Tree shapes",
+        "steps": "Compare birch, oak and spruce from the ground. Look for thin and thick trunks, attached rising limbs, and open foliage. Walk through the leaves and around the trunk."
+      },
+      {
+        "name": "Sapling stages",
+        "steps": "Plant a sapling in open daylight. Use bone meal on the sapling, then the bottom of the trunk twice. Check for a thin young tree, a medium tree and a mature tree."
+      },
+      {
+        "name": "Space to grow",
+        "steps": "Place a block four spaces above a young trunk base and apply bone meal. Check the roof stays intact. Remove it and try again. Leave another tree in daylight to grow naturally."
+      },
+      {
+        "name": "Wood and sticks",
+        "steps": "Try gathering sticks by hand from leaves. Outside town, harvest birch with a stone axe. Try oak, then use iron. Place a harvested log and check that it stays square."
+      },
+      {
+        "name": "New species",
+        "steps": "Plant pine, redwood and willow at least ten blocks apart. Compare their mature shapes. Pine and redwood yield spruce logs. Willow yields oak."
+      },
+      {
+        "name": "Texture packs",
+        "steps": "Compare bark, cut ends and foliage with vanilla and your resource pack. Watch for missing textures, solid squares or gray leaves. Record your pack and graphics settings."
+      },
+      {
+        "name": "Tree reload",
+        "steps": "Leave a young tree and a medium tree. Save and quit. Return and check their shapes, then use bone meal at the base to continue growing."
+      }
+    ]
   }
 ]

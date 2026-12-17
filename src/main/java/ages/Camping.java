@@ -23,7 +23,7 @@ public final class Camping {
     public static boolean canCut(ItemStack axe,String wood) {
         if (!axe.is(ItemTags.AXES)) return false;
         if (!basic(axe)&&!axe.is(Items.COPPER_AXE)) return true;
-        return wood.matches("(stripped_)?(birch|spruce|poplar|bamboo)_.*");
+        return wood.matches("(stripped_)?(birch|spruce|poplar|pine|redwood|bamboo)_.*");
     }
     public static boolean mayHarvest(BlockState state,ItemStack hand){
         if(state.is(BlockTags.LOGS)||state.is(Blocks.BAMBOO_BLOCK)||state.is(Blocks.STRIPPED_BAMBOO_BLOCK))

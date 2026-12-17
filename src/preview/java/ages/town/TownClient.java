@@ -25,8 +25,15 @@ public final class TownClient implements ClientModInitializer {
     }
     @Override public void onInitializeClient(){
         offerRealms();
+        ages.forest.ForestClient.register();
         net.minecraft.client.gui.screens.MenuScreens.register(TownPreview.MARKET,TradeScreen::new);
         ages.JournalClient.supplements.add((player,pages)->{
+            if(ages.CommerceAccess.discovered(player,1)){
+                pages.add(net.minecraft.network.chat.Component.literal(
+                    "Woodland notes\\n\\nGive a sapling daylight, soil and room. A young tree grows thicker twice. Water near the roots helps. Use bone meal at the base to hurry growth. Leave the branches intact."));
+                pages.add(net.minecraft.network.chat.Component.literal(
+                    "Working wood\\n\\nStart with birch, poplar, spruce, pine or redwood. Pine and redwood give spruce logs. Willow gives oak. Placed logs keep their square shape."));
+            }
             int seen=player.getAttachedOrElse(Wildlife.SEEN,0);
             if((seen&1)!=0)pages.add(net.minecraft.network.chat.Component.literal(
                 "Field notes · Deer\n\nHold wheat to avoid startling deer. Feed a pair for a fawn.\n\nAt a bench, put a knife and a carcass at opposite ends of one row. Cook the game and save five hides for a tent."));

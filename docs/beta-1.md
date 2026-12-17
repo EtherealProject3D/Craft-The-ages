@@ -1,8 +1,8 @@
-# Beta 2 Preview 2 · Two-player field guide
+# Beta 2 Preview 3 · Two-player field guide
 
-**Craft the Ages 0.4.0-beta.2-preview.2** runs on Minecraft Java 26.3 with Fabric Loader 0.20.1 or later, Fabric API 0.165.2 or later and Java 25. Use the same JAR on the server and both clients. For LAN play, the host is the server. Match optional content mods on both computers. Macaw’s Furniture, Windows and Roofs are optional. Keep the same selection when reopening a save.
+**Craft the Ages 0.4.0-beta.2-preview.3** runs on Minecraft Java 26.3 with Fabric Loader 0.20.1 or later, Fabric API 0.165.2 or later and Java 25. Use the same JAR on the server and both clients. For LAN play, the host is the server. Match optional content mods on both computers. Macaw’s Furniture, Windows and Roofs are optional. Keep the same selection when reopening a save.
 
-**Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [Preview 2 field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
+**Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
 **World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Highbrook use the [ReTerraForged tour](terrain.md).
 

@@ -143,6 +143,15 @@ final class Roads {
         if(!soil.is(GRASS_BLOCK)&&!soil.is(DIRT)&&!soil.is(PODZOL)&&!soil.is(COARSE_DIRT))return;
         if(!air.isAir())chunk.setBlockState(ground.above(),AIR.defaultBlockState(),2);
         if(!marker){
+            // The country lane is laid after decoration, outside the town survey.
+            // Allow high branches over the road but keep the first three blocks clear.
+            for(int h=2;h<=3;h++){
+                var pos=ground.above(h);
+                var overhead=chunk.getBlockState(pos);
+                if(overhead.is(net.minecraft.tags.BlockTags.LEAVES)
+                        &&!overhead.getValueOrElse(LeavesBlock.PERSISTENT,true))
+                    chunk.setBlockState(pos,AIR.defaultBlockState(),2);
+            }
             if(d==0){
                 boolean north=dx==0;
                 int along=north?z:x;

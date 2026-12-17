@@ -175,6 +175,7 @@ final class PlaytestScreen extends Screen {
         if(log.session==4&&"Medieval Realms".equals(terrainTour)){
             button("Highgate",0,40,(w-4)/2,()->travel("-792 130 -248 0 80"));
             button("Wayside",(w+4)/2,40,(w-4)/2,()->travel("344 150 40 0 80"));
+            button("Woodland",(w+4)/2,62,(w-4)/2,()->travel("-850 65 -242 -84 -15"));
             button("Outlaw camp",0,62,(w-4)/2,()->travel("520 150 72 0 80"));
         }
         var destinations=new java.util.HashSet<String>();
@@ -264,7 +265,7 @@ final class PlaytestScreen extends Screen {
             case AUTOMATED -> automaticPage();
             case HOME -> {
                 if(log.session==3)betaButton();
-                if(log.session==4)cell("Survival",1,2,65,()->minecraft.gui.setScreen(new PlaytestScreen(2)));
+                if(log.session==4)cell("Survival",0,1,114,()->minecraft.gui.setScreen(new PlaytestScreen(2)));
                 if(log.session==3)button("Player view",w-84,-2,84,()->show(Page.PLAYER));
                 for(int i=0;i<chapters.size()-(log.session==3?1:0);i++){
                     int n=i;
@@ -398,7 +399,7 @@ final class PlaytestScreen extends Screen {
             case PLAYER -> drawPlayer(g);
             case AUTOMATED -> drawAutomation(g);
             case HOME -> {
-                text(g,log.session==4?"TERRAIN   /   PREVIEW 2":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
+                text(g,log.session==4?"TERRAIN   /   PREVIEW 3":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
                 if(log.session!=3)text(g,version,w-font.width(version),3,MUTED);
                 int earlier=log.priorCount();
 

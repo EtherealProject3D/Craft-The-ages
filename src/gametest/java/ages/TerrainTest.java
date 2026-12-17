@@ -100,6 +100,8 @@ final class TerrainTest {
         client.waitTicks(100);
         test.runOnServer(server->{
             var level=server.overworld();
+            ForestTest.survey(level,center[0],center[2]);
+            ForestTest.clearance(level,center[0],center[2]);
             int tin=0,nickel=0;
             var cursor=new BlockPos.MutableBlockPos();
             for(int x=-24;x<24;x++)for(int z=-24;z<24;z++)for(int y=-48;y<=136;y++){
@@ -146,6 +148,23 @@ final class TerrainTest {
             client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
             client.waitTicks(25);
             client.takeScreenshot("realms");
+            client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+            client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F7);
+            client.waitForScreen(PlaytestScreen.class);
+            JournalTest.press(client,"Woodland");
+            client.waitTicks(3);
+            JournalTest.press(client,"All sections");
+            JournalTest.press(client,"Travel");
+            JournalTest.press(client,"Woodland");
+            client.waitTicks(10);
+            test.runOnServer(server->{
+                if(!server.overworld().players().getFirst().blockPosition().equals(new BlockPos(-850,65,-242)))
+                    throw new AssertionError("Woodland F7");
+            });
+            client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+            client.waitTicks(25);
+            client.takeScreenshot("forest");
+            client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
             System.out.println("TERRAIN Medieval Realms OK");
             return;
         }
