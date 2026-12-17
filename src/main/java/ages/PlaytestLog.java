@@ -30,7 +30,7 @@ final class PlaytestLog {
         .getMetadata().getVersion().getFriendlyString();
 
     private static List<Chapter> readChapters(int session){
-        try(var in=PlaytestLog.class.getResourceAsStream(session==3?"/ages-town-playtest.json":"/ages-playtest.json");
+        try(var in=PlaytestLog.class.getResourceAsStream(session==4?"/ages-terrain-playtest.json":session==3?"/ages-town-playtest.json":"/ages-playtest.json");
             var reader=new InputStreamReader(Objects.requireNonNull(in),StandardCharsets.UTF_8)){
             return List.of(new Gson().fromJson(reader,Chapter[].class));
         }catch(IOException e){throw new UncheckedIOException(e);}

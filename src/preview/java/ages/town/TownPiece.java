@@ -24,7 +24,10 @@ final class TownPiece extends StructurePiece {
     }
 
     TownPiece(BlockPos p,Plan plan){
-        super(TownPreview.PIECE,0,new BoundingBox(p.getX()-plan.radius,-64,p.getZ()-plan.radius,p.getX()+plan.radius,319,p.getZ()+plan.radius));
+        this(p,plan,-64,319);
+    }
+    TownPiece(BlockPos p,Plan plan,int minY,int maxY){
+        super(TownPreview.PIECE,0,new BoundingBox(p.getX()-plan.radius,minY,p.getZ()-plan.radius,p.getX()+plan.radius,maxY,p.getZ()+plan.radius));
         this.plan=plan;
     }
     TownPiece(StructurePieceSerializationContext context,CompoundTag tag){

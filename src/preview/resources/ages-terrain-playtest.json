@@ -1,0 +1,60 @@
+[
+  {
+    "title": "Terrain tour",
+    "tip": "ReTerraForged Default, seed 777777. Use Spectator with commands. Choose Travel and Locate on other worlds.",
+    "tests": [
+      {
+        "name": "Foxhill",
+        "steps": "Use /tp @s -1224 130 -1156 0 55 for the forest market. Descend to the well. Check for flooded streets, steep entrances or branches across doorways.",
+        "stops": ["Foxhill"]
+      },
+      {
+        "name": "Highbrook",
+        "steps": "Try /tp @s 6264 175 72 0 80 in Spectator. Follow the roads to the edge of town. Check foundations, stairs and homesteads on slopes.",
+        "stops": ["Highbrook"]
+      },
+      {
+        "name": "Wayside",
+        "steps": "Visit /tp @s 344 150 40 0 80 in Spectator. Check that the shelter meets the ground and its approach stays clear.",
+        "stops": ["Wayside"]
+      },
+      {
+        "name": "Outlaw camp",
+        "steps": "Visit /tp @s -760 150 184 0 80 in Spectator. Check the camp for buried supplies, steep drops and trees inside the shelter.",
+        "stops": ["Outlaw camp"]
+      }
+    ]
+  },
+  {
+    "title": "Landscape",
+    "tip": "Try with one distance renderer at a time. Include the renderer and preset in World notes.",
+    "tests": [
+      {
+        "name": "Distant approach",
+        "steps": "Fly away from a town until the roofs pass beyond normal view distance. Allow distant terrain to load. Approach again and note gaps or sudden changes in height."
+      },
+      {
+        "name": "Forest edges",
+        "steps": "Look across a wooded slope and follow the treeline into a clearing. Check that trees stay outside the buildings and paths."
+      },
+      {
+        "name": "Save and return",
+        "steps": "Leave a marker near a town entrance. Save and quit, then reopen the same world. Confirm the town, marker and this checklist still match."
+      }
+    ]
+  },
+  {
+    "title": "First day",
+    "tip": "Start in Survival at the original spawn before using any tour stops. Use the Survival checklist for recipes.",
+    "tests": [
+      {
+        "name": "Starter resources",
+        "steps": "Find leaves, gravel, softwood, sand and clay. Record which resource takes longest to find and how far you travel."
+      },
+      {
+        "name": "Ore access",
+        "steps": "Explore caves and exposed slopes. Check copper, tin and nickel access as you progress. Note any long stretches where the terrain blocks advancement."
+      }
+    ]
+  }
+]

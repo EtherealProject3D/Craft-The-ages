@@ -3,6 +3,28 @@ package ages.town;
 import java.util.*;
 
 public final class PlanCheck {
+    private static void terrain(){
+        var size=District.Size.CITY;
+        java.util.function.IntBinaryOperator bank=(x,z)->94;
+        if(TerrainSurvey.site(size,2,63,319,bank,(x,z)->x==5?98:94).isPresent())
+            throw new AssertionError("Market square crosses a raised river");
+        if(TerrainSurvey.site(size,2,63,319,(x,z)->z>0?104:94,bank).isPresent())
+            throw new AssertionError("Cliff across market square");
+        if(TerrainSurvey.site(size,2,63,113,bank,bank).isPresent())
+            throw new AssertionError("Insufficient headroom");
+        java.util.function.IntBinaryOperator plateau=(x,z)->301;
+        var high=TerrainSurvey.site(size,2,290,400,plateau,plateau).orElseThrow();
+        if(high.base!=301 || high.layout!=13)throw new AssertionError("Custom world height");
+        var flat=TerrainSurvey.site(size,2,63,319,bank,bank).orElseThrow();
+        if(flat.size!=size)throw new AssertionError("Unnecessary downsizing");
+        java.util.function.IntBinaryOperator shelf=(x,z)->Math.max(Math.abs(x),Math.abs(z))>49?40:94;
+        var smaller=TerrainSurvey.site(size,2,63,319,shelf,shelf).orElseThrow();
+        var copy=new Plan(smaller.heights.clone(),smaller.seed,smaller.sea,smaller.layout,smaller.size);
+        if(smaller.radius>=flat.radius || !copy.lots.equals(smaller.lots)
+                || !copy.district.sites.equals(smaller.district.sites) || !copy.paving.equals(smaller.paving))
+            throw new AssertionError("Shelf settlement did not shrink or reload");
+        System.out.println("Terrain survey passed: river, cliff, ceiling, plains, shelf and reload");
+    }
     private static void districts(){
         var sizes=new TreeSet<String>();
         var all=EnumSet.noneOf(District.Use.class);
@@ -159,6 +181,7 @@ public final class PlanCheck {
         }
     }
     public static void main(String[] args) {
+        terrain();
         zoning();
         districts();
         int accepted = 0, taverns = 0, yards = 0, wings = 0, complete = 0;

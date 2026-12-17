@@ -9,7 +9,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.pieces.*;
 import net.minecraft.world.level.block.Block;
@@ -23,21 +22,12 @@ final class OutlawCamp extends Structure {
     OutlawCamp(StructureSettings settings){super(settings);}
     @Override public StructureType<?> type(){return TYPE;}
     @Override protected Optional<GenerationStub> findGenerationPoint(GenerationContext c){
-        var gen=c.chunkGenerator();
         int x=c.chunkPos().getMiddleBlockX(),z=c.chunkPos().getMiddleBlockZ();
         var origin=MarketTown.origin(c);
         long dx=(long)x-origin.getMiddleBlockX(),dz=(long)z-origin.getMiddleBlockZ();
         if(dx*dx+dz*dz<640L*640||!c.couldValidBiomeExistOnTopOfChunkCenter())return Optional.empty();
-        int low=Integer.MAX_VALUE,high=Integer.MIN_VALUE;
-        for(int u=-5;u<=5;u+=5)for(int v=-5;v<=5;v+=5){
-            int h=gen.getBaseHeight(x+u,z+v,Heightmap.Types.OCEAN_FLOOR_WG,c.heightAccessor(),c.randomState());
-            if(h<=gen.getSeaLevel())return Optional.empty();
-            low=Math.min(low,h);
-            high=Math.max(high,h);
-            if(high-low>2)return Optional.empty();
-        }
-        var center=new BlockPos(x,(high+low)/2,z);
-        return Optional.of(new GenerationStub(center,b->b.addPiece(new Shelter(center))));
+        return MarketTown.shelterSite(c,x,z).map(center->
+            new GenerationStub(center,b->b.addPiece(new Shelter(center))));
     }
 
     static final class Shelter extends StructurePiece {

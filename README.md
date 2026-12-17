@@ -7,14 +7,22 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 1 · 0.4.0-beta.1 · Multiplayer field guide](docs/beta-1.md)**
+**[Beta 2 Preview 1 · 0.4.0-beta.2-preview.1 · Terrain field guide](docs/terrain.md)**
 
-Start a bakery with a friend, buy a homestead or fund a new granary. Large towns offer more land. On the tour seed, Birchwick starts with seven deeds and opens more as players complete public works. Follow country lanes to scattered shelters, look for the windmill sails and check the market for incoming cargo.
+Create a world with **ReTerraForged Default**, seed `777777`, structures and commands enabled. Use **F7 → Travel → Foxhill** in Spectator to visit the forest market, or fly above Highbrook's walls. Type `/ages terrain` to check the active preset, elevation and nearby settlement. The terrain checklist has nine new checks with separate per-world results.
+
+![Foxhill market between the hills and the forest](docs/preview/foxhill.png)
+
+The generator checks market squares for cliffs and water, including lakes above sea level. A smaller settlement can fit where a city would spill over the edge. ReTerraForged is optional for existing worlds and required for the new tour. Keep the stone axe for now. Branch harvesting and the flint hatchet are planned for a later preview.
+
+### Multiplayer and original terrain
+
+Start a bakery with a friend, buy a homestead or fund a new granary. Large towns offer more land. On the original terrain tour, Birchwick starts with seven deeds and opens more as players complete public works. Follow country lanes to scattered shelters, look for the windmill sails and check the market for incoming cargo.
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
-- **Press F7 → Beta tests** for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 1 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. For a tour, create a default world with structures enabled, commands allowed and seed `777777`. See [tour stops](docs/settlements.md) and [wilderness encounters](docs/wilderness.md).
-- **Build Beta 1** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. Beta 1 disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
+- **Play together** with the same Preview 1 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. For the original [multiplayer tour](docs/beta-1.md), turn off ReTerraForged during world creation and create a normal world with structures enabled, commands allowed and seed `777777`. See [tour stops](docs/settlements.md) and [wilderness encounters](docs/wilderness.md).
+- **Build Beta 2 Preview 1** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The preview disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
@@ -156,7 +164,7 @@ The work is grouped into four main builds, followed by focused fixes and balance
 1. **Primitive Survival** — gathering, camp life, shelter, early equipment, a quieter Overworld, and the journal. First alpha available.
 2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling. Second alpha available.
 3. **Civilization and Commerce** — five settlement sizes and 36 resident roles are available in the [settlements preview](docs/settlements.md). The [commerce preview](docs/commerce.md) adds 27 trading roles, daily work, shared stock, rooms, deeds and player stalls. The [town watch](docs/law.md) adds local law, custody and bounty contracts.
-4. **The Living World** — [Beta 1](docs/beta-1.md) combines wildlife and settlement growth with travel, workshops, shared land access and local justice. The next pass focuses on multiplayer timing, visual checks and balance.
+4. **The Living World** — [Beta 1](docs/beta-1.md) combines wildlife and settlement growth with travel, workshops, shared land access and local justice. The [terrain preview](docs/terrain.md) adds a second tour and terrain-aware settlement placement.
 
 Mechanical industry is a potential later expansion.
 

@@ -214,6 +214,18 @@ public final class TownTest implements FabricClientGameTest {
             if("checklist".equals(System.getenv("CTA_TOWN_TEST")))settings.setAllowCommands(true);
         });
         String route=System.getenv("CTA_TOWN_TEST");
+        if("terrain".equals(route)){
+            net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave terrainSave;
+            try(var world=TerrainTest.create(c)){
+                c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,1200);
+                TerrainTest.check(c,world.getServer());
+                terrainSave=world.getWorldSave();
+            }
+            try(var reopened=terrainSave.open()){
+                TerrainTest.reloaded(c,reopened.getServer());
+            }
+            return;
+        }
         if("trade".equals(route)||"law".equals(route)){
             boolean law="law".equals(route);
             net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;

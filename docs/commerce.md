@@ -1,6 +1,8 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.1 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.2-preview.1 · Minecraft Java 26.3 · Fabric**
+
+**World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Highbrook use the [ReTerraForged tour](terrain.md).
 
 You can arrive with wheat, sell it to a baker, take a delivery job and pay for a room before dusk. Each town remembers its own supply, spending and property records. Living in the wilderness remains a complete progression path.
 
@@ -144,7 +146,7 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. The two restart tests close the world and open the saved copy again.
 
 ```powershell
-$version = '0.4.0-beta.1'
+$version = '0.4.0-beta.2-preview.1'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {
@@ -169,6 +171,6 @@ $results = @{
 
 For a new version, change the build and test version together. After all five suites pass, run the recording command without `-VerifyOnly` to update the versioned evidence in `src/preview/resources/ages-verification.json`. It records outcomes only. Keep the logs local. Build with `.\gradlew.bat -PtownPreview build`, verify the packaged JAR in an isolated profile and use `-VerifyOnly` against its logs before publishing. A failed or incomplete run blocks the recording step.
 
-The local Beta 1 JAR for the copied Fabric profile has SHA-256 `d9a02d0311e1e9ff5259feeb52248c1768d2bff41d6ce295539dc5f3991fb62f`. Build output can differ across environments.
+The local Beta 2 Preview 1 JAR for the copied Fabric profile has SHA-256 `6e138d7e58c278eb70ff5a1575b20357cefca8a84d78644ec27fb6328fc1b3f2`. Build output can differ across environments.
 
-All vanilla structures remain disabled in Beta 1, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.
+All vanilla structures remain disabled in this preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

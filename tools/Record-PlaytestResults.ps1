@@ -1,7 +1,7 @@
 # Record only suite outcomes. Logs, player names and world data stay local.
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+-(preview|beta)\.\d+$')][string]$Version,
+    [Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+-(preview|beta)\.\d+(-preview\.\d+)?$')][string]$Version,
     [Parameter(Mandatory)][string]$Trade,
     [Parameter(Mandatory)][string]$City,
     [Parameter(Mandatory)][string]$Law,

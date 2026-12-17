@@ -70,9 +70,24 @@ final class Council {
             tell(p,"Saved for this world · "+arg);return 1;
         }
         if(action.equals("map")){Roads.atlas(p);return 1;}
+        if(action.equals("terrain")){
+            boolean rtf=ages.TerrainProfile.active(w.registryAccess());
+            tell(p,(rtf?"ReTerraForged preset active":"No active ReTerraForged preset")
+                +" · Sea level "+w.getSeaLevel()+" · Build range "+w.getMinY()+" to "+w.getMaxY());
+            var town=Town.find(w,p.blockPosition());
+            if(town!=null)tell(p,town.location()+" · "+town.plan.size+" · Market elevation "+town.plan.base);
+            if(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(p.createCommandSourceStack())){
+                var row=Component.empty();
+                for(String id:List.of("market_town","wayside","outlaw_camp"))
+                    row.append(Component.literal("[Locate "+id.replace('_',' ')+"] ").withStyle(style->
+                        style.withColor(0xffd887).withClickEvent(new ClickEvent.RunCommand("/locate structure crafttheages:"+id))));
+                p.sendSystemMessage(row);
+            }
+            return 1;
+        }
         if(action.equals("help")){
             tell(p,"Craft the Ages · Open chat to click. Use /ages anywhere in the Overworld.");
-            links(p,"map","town","guild","works","land","court","access","settings");
+            links(p,"map","town","guild","works","land","court","access","settings","terrain");
             return 1;
         }
         var t=Town.find(w,p.blockPosition());

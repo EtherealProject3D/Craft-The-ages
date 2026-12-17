@@ -1,6 +1,8 @@
 # Beyond the town gates
 
-**Craft the Ages · 0.4.0-beta.1 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.2-preview.1 · Minecraft Java 26.3 · Fabric**
+
+**World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Highbrook use the [ReTerraForged tour](terrain.md).
 
 Restart Minecraft after updating. Wildlife can move into existing terrain. Outlaw camps generate only in fresh terrain with structures enabled. You can live in the wilderness without ever visiting a town or a camp.
 

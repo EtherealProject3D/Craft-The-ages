@@ -53,7 +53,8 @@ final class Plan {
         this.heights=survey;this.seed=seed;this.sea=sea;
         rng=new Random(seed);
         base=height(0,0);
-        if(base<sea||base>275)return;
+        // Layout 13 checks roof clearance against the preset's build limit during the survey.
+        if(base<sea||(layout<13&&base>275))return;
         for(int x=-7;x<=7;x++)for(int z=-7;z<=7;z++){
             if(x*x+z*z>57)continue;
             if(Math.abs(height(x,z)-base)>3)return;

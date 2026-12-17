@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.19.4'
 }
 def townPreview = project.hasProperty('townPreview')
-version = townPreview ? '0.4.0-beta.1' : '0.2.0-alpha.5'
+version = townPreview ? '0.4.0-beta.2-preview.1' : '0.2.0-alpha.5'
 group = 'dev.etherealproject3d'
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
@@ -34,8 +34,9 @@ if(townPreview){
     check.dependsOn checkTownPlans
     processResources {
         filesMatching('fabric.mod.json') {
-            filter { line -> line.replace('0.2.0-alpha.5','0.4.0-beta.1')
-                .replace('Metallurgy','Beta 1')
+            filter { line -> line.replace('0.2.0-alpha.5','0.4.0-beta.2-preview.1')
+                .replace('Metallurgy','Beta 2 Preview 1')
+                .replace('"environment": "*",','"environment": "*", "suggests": {"reterraforged": ">=0.0.39", "distanthorizons": "*", "voxy": "*"},')
                 .replace('["ages.JournalClient"]','["ages.JournalClient","ages.town.TownClient"]')
                 .replace('["ages.Ages"]','["ages.Ages","ages.town.TownPreview"]')
                 .replace('["ages.mixins.json"]','["ages.mixins.json","town.mixins.json"]') }
@@ -72,6 +73,18 @@ if (runningTests) {
             def manifest = new groovy.json.JsonSlurper().parse(files.matching { include 'fabric.mod.json' }.singleFile)
             assert manifest.entrypoints.keySet() == ['main','client'] as Set
             assert files.matching { include 'ages/*Test*.class' }.isEmpty()
+            // A previous preview can leave obsolete assets in Gradle's resource output.
+            // Reject them even when the game would silently ignore them.
+            def resourcePaths = [] as Set
+            sourceSets.main.resources.asFileTree.visit { f ->
+                if (!f.directory) resourcePaths.add(f.relativePath.pathString)
+            }
+            files.visit { f ->
+                if (!f.directory && !f.name.endsWith('.class') && !f.relativePath.pathString.startsWith('META-INF/')) {
+                    assert resourcePaths.contains(f.relativePath.pathString) :
+                        "Unexpected resource: ${f.relativePath}. Run cleanProcessResources and rebuild."
+                }
+            }
             assert manifest.version == project.version
             assert manifest.entrypoints.main.contains('ages.town.TownPreview') == townPreview
             assert manifest.entrypoints.client.contains('ages.town.TownClient') == townPreview

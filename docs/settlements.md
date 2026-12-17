@@ -1,6 +1,8 @@
 # Craft the Ages · Settlements and city tour
 
-**0.4.0-beta.1 · Fabric · Minecraft Java 26.3**
+**0.4.0-beta.2-preview.1 · Fabric · Minecraft Java 26.3**
+
+**World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Highbrook use the [ReTerraForged tour](terrain.md).
 
 ![City gate beside the water](preview/gate.png)
 

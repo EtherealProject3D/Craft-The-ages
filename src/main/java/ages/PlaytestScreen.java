@@ -31,16 +31,23 @@ final class PlaytestScreen extends Screen {
     }
     private String instructions(){
         var t=checks.get(index);
+        if(log.session==4&&!terrainTour)
+            return WORD.matcher(t.steps()).replaceAll(m->m.group(1)==null
+                ?java.util.regex.Matcher.quoteReplacement(m.group()):"Travel > Locate");
         return evaluating?t.evaluation():t.steps();
     }
 
     private final List<Chapter> chapters;
     private final List<Check> checks;
-    PlaytestScreen(){this(towns?3:2);}
+    private final boolean terrainTour;
+    PlaytestScreen(){this(towns?0:2);}
     private PlaytestScreen(int session){
         super(Component.literal("Craft the Ages playtest"));
         var server=minecraft.getSingleplayerServer();
         var remote=minecraft.getCurrentServer();
+        boolean terrain=server!=null&&TerrainProfile.active(server.overworld().registryAccess());
+        if(session==0)session=terrain?4:3;
+        terrainTour=terrain&&server.overworld().getSeed()==777777L;
         String world=server!=null?"local/"+server.getWorldPath(LevelResource.ROOT).normalize().getFileName()
             :remote!=null?"server/"+remote.ip:"other";
         log=new PlaytestLog(minecraft.gameDirectory.toPath(),world,session);
@@ -145,9 +152,29 @@ final class PlaytestScreen extends Screen {
     }
     private void travelDirectory(){
         travelMessage="";
+        if(log.session==4){
+            String[] sites={"market_town","wayside","outlaw_camp"};
+            String[] names={"Locate town","Locate shelter","Locate camp"};
+            for(int i=0;i<sites.length;i++){
+                String id=sites[i];
+                cell(names[i],i,3,133,()->{
+                    var connection=minecraft.getConnection();
+                    if(connection==null||connection.getCommands().getRoot().getChild("locate")==null){
+                        travelMessage="Locate requires commands or server permission.";
+                        return;
+                    }
+                    log.save();
+                    if(!log.error){
+                        connection.sendCommand("locate structure crafttheages:"+id);
+                        onClose();
+                    }
+                });
+            }
+        }
         var destinations=new java.util.HashSet<String>();
         int row=0;
         for(var test:checks){
+            if(log.session==4&&!terrainTour)break;
             var tokens=WORD.matcher(test.steps());
             int stop=0;
             while(tokens.find()){
@@ -199,10 +226,11 @@ final class PlaytestScreen extends Screen {
         }
         cell("All sections",0,2,162,()->show(Page.HOME));
         cell("Automated results",1,2,162,()->{automaticPage=0;show(Page.AUTOMATED);});
-        cell("Travel",0,4,196,()->show(Page.TRAVEL));
-        cell("Save report",1,4,196,log::export);
-        cell("Survival",2,4,196,()->minecraft.gui.setScreen(new PlaytestScreen(2)));
-        cell("Done",3,4,196,this::onClose);
+        cell("Travel",0,5,196,()->show(Page.TRAVEL));
+        cell("Terrain",1,5,196,()->minecraft.gui.setScreen(new PlaytestScreen(4)));
+        cell("Save report",2,5,196,log::export);
+        cell("Survival",3,5,196,()->minecraft.gui.setScreen(new PlaytestScreen(2)));
+        cell("Done",4,5,196,this::onClose);
     }
     private List<Integer> automation(){
         return indices(i->checks.get(i).route()!=null).stream()
@@ -230,6 +258,7 @@ final class PlaytestScreen extends Screen {
             case AUTOMATED -> automaticPage();
             case HOME -> {
                 if(log.session==3)betaButton();
+                if(log.session==4)cell("Survival",1,2,65,()->minecraft.gui.setScreen(new PlaytestScreen(2)));
                 if(log.session==3)button("Player view",w-84,-2,84,()->show(Page.PLAYER));
                 for(int i=0;i<chapters.size()-(log.session==3?1:0);i++){
                     int n=i;
@@ -238,13 +267,15 @@ final class PlaytestScreen extends Screen {
                     cell(group.title()+"  "+count,i%2,2,42+i/2*23,()->{chapter=n;show(Page.LIST);}).active=count>0;
                 }
                 int tools=chapters.size()>7?4:3;
-                if(tools==4)cell("World notes",3,4,138,()->show(Page.WORLD));
+                if(log.session==4)cell("World notes",0,2,91,()->show(Page.WORLD));
+                else if(tools==4)cell("World notes",3,4,138,()->show(Page.WORLD));
                 else cell("World notes",1,2,111,()->show(Page.WORLD));
                 int resume=resumeIndex();
                 cell(resume<0?"All passed":"Resume #"+(resume+1),0,tools,138,()->select(resume)).active=resume>=0;
                 cell("Next untested",1,tools,138,()->find(Result.Untested)).active=!indices(log::needsReview).isEmpty();
                 button(log.showPassed()?"Hide passed":"Show passed",0,161,92,this::togglePassed);
-                if(log.session==3)button("Travel",w-70,161,70,()->show(Page.TRAVEL));
+                if(log.session==4)cell("Travel",1,2,91,()->show(Page.TRAVEL));
+                else if(log.session==3)button("Travel",w-70,161,70,()->show(Page.TRAVEL));
                 cell("Next failure",2,tools,138,()->find(Result.Fail)).active=!indices(log::failed).isEmpty();
                 int cols=towns?4:3;
                 cell("Recipes",0,cols,196,()->show(Page.RECIPES));
@@ -361,7 +392,7 @@ final class PlaytestScreen extends Screen {
             case PLAYER -> drawPlayer(g);
             case AUTOMATED -> drawAutomation(g);
             case HOME -> {
-                text(g,log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
+                text(g,log.session==4?"TERRAIN   /   PREVIEW 1":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
                 if(log.session!=3)text(g,version,w-font.width(version),3,MUTED);
                 int earlier=log.priorCount();
 
@@ -388,8 +419,8 @@ final class PlaytestScreen extends Screen {
                     wrap(g,"All passed. Use Show passed to review this section.",70);
             }
             case TRAVEL -> {
-                text(g,"TRAVEL   /   Seed 777777",0,3,GOLD);
-                wrap(g,"Commands required. Use Spectator for elevated stops. Hover to see the coordinates.",18);
+                text(g,log.session==4?(terrainTour?"ReTerraForged Default   /   777777":"Locate on this world"):"TRAVEL   /   Seed 777777",0,3,GOLD);
+                wrap(g,log.session==4?"Spectator and commands required. Use Locate on custom presets.":"Commands required. Use Spectator for elevated stops. Hover to see the coordinates.",18);
                 if(!travelMessage.isEmpty()||log.error)text(g,log.error?log.message:travelMessage,0,181,RED);
             }
             case WORLD -> {
