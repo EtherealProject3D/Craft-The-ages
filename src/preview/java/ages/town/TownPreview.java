@@ -58,6 +58,10 @@ public final class TownPreview implements ModInitializer {
         Peddler.register();
         MillRotor.register();
         Households.register();
+        ages.FarmGoods.register();
+        Farm.register();
+        Frontier.register();
+        Haul.register();
         Registry.register(BuiltInRegistries.ENTITY_TYPE,VISITOR_ID,VISITOR);
         FabricDefaultAttributeRegistry.register(VISITOR,Mob.createMobAttributes()
             .add(Attributes.MOVEMENT_SPEED,0.26).add(Attributes.FOLLOW_RANGE,64).add(Attributes.MAX_HEALTH,20));

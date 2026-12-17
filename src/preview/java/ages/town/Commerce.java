@@ -33,7 +33,7 @@ public final class Commerce {
             var pos=hit.getBlockPos();
             var state=level.getBlockState(pos);
             var town=nearby(p,pos);
-            if(town==null)return InteractionResult.PASS;
+            if(town==null)return Farm.restricted(p,pos)?InteractionResult.FAIL:InteractionResult.PASS;
             int stall=town.stallAt(pos);
             if(stall>=0&&(state.getBlock() instanceof SignBlock||state.is(Blocks.BARREL))){
                 if(hand==InteractionHand.MAIN_HAND)TradeMenu.open(p,town,null,pos,-2-stall);
@@ -123,12 +123,13 @@ public final class Commerce {
     }
     public static boolean blastProtected(ServerLevel level,BlockPos pos){
         var town=Town.find(level,pos);
-        return town!=null&&(town.protectedBlock(pos)||!town.tunnel(level,pos));
+        return Farm.here(level,pos)!=null||town!=null&&(town.protectedBlock(pos)||!town.tunnel(level,pos));
     }
     public static boolean denied(ServerPlayer p,BlockPos pos){
         return restricted(p,pos,true);
     }
     private static boolean restricted(ServerPlayer p,BlockPos pos,boolean edit){
+        if(Farm.restricted(p,pos))return true;
         var town=nearby(p,pos);
         if(town==null)return false;
         if(edit&&(town.protectedBlock(pos)||town.room(pos)>=0)){

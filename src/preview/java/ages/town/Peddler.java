@@ -17,6 +17,20 @@ final class Peddler extends Resident {
     static final EntityType<Peddler> TYPE=EntityType.Builder.of(Peddler::new,MobCategory.MISC)
         .sized(.6f,1.8f).noSave().noLootTable().build(ResourceKey.create(Registries.ENTITY_TYPE,ID));
     boolean north;
+    private String escort="";
+    private int steps;
+    private net.minecraft.core.BlockPos checkpoint;
+    private boolean paid;
+    int escort(ServerPlayer p){
+        if(paid||!escort.isEmpty()&&!escort.equals(p.getStringUUID())){Law.tell(p,"Escort already assigned.");return 0;}
+        if(escort.isEmpty()){escort=p.getStringUUID();checkpoint=blockPosition();}
+        if(steps>=6){
+            var bag=new Purse(p);
+            if(!bag.earn(12)){Law.tell(p,Purse.FULL);return 0;}
+            bag.commit();paid=true;Law.tell(p,"Safe passage · 12 nickel.");return 1;
+        }
+        Law.tell(p,"Walk beside me for six stages · "+steps+"/6. Ask again on arrival.");return 1;
+    }
     private int stock=6,step=-1;
     Peddler(EntityType<? extends Peddler> type,Level level){
         super(type,level);
@@ -31,7 +45,22 @@ final class Peddler extends Resident {
     }
     @Override protected void customServerAiStep(ServerLevel w){
         super.customServerAiStep(w);
+        if(tickCount==10)Haul.attach(w,this,"");
         if(tickCount%80!=0)return;
+        advanceEscort(w);
+        travel(w);
+    }
+    void advanceEscort(ServerLevel w){
+        if(checkpoint!=null&&!paid&&steps<6){
+            var guide=w.players().stream().filter(p->p.getStringUUID().equals(escort)&&!p.isSpectator()&&distanceToSqr(p)<196).findFirst();
+            if(guide.isPresent()&&checkpoint.distSqr(blockPosition())>=9){
+                steps++;
+                Commerce.message(guide.get(),steps==6?"Escort complete · /ages freight escort":"Road escort "+steps+"/6");
+            }
+            checkpoint=blockPosition();
+        }
+    }
+    private void travel(ServerLevel w){
         if(tickCount>4800||Math.floorMod(w.getOverworldClockTime(),24000)>12000){discard();return;}
         int a=north?getBlockZ():getBlockX();
         for(int attempt=0;attempt<2;attempt++,step=-step){

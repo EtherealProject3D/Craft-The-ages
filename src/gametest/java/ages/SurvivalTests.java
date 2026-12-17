@@ -201,7 +201,7 @@ public class SurvivalTests {
         h.succeed();
     }
     @GameTest public void timing(GameTestHelper h) {
-        var config=new Settings(20,10,25,90,true,false);
+        var config=new Settings(20,10,25,90,true,false,12,0,true);
         h.assertTrue(config.rate(11999)==.5f && config.rate(12000)==1 && config.rate(24000)==.5f,"clock rates");
         h.assertTrue(!Camping.mayHarvest(Blocks.STONE.defaultBlockState(),new ItemStack(Items.STONE_PICKAXE)),"locked stone");
         h.assertTrue(Camping.mayHarvest(Blocks.COPPER_ORE.defaultBlockState(),new ItemStack(Items.STONE_PICKAXE)),"copper");

@@ -9,6 +9,24 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 final class TerrainTest {
+    static void livingChecklist(ClientGameTestContext client){
+        JournalTest.press(client,"Living world");
+        client.waitTicks(3);
+        client.runOnClient(mc->{
+            var buttons=mc.gui.screen().children().stream()
+                .filter(net.minecraft.client.gui.components.Button.class::isInstance)
+                .map(net.minecraft.client.gui.components.Button.class::cast).toList();
+            var footer=buttons.stream().filter(b->b.getMessage().getString().equals("All sections")).findFirst().orElseThrow();
+            var rows=buttons.stream().filter(b->b.getMessage().getString().matches(".*[0-9]+[.] .*")).toList();
+            if(rows.size()!=12||rows.stream().anyMatch(b->b.getY()+b.getHeight()>=footer.getY()))
+                throw new AssertionError("Missing or obscured field checks "+rows.size());
+        });
+        client.takeScreenshot("living-checklist");
+        JournalTest.press(client,"Road escort");
+        client.waitTicks(3);
+        JournalTest.press(client,"Sections");
+        System.out.println("FIELD twelve visible rows and last check opened OK");
+    }
     private static boolean realms(){return "realms".equals(System.getenv("CTA_TOWN_TEST"));}
     private static void applyRealms(Object screen){
         try(var in=TerrainTest.class.getResourceAsStream("/medieval-realms.json")){
@@ -151,6 +169,7 @@ final class TerrainTest {
             client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
             client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F7);
             client.waitForScreen(PlaytestScreen.class);
+            livingChecklist(client);
             JournalTest.press(client,"Business");
             client.waitTicks(3);
             JournalTest.press(client,"All sections");

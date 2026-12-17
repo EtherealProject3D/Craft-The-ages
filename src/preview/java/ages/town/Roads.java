@@ -120,7 +120,7 @@ final class Roads {
                 var trader=Peddler.TYPE.create(w,EntitySpawnReason.EVENT);
                 if(trader==null)continue;
                 trader.north=north;
-                trader.snapTo(pos,0,0);
+                trader.snapTo(pos,north?180:90,0);
                 if(w.noCollision(trader))w.addFreshEntity(trader);
             }
         });

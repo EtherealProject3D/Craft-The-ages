@@ -108,6 +108,7 @@ public final class Forest {
             int age=state.getValue(AGE);
             if(!isRandomlyTicking(state)||!loaded(level,pos))return;
             var biome=level.getBiome(pos).value();
+            if(ages.town.Frontier.season(level)==3)return;
             float temperature=biome.getBaseTemperature();
             int wait=species.conifer()?temperature>.9?10:4:temperature<.2?12:5;
             if(!biome.hasPrecipitation()&&species!=Species.ACACIA)wait+=5;
@@ -240,6 +241,9 @@ public final class Forest {
         if(species==null)return false;
         grow(level,root,species,0);
         return true;
+    }
+    public static boolean orchardTree(BlockState s){
+        return s.getBlock() instanceof Stem stem&&s.getValue(AGE)>=2&&(stem.species==Species.OAK||stem.species==Species.CHERRY);
     }
     public static Species species(Block log){return LOGS.get(log);}
     public static boolean wild(WorldGenLevel level,BlockPos root,Species species,RandomSource random,TreeFeature feature){

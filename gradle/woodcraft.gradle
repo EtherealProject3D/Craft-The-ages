@@ -69,6 +69,12 @@ def changes=[
         obj.rewards.recipes.addAll(['crafttheages:branch_fire','crafttheages:chopping_block'])
     },
     'assets/crafttheages/lang/en_us.json':{ obj ->
+        project.ext.farmNames.each{key->
+            def title=key.split('_').collect{it.capitalize()}.join(' ')
+            obj['item.crafttheages.'+key]=title
+            obj['block.crafttheages.'+key]=title
+        }
+        obj['entity.crafttheages.wagon']='Freight Wagon'
         obj['block.crafttheages.chopping_block']='Chopping Block'
         'oak spruce birch poplar acacia jungle dark_oak pale_oak mangrove cherry'.split(' ').each { wood ->
             obj['block.crafttheages.'+wood+'_round_log']='Round '+wood.split('_').collect{ it.capitalize() }.join(' ')+' Log'
@@ -91,7 +97,7 @@ def changes=[
         ]])
     },
     'ages-playtest.json':{ obj ->
-        obj[0].tests[0].steps=obj[0].tests[0].steps.replace('0.2.0-alpha.5','0.4.0-beta.3-preview.2')
+        obj[0].tests[0].steps=obj[0].tests[0].steps.replace('0.2.0-alpha.5','0.4.0-beta.3')
         obj[0].tests[2].steps='Use loose stone for a pickaxe, shovel, hoe and club. Use the shovel on gravel for flint. Put flint beside the top of a two-stick handle for a flint hatchet.'
         obj[0].tests[3].steps='Harvest a thin limb with a flint hatchet. Craft the branch with the hatchet for two oak planks and one wear. Try copper on birch and bronze on oak. A log alone gives nothing.'
     }

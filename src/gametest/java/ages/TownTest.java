@@ -218,6 +218,17 @@ public final class TownTest implements FabricClientGameTest {
             if("checklist".equals(System.getenv("CTA_TOWN_TEST")))settings.setAllowCommands(true);
         });
         String route=System.getenv("CTA_TOWN_TEST");
+        if("layout".equals(route)){
+            try(var world=builder.create()){
+                c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,900);
+                c.getInput().pressKey(InputConstants.KEY_F7);
+                c.waitForScreen(PlaytestScreen.class);
+                JournalTest.press(c,"Terrain");
+                c.waitTicks(3);
+                TerrainTest.livingChecklist(c);
+            }
+            return;
+        }
         if("forest".equals(route)){
             net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
             try(var world=builder.create()){

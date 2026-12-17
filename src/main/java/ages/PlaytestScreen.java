@@ -300,7 +300,9 @@ final class PlaytestScreen extends Screen {
                     int n=checks.indexOf(test);
                     var result=log.result(n);
                     String tag=result==Result.Untested&&!log.prior(n)&&!log.failed(n)&&test.route()==null?"":log.status(n)+"  ";
-                    cell(tag+(n+1)+". "+test.name(),i%2,2,70+i/2*24,()->select(n));
+                    // A sixth row must end above the fixed footer at y=196.
+                    int top=tests.size()>10?62+i/2*22:70+i/2*24;
+                    cell(tag+(n+1)+". "+test.name(),i%2,2,top,()->select(n));
                 }
                 cell("All sections",0,3,196,()->show(Page.HOME));
                 cell("Recipes",1,3,196,()->show(Page.RECIPES));
@@ -400,7 +402,7 @@ final class PlaytestScreen extends Screen {
             case PLAYER -> drawPlayer(g);
             case AUTOMATED -> drawAutomation(g);
             case HOME -> {
-                text(g,log.session==4?"FIELD TESTS   /   BETA 3 P2":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
+                text(g,log.session==4?"FIELD TESTS   /   BETA 3":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
                 if(log.session!=3)text(g,version,w-font.width(version),3,MUTED);
                 int earlier=log.priorCount();
 

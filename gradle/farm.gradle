@@ -1,0 +1,148 @@
+// Generate all block states, recipes and cutout sprites alongside the existing woodcraft assets.
+def crops=[barley:'dfad49',oats:'f1db98',rye:'a07a49',flax:'85a7ff',cabbage:'91cf59',onion:'eed08c',grapes:'a065d9',hops:'99bc42']
+def stations=[
+ hand_mill:[' S ','SFS','PPP'], butter_churn:[' I ','PBP','PPP'],
+ cheese_press:['IPI','L L','PPP'],drying_rack:['III','L L','P P'],
+ smokehouse:['PPP','B B','SCS'],brewing_barrel:[' P ','LBL','PPP'],
+ fruit_press:[' I ','PBP','SSS'],cooking_pot:['T T',' T ',' C '],bread_oven:['RRR','R R','RCR'],
+ feed_trough:['P P','PPP','I I'],water_trough:['P P','SBS','I I'],nesting_box:['P P','PHP','PPP']]
+def supplies=[watering_can:'bucket',filled_watering_can:'water_bucket',manure:'brown_dye',compost:'bone_meal',linen:'string',
+ wagon_kit:'chest_minecart',field_guide:'book',cheese:'yellow_dye',butter:'honeycomb',porridge:'mushroom_stew',
+ apple_juice:'honey_bottle',grape_juice:'honey_bottle',vegetable_stew:'rabbit_stew',jerky:'dried_kelp',smoked_meat:'cooked_beef',
+ dried_fish:'cooked_cod',ale:'honey_bottle',wine:'honey_bottle',cider:'honey_bottle']
+ext.farmNames=crops.keySet().collectMany{[it,it+'_seeds',it+'_crop']}+stations.keySet()+supplies.keySet()
+def farmAssets=tasks.register('farmAssets'){
+ inputs.file('gradle/farm.gradle')
+ def dest=layout.buildDirectory.dir('generated/farm')
+ outputs.dir(dest)
+ doLast{
+  def assets='assets/crafttheages/'
+  def data='data/crafttheages/'
+  def id={String name->'crafttheages:'+name}
+  def write={name,value->
+   def out=dest.get().file(name+'.json').asFile
+   out.parentFile.mkdirs()
+   out.setText(groovy.json.JsonOutput.toJson(value)+'\n','UTF-8')
+  }
+  def model={name,ref->write(assets+'items/'+name,[model:[type:'minecraft:model',model:ref]])}
+  def sprite={String file,Closure draw->
+   def img=new java.awt.image.BufferedImage(16,16,2)
+   draw.call({int x,int y,int c->if(x>=0&&x<16&&y>=0&&y<16)img.setRGB(x,y,(int)(0xff000000L|c))})
+   def out=dest.get().file(assets+'textures/'+file+'.png').asFile
+   out.parentFile.mkdirs()
+   javax.imageio.ImageIO.write(img,'png',out)
+  }
+  def flat={n->
+   write(assets+'models/item/'+n,[parent:'minecraft:item/generated',textures:[layer0:id('item/'+n)]])
+   model(n,id('item/'+n))
+  }
+  def drop={name->[rolls:1,entries:[[type:'minecraft:item',name:id(name)]]]}
+  def loot={n,pools->write(data+'loot_table/blocks/'+n,[type:'minecraft:block',pools:pools])}
+  def keys=[P:'#minecraft:planks',I:'minecraft:stick',F:'minecraft:flint',S:'crafttheages:loose_stone',
+   L:'#minecraft:logs',B:'minecraft:barrel',H:'minecraft:wheat',C:'minecraft:campfire',T:'minecraft:copper_ingot',
+   R:'minecraft:brick',W:'minecraft:chest',D:'minecraft:leather',A:'minecraft:feather',G:'minecraft:paper',N:'crafttheages:linen']
+  def recipe={n,pattern->
+   write(data+'recipe/'+n,[type:'minecraft:crafting_shaped',pattern:pattern,key:keys.findAll{k,v->pattern.join().contains(k)},result:[id:id(n)]])
+  }
+  crops.each{n,rgb->
+   int color=Integer.parseInt(rgb,16)
+   boolean grain=n in ['barley','oats','rye']
+   String crop=n+'_crop',seed=n+'_seeds'
+   def states=[:]
+   (0..7).each{age->
+    String path='block/'+crop+age
+    states['age='+age]=[model:id(path)]
+    write(assets+'models/'+path,[parent:'minecraft:block/crop',textures:[crop:id(path)]])
+    sprite(path){dot->
+     for(int j=0;j<4;j++){
+      int x=2+j*4,y=15-age-(age*2).intdiv(3)+j%2
+      if(n in ['cabbage','onion'])y=15-age.intdiv(2)
+      for(int i=15;i>=y;i--){
+       dot(x,i,age==7&&grain?0xaa8030:0x448339)
+       if(i%3==0){int s=i%2==0?1:-1;dot(x+s,i-1,0x71ac45);dot(x+s*2,i-2,0xa7cd56)}
+      }
+      if(age>=4){
+       int tint=age==7?color:0x90b948
+       for(int h=0;h<(grain?4:3);h++)for(int dx=-1;dx<=1;dx++)
+        if(dx==0||!grain||h%2==0)dot(x+dx,y-h,tint-(dx<0||h==0?0x252525:0))
+      }
+     }
+    }
+   }
+   write(assets+'blockstates/'+crop,[variants:states])
+   def ripe=drop(n)
+   ripe.entries[0].condition=[type:'minecraft:match_block',blocks:id(crop),state:[age:'7']]
+   loot(crop,[drop(seed),ripe,ripe])
+   [n,seed].each{key->
+    flat(key)
+    sprite('item/'+key){dot->
+     if(key==seed){
+      for(def pair:[[3,10],[6,12],[8,7],[11,10],[5,5],[10,3]]){
+       int x=pair[0],y=pair[1]
+       for(int a=0;a<3;a++)for(int b=0;b<3;b++)if(a+b>0&&a+b<4)dot(x+a,y+b,a==0||b==2?0x563720:color)
+      }
+     }else if(grain||n=='flax'||n=='hops'){
+      for(int j=0;j<3;j++)for(int y=14;y>j;y--){
+       int x=2+(14-y).intdiv(2)+j*2
+       dot(x,y,y<8?color:0x6f8032)
+       if(y<8)dot(x+(y%2==0?-1:1),y,color-0x222222)
+      }
+      for(int i=0;i<6;i++)dot(3+i,9+i.intdiv(3),0xac6736)
+     }else{
+      for(int y=0;y<11;y++)for(int x=0;x<11;x++){
+       int d=(x-5)*(x-5)+(y-5)*(y-5)
+       if(d<30)dot(x+2,y+4,d>21?color-0x393939:(x+y)%4==0?color-0x1c1c1c:color)
+      }
+      for(int i=0;i<5;i++){dot(7,5-i,0x54732c);dot(7+i,4-i.intdiv(2),0x8baa3a)}
+     }
+    }
+   }
+  }
+  stations.each{n,pattern->
+   recipe(n,pattern)
+   def path=id('block/'+n)
+   model(n,path)
+   write(assets+'blockstates/'+n,[variants:['':[model:path]]])
+   loot(n,[drop(n)])
+   def parts=[]
+   def box={x,y,z,a,b,c,tex->
+    parts<<[from:[x,y,z],to:[a,b,c],faces:['north','east','south','west','up','down'].collectEntries{[(it):[texture:'#'+tex]]}]
+   }
+   boolean hot=n in ['bread_oven','smokehouse','cooking_pot']
+   def top=[feed_trough:'hay_block_top',water_trough:'blue_terracotta',nesting_box:'hay_block_side',hand_mill:'andesite',
+     bread_oven:'bricks',butter_churn:'yellow_terracotta',cheese_press:'yellow_terracotta',fruit_press:'red_terracotta',
+     cooking_pot:'copper_block',drying_rack:'brown_terracotta',smokehouse:'smoker_top',brewing_barrel:'barrel_top'][n]
+   box(0,0,0,16,3,16,hot?'stone':'wood')
+   if(n=='drying_rack'){
+    for(int x:[1,13])box(x,3,6,x+2,15,9,'post')
+    box(0,14,5,16,16,10,'wood')
+    for(int x:[4,7,10])box(x,7,7,x+2,14,9,'top')
+   }else if(n.endsWith('trough')||n=='nesting_box'){
+    for(int x:[0,14])box(x,3,0,x+2,11,16,'post')
+    for(int z:[0,14])box(2,3,z,14,10,z+2,'wood')
+    box(2,3,2,14,7,14,'top')
+    if(n=='nesting_box'){box(2,10,14,14,15,16,'wood');box(6,7,6,9,10,9,'egg')}
+   }else if(hot){
+    box(1,3,1,15,14,15,'top')
+    box(4,4,0,12,10,1,'fire')
+    box(0,14,0,16,16,16,'stone')
+   }else{
+    box(2,3,2,14,10,14,'wood')
+    box(1,9,1,15,11,15,'post')
+    box(2,11,2,14,13,14,'top')
+    if(n!='brewing_barrel'){box(7,13,7,9,15,9,'post');box(4,15,6,15,16,10,'wood')}
+   }
+   def tex=[particle:'spruce_planks',wood:'spruce_planks',post:'dark_oak_log',top:top,egg:'calcite',stone:'cobblestone',fire:'magma']
+   write(assets+'models/block/'+n,[parent:'minecraft:block/block',textures:tex.collectEntries{k,v->[(k):'minecraft:block/'+v]},elements:parts])
+  }
+  supplies.each{n,v->model(n,'minecraft:item/'+v)}
+  recipe('watering_can',[' T ','TTT'])
+  recipe('wagon_kit',['DND','PWP','S S'])
+  recipe('field_guide',['AG','GD'])
+  write(data+'recipe/linen',[type:'minecraft:crafting_shapeless',ingredients:[id('flax')]*3,result:[id:id('linen')]])
+  write(data+'recipe/field_string',[type:'minecraft:crafting_shapeless',ingredients:[id('linen')],result:[id:'minecraft:string',count:3]])
+  write(data+'recipe/farm_compost',[type:'minecraft:crafting_shapeless',ingredients:[id('manure'),'minecraft:wheat_seeds'],result:[id:id('compost'),count:2]])
+  crops.each{k,v->write(data+'recipe/'+k+'_seeds',[type:'minecraft:crafting_shapeless',ingredients:[id(k)],result:[id:id(k+'_seeds'),count:2]])}
+ }
+}
+sourceSets.main.resources.srcDir(farmAssets)

@@ -1,6 +1,6 @@
-# Beta 3 Preview 2 · The Living Economy
+# Beta 3 · The Living Economy
 
-**Craft the Ages 0.4.0-beta.3-preview.2 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3 · Minecraft Java 26.3 · Fabric**
 
 Go to the town board and choose **Work → Employment**. The list shows participating trades, the supplies for a shift, your pay and the coordinates of each door. Hover over a row for the operator and stock. Visit during work hours, from tick 500 to 10,000. The innkeeper serves until 12,500.
 

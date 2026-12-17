@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.19.4'
 }
 def townPreview = project.hasProperty('townPreview')
-version = townPreview ? '0.4.0-beta.3-preview.2' : '0.2.0-alpha.5'
+version = townPreview ? '0.4.0-beta.3' : '0.2.0-alpha.5'
 group = 'dev.etherealproject3d'
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
@@ -23,6 +23,7 @@ if(townPreview){
     sourceSets.main.resources.srcDir 'src/preview/resources'
     apply from: 'gradle/forest.gradle'
     apply from: 'gradle/woodcraft.gradle'
+    apply from: 'gradle/farm.gradle'
     sourceSets.create('planCheck') {
         java.srcDir 'src/previewTest/java'
         compileClasspath += sourceSets.main.output
@@ -36,8 +37,8 @@ if(townPreview){
     check.dependsOn checkTownPlans
     processResources {
         filesMatching('fabric.mod.json') {
-            filter { line -> line.replace('0.2.0-alpha.5','0.4.0-beta.3-preview.2')
-                .replace('Metallurgy','Beta 3 Preview 2')
+            filter { line -> line.replace('0.2.0-alpha.5','0.4.0-beta.3')
+                .replace('Metallurgy','Beta 3')
                 .replace('"environment": "*",','"environment": "*", "suggests": {"reterraforged": ">=0.0.39", "distanthorizons": "*", "voxy": "*"},')
                 .replace('["ages.JournalClient"]','["ages.JournalClient","ages.town.TownClient"]')
                 .replace('["ages.Ages"]','["ages.Ages","ages.town.TownPreview"]')
@@ -52,6 +53,8 @@ if (runningTests) {
     def route = System.getenv('CTA_TOWN_TEST')
     def clientSuite = !townPreview ? 'ages.JournalTest' :
         route == 'justice' ? 'ages.town.JusticeTest' :
+        route == 'field' ? 'ages.town.FieldTest' :
+        route == 'living' ? 'ages.town.LivingTest' :
         route == 'business' ? 'ages.town.BusinessTest' :
         route == 'social' ? 'ages.town.SocialTest' : 'ages.TownTest'
     processResources.inputs.property('clientSuite',clientSuite)

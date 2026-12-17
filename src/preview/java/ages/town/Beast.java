@@ -77,6 +77,7 @@ final class Beast extends PathfinderMob implements ages.Ages.GameAnimal {
     }
     @Override protected void customServerAiStep(ServerLevel w){
         super.customServerAiStep(w);
+        if(tickCount%80==0)Frontier.track(w,this);
         if(tickCount%10!=0)return;
         if(isBaby()&&w.getGameTime()>=grownAt){grownAt=0;getEntityData().set(YOUNG,false);}
         boolean deer=getType()==Wildlife.DEER,bear=getType()==Wildlife.BEAR;

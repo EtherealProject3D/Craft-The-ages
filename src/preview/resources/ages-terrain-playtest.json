@@ -262,5 +262,59 @@
         "steps": "In a separate leased shop let seven dawns pass. The guild should resume trading. Use Recover assets to take remaining coins and stock once."
       }
     ]
+  },
+  {
+    "title": "Living world",
+    "tip": "Use /ages for farms, wilderness and freight. Test time changes in a spare world.",
+    "tests": [
+      {
+        "name": "Private farm",
+        "steps": "Leave spawn and towns. Use /ages farm claim and /ages farm name Willow Farm. Have a friend try to open a chest, place a block and dig. Try /ages farm share NAME and then /ages farm revoke NAME."
+      },
+      {
+        "name": "Land and labor",
+        "steps": "Expand with 32 oak planks. Mark a ripe field with /ages farm field. In town, spend one gold coin on /ages farm hire. Return after dawn and collect twice. Only the first collection should pay out."
+      },
+      {
+        "name": "Crop rotation",
+        "steps": "Break grass for seeds. Plant two crops in succession on the same soil. Apply compost. Use an empty hand on a ripe crop. Expect a new seedling and bonus produce. Compare a repeated crop."
+      },
+      {
+        "name": "Water and fruit",
+        "steps": "Refill a watering can on a submerged block. Wet a 5 × 5 field. Mark /ages farm orchard by a mature oak or cherry. Use an apple on the trunk base. Return after two days outside winter with an empty hand."
+      },
+      {
+        "name": "Herd care",
+        "steps": "Use /ages farm pasture. Bring a pair of cows. Read their sex and mood with an empty hand. Supply a trough or stream and grass or grain. Check for a calf after two days of pregnancy. Try milking twice."
+      },
+      {
+        "name": "Eggs and soil",
+        "steps": "Place a nesting box near a fed, watered hen. Collect eggs after dawn. Sneak with an empty hand to collect manure from a content adult. Combine manure and wheat seeds for compost."
+      },
+      {
+        "name": "Kitchen",
+        "steps": "Try a hand mill, bread oven and cheese press. Hold the main ingredient and use each station. Check the returned milk bucket. Try making bread without charcoal and confirm the flour stays."
+      },
+      {
+        "name": "Winter garden",
+        "steps": "In a disposable world, compare uncovered and roofed crops in winter. Check /ages trail for the season. Stay outside away from town, then warm up by a lit campfire or carry a wool blanket."
+      },
+      {
+        "name": "Wild tracks",
+        "steps": "Walk near deer, boar or bears with a field guide. Use it to read the freshest nearby tracks. Check the direction and distance as you walk away. Old tracks should fade."
+      },
+      {
+        "name": "Wagon",
+        "steps": "Use a wagon kit on your tamed adult horse with space behind it. Load bread. Ride over a slope, save and reload. Check the hitch and cargo. Sneak empty-handed to unload and again to pack."
+      },
+      {
+        "name": "Freight",
+        "steps": "Visit two market boards. Bring your wagon into town and choose a destination with /ages freight. Load eight of the requested goods. At the other market use /ages freight deliver. Verify pay and remaining cargo."
+      },
+      {
+        "name": "Road escort",
+        "steps": "Meet a traveling merchant. Use /ages freight escort and walk alongside for six stages. Ask again to receive 12 nickel. Check that a second request gives no more coins."
+      }
+    ]
   }
 ]

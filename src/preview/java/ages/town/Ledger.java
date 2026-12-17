@@ -107,6 +107,9 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
         if(t.has(HERDER))process(t,HERDER,"wheat",2,"cow_carcass",1);
         if(t.has(HERDER))change(Market.goods.get("cow_hide"),2);
         if(t.has(FISHERY))change(Market.goods.get("cod"),3);
+        process(t,MILLER,"rye",2,"flour",2);
+        process(t,WEAVER,"flax",3,"linen",1);
+        process(t,BREWERY,"grapes",3,"wine",1);
         Enterprise.dawn(t,this);
         process(t,INNKEEPER,"cod",2,"cooked_cod",2);
         process(t,WEAVER,"string",4,"wool_blanket",1);

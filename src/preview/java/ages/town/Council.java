@@ -54,6 +54,9 @@ final class Council {
         var args=input.strip().split(" +");
         String action=args[0],arg=args.length>1?args[1]:"";
         if(w!=w.getServer().overworld()){tell(p,"Return to the Overworld first.");return 0;}
+        if(action.equals("farm"))return Farm.command(p,args);
+        if(action.equals("trail"))return Frontier.command(p,args);
+        if(action.equals("freight"))return Haul.command(p,args);
         if(action.equals("settings")){
             tell(p,"Public sentences "+(scenes(w)?"on":"off")+" · Graphic effects require local opt-in.");
             tell(p,"Monster rate "+ages.Ages.monsterRate.applyAsInt(w)+"% · Herd limit "+w.getAttachedOrElse(HERDS,8));
@@ -94,6 +97,7 @@ final class Council {
         }
         if(action.equals("help")){
             tell(p,"Craft the Ages · Open chat to click. Use /ages anywhere in the Overworld.");
+            links(p,"Homestead=farm","Wilderness=trail","Freight=freight");
             links(p,"map","town","guild","works","land","court","access","settings","terrain");
             return 1;
         }

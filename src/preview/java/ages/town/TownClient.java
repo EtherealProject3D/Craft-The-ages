@@ -30,6 +30,14 @@ public final class TownClient implements ClientModInitializer {
         ages.forest.FallRenderer.register();
         net.minecraft.client.gui.screens.MenuScreens.register(TownPreview.MARKET,TradeScreen::new);
         ages.JournalClient.supplements.add((player,pages)->{
+            if(player.getInventory().getNonEquipmentItems().stream().anyMatch(stack->stack.is(ages.Ages.item("field_guide")))){
+                pages.add(net.minecraft.network.chat.Component.literal(
+                    "Homesteading\n\n/ages farm claim\nChoose open land. Mark a field, orchard or pasture at your feet. Grow seeds from grass. Harvest ripe plants by hand. Rotate crops for a bonus."));
+                pages.add(net.minecraft.network.chat.Component.literal(
+                    "Life outdoors\n\n/ages trail\nRead nearby tracks. Winter stops outdoor crops. Take a blanket or light a fire to keep warm. Feed pasture animals grain when grass freezes."));
+                pages.add(net.minecraft.network.chat.Component.literal(
+                    "Wagon journeys\n\n/ages freight\nUse a kit on your own horse. Load market goods. Sneak empty-handed to unload. Visit two markets for orders or escort a traveling trader."));
+            }
             if(ages.CommerceAccess.discovered(player,1)){
                 pages.add(net.minecraft.network.chat.Component.literal(
                     "Woodland notes\\n\\nUse a flint hatchet on slender limbs and outer tips. Branches grow back in daylight if the trunk is intact. Two branches make four planks. Save three more for a campfire."));
@@ -81,6 +89,7 @@ public final class TownClient implements ClientModInitializer {
             EntityRendererRegistry.register(type,c->new WildRenderer(c,type));
         EntityRendererRegistry.register(TownPreview.SEAT,NoopRenderer::new);
         EntityRendererRegistry.register(TownPreview.VISITOR,Renderer::new);
+        EntityRendererRegistry.register(Wagon.TYPE,WagonRenderer::new);
         EntityRendererRegistry.register(MillRotor.TYPE,MillRenderer::new);
         EntityRendererRegistry.register(Peddler.TYPE,Renderer::new);
         EntityRendererRegistry.register(Bandit.TYPE,Renderer::new);

@@ -1,6 +1,6 @@
 # Beta 2 · ReTerraForged field guide
 
-**Craft the Ages 0.4.0-beta.3-preview.2 · Java Edition 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3 · Java Edition 26.3 · Fabric**
 
 ## Choose a world
 
@@ -64,4 +64,4 @@ try {
 
 Set `CTA_TOWN_TEST` to `realms` for Medieval Realms. The Default test creates a fresh preset world, checks active terrain, verifies structure filtering and tour coordinates, samples both ores, follows an F7 link, visits both markets and reopens the save. The [ordinary terrain checks](commerce.md) use a separate test instance without ReTerraForged.
 
-Release JAR SHA-256 `5b29b42524fbee47b080651ea326ccf72b97c111fcedaf4ea85f6954d14aef67`.
+Release JAR SHA-256 `e6ac931e7906d7c8a1151e885d1b6a4868e15875feb71a39ff5b993fcfe32234`.

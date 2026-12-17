@@ -5,7 +5,7 @@ import java.nio.file.*;
 import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 
-public record Settings(int dayMinutes,int nightMinutes,int hostilePercent,int pitSeconds,boolean shelter,boolean graphicCapitalPunishment) {
+public record Settings(int dayMinutes,int nightMinutes,int hostilePercent,int pitSeconds,boolean shelter,boolean graphicCapitalPunishment,int seasonDays,int spoilDays,boolean exposure) {
     static Settings load() {
         Path path=FabricLoader.getInstance().getConfigDir().resolve("crafttheages.properties");
         Properties props=new Properties();
@@ -15,6 +15,9 @@ public record Settings(int dayMinutes,int nightMinutes,int hostilePercent,int pi
         props.setProperty("pitSeconds","90");
         props.setProperty("requireShelter","true");
         props.setProperty("graphicCapitalPunishment","false");
+        props.setProperty("seasonDays","12");
+        props.setProperty("spoilDays","0");
+        props.setProperty("exposure","true");
         try {
             if (Files.exists(path)) {
                 try (var in=Files.newInputStream(path)) { props.load(in); }
@@ -25,7 +28,8 @@ public record Settings(int dayMinutes,int nightMinutes,int hostilePercent,int pi
         } catch (IOException e) { throw new UncheckedIOException(e); }
         return new Settings(number(props,"dayMinutes",1,240),number(props,"nightMinutes",1,240),
             number(props,"overworldMonsterPercent",0,100),number(props,"pitSeconds",1,3600),
-            Boolean.parseBoolean(props.getProperty("requireShelter")),Boolean.parseBoolean(props.getProperty("graphicCapitalPunishment")));
+            Boolean.parseBoolean(props.getProperty("requireShelter")),Boolean.parseBoolean(props.getProperty("graphicCapitalPunishment")),number(props,"seasonDays",0,120),
+            number(props,"spoilDays",0,120),Boolean.parseBoolean(props.getProperty("exposure")));
     }
     static int number(Properties p,String key,int min,int max) {
         return Math.clamp(Integer.parseInt(p.getProperty(key)),min,max);
