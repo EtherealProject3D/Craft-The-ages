@@ -2,6 +2,7 @@ package ages.town;
 
 import java.util.*;
 import ages.forest.TreeForm;
+import ages.forest.FallPlan;
 
 public final class PlanCheck {
     private static void terrain(){
@@ -229,6 +230,30 @@ public final class PlanCheck {
             if(plans==0||plots<plans*switch(size){case HAMLET->1;case VILLAGE->2;case MARKET->3;case BOROUGH->5;case CITY->7;default->0;}||near*4<barns*3)throw new AssertionError("Sparse district "+size);
         }
     }
+    private static void landing(){
+        int count=0;
+        for(int length=2;length<=19;length++){
+            if(FallPlan.fit(length,i->i==1?2:0).isPresent()||FallPlan.fit(length,i->-25).isPresent())
+                throw new AssertionError("Wall or drop accepted");
+            var flat=FallPlan.fit(length,i->0).orElseThrow();
+            if(flat.slope()!=0||flat.rise(length)!=0)throw new AssertionError("Flat landing");
+            if(FallPlan.fit(length,i->-i/2).isPresent())throw new AssertionError("Unsupported ledge");
+            var bank=FallPlan.fit(length,i->Math.floorDiv(-i,2)).orElseThrow();
+            if(bank.rise(length)>0)throw new AssertionError("Slope");
+            for(int at=2;at<=length;at++){
+                int rock=at;
+                var plan=FallPlan.fit(length,i->i==rock?1:0).orElseThrow();
+                if(plan.rise(rock)!=1||plan.offset(rock)!=0)throw new AssertionError("Missed support");
+                for(int i=1;i<=length;i++){
+                    double y=plan.rise(i)+plan.offset(i)*.25;
+                    if(Math.abs(y-i*plan.slope())>.126||plan.offset(i)<-2||plan.offset(i)>1)
+                        throw new AssertionError("Log discontinuity");
+                }
+                count++;
+            }
+        }
+        System.out.println("Checked "+count+" obstacle landings, flat ground, walls and drops");
+    }
     private static void forests(){
         int checked=0;
         for(var species:TreeForm.Species.values())for(int seed=0;seed<100;seed++){
@@ -251,6 +276,7 @@ public final class PlanCheck {
         System.out.println("Checked "+checked+" repeatable tree forms, dimensions and leaf distances");
     }
     public static void main(String[] args) {
+        landing();
         forests();
         terrain();
         streets();

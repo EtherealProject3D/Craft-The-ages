@@ -39,7 +39,8 @@ abstract class GatherMixin {
                 default -> new ItemStack(Ages.item("loose_stone"),1+w.getRandom().nextInt(3));
             });
             ci.cancel();
-        } else if(hand.isEmpty()&&s.is(BlockTags.LEAVES)&&w.getRandom().nextInt(4)==0){
+        } else if(s.is(BlockTags.LEAVES)&&(hand.isEmpty()&&w.getRandom().nextInt(4)==0
+                ||Camping.flint(hand)&&w.getRandom().nextInt(4)<3)){
             Block.popResource(w,pos,new ItemStack(Items.STICK));
         }
     }

@@ -44,7 +44,7 @@ final class Journal {
             if(s.isEmpty()) continue;
             if(s.is(Items.STICK)) discover(p,0);
             else if(s.is(Ages.item("loose_stone"))) discover(p,1);
-            else if(s.is(Items.STONE_AXE)||s.is(Items.STONE_PICKAXE)||s.is(Items.STONE_HOE)||s.is(Items.STONE_SHOVEL)
+            else if(Camping.flint(s)||s.is(Items.STONE_AXE)||s.is(Items.STONE_PICKAXE)||s.is(Items.STONE_HOE)||s.is(Items.STONE_SHOVEL)
                 ||s.is(Ages.item("stone_hatchet"))||s.is(Ages.item("stone_pickaxe"))||s.is(Ages.item("stone_shovel"))
                 ||s.is(Ages.item("stone_hoe"))||s.is(Ages.item("stone_club"))) discover(p,2);
             else if(s.is(Items.FLINT)) discover(p,3);

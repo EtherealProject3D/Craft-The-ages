@@ -1,10 +1,10 @@
-# Beta 2 Preview 3 · ReTerraForged field guide
+# Beta 2 Preview 4 · ReTerraForged field guide
 
-**Craft the Ages 0.4.0-beta.2-preview.3 · Java Edition 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.2-preview.4 · Java Edition 26.3 · Fabric**
 
 ## Choose a world
 
-Restart Minecraft and **create a fresh world** to see the full update. Leave structures on, allow commands for travel and use seed `777777`. The mod adds **Medieval Realms** to the ReTerraForged preset list on client startup. Select it in the preset editor on the Game tab and apply it. The mod leaves Default and any existing `config/reterraforged/presets/Medieval Realms.json` alone. ReTerraForged remains optional for ordinary worlds.
+Restart Minecraft and **create a fresh world** to see the full update. Leave structures on, allow commands for travel and use seed `777777`. The mod adds **Medieval Realms** to the ReTerraForged preset list on client startup. On the **Game** tab set **World Generation** to **ReTerraForged**, click **ReTerraForged Settings**, and scroll to the top of the left column. Select **Medieval Realms** above Default and click **Done**. Check the preset name below the settings button. The mod leaves Default and any existing `config/reterraforged/presets/Medieval Realms.json` alone. ReTerraForged remains optional for ordinary worlds.
 
 Medieval Realms favors wider plains and dales, gentler hills, taller mountain ranges, broader riverbanks and larger lakes. Terrain still depends on the seed. Open **F7 → Travel** after entering `/gamemode spectator`. On other presets, seeds and remote servers use **Locate** and follow the coordinates in chat. Use `/ages terrain` to check sea level and the settlement under you. Descend to safe ground before switching to Survival.
 
@@ -22,7 +22,7 @@ Medieval Realms favors wider plains and dales, gentler hills, taller mountain ra
 
 ## Field checks
 
-F7 has 20 terrain checks, including eight in **Woodland**. New local worlds hide prior passes and flag previous failures for retesting. Use **Show passed** to revisit a stop. Notes and actual marks stay in each world's report. A prior pass applies to the checklist item across presets. Use **Save report** to export locally. Check **Woodland → Forest edges** for leaves and branches inside buildings. See the [forestry guide](forestry.md) for the growth and texture tests.
+F7 has 28 terrain checks, including eight in **Woodland** and eight in **Woodcutting**. New local worlds hide prior passes and flag previous failures for retesting. Use **Show passed** to revisit a stop. Notes and actual marks stay in each world's report. A prior pass applies to the checklist item across presets. Use **Save report** to export locally. Check **Woodland → Forest edges** for leaves and branches inside buildings. See the [forestry guide](forestry.md) for the growth and texture tests.
 
 1. **Start in Survival.** Break leaves by hand. With a stick in your main hand, break gravel for 1–3 loose stones. A bare hand can still yield gravel. Look for tin from Y 20 to 136. Nickel retains nine attempts from Y −48 to 64 and gains five from Y 32 to 96 per new chunk. Some attempts miss suitable rock. Use an iron pickaxe.
 2. **Walk the town with auto-jump off.** Check slopes in both directions, intersections, forge yards, barn entrances, gates and raised doorways. Main roads can widen to five blocks, with narrower lanes and cobblestone retaining walls. Record coordinates for any jump, exposed foundation or blocked path.
@@ -43,9 +43,9 @@ Use Java 25, Fabric Loader 0.20.1 and Fabric API 0.165.2 or newer for 26.3. Matc
 
 These screenshots use Faithful 64× Release 15. Solas V3.9 GeoForge preview 1 declares `gbufferProjectionInverse` in both the shared uniforms and the Distant Horizons terrain and water programs. Leave that shader off for these checks. The shader archive is unchanged. GeoForge planet crossings, shader packs, remote multiplayer visuals and long-distance frame rates still need separate evaluation. Vanilla structure suppression remains active in every dimension.
 
-## Preview 3 test coverage
+## Preview 4 test coverage
 
-The release was exercised on seed `777777` using Default and Medieval Realms with Distant Horizons, including the Woodland link and both F7 town links, ore generation, the square platform, the nine- and ten-block boundary and reopening the world. On Default a simulated buyer claimed a plot, granted access and revoked it. The checks also found both halves of the wayside door and 12 deck blocks over the reported ravine. Server gameplay tests and the settlement planner suite run separately.
+The release was exercised on seed `777777` using Default and Medieval Realms with Distant Horizons, including the Woodcutting checklist, the Woodland link and both F7 town links, ore generation, the square platform, the nine- and ten-block boundary and reopening the world. On Default a simulated buyer claimed a plot, granted access and revoked it. The checks also found both halves of the wayside door and 12 deck blocks over the reported ravine. Server gameplay tests and the settlement planner suite run separately.
 
 Walk streets with auto-jump disabled and watch actual residents during shift changes. A planner check cannot detect every decorative obstruction. Live multiplayer, distant performance and arbitrary custom presets still need player testing.
 
@@ -64,4 +64,4 @@ try {
 
 Set `CTA_TOWN_TEST` to `realms` for Medieval Realms. The Default test creates a fresh preset world, checks active terrain, verifies structure filtering and tour coordinates, samples both ores, follows an F7 link, visits both markets and reopens the save. The [ordinary terrain checks](commerce.md) use a separate test instance without ReTerraForged.
 
-Release JAR SHA-256 `63e6918192b0fa2dfda33ec74f397d2574f99c92bf7a7d9ea7ac78192f2e66b7`.
+Release JAR SHA-256 `23b7d0273ffe3db53b1bb23a8cd8ea775eb9cee43e661301d1f305d74731d499`.

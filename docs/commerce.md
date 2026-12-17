@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.2-preview.3 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.2-preview.4 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -123,7 +123,7 @@ Stalls support unmodified, non-tiered market goods. They do not support equipmen
 
 ![Automated checks in the release](preview/automatedResults.png)
 
-Preview 3 leaves these 32 earlier checks pending. Its targeted terrain tests cover the new tour, ownership, guest access, checklist filters and other changes described in the [field guide](terrain.md). Results describe the tested mod version in disposable worlds. They do not run tests in your save. Hover for the test suite. A different release without matching results displays pending status. A personal failure always stays available for review.
+Preview 4 leaves these 32 earlier checks pending. Its targeted terrain tests cover the new tour, ownership, guest access, checklist filters and other changes described in the [field guide](terrain.md). Results describe the tested mod version in disposable worlds. They do not run tests in your save. Hover for the test suite. A different release without matching results displays pending status. A personal failure always stays available for review.
 
 | Suite | Checks | Main coverage |
 | --- | ---: | --- |
@@ -148,7 +148,7 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. The two restart tests close the world and open the saved copy again.
 
 ```powershell
-$version = '0.4.0-beta.2-preview.3'
+$version = '0.4.0-beta.2-preview.4'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {
@@ -173,6 +173,6 @@ $results = @{
 
 For a new version, change the build and test version together. After all five suites pass, run the recording command without `-VerifyOnly` to update the versioned evidence in `src/preview/resources/ages-verification.json`. It records outcomes only. Keep the logs local. Build with `.\gradlew.bat -PtownPreview build`, verify the packaged JAR in an isolated profile and use `-VerifyOnly` against its logs before publishing. A failed or incomplete run blocks the recording step.
 
-The local Beta 2 Preview 3 JAR for the copied Fabric profile has SHA-256 `63e6918192b0fa2dfda33ec74f397d2574f99c92bf7a7d9ea7ac78192f2e66b7`. Build output can differ across environments.
+The local Beta 2 Preview 4 JAR for the copied Fabric profile has SHA-256 `23b7d0273ffe3db53b1bb23a8cd8ea775eb9cee43e661301d1f305d74731d499`. Build output can differ across environments.
 
 All vanilla structures remain disabled in this preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

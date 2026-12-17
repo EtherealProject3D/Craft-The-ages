@@ -265,7 +265,7 @@ final class PlaytestScreen extends Screen {
             case AUTOMATED -> automaticPage();
             case HOME -> {
                 if(log.session==3)betaButton();
-                if(log.session==4)cell("Survival",0,1,114,()->minecraft.gui.setScreen(new PlaytestScreen(2)));
+                if(log.session==4)cell("Survival",1,2,88,()->minecraft.gui.setScreen(new PlaytestScreen(2)));
                 if(log.session==3)button("Player view",w-84,-2,84,()->show(Page.PLAYER));
                 for(int i=0;i<chapters.size()-(log.session==3?1:0);i++){
                     int n=i;
@@ -274,14 +274,14 @@ final class PlaytestScreen extends Screen {
                     cell(group.title()+"  "+count,i%2,2,42+i/2*23,()->{chapter=n;show(Page.LIST);}).active=count>0;
                 }
                 int tools=chapters.size()>7?4:3;
-                if(log.session==4)cell("World notes",0,2,91,()->show(Page.WORLD));
+                if(log.session==4)cell("World notes",0,2,112,()->show(Page.WORLD));
                 else if(tools==4)cell("World notes",3,4,138,()->show(Page.WORLD));
                 else cell("World notes",1,2,111,()->show(Page.WORLD));
                 int resume=resumeIndex();
                 cell(resume<0?"All passed":"Resume #"+(resume+1),0,tools,138,()->select(resume)).active=resume>=0;
                 cell("Next untested",1,tools,138,()->find(Result.Untested)).active=!indices(log::needsReview).isEmpty();
                 button(log.showPassed()?"Hide passed":"Show passed",0,161,92,this::togglePassed);
-                if(log.session==4)cell("Travel",1,2,91,()->show(Page.TRAVEL));
+                if(log.session==4)cell("Travel",1,2,112,()->show(Page.TRAVEL));
                 else if(log.session==3)button("Travel",w-70,161,70,()->show(Page.TRAVEL));
                 cell("Next failure",2,tools,138,()->find(Result.Fail)).active=!indices(log::failed).isEmpty();
                 int cols=towns?4:3;
@@ -399,7 +399,7 @@ final class PlaytestScreen extends Screen {
             case PLAYER -> drawPlayer(g);
             case AUTOMATED -> drawAutomation(g);
             case HOME -> {
-                text(g,log.session==4?"TERRAIN   /   PREVIEW 3":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
+                text(g,log.session==4?"TERRAIN   /   PREVIEW 4":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
                 if(log.session!=3)text(g,version,w-font.width(version),3,MUTED);
                 int earlier=log.priorCount();
 

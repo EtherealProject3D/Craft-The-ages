@@ -7,17 +7,21 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 2 Preview 3 · 0.4.0-beta.2-preview.3 · Woodland field guide](docs/forestry.md)**
+**[Beta 2 Preview 4 · 0.4.0-beta.2-preview.4 · Woodland field guide](docs/forestry.md)**
+
+Your first woodworking tool is a **flint hatchet**. Pick up two sticks, find flint and cut thin branches for planks and a campfire. With a metal axe you can fell a tree, cut the fallen trunk into logs and come back later to find mushrooms growing on the stump.
+
+![A birch tipping over in the test orchard](docs/preview/felling.png)
 
 Plant a birch in a clearing and watch its thin stem thicken as the crown fills out. Eleven species now grow in stages, with tapered trunks, angled branches and foliage you can walk through. Pine, redwood and willow join eight familiar species. Harvested logs still stack and build as square blocks.
 
 ![A birch grove at the edge of Highgate with Faithful 64×](docs/preview/woodland.png)
 
-For a quick tour, use **F7 → Woodland** on ReTerraForged or open **Terrain → Woodland** from the town checklist on ordinary terrain. Try bone meal on the base of a young tree in daylight. Explore fresh chunks to see wild trees of different ages. Existing forests stay as they were.
+For a quick tour, use **F7 → Woodcutting** on ReTerraForged or open **Terrain → Woodcutting** from the town checklist on ordinary terrain. Try bone meal on the base of a young tree in daylight. Explore fresh chunks to see wild trees of different ages. Existing forests stay as they were.
 
 ### Terrain and travel
 
-Select **Medieval Realms** in ReTerraForged when creating a world. The preset gives lowlands more room, widens riverbanks and raises mountain ranges. On seed `777777`, enable structures and commands, enter Spectator and choose **F7 → Travel → Highgate**. The [field guide](docs/terrain.md) also covers Default and custom worlds.
+Choose **Create New World → Game → ReTerraForged Settings**. Scroll to the top of the left column, select **Medieval Realms** above Default and click **Done**. The preset gives lowlands more room, widens riverbanks and raises mountain ranges. On seed `777777`, enable structures and commands, enter Spectator and choose **F7 → Travel → Highgate**. The [field guide](docs/terrain.md) also covers Default and custom worlds.
 
 ![Highgate in the Medieval Realms preset](docs/preview/highgate.png)
 
@@ -29,8 +33,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Preview 3 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 2 Preview 3** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The preview disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Preview 4 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 2 Preview 4** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The preview disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
@@ -45,9 +49,9 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 Craft the Ages gives players more time in the early game and more to do with it. The default is **20 minutes of daylight and 10 minutes of night**, with configurable lengths. Your first decisions are where to camp, how to get a fire going, and whether to spend your remaining daylight on shelter or supplies.
 
 1. **Gather sticks and stones.** Break leaves by hand for sticks. Dig gravel with a stick to collect loose stones. If gravel proves too scarce in early playtests, we'll try loose stones scattered across the ground.
-2. **Make a stone axe and shovel.** Wooden tool and weapon recipes are disabled. Primitive tools fit in the inventory crafting grid. A stone shovel improves your chances of finding flint in gravel.
-3. **Work the wood.** A stone axe can cut softwoods such as birch. Combine the axe with a log to get two planks. A copper axe doubles the yield to four. Bronze opens up hardwoods.
-4. **Light a fire.** Campfires start unlit. Use a flint-and-stone fire starter to light one for cooking and warmth. A second campfire buried in sand can produce charcoal.
+2. **Make a stone shovel.** Put a loose stone above a stick. Dig gravel with the shovel for flint. Place one flint beside the top of two stacked sticks to make a hatchet. Wooden gear and stone axe recipes are disabled.
+3. **Work the wood.** Cut five thin branches from living trees. Combine one branch with the hatchet for two oak planks. Do this twice and build a crafting table. Save the other three branches for the fire.
+4. **Light a fire.** Put three branches across the bottom of the crafting grid, three sticks above them and one stick at top center. Campfires start unlit. Use a flint-and-stone fire starter to light one for cooking and warmth. A second campfire buried in sand can produce charcoal.
 5. **Prepare food and bedding.** Process animal carcasses at a crafting table with a reusable knife. Sheep provide wool blankets, while shearing supplies wool blocks. Combine tall grass and a blanket to make a straw bed.
 
 A reusable **straw bed** needs a nearby lit campfire or shelter. A cave, a cabin, or a portable cowhide tent can give you a place to sleep. The tent has room for a bed, storage, and a designated campfire spot. A permanent bed takes three planks, three wool blocks, and a blanket, and can be used without a warmth or shelter check.
@@ -58,8 +62,8 @@ Each discovery changes what you can gather or make. The advancement system recor
 
 | Milestone | What it opens up |
 | --- | --- |
-| Primitive stone | Softwood, basic farming, clay gathering, and copper mining |
-| Copper | A copper anvil, more efficient woodworking, and tin mining |
+| Primitive stone and flint | Thin branches, basic farming, clay gathering, and copper mining |
+| Copper | A copper anvil, softwood felling, four planks per log and tin mining |
 | Bronze | Hardwood, coal, and iron ore. Break solid stone into loose stones |
 | Iron | Harvest cobblestone, mine nickel, and build advanced workstations |
 | Mild steel | Mine diamonds and maintain durable equipment at the anvil |

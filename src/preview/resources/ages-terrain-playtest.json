@@ -98,8 +98,8 @@
         "steps": "Place a block four spaces above a young trunk base and apply bone meal. Check the roof stays intact. Remove it and try again. Leave another tree in daylight to grow naturally."
       },
       {
-        "name": "Wood and sticks",
-        "steps": "Try gathering sticks by hand from leaves. Outside town, harvest birch with a stone axe. Try oak, then use iron. Place a harvested log and check that it stays square."
+        "name": "Hatchet and leaves",
+        "steps": "Break leaves by hand for sticks. Compare with a flint hatchet. It should find sticks more often. Try the hatchet on a trunk and on an outer limb. Only the slender limb should come off."
       },
       {
         "name": "New species",
@@ -112,6 +112,44 @@
       {
         "name": "Tree reload",
         "steps": "Leave a young tree and a medium tree. Save and quit. Return and check their shapes, then use bone meal at the base to continue growing."
+      }
+    ]
+  },
+  {
+    "title": "Woodcutting",
+    "tip": "Work outside town. In Survival, face the way you want the trunk to fall. Keep other players clear.",
+    "tests": [
+      {
+        "name": "Flint hatchet",
+        "steps": "Dig gravel with a stick for loose stone. Make a shovel and dig for flint. Put flint next to the top of two stacked sticks. Check the old loose-stone and cobblestone axe recipes give nothing."
+      },
+      {
+        "name": "Branch camp",
+        "steps": "Take five thin branches. Craft two, one at a time, with the hatchet for four planks. Make a bench. Put three branches at the bottom, three sticks across the middle and one stick at top center for a campfire."
+      },
+      {
+        "name": "Limb regrowth",
+        "steps": "Cut a thin tip in daylight. Keep its tree loaded for at least five minutes. Check the branch returns without changing the trunk. Repeat with a solid block in the space. It must remain intact."
+      },
+      {
+        "name": "Axe limits",
+        "steps": "Test flint on a birch trunk, copper on a medium birch and an oak, bronze on a medium oak, then iron on a thick dark oak. Only iron or better should handle the widest trunks."
+      },
+      {
+        "name": "Felling direction",
+        "steps": "Use a permitted axe on the lowest block while facing open ground. Watch the tree tip away. Check the stump, one point of axe wear and a line of wood. Try a placed log and confirm it breaks normally."
+      },
+      {
+        "name": "Obstacle landing",
+        "steps": "Face a low boulder several blocks away. Check the log rests against it. Face an adjacent wall or a player in the landing area. No damage, lost wood or extra drops should occur."
+      },
+      {
+        "name": "Cut sections",
+        "steps": "Chop individual sections. Thin tips and stumps yield a branch. Larger pieces give logs. Fresh extra-wide sections add a branch. Combine a log with the right axe for four planks."
+      },
+      {
+        "name": "Rot and reload",
+        "steps": "Save and return to fallen wood. Check for moss, then mushrooms and eventual decay, including the stump. Each stage takes 20–30 minutes in loaded chunks. Check that buildings stay intact."
       }
     ]
   }

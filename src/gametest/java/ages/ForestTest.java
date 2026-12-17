@@ -132,7 +132,10 @@ final class ForestTest {
                         var drops=Block.getDrops(state,w,p,null);
                         if(drops.size()!=1||!drops.getFirst().is(log.asItem()))throw new AssertionError("Drops "+drops);
                         boolean soft=Set.of("birch","spruce","poplar").contains(base);
-                        if(Camping.mayHarvest(state,new ItemStack(Items.STONE_AXE))!=soft||
+                        if(Camping.mayHarvest(state,new ItemStack(Items.STONE_AXE))||
+                            Camping.mayHarvest(state,new ItemStack(Camping.flintHatchet))||
+                            Camping.mayHarvest(state,new ItemStack(Items.COPPER_AXE))!=(soft&&value(state,"girth")<4)||
+                            Camping.mayHarvest(state,new ItemStack(Ages.item("bronze_axe")))!=(value(state,"girth")<4)||
                             !Camping.mayHarvest(state,new ItemStack(Items.IRON_AXE)))throw new AssertionError("Tools "+base);
                     }
                 }
@@ -157,11 +160,141 @@ final class ForestTest {
         client.waitTicks(20);
         client.takeScreenshot("birch");
         client.getInput().pressKey(InputConstants.KEY_F1);
+        harvest(client,test);
     }
-    static void reloaded(TestServerContext test){
+    private static int items(ServerLevel level,BlockPos center,Item item){
+        return level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+            new net.minecraft.world.phys.AABB(center).inflate(10)).stream()
+            .map(net.minecraft.world.entity.item.ItemEntity::getItem).filter(s->s.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+    static void harvest(ClientGameTestContext c,TestServerContext test){
+        var root=root(0);
+        test.runCommand("tp @a 7 196 4 90 -15");
+        test.runCommand("gamemode survival @a");
+        c.waitTicks(5);
+        c.getInput().pressKey(InputConstants.KEY_F1);
+        test.runOnServer(server->{
+            var w=server.overworld();
+            var p=w.players().getFirst();
+            var base=w.getBlockState(root);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Camping.flintHatchet));
+            p.gameMode.destroyBlock(root);
+            if(w.getBlockState(root)!=base)throw new AssertionError("Flint felled birch");
+            BlockPos twig=null;
+            for(var q:BlockPos.betweenClosed(root.offset(-1,1,-1),root.offset(1,8,1))){
+                if(id(w.getBlockState(q)).equals("birch_limb")){twig=q.immutable();break;}
+            }
+            if(twig==null)throw new AssertionError("No twig");
+            var original=w.getBlockState(twig);
+            p.gameMode.destroyBlock(twig);
+            if(!w.isEmptyBlock(twig)||items(w,root,Camping.cutBranch)!=1||!w.getBlockTicks().hasScheduledTick(root,base.getBlock()))
+                throw new AssertionError("Prune "+w.getBlockState(twig)+" branches "+items(w,root,Camping.cutBranch));
+            w.setBlockAndUpdate(twig,Blocks.GLASS.defaultBlockState());
+            base.tick(w,root,w.getRandom());
+            if(!w.getBlockState(twig).is(Blocks.GLASS))throw new AssertionError("Replaced glass");
+            w.removeBlock(twig,false);
+            base.tick(w,root,w.getRandom());
+            if(w.getBlockState(twig)!=original)throw new AssertionError("Did not regrow");
+            var oak=root(1);
+            boolean tested=false;
+            for(var q:BlockPos.betweenClosed(oak.offset(-1,1,-1),oak.offset(1,8,1))){
+                var bough=w.getBlockState(q);
+                if(id(bough).equals("oak_limb")&&value(bough,"part")==1){
+                    p.gameMode.destroyBlock(q.immutable());
+                    if(w.getBlockState(q)!=bough)throw new AssertionError("Pruned a heavy bough");
+                    tested=true;
+                    break;
+                }
+            }
+            if(!tested)throw new AssertionError("Missing heavy oak bough");
+            System.out.println("TIMBER flint, thick bough, prune and regrowth OK");
+            for(var soil:BlockPos.betweenClosed(root.offset(-2,-1,0),root.offset(10,-1,13)))
+                w.setBlock(soil,Blocks.GRASS_BLOCK.defaultBlockState(),2);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.COPPER_AXE));
+            p.setYRot(0);
+            w.setBlockAndUpdate(root.south(),Blocks.STONE.defaultBlockState());
+            p.gameMode.destroyBlock(root);
+            if(w.getBlockState(root)!=base||p.getMainHandItem().getDamageValue()!=0)throw new AssertionError("Fell into wall");
+            w.removeBlock(root.south(),false);
+            var observer=net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(w,net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            observer.snapTo(root.getX()+.5,root.getY(),root.getZ()+2.5);
+            w.addFreshEntity(observer);
+            p.gameMode.destroyBlock(root);
+            if(w.getBlockState(root)!=base||p.getMainHandItem().getDamageValue()!=0)throw new AssertionError("Occupied landing");
+            observer.discard();
+            var rule=Camping.protectedSite;
+            try{
+                Camping.protectedSite=(player,pos)->pos.equals(root.south(3));
+                p.gameMode.destroyBlock(root);
+                if(w.getBlockState(root)!=base||p.getMainHandItem().getDamageValue()!=0)throw new AssertionError("Fell onto protected land");
+            }finally{Camping.protectedSite=rule;}
+            p.gameMode.destroyBlock(root.above());
+            if(!id(w.getBlockState(root.above())).equals("birch_stem"))throw new AssertionError("Floating trunk");
+            w.setBlockAndUpdate(root.south(4),Blocks.COBBLESTONE.defaultBlockState());
+            p.gameMode.destroyBlock(root);
+            if(!id(w.getBlockState(root)).equals("birch_timber")||!w.getBlockState(root.south(4)).is(Blocks.COBBLESTONE)
+                    ||value(w.getBlockState(root.south(4).above()),"rot")!=0||p.getMainHandItem().getDamageValue()!=1
+                    ||items(w,root,Items.BIRCH_LOG)!=0)throw new AssertionError("Landing "+w.getBlockState(root));
+            System.out.println("TIMBER blocked lane, plot guard, obstacle, stump and single wear OK");
+        });
+        c.waitTicks(17);
+        c.takeScreenshot("falling");
+        c.waitTicks(20);
+        test.runCommand("gamemode spectator @a");
+        test.runCommand("tp @a 6 198 7 114 21");
+        c.waitTicks(8);
+        c.takeScreenshot("landed");
+        test.runOnServer(server->{
+            var w=server.overworld();
+            var log=root.south(4).above();
+            if(value(w.getBlockState(log),"rot")!=1)throw new AssertionError("No impact");
+            for(var q:List.of(root,log,root.south(2).above())){
+                for(int n=0;n<2;n++)w.getBlockState(q).tick(w,q,w.getRandom());
+                if(value(w.getBlockState(q),"rot")!=3)throw new AssertionError("Mushrooms");
+            }
+        });
+        c.waitTicks(10);
+        c.takeScreenshot("decay");
+        c.getInput().pressKey(InputConstants.KEY_F1);
+        test.runCommand("tp @a 5 196 3 90 0");
+        test.runCommand("gamemode survival @a");
+        test.runOnServer(server->{
+            var w=server.overworld();
+            var p=w.players().getFirst();
+            var cut=root.south();
+            p.gameMode.destroyBlock(cut);
+            if(!w.isEmptyBlock(cut)||items(w,root,Items.BIRCH_LOG)!=1)throw new AssertionError("Section drop");
+            for(var q:List.of(root,root.south(4).above())){
+                w.getBlockState(q).tick(w,q,w.getRandom());
+                if(!w.isEmptyBlock(q))throw new AssertionError("Decay");
+            }
+            if(items(w,root,Items.BIRCH_LOG)!=1)throw new AssertionError("Decay dropped a log");
+            System.out.println("TIMBER section yield and rot OK");
+        });
+        test.runCommand("gamemode spectator @a");
+        test.runCommand("tp @a 7 200 -14 90 0");
+        test.runOnServer(server->{
+            var w=server.overworld();
+            var p=w.players().getFirst();
+            var oak=root(1);
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_AXE));
+            p.setYRot(0);
+            p.gameMode.destroyBlock(oak);
+            if(!id(w.getBlockState(oak)).equals("oak_timber"))throw new AssertionError("Oak fell");
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        });
+    }
+    static void reloaded(ClientGameTestContext c,TestServerContext test){
+        c.waitTicks(45);
         test.runOnServer(server->{
             var level=server.overworld();
-            for(int i=0;i<TREES.length;i++){
+            if(!id(level.getBlockState(root(1))).equals("oak_timber")||
+                    value(level.getBlockState(root(1).south()),"rot")!=1||
+                    !level.getBlockTicks().hasScheduledTick(root(1).south(),level.getBlockState(root(1).south()).getBlock())||
+                    value(level.getBlockState(root(0).south(2).above()),"rot")!=3)
+                throw new AssertionError("Felled timber reload");
+            for(int i=2;i<TREES.length;i++){
                 var state=level.getBlockState(root(i));
                 if(!id(state).equals(TREES[i]+"_stem")||value(state,"tree_age")!=3)
                     throw new AssertionError("Lost tree "+TREES[i]);
@@ -169,7 +302,7 @@ final class ForestTest {
             var p=root(11);
             if(value(level.getBlockState(p),"tree_age")!=2)throw new AssertionError("Reloaded medium oak");
             naturalGrowth(level,p);
-            System.out.println("FOREST all 11 species reloaded and oak resumed OK");
+            System.out.println("FOREST timber, standing trees and oak growth reloaded OK");
         });
     }
 }

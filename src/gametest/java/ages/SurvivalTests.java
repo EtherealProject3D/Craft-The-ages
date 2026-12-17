@@ -24,13 +24,29 @@ public class SurvivalTests {
         var air=ItemStack.EMPTY;
         h.assertTrue(craft(h,grid(2,s,s,stick,air)).is(Items.STONE_PICKAXE),"pickaxe");
         h.assertTrue(craft(h,grid(2,s,air,s,stick)).is(Ages.item("stone_club")),"club");
-        h.assertTrue(craft(h,grid(2,s,s,s,stick)).is(Items.STONE_AXE),"hatchet");
+        boolean woodland=Camping.flintHatchet!=null;
+        var old=craft(h,grid(2,s,s,s,stick));
+        h.assertTrue(woodland?old.isEmpty():old.is(Items.STONE_AXE),"stone axe progression");
         h.assertTrue(craft(h,grid(1,new ItemStack(Items.BIRCH_LOG))).isEmpty(),"logs need axe");
-        var axe=craft(h,grid(2,s,s,s,stick));
+        var axe=woodland?craft(h,grid(2,new ItemStack(Items.FLINT),stick,air,stick)):old;
+        if(woodland){
+            var branch=stack("cut_branch");
+            h.assertTrue(Camping.flint(axe),"flint hatchet");
+            var cobble=new ItemStack(Items.COBBLESTONE);
+            h.assertTrue(craft(h,grid(2,cobble,cobble,cobble,stick)).isEmpty(),"retired cobble axe");
+            h.assertTrue(Camping.flint(craft(h,grid(2,stick,new ItemStack(Items.FLINT),stick,air))),"mirrored hatchet");
+            var last=axe.copy();
+            last.setDamageValue(last.getMaxDamage()-1);
+            h.assertTrue(new Processing().getRemainingItems(grid(2,last,branch)).get(0).isEmpty(),"last cut breaks hatchet");
+            h.assertTrue(craft(h,grid(2,axe,new ItemStack(Items.BIRCH_LOG))).isEmpty(),"no flint log shortcut");
+            h.assertTrue(craft(h,grid(3,air,stick,air,stick,stick,stick,branch,branch,branch)).is(Items.CAMPFIRE),"branch fire");
+            var plank=craft(h,grid(2,axe,branch));
+            h.assertTrue(plank.is(Items.OAK_PLANKS)&&craft(h,grid(2,plank,plank,plank,plank)).is(Items.CRAFTING_TABLE),"branch bench");
+        }
         h.assertTrue(axe.getMaxDamage()==60,"vanilla stone durability");
         h.assertTrue(craft(h,grid(1,s,stick)).is(Items.STONE_SHOVEL),"vanilla shovel");
         h.assertTrue(craft(h,grid(2,s,s,stick,stick)).is(Items.STONE_HOE),"vanilla hoe");
-        var g=grid(2,axe,new ItemStack(Items.BIRCH_LOG));
+        var g=grid(2,axe,woodland?stack("cut_branch"):new ItemStack(Items.BIRCH_LOG));
         h.assertTrue(craft(h,g).getCount()==2,"stone yield");
         h.assertTrue(new Processing().getRemainingItems(g).get(0).getDamageValue()==1,"wear");
         h.assertTrue(craft(h,grid(2,axe,new ItemStack(Items.OAK_LOG))).isEmpty(),"hardwood");

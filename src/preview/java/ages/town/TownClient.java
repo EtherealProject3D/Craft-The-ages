@@ -26,13 +26,14 @@ public final class TownClient implements ClientModInitializer {
     @Override public void onInitializeClient(){
         offerRealms();
         ages.forest.ForestClient.register();
+        ages.forest.FallRenderer.register();
         net.minecraft.client.gui.screens.MenuScreens.register(TownPreview.MARKET,TradeScreen::new);
         ages.JournalClient.supplements.add((player,pages)->{
             if(ages.CommerceAccess.discovered(player,1)){
                 pages.add(net.minecraft.network.chat.Component.literal(
-                    "Woodland notes\\n\\nGive a sapling daylight, soil and room. A young tree grows thicker twice. Water near the roots helps. Use bone meal at the base to hurry growth. Leave the branches intact."));
+                    "Woodland notes\\n\\nUse a flint hatchet on slender limbs and outer tips. Branches grow back in daylight if the trunk is intact. Two branches make four planks. Save three more for a campfire."));
                 pages.add(net.minecraft.network.chat.Component.literal(
-                    "Working wood\\n\\nStart with birch, poplar, spruce, pine or redwood. Pine and redwood give spruce logs. Willow gives oak. Placed logs keep their square shape."));
+                    "Working wood\\n\\nFace a clear lane. Chop the base. Copper cuts softwoods, bronze adds hardwoods, iron handles the widest trunks. Chop fallen sections before rot sets in. Placed logs stay square."));
             }
             int seen=player.getAttachedOrElse(Wildlife.SEEN,0);
             if((seen&1)!=0)pages.add(net.minecraft.network.chat.Component.literal(

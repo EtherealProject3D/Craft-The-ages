@@ -16,16 +16,24 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public final class Camping {
     public static java.util.function.BiPredicate<ServerPlayer,BlockPos> protectedSite=(player,pos)->false;
+    // Set by the woodland preview only. The metallurgy alpha retains its stone axe.
+    public static Item flintHatchet,cutBranch;
+    public static boolean flint(ItemStack stack){return flintHatchet!=null&&stack.is(flintHatchet);}
     public static boolean basic(ItemStack axe) {
-        return axe.is(Ages.item("stone_hatchet"))||axe.is(Ages.item("cobblestone_hatchet"))
+        return flint(axe)||axe.is(Ages.item("stone_hatchet"))||axe.is(Ages.item("cobblestone_hatchet"))
             ||axe.is(Items.STONE_AXE)||axe.is(Items.WOODEN_AXE);
     }
     public static boolean canCut(ItemStack axe,String wood) {
-        if (!axe.is(ItemTags.AXES)) return false;
+        if (!axe.is(ItemTags.AXES)||flintHatchet!=null&&basic(axe)) return false;
         if (!basic(axe)&&!axe.is(Items.COPPER_AXE)) return true;
         return wood.matches("(stripped_)?(birch|spruce|poplar|pine|redwood|bamboo)_.*");
     }
+    public static java.util.function.BiFunction<BlockState,ItemStack,Boolean> woodRule;
     public static boolean mayHarvest(BlockState state,ItemStack hand){
+        if(flintHatchet!=null&&woodRule!=null){
+            var allowed=woodRule.apply(state,hand);
+            if(allowed!=null)return allowed;
+        }
         if(state.is(BlockTags.LOGS)||state.is(Blocks.BAMBOO_BLOCK)||state.is(Blocks.STRIPPED_BAMBOO_BLOCK))
             return canCut(hand,BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath());
 

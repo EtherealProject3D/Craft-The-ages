@@ -1,0 +1,107 @@
+// Keep the original alpha resources intact. Only the town build uses this progression.
+def branch='crafttheages:cut_branch'
+def axe='crafttheages:flint_hatchet'
+def woodAssets=tasks.register('woodAssets') {
+    inputs.file('gradle/woodcraft.gradle')
+    def dest=layout.buildDirectory.dir('generated/woodcraft')
+    outputs.dir(dest)
+    doLast {
+        def write={ name,value ->
+            File out=dest.get().file(name+'.json').asFile
+            out.parentFile.mkdirs()
+            out.setText(groovy.json.JsonOutput.toJson(value)+'\n','UTF-8')
+        }
+        write('data/crafttheages/recipe/flint_hatchet',[type:'minecraft:crafting_shaped',pattern:['FI',' I'],
+            key:[F:'minecraft:flint',I:'minecraft:stick'],result:[id:axe]])
+        write('data/crafttheages/recipe/branch_fire',[type:'minecraft:crafting_shaped',pattern:[' I ','III','BBB'],
+            key:[I:'minecraft:stick',B:branch],result:[id:'minecraft:campfire']])
+        def colors=['#':'362417','b':'75482b','s':'ad7443','t':'e1b275','X':'252b37','+':'505769','o':'818da0','*':'c7d5df']
+        def sprite={ name,rows ->
+            def image=new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            rows.eachWithIndex { row,y -> row.toList().eachWithIndex { c,x ->
+                if(colors[c])image.setRGB(x,y,(int)(Long.parseLong(colors[c],16)|0xff000000L))
+            }}
+            def base='assets/crafttheages/'
+            File out=dest.get().file(base+'textures/item/'+name+'.png').asFile
+            out.parentFile.mkdirs()
+            javax.imageio.ImageIO.write(image,'png',out)
+            write(base+'models/item/'+name,[parent:'minecraft:item/handheld',textures:[layer0:'crafttheages:item/'+name]])
+            write(base+'items/'+name,[model:[type:'minecraft:model',model:'crafttheages:item/'+name]])
+        }
+        sprite('flint_hatchet',[
+            '.........XX.##',
+            '.......XXooXts#',
+            '......X*oo+Xb#',
+            '.....X*o++bttX',
+            '.....X*o+tbX+X',
+            '.....X*+bs+XX',
+            '......Xbtb#',
+            '......#sb#',
+            '.....#sb#',
+            '....#tb#',
+            '....#sb#',
+            '...#sb#',
+            '..#sb#',
+            '.#tb#',
+            '.#b#',
+            '..#'])
+        sprite('cut_branch',[
+            '','............##','...........#tt#','.........##sb#','......##.#sb#','......#sbss#',
+            '.......#sb#','.......#sb##','......#sb#ss##','.....#sbbsb##','....#sb###','...#sb#',
+            '..#tb#','.#tt#','.#s#','..#'])
+    }
+}
+sourceSets.main.resources.srcDir(woodAssets)
+def changes=[
+    'data/crafttheages/recipe/stone_hatchet.json':{ obj ->
+        obj.clear();obj.type='crafttheages:retired'
+    },
+    'data/crafttheages/advancement/stone.json':{ obj ->
+        obj.rewards.recipes[0]=axe
+    },
+    'data/crafttheages/recipe/cobblestone_hatchet.json':{ obj -> obj.clear();obj.type='crafttheages:retired' },
+    'data/minecraft/tags/item/axes.json':{ obj -> obj.values.add(axe) },
+    'data/crafttheages/advancement/tools.json':{ obj ->
+        obj.display.icon.id=axe
+        obj.display.description='Cut thin branches with a flint hatchet and split one into two planks.'
+        obj.rewards.recipes.add('crafttheages:branch_fire')
+    },
+    'assets/crafttheages/lang/en_us.json':{ obj ->
+        obj['item.crafttheages.flint_hatchet']='Flint Hatchet'
+        obj['item.crafttheages.cut_branch']='Cut Branch'
+        obj['journal.crafttheages.stone']='S stone   I stick\nF flint   . empty\n\nHatchet    Shovel\nF I             S .\n. I              I .\n\nPickaxe    Hoe\nS S             S S\nI .              I I'
+        obj['journal.crafttheages.tools']='The Stone Age\n\nCut thin branches with a flint hatchet. Craft a branch with the hatchet for two planks.\n\nCampfire\n  Stick\nStick Stick Stick\nThree cut branches'
+        'oak spruce birch poplar dark_oak acacia jungle cherry'.split(' ').each { wood ->
+            obj['block.crafttheages.'+wood+'_timber']=wood.replace('_',' ').capitalize()+' timber'
+        }
+    },
+    'ages-reference.json':{ obj ->
+        obj[0].cards[0]=[name:'Flint hatchet',rows:[['Flint','Stick'],['','Stick']]]
+        obj[2].cards[0].rows[2]=['Branch','Branch','Branch']
+        obj.add([title:'Early woodworking',cards:[
+            [name:'Two oak planks',rows:[['Branch','Hatchet'],['','']]],
+            [name:'Four planks',rows:[['Log','Axe'],['','']]]
+        ]])
+    },
+    'ages-playtest.json':{ obj ->
+        obj[0].tests[0].steps=obj[0].tests[0].steps.replace('0.2.0-alpha.5','0.4.0-beta.2-preview.4')
+        obj[0].tests[2].steps='Use loose stone for a pickaxe, shovel, hoe and club. Use the shovel on gravel for flint. Put flint beside the top of a two-stick handle for a flint hatchet.'
+        obj[0].tests[3].steps='Harvest a thin limb with a flint hatchet. Craft the branch with the hatchet for two oak planks and one wear. Try copper on birch and bronze on oak. A log alone gives nothing.'
+    }
+]
+processResources {
+    inputs.file('gradle/woodcraft.gradle')
+    changes.each { path,change ->
+        filesMatching(path) { entry ->
+            def obj=new groovy.json.JsonSlurper().parse(entry.file,'UTF-8')
+            change(obj)
+            String data=groovy.json.JsonOutput.toJson(obj)
+            boolean first=true
+            filter { line ->
+                if(!first)return null
+                first=false
+                data
+            }
+        }
+    }
+}

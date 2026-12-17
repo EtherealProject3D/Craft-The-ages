@@ -225,7 +225,7 @@ public final class TownTest implements FabricClientGameTest {
                 save=world.getWorldSave();
             }
             try(var reopened=save.open()){
-                ForestTest.reloaded(reopened.getServer());
+                ForestTest.reloaded(c,reopened.getServer());
             }
             return;
         }
@@ -239,7 +239,7 @@ public final class TownTest implements FabricClientGameTest {
             }
             try(var reopened=terrainSave.open()){
                 TerrainTest.reloaded(c,reopened.getServer());
-                if("realms".equals(route))ForestTest.reloaded(reopened.getServer());
+                if("realms".equals(route))ForestTest.reloaded(c,reopened.getServer());
             }
             return;
         }

@@ -52,6 +52,7 @@ public final class TownPreview implements ModInitializer {
         Registry.register(BuiltInRegistries.STRUCTURE_PIECE,Wayside.ID,Wayside.PIECE);
         Law.register();
         Commerce.register();
+        ages.Woodcraft.register();
         Council.register();
         Roads.register();
         Peddler.register();

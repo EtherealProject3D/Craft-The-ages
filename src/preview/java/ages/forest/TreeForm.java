@@ -93,7 +93,7 @@ public final class TreeForm {
 
     private void arm(int y,int d,boolean extend,double leaves){
         int x=DX[d],z=DZ[d];
-        parts.put(new Cell(x,y,z),new Part(Kind.LIMB,stage==3?2:1,d));
+        parts.put(new Cell(x,y,z),new Part(Kind.LIMB,extend?2:1,d));
         if(extend){
             x*=2;z*=2;y++;
             parts.put(new Cell(x,y,z),new Part(Kind.TIP,1,d));

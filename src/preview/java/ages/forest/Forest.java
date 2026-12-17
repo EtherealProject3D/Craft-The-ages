@@ -26,25 +26,26 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 public final class Forest {
     static final Map<Block,Block> TINTS=new LinkedHashMap<>();
     private static final Map<Block,Species> SAPLINGS=new IdentityHashMap<>(),LOGS=new IdentityHashMap<>();
-    private static final Map<Species,Wood> WOODS=new EnumMap<>(Species.class);
-    private static final IntegerProperty GIRTH=IntegerProperty.create("girth",1,4);
-    private static final IntegerProperty AGE=IntegerProperty.create("tree_age",0,3);
-    private static final IntegerProperty PART=IntegerProperty.create("part",0,2);
+    static final Map<Species,Wood> WOODS=new EnumMap<>(Species.class);
+    static final IntegerProperty GIRTH=IntegerProperty.create("girth",1,4);
+    static final IntegerProperty AGE=IntegerProperty.create("tree_age",0,3);
+    static final IntegerProperty PART=IntegerProperty.create("part",0,2);
     private static final Direction[] OUT={Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST};
-    private record Wood(Stem stem,Limb arm,Block[] leaves){}
+    record Wood(Stem stem,Limb arm,Block[] leaves){}
     private static Identifier id(String name){return Identifier.fromNamespaceAndPath("crafttheages",name);}
-    private static Block vanilla(String name){
+    static Block vanilla(String name){
         return Objects.requireNonNull(BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name)),name);
     }
-    private static <T extends Block> T add(String name,BlockBehaviour.Properties props,
+    static <T extends Block> T add(String name,BlockBehaviour.Properties props,
                                              java.util.function.Function<BlockBehaviour.Properties,T> factory){
         var key=ResourceKey.create(Registries.BLOCK,id(name));
         return Registry.register(BuiltInRegistries.BLOCK,key,factory.apply(props.setId(key)));
     }
-    private static BlockBehaviour.Properties wood(){
+    static BlockBehaviour.Properties wood(){
         return BlockBehaviour.Properties.of().sound(SoundType.WOOD).strength(2).noOcclusion()
             .ignitedByLava().pushReaction(PushReaction.IMMOVEABLE);
     }
+    public static void harvesting(){Timber.register();}
     public static void register(){
         for(var species:Species.values()){
             String name=species.id(),type=species.timber();
@@ -63,7 +64,7 @@ public final class Forest {
             }
             SAPLINGS.put(sapling,species);
             Stem stem=add(name+"_stem",wood().randomTicks().overrideLootTable(log.getLootTable()),p->new Stem(p,species));
-            Limb arm=add(name+"_limb",wood().strength(.75f).randomTicks().noCollision(),Limb::new);
+            Limb arm=add(name+"_limb",wood().strength(.75f).randomTicks().noCollision(),p->new Limb(p,species));
             var foliage=species==Species.POPLAR?List.of("yellow_poplar","orange_poplar","red_poplar"):List.of(type);
             var crowns=new Block[foliage.size()];
             for(int i=0;i<foliage.size();i++){
@@ -80,7 +81,7 @@ public final class Forest {
         }
     }
 
-    private static final class Stem extends Block implements BonemealableBlock {
+    static final class Stem extends Block implements BonemealableBlock {
         private static final VoxelShape[] SHAPES=new VoxelShape[5];
         static {
             double[] radii={0,2.25,3.75,5.65,7.75};
@@ -90,11 +91,14 @@ public final class Forest {
                     box(8-r*.78,0,8-r*.78,8+r*.78,16,8+r*.78));
             }
         }
-        private final Species species;
+        final Species species;
         Stem(Properties p,Species species){super(p);this.species=species;}
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(GIRTH,AGE);}
         @Override protected VoxelShape getShape(BlockState s,BlockGetter level,BlockPos pos,CollisionContext c){
             return SHAPES[s.getValue(GIRTH)];
+        }
+        @Override protected void tick(BlockState state,ServerLevel level,BlockPos p,RandomSource random){
+            Timber.regrow(level,p,state,species);
         }
         @Override protected boolean isRandomlyTicking(BlockState state){
             int stage=state.getValue(AGE);
@@ -119,8 +123,17 @@ public final class Forest {
         }
     }
 
-    private static final class Limb extends Block {
-        Limb(Properties p){super(p);}
+    static final class Limb extends Block {
+        final Species species;
+        Limb(Properties p,Species species){super(p);this.species=species;}
+        @Override public void playerDestroy(ServerLevel level,ServerPlayer player,BlockPos pos,BlockState s,
+                net.minecraft.world.level.block.entity.BlockEntity entity,ItemStack tool){
+            Timber.pruned(level,pos,s,species);
+            if(ages.Camping.flint(tool)){
+                Block.popResource(level,pos,new ItemStack(ages.Camping.cutBranch));
+                player.causeFoodExhaustion(.005f);
+            }else super.playerDestroy(level,player,pos,s,entity,tool);
+        }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(HORIZONTAL_FACING,PART);}
         @Override protected VoxelShape getShape(BlockState s,BlockGetter level,BlockPos pos,CollisionContext c){
             boolean tip=s.getValue(PART)==2;
@@ -142,18 +155,18 @@ public final class Forest {
             if(level.getFluidState(pos.relative(d,i).below()).is(FluidTags.WATER))return true;
         return false;
     }
-    private static boolean loaded(ServerLevel level,BlockPos root){
+    static boolean loaded(ServerLevel level,BlockPos root){
         return level.hasChunksAt(root.getX()-5,root.getZ()-5,root.getX()+5,root.getZ()+5);
     }
     private static boolean soil(BlockState s){
         return s.is(BlockTags.DIRT)||s.is(GRASS_BLOCK)||s.is(PODZOL)||s.is(MYCELIUM)
             ||s.is(MOSS_BLOCK)||s.is(MUD)||s.is(FARMLAND);
     }
-    private static long seed(WorldGenLevel level,BlockPos p){
+    static long seed(WorldGenLevel level,BlockPos p){
         return level.getSeed()^net.minecraft.util.Mth.getSeed(p);
     }
-    private static BlockPos at(BlockPos root,Cell cell){return root.offset(cell.x(),cell.y(),cell.z());}
-    private static BlockState state(Wood wood,Cell cell,Part part,int age,long seed){
+    static BlockPos at(BlockPos root,Cell cell){return root.offset(cell.x(),cell.y(),cell.z());}
+    static BlockState state(Wood wood,Cell cell,Part part,int age,long seed){
         return switch(part.kind()){
             case STEM->wood.stem.defaultBlockState().setValue(GIRTH,part.scale()).setValue(AGE,cell.y()==0?age:0);
             case LIMB,TIP->wood.arm.defaultBlockState().setValue(HORIZONTAL_FACING,OUT[part.direction()])
@@ -162,12 +175,14 @@ public final class Forest {
                 .setValue(LeavesBlock.DISTANCE,part.scale());
         };
     }
-    private static boolean same(BlockState actual,BlockState expected){
+    static boolean same(BlockState actual,BlockState expected){
+        // Preview 3 gave every mature single limb the thick model.
+        if(expected.getBlock() instanceof Limb&&expected.getValue(PART)==0&&actual==expected.setValue(PART,1))return true;
         return expected.getBlock() instanceof LeavesBlock
             ?actual.is(expected.getBlock())&&!actual.getValue(LeavesBlock.PERSISTENT)&&actual.getFluidState().isEmpty()
             :actual==expected;
     }
-    private static boolean free(BlockState s){
+    static boolean free(BlockState s){
         return s.isAir()||s.is(SHORT_GRASS)||s.is(TALL_GRASS)||s.is(FERN)||s.is(LARGE_FERN)||s.is(SNOW);
     }
 

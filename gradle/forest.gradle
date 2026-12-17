@@ -1,5 +1,5 @@
 // Generate ordinary baked block models. No pack images or custom renderer required.
-def target = layout.buildDirectory.dir('generated/forest')
+def target = layout.buildDirectory.dir('generated/forest4')
 def forestAssets = tasks.register('forestAssets') {
     inputs.file('gradle/forest.gradle')
     outputs.dir(target)
@@ -72,7 +72,52 @@ def forestAssets = tasks.register('forestAssets') {
             if(shape!='veil')plane([-1,7,-1],[17,7,17],'z',-slope,[up:leaf,down:leaf])
             model(shape,[ambientocclusion:false,textures:[particle:'#leaf'],elements:elements])
         }
-        def timber=[],leaves=[],saplings=[]
+        // Each resting section reuses the active pack's bark and end grain.
+        // Rotate the geometry itself so smaller logs actually rest on the ground.
+        model('landing',[textures:[particle:'#bark'],elements:[]])
+        [2.25,3.75,5.65,7.75].eachWithIndex { r,k ->
+            // Pose -1 is the stump. The twelve resting poses share four rotations.
+            (-1..11).each { pose ->
+                def stump=pose<0
+                def incline=stump?0.0:(pose.intdiv(4)*0.25d)
+                def angle=-Math.toDegrees(Math.atan(incline as double))
+                def center=stump?3.5:r+(pose%4-2)*4
+                def length=8.08d*Math.sqrt(1d+incline*incline)
+                def pivot=[8,center,8]
+                def pieces=[]
+                // Five contiguous strips give each segment a rounded cross section.
+                for(int i=-2;i<=2;i++){
+                    def a=8+i*r*2/5
+                    def h=r*[1,0.90,0.64][Math.abs(i)]
+                    def cap=face('end',[a-r/5,8-h,a+r/5,8+h])
+                    def front=face('bark',[a-r/5,0,a+r/5,stump?7:16])
+                    def side=face('bark',[0,0,2*h,stump?7:16])
+                    def faces=stump ? [down:cap,up:cap,north:front,south:front] : [north:cap,south:cap,up:front,down:front]
+                    if(!stump)side.rotation=90
+                    if(i<=0)faces.west=side
+                    if(i>=0)faces.east=side
+                    if(stump)pieces<<slice([a-r/5,0,8-h],[a+r/5,7,8+h],'x',0,[],faces)
+                    else pieces<<slice([a-r/5,center-h,8-length],[a+r/5,center+h,8+length],'x',angle,pivot,faces)
+                }
+                def height=stump?7:center+r
+                (1..3).each { rot ->
+                    if(rot==2){
+                        def moss=face('moss',[0,0,8,10])
+                        def w=r*0.52
+                        pieces<<slice([8-w,height-0.4,stump?8-w:1],[8+w,height+0.55,stump?8+w:12],
+                            'x',angle,pivot,[up:moss,north:moss,south:moss,east:moss,west:moss])
+                    }
+                    if(rot==3){
+                        def cap=face('fungus',[0,0,16,16])
+                        [-45,45].each { ang ->
+                            pieces<<slice([3,height+0.5,8],[13,height+10.5,8],'y',ang,[8,0,8],[north:cap,south:cap])
+                        }
+                    }
+                    model('rest_'+(pose+1)+'_'+(k+1)+'_'+rot,[textures:[particle:'#bark'],elements:pieces])
+                }
+            }
+        }
+        def timber=[],leaves=[],saplings=[],fallen=[]
         def block='crafttheages:block/'
         def variant={ name -> [model:block+name] }
         def drop={ name,item,chance ->
@@ -99,6 +144,28 @@ def forestAssets = tasks.register('forestAssets') {
                     arms['part='+i+',facing='+dir]=[model:block+name,y:90*k]
                 }
             }
+            if(!extra[tree]){
+                def name=tree+'_timber'
+                fallen<<'crafttheages:'+name
+                def logs=[:]
+                def tex=[bark:bark,end:bark+'_top',moss:'minecraft:block/moss_block',fungus:'minecraft:block/red_mushroom']
+                model(name+'_landing',[parent:block+'landing',textures:tex])
+                logs['rot=0']=variant(name+'_landing')
+                (1..4).each { width ->
+                    (1..3).each { rot ->
+                        (0..12).each { index ->
+                            def part='rest_'+index+'_'+width+'_'+rot
+                            model(name+'_'+part,[parent:block+part,textures:tex])
+                            int rotations=index==0?1:4
+                            for(int dir=0;dir<rotations;dir++){
+                                def key='pose='+(index+12*dir)+',rot='+rot+',girth='+width
+                                logs[key]=[model:block+name+'_'+part,y:90*dir]
+                            }
+                        }
+                    }
+                }
+                states(name,logs)
+            }
             states(trunk,stems)
             states(arm,arms)
             drop(arm,'minecraft:stick',1)
@@ -118,7 +185,7 @@ def forestAssets = tasks.register('forestAssets') {
                 drop(name,'crafttheages:'+name,1)
             }
         }
-        ['logs':timber,'mineable/axe':timber,'leaves':leaves,'saplings':saplings].each { key,values ->
+        ['logs':timber,'mineable/axe':timber+fallen,'leaves':leaves,'saplings':saplings].each { key,values ->
             write('data/minecraft/tags/block/'+key,[values:values])
         }
     }

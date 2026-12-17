@@ -71,6 +71,9 @@ class Processing extends CustomRecipe {
             }
             return null;
         }
+        if(Camping.cutBranch!=null&&material.is(Camping.cutBranch)&&implement.is(ItemTags.AXES)
+                &&(Camping.flint(implement)||!Camping.basic(implement)))
+            return new Output(new ItemStack(Items.OAK_PLANKS,2),ItemStack.EMPTY,tool,input);
         var key=BuiltInRegistries.ITEM.getKey(material.getItem());
         if(!key.getNamespace().equals("minecraft")) return null;
         Item planks=PLANKS.get(key.getPath());
