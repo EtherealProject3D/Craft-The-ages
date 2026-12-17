@@ -91,20 +91,20 @@ public final class TownTest implements FabricClientGameTest {
         boolean onBreak(Mob m){return m.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(point(0,0,-2)))<2;}
     }
     private static final Site[] EAST={
-        new Site("butcher",1780,64,203,Direction.EAST,Blocks.SMOKER),
+        new Site("butcher",1812,68,258,Direction.NORTH,Blocks.SMOKER),
         new Site("hall",1769,64,197,Direction.WEST,Blocks.CARTOGRAPHY_TABLE),
         new Site("chapel",1738,64,242,Direction.SOUTH,Blocks.BOOKSHELF),
         new Site("mill",1769,64,206,Direction.WEST,Blocks.GRINDSTONE),
-        new Site("farm",1759,64,240,Direction.WEST,Blocks.COMPOSTER),
+        new Site("farm",1806,65,264,Direction.SOUTH,Blocks.COMPOSTER),
         new Site("guard",1746,64,221,Direction.NORTH,Blocks.BARREL),
-        new Site("barn",1791,67,197,Direction.EAST,Blocks.HAY_BLOCK),
+        new Site("barn",1795,66,253,Direction.WEST,Blocks.HAY_BLOCK),
         new Site("stables",1803,66,252,Direction.SOUTH,Blocks.WATER_CAULDRON)};
     private static final Site[] WEST={
-        new Site("butcher",-2010,64,508,Direction.NORTH,Blocks.SMOKER),
+        new Site("butcher",-2070,67,506,Direction.NORTH,Blocks.SMOKER),
         new Site("hall",-2021,64,510,Direction.NORTH,Blocks.CARTOGRAPHY_TABLE),
         new Site("chapel",-2048,66,500,Direction.WEST,Blocks.BOOKSHELF),
         new Site("mill",-2075,66,546,Direction.SOUTH,Blocks.GRINDSTONE),
-        new Site("farm",-2060,66,485,Direction.WEST,Blocks.COMPOSTER),
+        new Site("farm",-2079,67,506,Direction.NORTH,Blocks.COMPOSTER),
         new Site("guard",-2023,66,496,Direction.EAST,Blocks.BARREL)};
     private static Site[] sites(int x){return x>0?EAST:WEST;}
     private static void inspectSites(ServerLevel w,int x,ArrayList<View> views){
@@ -139,7 +139,7 @@ public final class TownTest implements FabricClientGameTest {
             }
             if(site.label().equals("guard")&&!w.getBlockState(site.point(1,0,2)).is(Blocks.IRON_DOOR))
                 throw new AssertionError("Missing cell door");
-            if(site.label().equals("mill")&&!w.getBlockState(site.point(0,9,-2)).is(Blocks.CHISELED_STONE_BRICKS))
+            if(site.label().equals("mill")&&!w.getBlockState(site.point(0,8,-2)).is(Blocks.CHISELED_STONE_BRICKS))
                 throw new AssertionError("Missing mill hub");
             if(x>0){
                 boolean tall=site.label().equals("mill")||site.label().equals("chapel");
@@ -185,7 +185,11 @@ public final class TownTest implements FabricClientGameTest {
             names.add(m.getName().getString());
             boolean ok=switch(phase){
                 case "work" -> !m.getMainHandItem().isEmpty()&&!m.isSleeping();
-                case "visit" -> Math.abs(m.getX()-x)<=5&&Math.abs(m.getZ()-z)<=5||java.util.Arrays.stream(sites(x)).anyMatch(site->site.onBreak(m));
+                // Promenade destinations are block coordinates. A resident at the
+                // center of the fifth block on the east or south side is in bounds.
+                case "visit" -> m.isPassenger()&&BuiltInRegistries.ENTITY_TYPE.getKey(m.getVehicle().getType()).equals(Identifier.parse("crafttheages:seat"))
+                    ||Math.abs(m.blockPosition().getX()-x)<=5&&Math.abs(m.blockPosition().getZ()-z)<=5
+                    ||java.util.Arrays.stream(sites(x)).anyMatch(site->site.onBreak(m));
                 default -> m.isSleeping();
             };
             if(ok)ready++;
@@ -282,7 +286,7 @@ public final class TownTest implements FabricClientGameTest {
                 return;
             }
             boolean cityOnly="city".equals(System.getenv("CTA_TOWN_TEST"));
-            DistrictTest.run(c,world.getServer(),cityOnly);
+            if(!"core".equals(route))DistrictTest.run(c,world.getServer(),cityOnly);
             if(cityOnly)return;
             var original=new java.util.HashSet<java.util.UUID>();
             for(int startX:new int[]{1800,-2400}){

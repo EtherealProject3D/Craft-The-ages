@@ -276,6 +276,7 @@ final class ForestTest {
         test.runOnServer(server->{
             var w=server.overworld();
             var p=w.players().getFirst();
+            woodshop(w,p);
             var oak=root(1);
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.IRON_AXE));
@@ -284,11 +285,84 @@ final class ForestTest {
             if(!id(w.getBlockState(oak)).equals("oak_timber"))throw new AssertionError("Oak fell");
             p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
         });
+        test.runCommand("tp @a 10 198 -15 31 22");
+        c.getInput().pressKey(InputConstants.KEY_F1);
+        c.waitTicks(20);
+        c.takeScreenshot("cabin-joint");
+        c.getInput().pressKey(InputConstants.KEY_F1);
+    }
+    private static final BlockPos BENCH=START.offset(7,0,-12);
+    private static void woodshop(ServerLevel w,net.minecraft.server.level.ServerPlayer p){
+        var main=net.minecraft.world.InteractionHand.MAIN_HAND;
+        var off=net.minecraft.world.InteractionHand.OFF_HAND;
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        w.setBlockAndUpdate(BENCH,block("crafttheages:chopping_block").defaultBlockState());
+        p.getInventory().clearContent();
+        p.getInventory().setSelectedSlot(0);
+        p.setItemInHand(main,new ItemStack(Camping.cutBranch,2));
+        var flint=new ItemStack(Camping.flintHatchet);
+        p.setItemInHand(off,flint);
+        TradeTest.use(p,BENCH);
+        if(flint.getDamageValue()!=1||p.getMainHandItem().getCount()!=1||TradeTest.count(p,Items.OAK_PLANKS)!=3)
+            throw new AssertionError("Branch chopping");
+        p.setItemInHand(main,new ItemStack(Items.OAK_LOG));
+        TradeTest.use(p,BENCH);
+        if(!p.getMainHandItem().is(Items.OAK_LOG)||flint.getDamageValue()!=1)throw new AssertionError("Flint log");
+        var copper=new ItemStack(Items.COPPER_AXE);
+        p.setItemInHand(off,copper);
+        TradeTest.use(p,BENCH);
+        if(copper.getDamageValue()!=0)throw new AssertionError("Hardwood");
+        p.setItemInHand(main,new ItemStack(Items.BIRCH_LOG));
+        TradeTest.use(p,BENCH);
+        if(copper.getDamageValue()!=1||TradeTest.count(p,Items.BIRCH_PLANKS)!=6)throw new AssertionError("Softwood");
+        for(String wood:"oak spruce birch poplar acacia jungle dark_oak pale_oak mangrove cherry".split(" ")){
+            p.getInventory().clearContent();
+            var axe=new ItemStack(Items.IRON_AXE);
+            var log=block("minecraft:"+wood+"_log");
+            var round=block("crafttheages:"+wood+"_round_log");
+            p.setItemInHand(main,new ItemStack(log.asItem()));
+            p.setItemInHand(off,axe);
+            p.setShiftKeyDown(true);
+            TradeTest.use(p,BENCH);
+            if(!p.getMainHandItem().is(round.asItem())||axe.getDamageValue()!=1)throw new AssertionError("Shape "+wood);
+            var state=round.defaultBlockState().setValue(RotatedPillarBlock.AXIS,Direction.Axis.X);
+            var drops=Block.getDrops(state,w,BENCH,null);
+            if(!state.is(BlockTags.LOGS)||drops.size()!=1||!drops.getFirst().is(round.asItem())||
+                Camping.mayHarvest(state,flint)||!Camping.mayHarvest(state,axe))throw new AssertionError("Cabin "+wood);
+            w.setBlockAndUpdate(BENCH.above(),state);
+            TradeTest.use(p,BENCH);
+            p.setShiftKeyDown(false);
+            if(!p.getMainHandItem().is(log.asItem())||axe.getDamageValue()!=2)throw new AssertionError("Unshape "+wood);
+        }
+        // A cabin corner makes the three end-grain axes visible in one frame.
+        var beam=block("crafttheages:spruce_round_log").defaultBlockState();
+        var corner=BENCH.offset(-2,0,4);
+        // Join the two rows of orchard plots and put a floor under the display.
+        for(var at:BlockPos.betweenClosed(corner.offset(-12,-1,0),corner.offset(12,-1,2)))
+            w.setBlock(at,Blocks.GRASS_BLOCK.defaultBlockState(),2);
+        for(var at:BlockPos.betweenClosed(corner.below(),corner.offset(4,-1,-4)))
+            w.setBlock(at,Blocks.OAK_PLANKS.defaultBlockState(),2);
+        for(int y=0;y<3;y++){
+            for(int i=1;i<=3;i++){
+                w.setBlockAndUpdate(corner.above(y).east(i),beam.setValue(RotatedPillarBlock.AXIS,Direction.Axis.X));
+                w.setBlockAndUpdate(corner.above(y).north(i),beam.setValue(RotatedPillarBlock.AXIS,Direction.Axis.Z));
+            }
+            for(var post:List.of(corner,corner.east(4),corner.north(4)))
+                w.setBlockAndUpdate(post.above(y),block("crafttheages:oak_round_log").defaultBlockState());
+        }
+        System.out.println("WOODSHOP branch, wear, tiers, six planks, ten logs, drops and conversions OK");
     }
     static void reloaded(ClientGameTestContext c,TestServerContext test){
         c.waitTicks(45);
         test.runOnServer(server->{
             var level=server.overworld();
+            var corner=BENCH.offset(-2,0,4);
+            if(level.getBlockState(corner.above()).getValue(RotatedPillarBlock.AXIS)!=Direction.Axis.Y||
+                level.getBlockState(corner.north().above()).getValue(RotatedPillarBlock.AXIS)!=Direction.Axis.Z)
+                throw new AssertionError("Cabin corner reload");
+            var cabin=level.getBlockState(BENCH.above());
+            if(!id(cabin).equals("cherry_round_log")||cabin.getValue(RotatedPillarBlock.AXIS)!=Direction.Axis.X)
+                throw new AssertionError("Horizontal round log reload");
             if(!id(level.getBlockState(root(1))).equals("oak_timber")||
                     value(level.getBlockState(root(1).south()),"rot")!=1||
                     !level.getBlockTicks().hasScheduledTick(root(1).south(),level.getBlockState(root(1).south()).getBlock())||

@@ -1,6 +1,6 @@
 # The town watch
 
-**Craft the Ages · 0.4.0-beta.2-preview.4 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.2 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -52,13 +52,29 @@ For a quick jurisdiction check, leave Birchwick while wanted and visit the hamle
 
 Each town keeps only your most serious outstanding charge. Serving it clears that town's case. Warrants elsewhere and delivery standing stay separate. Warrants, sentences and accepted hunts are saved with the world or player.
 
-The guardhouse cell holds you until the required number of dawns has passed. Smaller settlements without a usable cell keep you near the market square. You can eat. Building, breaking blocks and interacting with the town are restricted. Leaving custody returns you to the holding area. Release puts you at the issuing market. With the default clock a full day and night takes 30 minutes. A fallback timer limits the sentence if the clock stops.
+The guardhouse cell holds you until the required number of dawns has passed. Smaller settlements without a usable cell keep you near the market square. You can eat. Building, breaking blocks and interacting with the town are restricted. Leaving custody returns you to the holding area. The first two releases put you at the issuing market. With the default clock a full day and night takes 30 minutes. A fallback timer limits the sentence if the clock stops.
 
 For testing, run `/time add 24000` once per night and wait a second between commands. This also advances every shop, stall and room rental in the world.
 
-New squares include a permanent gallows or execution block as scenery. Three strikes, recognition after banishment and new sentencing scenes are planned for a later preview. Murder has a non-graphic resolution. The game displays the verdict and moves the player to the starting point recorded when the Overworld first ran with Preview 13 or later. There is no death screen, loss of inventory or change to the player's bed or property. On an upgraded world with a previously moved world spawn, the recorded point is the one available at upgrade.
+## Banishment
 
-## Scope of this preview
+A completed noncapital jail sentence adds **one strike** in the issuing town, even if it lasted three nights. Fines, unserved charges and capital sentences add none. Check the paper at the watch desk, the **J** journal or `/ages court`. After the third sentence the watch puts you outside the town. The ban persists across saves and deaths. Your land, money and standing elsewhere remain intact.
+
+- The watch recognizes you within 16 blocks. A permanent resident you have spoken to can recognize you within ten. Sneaking reduces either range to four. Walls, sleep and invisibility prevent recognition. Visitors, passing traders and bounty agents do not identify you for the local watch.
+- Recognition raises a 20-second alarm. Leave the town to escape. A guard or watch captain must come within 2½ blocks and have a clear view to expel you. The innkeeper deputizes in settlements with no guard post. A current warrant takes precedence.
+- The first two captures put you just outside town. On the third, you briefly black out and wake on land **3,000–5,000 blocks** from the town center. That resets the capture counter. The ban continues. If the world border or terrain prevents a safe landing, the watch will try again on a later encounter.
+
+## Capital sentences
+
+The default is an immediate private verdict. The game moves the player to the starting point recorded when the Overworld first ran with Preview 13 or later. There is no death screen, loss of inventory or change to the player's bed or property. On an upgraded world with a previously moved world spawn, the recorded point is the one available at upgrade.
+
+New squares have a permanent platform. Cities and some larger towns use a headsman’s block. Other towns use gallows. An operator can enable a three-second public sentence with `/ages settings public` or restore the immediate verdict with `/ages settings private`. These overrides save with the world. A missing or obstructed platform falls back to the private verdict.
+
+Graphic poses and particles are **off by default**. To opt in locally, set `graphicCapitalPunishment=true` in `config/crafttheages.properties` and restart. Add the line if the file predates Beta 2. The host setting also supplies the default for worlds without an override. On a dedicated server each viewer must opt in on their own client to see those effects. Use third-person view or a second player to check the poses and clothing.
+
+In a fresh **ordinary terrain** test world with seed `777777`, enter Spectator before trying `/tp @s 5512 120 456 0 75` at Ravenbury and `/tp @s -6856 120 72 0 75` at Birchwick. Check **F7 → Terrain → Town justice**. On ReTerraForged, use **F7 → Town justice** and locate your own towns.
+
+## Scope of Beta 2
 
 - Confirmed theft, livestock crimes, assault and murder remain direct reports. Attempts to use a private plot or damage protected property can draw a warning from an awake resident within 14 blocks who can see you. Repeat the same kind of attempt after one second and before 15 seconds to trigger a local case. The edit remains blocked.
 - Use `/ages court` in the issuing town to review the charge and any witness, surrender or pay **24 nickel** on an outstanding one-night case. Fines are unavailable once in custody. Regular merchants refuse service while the local warrant stands. There is no jury or appeal process.
@@ -68,13 +84,19 @@ New squares include a permanent gallows or execution block as scenery. Three str
 
 ## Reproduce the automated checks
 
-Run in PowerShell with JDK 25. The default release excludes test entrypoints. The law test uses a temporary world, the actual notice board and a simulated second server player. Two separate clients are useful for checking real network timing.
+Run in PowerShell with JDK 25. The default release excludes test entrypoints. The law test uses a temporary world, the actual notice board and a simulated second server player. The justice test checks both platforms, inventory retention, the third strike, the saved ban, recognition distance, visitors, close captures and the exile radius in newly generated towns. It positions test witnesses and guards directly. Check real street pursuit and the appearance of both scenes in person. Two separate clients are useful for checking real network timing.
 
 ```powershell
 .\gradlew.bat -PtownPreview build
-$env:CTA_TOWN_TEST = 'law'
-.\gradlew.bat -PtownPreview -PgameTest runClient
-Remove-Item Env:CTA_TOWN_TEST
+try {
+    foreach ($suite in 'law','justice') {
+        $env:CTA_TOWN_TEST = $suite
+        .\gradlew.bat -PtownPreview -PgameTest runClient
+        if ($LASTEXITCODE) { throw "Check $suite" }
+    }
+} finally {
+    Remove-Item Env:CTA_TOWN_TEST -ErrorAction SilentlyContinue
+}
 ```
 
 See the [market guide](commerce.md) for the trading tests and the [town tour](settlements.md) for other locations.

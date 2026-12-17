@@ -20,6 +20,9 @@ final class Plan {
     final int[] heights;
     final long seed;
     final int sea,base,layout;
+    boolean hasHeadsman(){
+        return size==District.Size.CITY||size.ordinal()>=District.Size.MARKET.ordinal()&&(seed&1)==0;
+    }
     final District.Size size;
     final int radius;
     District district;

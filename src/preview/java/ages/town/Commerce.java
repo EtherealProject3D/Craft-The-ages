@@ -162,6 +162,7 @@ public final class Commerce {
         if(Law.held(p))return false;
         var town=Law.officer(merchant)?Law.home(p,merchant):Town.find(p.level(),merchant.blockPosition());
         if(town==null)return false;
+        Exile.meet(merchant,p);
         if(Law.officer(merchant)){
             TradeMenu.open(p,town,merchant,null,-1);
             return true;

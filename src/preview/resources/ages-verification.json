@@ -1,4 +1,10 @@
 {
-  "version": "0.4.0-beta.2-preview.4",
-  "routes": {}
+  "version": "0.4.0-beta.2",
+  "routes": {
+    "trade": "Pass",
+    "city": "Pass",
+    "law": "Pass",
+    "wild": "Pass",
+    "checklist": "Pass"
+  }
 }

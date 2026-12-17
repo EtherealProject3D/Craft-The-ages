@@ -1,6 +1,6 @@
-# Beta 2 Preview 4 · ReTerraForged field guide
+# Beta 2 · ReTerraForged field guide
 
-**Craft the Ages 0.4.0-beta.2-preview.4 · Java Edition 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.2 · Java Edition 26.3 · Fabric**
 
 ## Choose a world
 
@@ -43,9 +43,9 @@ Use Java 25, Fabric Loader 0.20.1 and Fabric API 0.165.2 or newer for 26.3. Matc
 
 These screenshots use Faithful 64× Release 15. Solas V3.9 GeoForge preview 1 declares `gbufferProjectionInverse` in both the shared uniforms and the Distant Horizons terrain and water programs. Leave that shader off for these checks. The shader archive is unchanged. GeoForge planet crossings, shader packs, remote multiplayer visuals and long-distance frame rates still need separate evaluation. Vanilla structure suppression remains active in every dimension.
 
-## Preview 4 test coverage
+## Beta 2 test coverage
 
-The release was exercised on seed `777777` using Default and Medieval Realms with Distant Horizons, including the Woodcutting checklist, the Woodland link and both F7 town links, ore generation, the square platform, the nine- and ten-block boundary and reopening the world. On Default a simulated buyer claimed a plot, granted access and revoked it. The checks also found both halves of the wayside door and 12 deck blocks over the reported ravine. Server gameplay tests and the settlement planner suite run separately.
+The release was exercised on seed `777777` using Default and Medieval Realms with Distant Horizons, including the Town justice and Woodcutting checklists, the Woodland link and both F7 town links, ore generation, the square platform, the nine- and ten-block boundary and reopening the world. On Default a simulated buyer claimed a plot, granted access and revoked it. The checks also found both halves of the wayside door and 12 deck blocks over the reported ravine. Server gameplay tests and the settlement planner suite run separately.
 
 Walk streets with auto-jump disabled and watch actual residents during shift changes. A planner check cannot detect every decorative obstruction. Live multiplayer, distant performance and arbitrary custom presets still need player testing.
 
@@ -64,4 +64,4 @@ try {
 
 Set `CTA_TOWN_TEST` to `realms` for Medieval Realms. The Default test creates a fresh preset world, checks active terrain, verifies structure filtering and tour coordinates, samples both ores, follows an F7 link, visits both markets and reopens the save. The [ordinary terrain checks](commerce.md) use a separate test instance without ReTerraForged.
 
-Release JAR SHA-256 `23b7d0273ffe3db53b1bb23a8cd8ea775eb9cee43e661301d1f305d74731d499`.
+Release JAR SHA-256 `39ce7cb3e49bf5ee8f622886b11df1f6168400bc40e4ab7159360096546c619e`.

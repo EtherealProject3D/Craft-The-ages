@@ -150,6 +150,40 @@
       {
         "name": "Rot and reload",
         "steps": "Save and return to fallen wood. Check for moss, then mushrooms and eventual decay, including the stump. Each stage takes 20–30 minutes in loaded chunks. Check that buildings stay intact."
+      },
+      {
+        "name": "Chopping block",
+        "steps": "Put two cut branches over two planks. Hold the hatchet in your off hand. Use a branch on the block for three oak planks. A full log needs a suitable metal axe and yields six planks."
+      },
+      {
+        "name": "Cabin logs",
+        "steps": "Sneak while using a full log on the chopping block. Place round logs vertically and sideways. Reload and check the ends, joints and bark with your pack. Sneak again with a round log for the square log."
+      }
+    ]
+  },
+  {
+    "title": "Town justice",
+    "tip": "Use a disposable survival world with commands. Check the journal and /ages court.",
+    "tests": [
+      {
+        "name": "Three strikes",
+        "steps": "Pay a petty fine. Check there is no strike. Serve three separate jail sentences in one town. After the third, check you are outside town and banished. Check another town and reload."
+      },
+      {
+        "name": "Familiar faces",
+        "steps": "Meet a local merchant before banishment. Sneak back out of sight. Compare visitors and that merchant. Let the watch spot you, then get away before contact. Your capture count should stay the same."
+      },
+      {
+        "name": "Caught returning",
+        "steps": "Let an officer catch you inside the town on three separate returns. Check the first two expulsions, then brief blindness and dry land 3000–5000 blocks away. Verify you remain banned."
+      },
+      {
+        "name": "Private sentence",
+        "steps": "In a test world surrender for murder. Default settings return you to the original spawn immediately. Check your inventory and strikes."
+      },
+      {
+        "name": "Public sentence",
+        "steps": "Optional. Set graphicCapitalPunishment=true in crafttheages.properties and restart. Try /ages settings public at a new platform and compare gallows and block. Check the scene ends at spawn. Restore private settings afterward."
       }
     ]
   }

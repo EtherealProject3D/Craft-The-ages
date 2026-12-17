@@ -27,6 +27,9 @@ final class Council {
         .buildAndRegister(Identifier.parse("crafttheages:danger"));
     static final AttachmentType<Integer> HERDS=AttachmentRegistry.<Integer>builder().persistent(Codec.INT)
         .buildAndRegister(Identifier.parse("crafttheages:herds"));
+    static final AttachmentType<Boolean> SCENES=AttachmentRegistry.<Boolean>builder().persistent(Codec.BOOL)
+        .buildAndRegister(Identifier.parse("crafttheages:public_sentences"));
+    static boolean scenes(ServerLevel w){return w.getAttachedOrElse(SCENES,ages.Ages.CONFIG.graphicCapitalPunishment());}
     static void register(){
         ages.Ages.monsterRate=w->w.getAttachedOrElse(DANGER,ages.Ages.CONFIG.hostilePercent());
         CommandRegistrationCallback.EVENT.register((dispatcher,context,environment)->dispatcher.register(
@@ -52,9 +55,12 @@ final class Council {
         String action=args[0],arg=args.length>1?args[1]:"";
         if(w!=w.getServer().overworld()){tell(p,"Return to the Overworld first.");return 0;}
         if(action.equals("settings")){
+            tell(p,"Public sentences "+(scenes(w)?"on":"off")+" · Graphic effects require local opt-in.");
             tell(p,"Monster rate "+ages.Ages.monsterRate.applyAsInt(w)+"% · Herd limit "+w.getAttachedOrElse(HERDS,8));
             if(!Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(p.createCommandSourceStack()))return 0;
             switch(arg){
+                case "public"->w.setAttached(SCENES,true);
+                case "private"->w.setAttached(SCENES,false);
                 case "quiet"->w.setAttached(DANGER,0);
                 case "normal"->w.removeAttached(DANGER);
                 case "wild"->w.setAttached(DANGER,60);
@@ -62,6 +68,7 @@ final class Council {
                 case "default"->w.removeAttached(HERDS);
                 case "abundant"->w.setAttached(HERDS,12);
                 default->{
+                    links(p,"Public sentences=settings public","Private sentences=settings private");
                     links(p,"Quiet=settings quiet","Configured=settings normal","Wild=settings wild");
                     links(p,"4 animals=settings sparse","8 animals=settings default","12 animals=settings abundant");
                     return 1;
@@ -94,6 +101,8 @@ final class Council {
         if(t==null||p.isSpectator()||!p.isAlive()){tell(p,"Visit a settlement in person.");return 0;}
         var current=Ledger.read(w,t);
         if(action.equals("court")){
+            var entry=Exile.history(p).get(t.id);
+            if(entry!=null)tell(p,t.name+" · "+entry.status());
             var a=Law.local(p,t);
             if(a==null){tell(p,"No charges in "+t.name+".");return 1;}
             tell(p,t.name+" · "+a.crime().title+" · "+a.crime().sentence());

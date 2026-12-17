@@ -1,6 +1,6 @@
-# Beta 2 Preview 4 · Living trees and woodcutting
+# Beta 2 · Living trees and woodcutting
 
-**Craft the Ages 0.4.0-beta.2-preview.4 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.2 · Minecraft Java 26.3 · Fabric**
 
 ## Walk the woodland
 
@@ -8,9 +8,9 @@ Restart Minecraft. Try a fresh world with structures on and seed `777777`. On th
 
 ![Birch trees near Highgate in Faithful 64×](preview/woodland.png)
 
-Ordinary terrain works without ReTerraForged. Try the birch forest around X 0, Z 0 on the same seed. Open **F7 → Terrain → Woodland** for the eight growing-tree checks on ordinary terrain, or **F7 → Woodland** on a local ReTerraForged world. Open **Woodcutting** from the same menu for eight harvesting checks. Use **Show passed** if you want to repeat an earlier test.
+Ordinary terrain works without ReTerraForged. Try the birch forest around X 0, Z 0 on the same seed. Open **F7 → Terrain → Woodland** for the eight growing-tree checks on ordinary terrain, or **F7 → Woodland** on a local ReTerraForged world. Open **Woodcutting** from the same menu for ten harvesting and woodworking checks. Use **Show passed** if you want to repeat an earlier test.
 
-Wild trees appear at different ages in fresh chunks. A previously generated tree keeps its old shape. You can plant a new sapling in an old clearing. Back up valuable worlds before updating and keep matching Preview 4 builds on all clients and the server. Downgrading a save that contains new blocks can lose those blocks.
+Wild trees appear at different ages in fresh chunks. A previously generated tree keeps its old shape. You can plant a new sapling in an old clearing. Back up valuable worlds before updating and keep matching Beta 2 builds on all clients and the server. Downgrading a save that contains new blocks can lose those blocks.
 
 ## Grow a tree
 
@@ -64,7 +64,7 @@ Pruned limbs try to grow back after five minutes of loaded game time. A shaded o
 1. Pick a tree outside protected land, or plant one with room on your own plot. Start with a medium birch. Use **copper** for birch, spruce, poplar, pine and redwood. **Bronze** adds hardwoods. The widest trunks need **iron or better**, including thick conifers.
 2. Face the direction of the fall. Leave a lane roughly as long as the tree is tall. Chop the lowest trunk block. A rejected landing leaves the tree standing. Move around to face a different direction if the ground is too steep or someone is in the way.
 3. Wait about 1.4 seconds for the tree to settle. The trunk can lean across low obstacles. The game checks the landing lane, the stump and the canopy against town permissions. The animation itself deals no damage.
-4. Chop individual sections with an appropriate axe. The stump and thin tips yield a branch. Other sections yield a regular log. A fresh, extra-wide section also gives a branch. Combine a full log and a suitable axe for four planks. Placed logs stay square and break individually.
+4. Chop individual sections with an appropriate axe. The stump and thin tips yield a branch. Other sections yield a regular log. A fresh, extra-wide section also gives a branch. Combine a full log and a suitable axe for four planks. Ordinary placed logs stay square and break individually.
 
 ![A cut birch resting on a stone block](preview/landed.png)
 
@@ -72,21 +72,36 @@ Fallen sections and stumps start fresh, grow moss, sprout mushrooms and finally 
 
 ![Mushrooms on an aging stump and log in the orchard test](preview/decay.png)
 
-**Preview limits.** Landing uses four horizontal directions and approximates the slope on the block grid. Each section stays where it settled when other sections are harvested. Old square trees keep their original one-block harvesting behavior. The chopping block and round construction logs are later work.
+**Landing limits.** Landing uses four horizontal directions and approximates the slope on the block grid. Each section stays where it settled when other sections are harvested. Old square trees keep their original one-block harvesting behavior.
+
+## Build a log cabin
+
+Craft a chopping block in your inventory. Fill the top row with two cut branches and the bottom row with two planks. Mixed planks work. Place the block outside town or on a plot where you can build. Hold the material in your main hand and equip the axe in your off hand. Right-click the block once per piece. Each successful use in Survival costs one durability before enchantments.
+
+| Main hand | Axe | Standing | Sneaking |
+| --- | --- | --- | --- |
+| Cut branch | Flint hatchet or metal axe | Three oak planks | Three oak planks |
+| Birch, spruce or poplar log | Copper or better | Six matching planks | Switch round and square |
+| Oak, dark oak, pale oak, jungle, acacia, cherry or mangrove log | Bronze or better | Six matching planks | Switch round and square |
+
+Use full, unstripped logs. Pine and redwood supply spruce logs. Willow supplies oak. Stripped logs, stems and bamboo keep their existing crafting routes. The chopping block works with a stack and processes one at a time. If your inventory fills, collect the overflow at your feet.
+
+Place a round log against the side of another block for a horizontal beam, or on top for a post. Its end grain follows the placement axis. The shape uses the active pack’s bark and end textures. The building block occupies a full block for collision, drops itself with a suitable axe and never rots or triggers a tree fall. Sneak with the same tool to convert it back to one ordinary log.
 
 ## Compare textures
 
-The tree models use the active pack’s standard log, end grain, sapling and leaf textures. Swap packs in the same clearing. Packs that replace whole block models or use custom shaders can give different results. The two screenshots below show the same test planting with different render distances.
+The tree models use the active pack’s standard log, end grain, sapling and leaf textures. Swap packs in the same clearing. Packs that replace whole block models or use custom shaders can give different results. The first pair shows the same test planting at different render distances. The second shows spruce beams between oak posts, with a round cherry log placed on the chopping block. The faceted profiles leave small visible seams between logs.
 
 | Vanilla | Faithful 64× Release 15 |
 | --- | --- |
 | ![Vanilla birch](preview/birch-vanilla.png) | ![Faithful birch](preview/birch-faithful.png) |
+| ![Cabin corner with vanilla textures](preview/cabin-vanilla.png) | ![Cabin corner with Faithful 64×](preview/cabin-faithful.png) |
 
 Special trees such as mangroves and azaleas and unrecognized mod templates keep their own generation. The town survey reserves space over roads and buildings. Report stray foliage with the seed, preset, coordinates and a screenshot, especially where chunks from different releases meet.
 
-## Preview 4 test results
+## Beta 2 test results
 
-The planner checks 171 obstacle positions as well as flat ground, slopes, walls and steep drops. The server suite checks the opening recipes, tool wear and the campfire. The client orchard grows eleven species, prunes a birch, tests an obstructed tip and a heavy bough, checks occupied and protected landings, fells trees and reopens the save with fallen timber. Regrowth and decay tests advance the relevant ticks directly. Check the actual wait times, multiplayer behavior and visual alignment during play.
+The planner checks 171 obstacle positions as well as flat ground, slopes, walls and steep drops. The server suite checks the opening recipes, tool wear and the campfire. The client orchard grows eleven species, prunes a birch, tests an obstructed tip and a heavy bough, checks occupied and protected landings, fells trees and reopens the save with fallen timber. The workshop test checks all ten woods, tool restrictions, yields, drops and horizontal placement after reopening. Regrowth and decay tests advance the relevant ticks directly. Check the actual wait times, multiplayer behavior and visual alignment during play.
 
 ## Repeat the automated checks
 

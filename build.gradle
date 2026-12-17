@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.19.4'
 }
 def townPreview = project.hasProperty('townPreview')
-version = townPreview ? '0.4.0-beta.2-preview.4' : '0.2.0-alpha.5'
+version = townPreview ? '0.4.0-beta.2' : '0.2.0-alpha.5'
 group = 'dev.etherealproject3d'
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'
@@ -36,8 +36,8 @@ if(townPreview){
     check.dependsOn checkTownPlans
     processResources {
         filesMatching('fabric.mod.json') {
-            filter { line -> line.replace('0.2.0-alpha.5','0.4.0-beta.2-preview.4')
-                .replace('Metallurgy','Beta 2 Preview 4')
+            filter { line -> line.replace('0.2.0-alpha.5','0.4.0-beta.2')
+                .replace('Metallurgy','Beta 2')
                 .replace('"environment": "*",','"environment": "*", "suggests": {"reterraforged": ">=0.0.39", "distanthorizons": "*", "voxy": "*"},')
                 .replace('["ages.JournalClient"]','["ages.JournalClient","ages.town.TownClient"]')
                 .replace('["ages.Ages"]','["ages.Ages","ages.town.TownPreview"]')
@@ -49,11 +49,20 @@ if(townPreview){
 def runningTests = project.hasProperty('gameTest')
 processResources.inputs.property('runningTests', runningTests)
 if (runningTests) {
+    def justice = townPreview && System.getenv('CTA_TOWN_TEST') == 'justice'
+    processResources.inputs.property('justiceTest',justice)
     sourceSets.main.java.srcDir 'src/gametest/java'
+    if(townPreview) {
+        sourceSets.main.java.srcDir 'src/townGameTest/java'
+        sourceSets.main.resources.srcDir 'src/townGameTest/resources'
+        processResources.filesMatching('fabric.mod.json') {
+            filter { line -> line.replace('"town.mixins.json"','"town.mixins.json","fixture.mixins.json"') }
+        }
+    }
     processResources {
         filesMatching('fabric.mod.json') {
             filter { line -> line.replace('"entrypoints": {','"entrypoints": {"fabric-gametest":["ages.SurvivalTests","ages.MetallurgyTests"],"fabric-client-gametest":["ages.JournalTest"],')
-                .replace('ages.JournalTest',townPreview ? 'ages.TownTest' : 'ages.JournalTest') }
+                .replace('ages.JournalTest',justice ? 'ages.town.JusticeTest' : townPreview ? 'ages.TownTest' : 'ages.JournalTest') }
         }
     }
     loom.runs.server {
@@ -74,7 +83,7 @@ if (runningTests) {
             def files = zipTree(jar.archiveFile.get().asFile)
             def manifest = new groovy.json.JsonSlurper().parse(files.matching { include 'fabric.mod.json' }.singleFile)
             assert manifest.entrypoints.keySet() == ['main','client'] as Set
-            assert files.matching { include 'ages/*Test*.class' }.isEmpty()
+            assert files.matching { include 'ages/**/*Test*.class','ages/town/fixture/**','fixture.mixins.json' }.isEmpty()
             // A previous preview can leave obsolete assets in Gradle's resource output.
             // Reject them even when the game would silently ignore them.
             def resourcePaths = [] as Set

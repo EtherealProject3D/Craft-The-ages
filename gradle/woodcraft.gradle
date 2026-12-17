@@ -11,6 +11,8 @@ def woodAssets=tasks.register('woodAssets') {
             out.parentFile.mkdirs()
             out.setText(groovy.json.JsonOutput.toJson(value)+'\n','UTF-8')
         }
+        write('data/crafttheages/recipe/chopping_block',[type:'minecraft:crafting_shaped',pattern:['BB','PP'],
+            key:[B:branch,P:'#minecraft:planks'],result:[id:'crafttheages:chopping_block']])
         write('data/crafttheages/recipe/flint_hatchet',[type:'minecraft:crafting_shaped',pattern:['FI',' I'],
             key:[F:'minecraft:flint',I:'minecraft:stick'],result:[id:axe]])
         write('data/crafttheages/recipe/branch_fire',[type:'minecraft:crafting_shaped',pattern:[' I ','III','BBB'],
@@ -64,9 +66,13 @@ def changes=[
     'data/crafttheages/advancement/tools.json':{ obj ->
         obj.display.icon.id=axe
         obj.display.description='Cut thin branches with a flint hatchet and split one into two planks.'
-        obj.rewards.recipes.add('crafttheages:branch_fire')
+        obj.rewards.recipes.addAll(['crafttheages:branch_fire','crafttheages:chopping_block'])
     },
     'assets/crafttheages/lang/en_us.json':{ obj ->
+        obj['block.crafttheages.chopping_block']='Chopping Block'
+        'oak spruce birch poplar acacia jungle dark_oak pale_oak mangrove cherry'.split(' ').each { wood ->
+            obj['block.crafttheages.'+wood+'_round_log']='Round '+wood.split('_').collect{ it.capitalize() }.join(' ')+' Log'
+        }
         obj['item.crafttheages.flint_hatchet']='Flint Hatchet'
         obj['item.crafttheages.cut_branch']='Cut Branch'
         obj['journal.crafttheages.stone']='S stone   I stick\nF flint   . empty\n\nHatchet    Shovel\nF I             S .\n. I              I .\n\nPickaxe    Hoe\nS S             S S\nI .              I I'
@@ -80,11 +86,12 @@ def changes=[
         obj[2].cards[0].rows[2]=['Branch','Branch','Branch']
         obj.add([title:'Early woodworking',cards:[
             [name:'Two oak planks',rows:[['Branch','Hatchet'],['','']]],
-            [name:'Four planks',rows:[['Log','Axe'],['','']]]
+            [name:'Four planks',rows:[['Log','Axe'],['','']]],
+            [name:'Chopping block',rows:[['Branch','Branch'],['Plank','Plank']]]
         ]])
     },
     'ages-playtest.json':{ obj ->
-        obj[0].tests[0].steps=obj[0].tests[0].steps.replace('0.2.0-alpha.5','0.4.0-beta.2-preview.4')
+        obj[0].tests[0].steps=obj[0].tests[0].steps.replace('0.2.0-alpha.5','0.4.0-beta.2')
         obj[0].tests[2].steps='Use loose stone for a pickaxe, shovel, hoe and club. Use the shovel on gravel for flint. Put flint beside the top of a two-stick handle for a flint hatchet.'
         obj[0].tests[3].steps='Harvest a thin limb with a flint hatchet. Craft the branch with the hatchet for two oak planks and one wear. Try copper on birch and bronze on oak. A log alone gives nothing.'
     }

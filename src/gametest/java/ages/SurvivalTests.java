@@ -41,6 +41,7 @@ public class SurvivalTests {
             h.assertTrue(craft(h,grid(2,axe,new ItemStack(Items.BIRCH_LOG))).isEmpty(),"no flint log shortcut");
             h.assertTrue(craft(h,grid(3,air,stick,air,stick,stick,stick,branch,branch,branch)).is(Items.CAMPFIRE),"branch fire");
             var plank=craft(h,grid(2,axe,branch));
+            h.assertTrue(craft(h,grid(2,branch,branch,plank,new ItemStack(Items.BIRCH_PLANKS))).is(Ages.item("chopping_block")),"mixed chopping block");
             h.assertTrue(plank.is(Items.OAK_PLANKS)&&craft(h,grid(2,plank,plank,plank,plank)).is(Items.CRAFTING_TABLE),"branch bench");
         }
         h.assertTrue(axe.getMaxDamage()==60,"vanilla stone durability");
@@ -200,7 +201,7 @@ public class SurvivalTests {
         h.succeed();
     }
     @GameTest public void timing(GameTestHelper h) {
-        var config=new Settings(20,10,25,90,true);
+        var config=new Settings(20,10,25,90,true,false);
         h.assertTrue(config.rate(11999)==.5f && config.rate(12000)==1 && config.rate(24000)==.5f,"clock rates");
         h.assertTrue(!Camping.mayHarvest(Blocks.STONE.defaultBlockState(),new ItemStack(Items.STONE_PICKAXE)),"locked stone");
         h.assertTrue(Camping.mayHarvest(Blocks.COPPER_ORE.defaultBlockState(),new ItemStack(Items.STONE_PICKAXE)),"copper");

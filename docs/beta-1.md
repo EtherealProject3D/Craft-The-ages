@@ -1,6 +1,6 @@
-# Beta 2 Preview 4 · Two-player field guide
+# Beta 2 · Two-player field guide
 
-**Craft the Ages 0.4.0-beta.2-preview.4** runs on Minecraft Java 26.3 with Fabric Loader 0.20.1 or later, Fabric API 0.165.2 or later and Java 25. Use the same JAR on the server and both clients. For LAN play, the host is the server. Match optional content mods on both computers. Macaw’s Furniture, Windows and Roofs are optional. Keep the same selection when reopening a save.
+**Craft the Ages 0.4.0-beta.2** runs on Minecraft Java 26.3 with Fabric Loader 0.20.1 or later, Fabric API 0.165.2 or later and Java 25. Use the same JAR on the server and both clients. For LAN play, the host is the server. Match optional content mods on both computers. Macaw’s Furniture, Windows and Roofs are optional. Keep the same selection when reopening a save.
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -31,6 +31,8 @@ For a fast multiplayer test an operator can run these in the disposable world. O
 | Race the last pledge on a project | Only one final payment clears. The second finished project can open another plot under **Land**. |
 | Run `/time add 24000` with supplies and paid labor ready | One new batch appears. Collect twice and check that the second collection gives nothing. |
 | In Survival, confirm bread theft at the bakery | A second player can claim the warrant at **Law** and interact empty-handed to capture the suspect. Verify a single reward, reconnect and cross dawn. |
+| After three completed sentences, ask a friend to watch from the square | The ban applies to you alone. A sighting raises the alarm. Only a close capture counts. Compare **J** and the watch desk after leaving town and returning. |
+| Build a log wall on an owned plot | Try horizontal beams and upright posts. Compare both clients after rejoining. Test a trusted guest, revoke access and repeat. |
 | Visit a second town, then compare `/ages map` and `/ages town` | Known towns are shared. Deeds, warrants, employment, standing and supplies belong to individual towns. |
 | Inspect the edge farms, house access and mills | Note the seed, town, coordinates and nearby obstacles. Check both the sails and waterwheel from the front and side. |
 

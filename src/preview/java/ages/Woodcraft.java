@@ -12,6 +12,7 @@ public final class Woodcraft {
         Ages.add("cut_branch",p->p.stacksTo(64));
         Camping.flintHatchet=Ages.item("flint_hatchet");
         Camping.cutBranch=Ages.item("cut_branch");
+        Woodshop.register();
         Forest.harvesting();
     }
     private Woodcraft(){}

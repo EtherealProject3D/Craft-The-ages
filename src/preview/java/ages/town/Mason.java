@@ -304,9 +304,7 @@ final class Mason {
         for(int x=3;x<=5;x++)for(int z=-5;z<=-3;z++)
             put(x,y+1,z,x==4?SPRUCE_PLANKS:DARK_OAK_PLANKS);
         put(4,y+1,-2,SPRUCE_STAIRS.defaultBlockState().setValue(HORIZONTAL_FACING,Direction.NORTH));
-        boolean block=p.size==District.Size.CITY||
-            (p.size.ordinal()>=District.Size.MARKET.ordinal()&&(p.seed&1)==0);
-        if(block){
+        if(p.hasHeadsman()){
             put(4,y+2,-4,STRIPPED_DARK_OAK_LOG);
             for(int x:new int[]{3,5}){
                 put(x,y+2,-5,DARK_OAK_FENCE);

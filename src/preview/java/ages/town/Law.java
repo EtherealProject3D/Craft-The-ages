@@ -21,6 +21,7 @@ import static ages.town.Warrant.Crime.*;
 final class Law {
     static AttachmentType<Map<String,Warrant>> CASES;
     static AttachmentType<BlockPos> START,STOCK;
+    static AttachmentType<Integer> SCENE;
     static AttachmentType<List<String>> NOTICES;
     private static AttachmentType<Mob> LEAD;
     static void register(){
@@ -35,6 +36,10 @@ final class Law {
         NOTICES=AttachmentRegistry.<List<String>>builder().syncWith(
             net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8.apply(net.minecraft.network.codec.ByteBufCodecs.list()),
             AttachmentSyncPredicate.targetOnly()).buildAndRegister(Identifier.parse("crafttheages:law_notes"));
+        SCENE=AttachmentRegistry.<Integer>builder()
+            .syncWith(net.minecraft.network.codec.ByteBufCodecs.INT,AttachmentSyncPredicate.all())
+            .buildAndRegister(Identifier.parse("crafttheages:sentence_scene"));
+        Exile.register();
         Bounties.register();
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim,source,before,amount,blocked)->{
             if(victim instanceof Resident r&&!(r instanceof Agent)&&r.isAlive()&&!blocked&&amount>0
@@ -127,17 +132,16 @@ final class Law {
         return false;
     }
     static boolean patrol(ServerLevel w,Resident guard){
-        if(cases(w).isEmpty()||guard.isSleeping()){
-            guard.pursuing=false;
-            return false;
-        }
         if(guard.tickCount%10!=0)return guard.pursuing;
         guard.pursuing=false;
+        if(guard.isSleeping()||cases(w).isEmpty()&&!Exile.alarmed(w))return false;
         var town=Town.find(w,guard.hometown());
-        if(town==null)return false;
+        if(town==null||!Exile.watchman(guard,town))return false;
         for(var p:w.players()){
+            if(!eligible(p)||!p.isAlive()||held(p))continue;
+            if(Exile.pursuit(w,guard,p,town)){guard.pursuing=true;return true;}
             var a=local(p,town);
-            if(a==null||a.held()||!eligible(p)||!p.isAlive()||held(p)||p.distanceToSqr(guard)>32*32
+            if(a==null||a.held()||p.distanceToSqr(guard)>32*32
                     ||!p.blockPosition().closerThan(a.square(),town.plan.radius+12))continue;
             guard.pursuing=true;
             chase(guard,p,a);
@@ -155,10 +159,12 @@ final class Law {
     private static void journal(ServerLevel w,ServerPlayer p){
         var notes=new ArrayList<String>();
         for(var a:cases(w).values())if(a.user().equals(p.getStringUUID())){
-            String status=a.held()?"Dawns left "+Math.max(0,a.release()-day(w)):"Wanted · "+a.crime().sentence();
+            String status=a.held()&&a.crime()==MURDER?"Public sentence":a.held()?"Dawns left "+Math.max(0,a.release()-day(w)):"Wanted · "+a.crime().sentence();
             notes.add(a.place()+" · Town watch\n"+a.crime().title+"\n"+status+
                 "\nBoard "+a.square().getX()+", "+(a.square().getZ()+2));
         }
+        Exile.history(p).forEach((id,entry)->notes.add(entry.place()+" · "+id+"\n"+entry.status()+
+            (entry.banned()?"\nThe watch and familiar faces can recognize you. Three captures mean exile.":"\nThree sentences bring banishment.")));
         if(p.level()==w){
             var j=Bounties.active(p);
             if(j!=null)notes.add("Bounty · "+j.name()+"\n"+(j.fugitive()?"Search the market":"Wanted player")+
@@ -174,10 +180,13 @@ final class Law {
         for(var a:cases(w).values()){
             if(!a.user().equals(p.getStringUUID()))continue;
             if(a.held()){
+                if(a.crime()==MURDER){
+                    if(w.getGameTime()>=a.deadline()||!Council.scenes(w)||!stage(w,p,a))finish(w,p,a);
+                    return;
+                }
                 if(day(w)>=a.release()||w.getGameTime()>=a.deadline()){
                     save(w,a,true);
-                    move(w,p,a.square(),false);
-                    tell(p,"Sentence served. You are free in "+a.place()+".");
+                    Exile.served(w,p,a);
                 }else{
                     if(p.level()!=w||!p.blockPosition().closerThan(a.cell(),a.cell().equals(a.square())?5:1.8))
                         confine(w,p,a);
@@ -187,7 +196,10 @@ final class Law {
             }
             if(w.getGameTime()-a.issued()>=1200&&(hunt==null||a.issued()<hunt.issued()))hunt=a;
         }
-        if(p.level()==w)Bounties.tick(p,hunt);
+        if(p.level()==w){
+            Exile.observe(p);
+            Bounties.tick(p,hunt);
+        }
     }
 
     static boolean arrest(ServerPlayer p,Warrant a){
@@ -195,9 +207,11 @@ final class Law {
         if(!eligible(p)||!p.isAlive()||held(p)||a.held()||cases(w).get(a.key())!=a||!a.user().equals(p.getStringUUID()))return false;
         p.closeContainer();
         if(a.crime()==MURDER){
-            move(w,p,w.getAttachedOrElse(START,w.getRespawnData().pos()),false);
-            save(w,a,true);
-            tell(p,a.place()+" · Capital sentence carried out. Returned to the world starting point.");
+            var at=a.square().offset(8,1,-4);
+            var scene=new Warrant(a.user(),a.name(),a.town(),a.place(),a.square(),at,MURDER,
+                a.issued(),Long.MAX_VALUE,w.getGameTime()+60);
+            if(Council.scenes(w)&&stage(w,p,scene))save(w,scene,false);
+            else finish(w,p,a);
         }else{
             var sentence=a.sentence(w);
             save(w,sentence,false);
@@ -206,6 +220,28 @@ final class Law {
         }
         return true;
     }
+    private static boolean stage(ServerLevel w,ServerPlayer p,Warrant a){
+        var at=a.cell();
+        w.getChunkAt(at);
+        var t=Town.find(w,at);
+        if(t==null||!t.id.equals(a.town())||t.plan.layout<14)return false;
+        boolean axe=t.plan.hasHeadsman();
+        var prop=at.north().above(axe?0:1);
+        if(!w.getBlockState(prop).is(axe?net.minecraft.world.level.block.Blocks.STRIPPED_DARK_OAK_LOG:
+            net.minecraft.world.level.block.Blocks.IRON_CHAIN))return false;
+        if(!move(w,p,at,true,axe?180:0))return false;
+        p.setYHeadRot(axe?180:0);
+        if(!p.hasAttached(SCENE))tell(p,t.name+(axe?" · The headsman's block":" · The gallows"));
+        // A signed countdown also lets a late observer join the right scene.
+        p.setAttached(SCENE,(axe?1:-1)*(int)(a.deadline()-w.getGameTime()));
+        return true;
+    }
+    private static void finish(ServerLevel w,ServerPlayer p,Warrant a){
+        p.removeAttached(SCENE);
+        move(w,p,w.getAttachedOrElse(START,w.getRespawnData().pos()),false);
+        save(w,a,true);
+        tell(p,a.place()+" · Capital sentence carried out. Returned to the world starting point.");
+    }
     private static void confine(ServerLevel w,ServerPlayer p,Warrant sentence){
         if(!move(w,p,sentence.cell(),true)){
             save(w,sentence.atSquare(),false);
@@ -213,7 +249,10 @@ final class Law {
             tell(p,"Cell unavailable. Remain in the market square.");
         }
     }
-    private static boolean move(ServerLevel w,ServerPlayer p,BlockPos pos,boolean jail){
+    static boolean move(ServerLevel w,ServerPlayer p,BlockPos pos,boolean jail){
+        return move(w,p,pos,jail,p.getYRot());
+    }
+    private static boolean move(ServerLevel w,ServerPlayer p,BlockPos pos,boolean jail,float yaw){
         w.getChunkAt(pos);
         p.stopRiding();
         p.resetFallDistance();
@@ -223,7 +262,7 @@ final class Law {
             if(w.getBlockState(at).getBlock() instanceof AbstractBedBlock)point=point.add(0,0.58,0);
             else if(w.getBlockState(at.below()).isAir())continue;
             if(w.noCollision(p,p.getBoundingBox().move(point.subtract(p.position())))){
-                p.teleportTo(w,point.x,point.y,point.z,Set.of(),p.getYRot(),0,false);
+                p.teleportTo(w,point.x,point.y,point.z,Set.of(),yaw,0,false);
                 return true;
             }
         }

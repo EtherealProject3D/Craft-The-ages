@@ -164,8 +164,10 @@ final class TradeMenu extends ChestMenu {
     private void watch(){
         personal=Law.local(player,town);
         icon(4,Items.IRON_BARS,town.name+" / Town watch",INFO,"Warrants are local. Hunters travel.");
+        var record=Exile.history(player).get(town.id);
         icon(10,Items.PAPER,personal==null?"No local warrant":personal.crime().title,INFO,
-            personal==null?"In good standing":personal.crime().sentence(),"Theft 1 night · livestock 2 · assault 3",
+            record==null?"No prior sentences":record.status(),
+            personal==null?"No outstanding charges":personal.crime().sentence(),"Theft 1 night · livestock 2 · assault 3",
             "Murder returns you to world spawn.");
         if(personal!=null)icon(11,Items.IRON_BARS,"Surrender",ChatFormatting.RED,personal.crime().sentence(),
             "Start serving your sentence now.");

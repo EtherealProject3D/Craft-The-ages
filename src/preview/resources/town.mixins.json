@@ -1,1 +1,1 @@
-{"required":true,"package":"ages.town.mixin","compatibilityLevel":"JAVA_25","mixins":["SettlementFilter","DisplayFrame","SurfaceSpawns","ProtectedPlacement","ProtectedBucket","ProtectedExplosion","TreeGrowth","WildTrees","TemplateTrees"],"injectors":{"defaultRequire":1}}
+{"required":true,"package":"ages.town.mixin","compatibilityLevel":"JAVA_25","mixins":["SettlementFilter","DisplayFrame","SurfaceSpawns","ProtectedPlacement","ProtectedBucket","ProtectedExplosion","TreeGrowth","WildTrees","TemplateTrees"],"client":["SentenceModel"],"injectors":{"defaultRequire":1}}

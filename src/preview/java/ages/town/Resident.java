@@ -374,7 +374,7 @@ public class Resident extends PathfinderMob {
         super.customServerAiStep(level);
         if(home==null||isPassenger())return;
         if(stepOff!=null)leaveSeat(level);
-        if((trade()==Trade.GUARD||trade()==Trade.BARRACKS)&&Law.patrol(level,this)){
+        if((trade()==Trade.GUARD||trade()==Trade.BARRACKS||trade()==Trade.INNKEEPER)&&Law.patrol(level,this)){
             claim=null;
             turns.clear();
             destination=null;
