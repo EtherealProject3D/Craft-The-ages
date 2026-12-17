@@ -120,6 +120,7 @@ final class Law {
         if(t==null||!eligible(p)||held(p))return;
         var old=local(p,t);
         if(old!=null&&old.crime().severity()>=crime.severity())return;
+        Bonds.witnesses(p,t,crime);
         var a=Warrant.issue(p,t,crime);
         save(p.level(),a,false);
         tell(p,"Wanted in "+t.name+" — "+crime.title+" · "+crime.sentence()+". Surrender at the notice board.");

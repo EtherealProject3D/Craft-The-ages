@@ -25,7 +25,9 @@ final class TradeMenu extends ChestMenu {
     private final List<Market.Line> offers;
     private Ledger view;
     private int page,stall=-1,price=1;
-    private boolean directory,confirm,justice,stealing,bulk;
+    private boolean directory,confirm,justice,stealing,bulk,conversation;
+    private final boolean chatOnly;
+    private String spoken="";
     private Warrant personal;
     private List<Warrant> posted=List.of();
     private static final int LISTINGS=14;
@@ -40,16 +42,23 @@ final class TradeMenu extends ChestMenu {
             @Override public void clicked(int slot,int button,ContainerInput action,Player p){}
         };
     }
+    static void talk(ServerPlayer p,Town town,Resident r){
+        if(p.isSpectator()||Law.held(p)||r.getType()!=TownPreview.RESIDENT||r.pursuing)return;
+        p.openMenu(new SimpleMenuProvider((id,inv,user)->
+            new TradeMenu(id,p,town,r,null,-1,new SimpleContainer(54),true),r.getName()));
+    }
     static void open(ServerPlayer player,Town town,Resident npc,BlockPos pos,int plot){
         String title=npc!=null?npc.trade().title:plot>=0?"Homestead":town.name+" market";
         player.openMenu(new SimpleMenuProvider((id,inv,user)->
-            new TradeMenu(id,player,town,npc,pos,plot,new SimpleContainer(54)),Component.literal(title)));
+            new TradeMenu(id,player,town,npc,pos,plot,new SimpleContainer(54),false),Component.literal(title)));
     }
-    private TradeMenu(int id,ServerPlayer p,Town t,Resident r,BlockPos pos,int lot,SimpleContainer panel){
+    private TradeMenu(int id,ServerPlayer p,Town t,Resident r,BlockPos pos,int lot,SimpleContainer panel,boolean chatOnly){
         super(TownPreview.MARKET,id,p.getInventory(),panel,6);
         this.player=p;level=p.level();user=p.getStringUUID();
         town=t;npc=r;sign=pos;plot=lot;this.panel=panel;
         if(lot<=-2)stall=-2-lot;
+        this.chatOnly=chatOnly;
+        if(chatOnly)startChat();
         justice=Law.officer(npc);
         offers=npc==null?List.of():Market.offers(t,npc.trade(),Ledger.read(level,t).counts().getOrDefault("works",0)/2);
         paint();
@@ -57,6 +66,7 @@ final class TradeMenu extends ChestMenu {
     }
     @Override public boolean stillValid(Player p){
         if(p!=player||player.level()!=level||!p.isAlive()||p.isSpectator()||Law.held(player))return false;
+        if(conversation)return npc.level()==level&&npc.isAlive()&&!npc.isSleeping()&&!npc.pursuing&&player.distanceToSqr(npc)<=36;
         if(npc!=null)return npc.level()==level&&(Law.officer(npc)?npc.isAlive()&&!npc.isSleeping():npc.serving())&&player.distanceToSqr(npc)<=36;
         return player.distanceToSqr(sign.getX()+0.5,sign.getY()+0.5,sign.getZ()+0.5)<=36
             &&(level.getBlockState(sign).getBlock() instanceof SignBlock||town.board(sign.north())||town.stallAt(sign)>=0);
@@ -69,15 +79,36 @@ final class TradeMenu extends ChestMenu {
         panel.setItem(slot,stack);
     }
     private static int place(int i){return 10+i%7+i/7*9;}
+    private void startChat(){
+        conversation=true;
+        stealing=false;
+        spoken=Conversation.welcome(player,npc,town);
+    }
+    boolean talkingTo(Resident r){return conversation&&npc==r;}
+    private void conversation(){
+        npc.listen();
+        var m=Bonds.read(npc,player,town);
+        icon(1,Items.WRITABLE_BOOK,npc.getName().getString(),INFO,
+            npc.temper().label+" · "+npc.family(town)+" household",m.standing(),spoken,String.valueOf(m.score()));
+        icon(10,npc.trade().sample,"Work",INFO,"Ask about work and deliveries.");
+        icon(11,Items.MAP,"Town news",INFO,"Ask about local changes.");
+        icon(12,Items.CLOCK,"The day",INFO,"Talk about the weather or time.");
+        icon(13,Items.STRAW_BED,"Home",INFO,"Ask about household and friends.");
+        icon(14,Items.BOOK,"Memories",INFO,"What do they remember about you?");
+        icon(15,Items.POPPY,"Apologize",INFO,"Make amends after a witnessed offense.");
+        icon(47,Items.SPRUCE_DOOR,chatOnly?"Close":"Back",INFO);
+        icon(49,Items.PAPER,"J  ·  People I know",INFO);
+    }
     private void paint(){
         view=Ledger.read(level,town);
         panel.clearContent();
+        if(conversation){conversation();return;}
         var purse=new Purse(player);
         icon(0,Purse.NICKEL,"Purse  "+purse.balance()+" nickel",SELL,"10 nickel = 1 gold","Change is automatic.");
         icon(4,Items.MAP,town.name+" / "+town.plan.size,INFO,"Notice board at "+(town.x-4)+", "+(town.z+3),"J for notes · /ages for council");
         icon(8,Purse.GOLD,"Get gold",SELL,"Exchange 10 nickel for 1 gold.");
         icon(7,Purse.NICKEL,"Get nickel",SELL,"Exchange 1 gold for 10 nickel.");
-        if(npc!=null&&!justice)icon(3,Items.FEATHER,"Talk",INFO,npc.trade().greeting);
+        if(npc!=null&&npc.getType()==TownPreview.RESIDENT)icon(3,Items.FEATHER,"Talk",INFO,"Speak with "+npc.getName().getString());
         if((npc!=null&&!justice)||stall>=0)
             icon(5,Items.CHEST,"Qty "+(bulk?5:1),INFO,"Click to switch between 1 and 5.",
                 stall<0?"Applies to shop purchases and sales.":"Applies to stall price changes.");
@@ -264,6 +295,18 @@ final class TradeMenu extends ChestMenu {
         if(!stillValid(p)||p.containerMenu!=this)return;
         if(slot>=0&&slot<54&&action==ContainerInput.PICKUP&&(button==0||button==1)
                 &&getCarried().isEmpty()&&!panel.getItem(slot).isEmpty()){
+            if(conversation){
+                if(slot==47){
+                    if(chatOnly||!Law.officer(npc)&&!npc.serving()){player.closeContainer();return;}
+                    conversation=false;
+                    notice="Hover for details";
+                }else if(slot>=10&&slot<=15){
+                    spoken=Conversation.answer(slot,player,npc,town,Ledger.read(level,town));
+                }
+                paint();
+                broadcastFullState();
+                return;
+            }
             if(view!=Ledger.read(level,town))notice="Market changed. Review the new price.";
             else {
                 var next=view.copy(view.day());
@@ -274,6 +317,7 @@ final class TradeMenu extends ChestMenu {
                     purse.commit();
                     if(justice&&slot==14)player.removeAttached(Bandit.PROOF);
                     next.save(level,town);
+                    if(npc!=null&&npc.getType()==TownPreview.RESIDENT&&!justice&&(slot==46||slot>=10&&slot<=34))Bonds.deal(npc,player,town);
                     Commerce.record(player,town,next);
                     notice="Done. Purse  "+purse.balance()+" n";
                 }else notice=result;
@@ -306,12 +350,9 @@ final class TradeMenu extends ChestMenu {
             next.claims().put(Bounties.paid(player),proof);
             return null;
         }
+        if(slot==3&&npc!=null){startChat();return "Conversation";}
         if(justice)return watchAction(slot);
         if(slot==5){bulk=!bulk;return bulk?"Quantity  5":"Quantity  1";}
-        if(slot==3&&npc!=null){
-            Households.chat(player,npc);
-            return npc.trade().greeting;
-        }
         if(slot==46){
             var job=Market.job(town,view.day());
             if(!view.job(user).equals("taken")||npc!=null&&npc.trade()!=job.client())return "No active job here.";

@@ -159,6 +159,28 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
             text(g,tip,x+10,y+175,w-20,CREAM);
         }
     }
+    private void conversation(GuiGraphicsExtractor g,int x,int y,int w,int mx,int my){
+        text(g,label(1),x+12,y+11,w-125,CREAM);
+        text(g,detail(1,1),x+w-106,y+11,98,GOLD);
+        text(g,detail(1,0),x+12,y+34,w-96,GOLD);
+        int score;
+        try{score=Integer.parseInt(detail(1,3));}catch(NumberFormatException ignored){score=0;}
+        for(int i=0;i<6;i++)
+            box(g,x+w-77+i*11,y+36,8,5,i>=Math.abs(score)?0xff4b604e:score<0?0xffed9276:GOLD);
+        box(g,x+9,y+51,w-18,84,PAPER);
+        box(g,x+9,y+51,3,84,0xffb97541);
+        int top=y+62;
+        for(var line:font.split(net.minecraft.network.chat.Component.literal(detail(1,2)),w-48)){
+            if(top>y+122)break;
+            g.text(font,line,x+23,top,INK,false);
+            top+=11;
+        }
+        int col=(w-16)/3;
+        for(int i=0;i<6;i++)control(g,10+i,label(10+i),x+9+i%3*col,y+146+i/3*21,col-3,mx,my,false);
+        box(g,x+7,y+195,w-14,1,0xff866339);
+        tab(g,47,x+7,y+201,60,label(47),mx,my);
+        text(g,label(49),x+78,y+206,w-87,LIGHT);
+    }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
         cells.clear();
         int w=Math.min(406,width-10),x=(width-w)/2,y=(height-226)/2;
@@ -166,6 +188,7 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
         box(g,x-1,y-1,w+2,228,0xffba8852);
         box(g,x,y,w,226,DARK);
         box(g,x+4,y+3,w-8,24,TEAL);
+        if(icon(1).is(Items.WRITABLE_BOOK)){conversation(g,x,y,w,mx,my);return;}
         String balance=label(0).replace("Purse  ","").replace(" nickel"," n");
         text(g,title.getString(),x+11,y+11,w-208,CREAM);
         text(g,balance,x+w-193,y+11,53,GOLD);

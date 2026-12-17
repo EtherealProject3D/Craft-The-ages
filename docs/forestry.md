@@ -1,6 +1,6 @@
 # Beta 2 · Living trees and woodcutting
 
-**Craft the Ages 0.4.0-beta.2 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3-preview.1 · Minecraft Java 26.3 · Fabric**
 
 ## Walk the woodland
 
@@ -10,7 +10,7 @@ Restart Minecraft. Try a fresh world with structures on and seed `777777`. On th
 
 Ordinary terrain works without ReTerraForged. Try the birch forest around X 0, Z 0 on the same seed. Open **F7 → Terrain → Woodland** for the eight growing-tree checks on ordinary terrain, or **F7 → Woodland** on a local ReTerraForged world. Open **Woodcutting** from the same menu for ten harvesting and woodworking checks. Use **Show passed** if you want to repeat an earlier test.
 
-Wild trees appear at different ages in fresh chunks. A previously generated tree keeps its old shape. You can plant a new sapling in an old clearing. Back up valuable worlds before updating and keep matching Beta 2 builds on all clients and the server. Downgrading a save that contains new blocks can lose those blocks.
+Wild trees appear at different ages in fresh chunks. A previously generated tree keeps its old shape. You can plant a new sapling in an old clearing. Back up valuable worlds before updating and keep matching builds on all clients and the server. Downgrading a save that contains new blocks can lose those blocks.
 
 ## Grow a tree
 

@@ -18,6 +18,7 @@ final class Households {
     private static final AttachmentType<String> WARNING=AttachmentRegistry.<String>builder()
         .buildAndRegister(Identifier.parse("crafttheages:warning"));
     static void register(){
+        Bonds.register();
         ServerLivingEntityEvents.AFTER_DEATH.register((entity,source)->{
             if(!(entity instanceof Resident r)||r.getType()!=TownPreview.RESIDENT||r.hometown()==null||!(r.level() instanceof ServerLevel w))return;
             var map=new HashMap<>(w.getAttachedOrElse(JOBS,Map.of()));
@@ -42,38 +43,10 @@ final class Households {
             }
         });
     }
-    static void chat(ServerPlayer p,Resident r){
-        Town t=Law.home(p,r);
-        if(t==null)return;
-        var old=Ledger.read(p.level(),t);
-        String id=p.getStringUUID(),key="bond."+id+"."+r.getUUID();
-        int bond=old.counts().getOrDefault(key,0);
-        String topic=old.claims().getOrDefault("caravan",r.trade().greeting);
-        String family=List.of("Alder","Briar","Hale","Moss","Reed","Field").get(Math.floorMod(t.plan.seed+r.trade().ordinal()/3,6));
-        String greeting=switch(Math.floorMod(r.getUUID().hashCode(),3)){
-            case 0->"Welcome to the "+family+" household.";
-            case 1->"The "+family+" family keeps busy here.";
-            default->"I don't have long. News from the "+family+" household?";
-        };
-        boolean wanted=Law.local(p,t)!=null;
-        if(wanted)greeting="The watch is looking for you.";
-        else if(bond<0)greeting="I remember the trouble you caused.";
-        else if(bond>=3)greeting="Good to see you again, friend "+p.getGameProfile().name()+".";
-        else if(bond>0||old.deliveries(id)>0)greeting="Back again, "+p.getGameProfile().name()+"?";
-        if(p.level().isRaining())topic="The roads will be muddy today.";
-        else if(old.counts().getOrDefault("works",0)>0&&bond%2==1)topic="New families have been asking about our public works.";
-        p.sendSystemMessage(r.getName().copy().append(" — "+greeting+" "+topic));
-        if(!old.claims().containsKey("today."+key)||wanted&&bond>=0){
-            var next=old.copy(old.day());
-            next.claims().put("today."+key,"yes");
-            next.counts().put(key,wanted?-3:Math.min(5,bond+1));
-            next.save(p.level(),t);
-        }
-    }
     static void warning(ServerPlayer p,Town town,boolean damage){
         if(!Law.eligible(p)||Law.local(p,town)!=null)return;
         var witness=p.level().getEntitiesOfClass(Resident.class,p.getBoundingBox().inflate(14),
-            r->r.getType()==TownPreview.RESIDENT&&r.isAlive()&&!r.isSleeping()&&r.hasLineOfSight(p)).stream().findFirst().orElse(null);
+            r->Bonds.witness(r,p,town)).stream().findFirst().orElse(null);
         if(witness==null)return;
         String prefix=town.id+"."+damage+".";
         long now=p.level().getGameTime();
@@ -86,7 +59,6 @@ final class Households {
                 var b=Ledger.read(p.level(),town);
                 var next=b.copy(b.day());
                 next.claims().put("evidence."+p.getStringUUID(),"Witness · "+witness.getName().getString());
-                next.counts().put("bond."+p.getStringUUID()+"."+witness.getUUID(),-3);
                 next.save(p.level(),town);
                 Law.charge(p,town,damage?Warrant.Crime.DAMAGE:Warrant.Crime.TRESPASS);
                 return;

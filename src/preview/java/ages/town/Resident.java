@@ -74,6 +74,15 @@ public class Resident extends PathfinderMob {
     private BlockPos home,bed,work,station,square,destination,aisle;
     private final java.util.ArrayDeque<BlockPos> turns=new java.util.ArrayDeque<>();
     boolean pursuing;
+    final SocialLife life=new SocialLife(this);
+    SocialLife.Temper temper(){return life.temper();}
+    String family(Town t){return life.family(t);}
+    BlockPos street(){
+        if(trade().ordinal()>=6)return square;
+        var t=Town.find((ServerLevel)level(),home);
+        return t==null?null:t.shops.get(trade());
+    }
+    void wave(){swing(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);}
     private BlockPos stroll;
     private int moveAt;
     private Resident companion;
@@ -83,10 +92,12 @@ public class Resident extends PathfinderMob {
             companion=null;
             if(tickCount<chattingUntil+60)return;
             for(var other:w.getEntitiesOfClass(Resident.class,getBoundingBox().inflate(3),r->
-                    r!=this&&!(r instanceof Agent)&&!r.isSleeping()&&!r.isPassenger()&&!r.pursuing
+                    r!=this&&!(r instanceof Agent)&&!r.isSleeping()&&(!r.isPassenger()||isPassenger())&&!r.pursuing
                     &&r.getNavigation().isDone()&&r.companion==null&&r.talking==0&&r.hasLineOfSight(this))){
                 companion=other;
                 other.companion=this;
+                life.meet(other);
+                other.life.meet(this);
                 chattingUntil=tickCount+70;
                 other.chattingUntil=other.tickCount+70;
                 break;
@@ -119,7 +130,12 @@ public class Resident extends PathfinderMob {
         }
         return stroll;
     }
-    private int talking;
+    private int talking,listenUntil;
+    void listen(){
+        listenUntil=tickCount+600;
+        talking=10;
+        getNavigation().stop();
+    }
     private Seat claim;
     private int arriveBy;
     private boolean triedSeat;
@@ -200,6 +216,7 @@ public class Resident extends PathfinderMob {
         super.addAdditionalSaveData(out);
         if(home==null)return;
         out.putString("Profession",trade().name());
+        life.save(out);
         out.store("House",BlockPos.CODEC,home);
         out.store("Bed",BlockPos.CODEC,bed);
         out.store("Workplace",BlockPos.CODEC,work);
@@ -216,6 +233,7 @@ public class Resident extends PathfinderMob {
         super.readAdditionalSaveData(in);
         String name=in.getStringOr("Profession","");
         for(var role:Trade.values())if(role.name().equals(name))getEntityData().set(TRADE,role.ordinal());
+        life.read(in);
         home=in.read("House",BlockPos.CODEC).orElse(null);
         bed=in.read("Bed",BlockPos.CODEC).orElse(home);
         work=in.read("Workplace",BlockPos.CODEC).orElse(home);
@@ -279,7 +297,7 @@ public class Resident extends PathfinderMob {
         // Rotate who walks to the tavern each evening. Keep the innkeeper's
         // service route free, and let the other households rest near their street.
         long day=Math.floorDiv(level.getOverworldClockTime(),24000);
-        boolean visitInn=trade().ordinal()<6&&Math.floorMod(day+trade().ordinal(),5)<3;
+        boolean visitInn=trade().ordinal()<6&&life.meetsAtInn(day);
         for(var seat:Seat.nearby(level,square,visitInn)){
             if(!seat.available(level,this))continue;
             var path=getNavigation().createPath(seat.approach(),0);
@@ -318,7 +336,7 @@ public class Resident extends PathfinderMob {
         return Seat.mount(vehicle)?new Vec3(0,0.84,0):super.getVehicleAttachmentPoint(vehicle);
     }
 
-    private void supper(ServerLevel level){
+    void supper(ServerLevel level){
         if(dining){
             if(!isUsingItem()||tickCount>=finishBy)clearMeal();
             return;
@@ -350,6 +368,7 @@ public class Resident extends PathfinderMob {
         if(breakTime(Math.floorMod(level.getOverworldClockTime(),24000))&&Seat.intact(level,mount.blockPosition())){
             setYBodyRot(mount.getYRot());
             if(mount.entityTags().contains("crafttheages_tavern"))supper(level);
+            if(tickCount%10==0)converse(level);
             return;
         }
         stopRiding();
@@ -382,10 +401,21 @@ public class Resident extends PathfinderMob {
             talking=0;
             return;
         }
-        if(talking>0){talking--;return;}
+        if(talking>0){
+            // Allow time to read each reply, but don't hold a resident indefinitely.
+            if(--talking==0&&tickCount<listenUntil){
+                for(var player:level.players())if(player.containerMenu instanceof TradeMenu menu&&menu.talkingTo(this)){
+                    talking=10;
+                    getLookControl().setLookAt(player,60,45);
+                    break;
+                }
+            }
+            return;
+        }
         if(aisle==null&&tickCount%5!=0)return;
         int time=Math.floorMod(level.getOverworldClockTime(),24000);
         boolean night=time>=12500&&time<23000;
+        if(dining&&(!breakTime(time)||!isUsingItem()||tickCount>=finishBy))clearMeal();
         if(isSleeping()){
             if(night)return;
             stopSleeping();
@@ -393,14 +423,17 @@ public class Resident extends PathfinderMob {
         if(!breakTime(time)){
             claim=null;
             triedSeat=false;
-        }else if(claim!=null&&approachSeat(level))return;
+        }
         boolean shift=time>=500&&time<10000;
         boolean walking=!night&&!shift&&!breakTime(time)&&time>=10000&&trade().ordinal()<6&&aisle==null;
         if(!walking&&time>=10600&&time<11000&&trade().ordinal()>=6)walking=true;
         if(!walking)stroll=null;
         if(night||shift)companion=null;
         boolean retreat=level.isThundering()&&!shift&&!night||getLastHurtByMob()!=null&&tickCount-getLastHurtByMobTimestamp()<100;
-        var target=night||retreat?home:shift?work:walking?promenade(level):square;
+        var meeting=life.destination(level,time,retreat);
+        if(meeting!=null||retreat)claim=null;
+        else if(claim!=null&&approachSeat(level))return;
+        var target=night||retreat?home:shift?work:meeting!=null?meeting:walking?promenade(level):square;
         // Leave through the garden opening or tavern aisle before heading
         // across town. A direct line home can run straight into a table.
         if(seatExit!=null){
@@ -423,7 +456,9 @@ public class Resident extends PathfinderMob {
         }
         getNavigation().stop();
         if(seatExit!=null){seatExit=null;return;}
-        if(night){
+        if(meeting!=null){
+            life.arrived(level);
+        }else if(night){
             var state=level.getBlockState(bed);
             if(state.getBlock() instanceof AbstractBedBlock&&!state.getValue(AbstractBedBlock.OCCUPIED))
                 startSleeping(bed);
@@ -461,12 +496,10 @@ public class Resident extends PathfinderMob {
             getLookControl().setLookAt(player,60,45);
             if(player instanceof net.minecraft.server.level.ServerPlayer p&&!player.isSecondaryUseActive()
                     &&Commerce.visit(p,this))return InteractionResult.SUCCESS;
-            if(player instanceof net.minecraft.server.level.ServerPlayer p&&p.isSecondaryUseActive()){
-                Households.chat(p,this);return InteractionResult.SUCCESS;
+            if(player instanceof net.minecraft.server.level.ServerPlayer p){
+                var town=Law.home(p,this);
+                if(town!=null)TradeMenu.talk(p,town,this);
             }
-            String line=getMainHandItem().is(trade().sample)?trade().greeting:
-                destination!=null&&destination.equals(home)?"It's late. Time to turn in.":"Good to see you in town. I'm the "+trade().title.toLowerCase(java.util.Locale.ROOT)+".";
-            player.sendSystemMessage(getName().copy().append(" — "+line));
         }
         return InteractionResult.SUCCESS;
     }

@@ -7,7 +7,15 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 2 · 0.4.0-beta.2 · Woodland field guide](docs/forestry.md)**
+**[Beta 3 Preview 1 · 0.4.0-beta.3-preview.1 · Town life](docs/town-life.md)**
+
+The baker can remember seeing you steal long after you pay the fine. Your traveling companion might still be a trusted friend. Choose **Talk** at the counter and ask about **Memories**. Come back another day to make amends, or ask a trusted friend about **Work** to find an unclaimed order.
+
+![A conversation with the baker and the six topics available](docs/preview/conversation.png)
+
+After work, neighbors visit each other. Some gather at the inn, while others share supper at home. Press **J** for **People I know**. Try the eight new **Town life** checks in **F7** on ReTerraForged or **F7 → Terrain** on ordinary terrain. Existing residents keep their earlier bonds. Look in fresh towns for new manor households.
+
+### [Woodland field guide](docs/forestry.md)
 
 Your first woodworking tool is a **flint hatchet**. Pick up two sticks, find flint and cut thin branches for planks and a campfire. With a metal axe you can fell a tree, cut the fallen trunk into logs and come back later to find mushrooms growing on the stump.
 
@@ -35,8 +43,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 2 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 2** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3 Preview 1 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3 Preview 1** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 

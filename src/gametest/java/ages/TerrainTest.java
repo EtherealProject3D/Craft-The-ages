@@ -151,6 +151,9 @@ final class TerrainTest {
             client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
             client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F7);
             client.waitForScreen(PlaytestScreen.class);
+            JournalTest.press(client,"Town life");
+            client.waitTicks(3);
+            JournalTest.press(client,"All sections");
             JournalTest.press(client,"Town justice");
             client.waitTicks(3);
             JournalTest.press(client,"All sections");

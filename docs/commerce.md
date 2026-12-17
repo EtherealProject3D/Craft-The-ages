@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.2 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.3-preview.1 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -39,7 +39,7 @@ Choose **Law** at the notice board to check your local record or accept a hunt. 
 | Control | Result |
 | --- | --- |
 | Right-click a merchant | Trade while they are working, from tick 500 until 10,000. Allow time to walk to the workplace. |
-| Talk | Greet a merchant from the shop without sneaking. Sneak and interact still works. |
+| Talk | Open [six conversation topics](town-life.md) from a shop or sneak and interact with an awake resident. |
 | Green price with a minus | Buy from the shop. The coins leave your purse. |
 | Orange price with a plus | Sell to the shop. You receive coins. |
 | Qty 1 or Qty 5 | Switch the amount, then click a product. Both mouse buttons use the displayed quantity. Each visit starts at one. |
@@ -123,7 +123,7 @@ Stalls support unmodified, non-tiered market goods. They do not support equipmen
 
 ![Automated checks in the release](preview/automatedResults.png)
 
-Beta 2 records 32 automated checks. The fixed-address tests recreate the Beta 1 survey on ordinary terrain using a fixture excluded from the release JAR. They exercise the current game logic at those historical addresses. The justice and terrain suites use the current generator. The terrain tests cover the new tour, ownership, guest access, checklist filters and other changes described in the [field guide](terrain.md). Results describe the tested mod version in disposable worlds. They do not run tests in your save. Hover for the test suite. A different release without matching results displays pending status. A personal failure always stays available for review.
+Beta 3 Preview 1 records 32 automated checks. The fixed-address tests recreate the Beta 1 survey on ordinary terrain using a fixture excluded from the release JAR. They exercise the current game logic at those historical addresses. The justice and terrain suites use the current generator. The terrain tests cover the new tour, ownership, guest access, checklist filters and other changes described in the [field guide](terrain.md). Results describe the tested mod version in disposable worlds. They do not run tests in your save. Hover for the test suite. A different release without matching results displays pending status. A personal failure always stays available for review.
 
 | Suite | Checks | Main coverage |
 | --- | ---: | --- |
@@ -148,7 +148,7 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. Restart checks close the world and open the saved copy again. Use ordinary terrain without ReTerraForged. Set `CTA_TOWN_TEST` to `full` for the complete district and household tours, `justice` for the current town laws, or `forest` for the orchard and chopping block.
 
 ```powershell
-$version = '0.4.0-beta.2'
+$version = '0.4.0-beta.3-preview.1'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {
@@ -173,6 +173,6 @@ $results = @{
 
 For a new version, change the build and test version together. After all five suites pass, run the recording command without `-VerifyOnly` to update the versioned evidence in `src/preview/resources/ages-verification.json`. It records outcomes only. Keep the logs local. Build with `.\gradlew.bat -PtownPreview build`, verify the packaged JAR in an isolated profile and use `-VerifyOnly` against its logs before publishing. A failed or incomplete run blocks the recording step.
 
-The local Beta 2 JAR for the copied Fabric profile has SHA-256 `39ce7cb3e49bf5ee8f622886b11df1f6168400bc40e4ab7159360096546c619e`. Build output can differ across environments.
+The local Beta 3 Preview 1 JAR for the copied Fabric profile has SHA-256 `62ccfe63ed71f9dddab880c669f5dadeec4bb193ab53a59e8d7214ff5bfdbcfd`. Build output can differ across environments.
 
 All vanilla structures remain disabled in this preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

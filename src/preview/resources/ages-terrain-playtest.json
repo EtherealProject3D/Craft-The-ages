@@ -186,5 +186,43 @@
         "steps": "Optional. Set graphicCapitalPunishment=true in crafttheages.properties and restart. Try /ages settings public at a new platform and compare gallows and block. Check the scene ends at spawn. Restore private settings afterward."
       }
     ]
+  },
+  {
+    "title": "Town life",
+    "tip": "Use a town with several shops. Bring a second player or revisit on another day.",
+    "tests": [
+      {
+        "name": "First impressions",
+        "steps": "Meet two awake residents. Use Talk while a shop is open or interact after work. Compare names, personalities and greetings. Check J for your recent acquaintances."
+      },
+      {
+        "name": "Ask around",
+        "steps": "Ask about work, home, town news and the day. Compare the replies during rain, after a shipment and in the evening. Back should reopen a working shop."
+      },
+      {
+        "name": "Build trust",
+        "steps": "Speak and trade several times today. Each helps only once. Come back on later days for friendship at three points and trust at five. Ask a trusted friend about work."
+      },
+      {
+        "name": "Separate opinions",
+        "steps": "Talk to a merchant with a friend. Have only one player trade. Compare the gauges and private journal entries. Reconnect and check both opinions."
+      },
+      {
+        "name": "Witness memory",
+        "steps": "In a disposable world commit a theft in view of a resident. Clear the charge. Compare Memories with a resident who could not see it. Try an apology tomorrow."
+      },
+      {
+        "name": "Evening visits",
+        "steps": "Watch from 16:00 through 17:00. Look for pairs meeting by a shop or a doorstep. Follow them to a bench or tavern and check they go home at night."
+      },
+      {
+        "name": "Family supper",
+        "steps": "In a large town find a florist sharing a townhouse or a nearby shopkeeper living in a manor. Ask about Home. Check that they meet for supper when both are nearby, sleep separately and return to work."
+      },
+      {
+        "name": "Town reload",
+        "steps": "Save and reopen. Revisit a friend and verify their disposition, memories, household and opinion of each player. Try a second town with the same profession."
+      }
+    ]
   }
 ]

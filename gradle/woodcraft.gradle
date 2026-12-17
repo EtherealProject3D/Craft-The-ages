@@ -91,7 +91,7 @@ def changes=[
         ]])
     },
     'ages-playtest.json':{ obj ->
-        obj[0].tests[0].steps=obj[0].tests[0].steps.replace('0.2.0-alpha.5','0.4.0-beta.2')
+        obj[0].tests[0].steps=obj[0].tests[0].steps.replace('0.2.0-alpha.5','0.4.0-beta.3-preview.1')
         obj[0].tests[2].steps='Use loose stone for a pickaxe, shovel, hoe and club. Use the shovel on gravel for flint. Put flint beside the top of a two-stick handle for a flint hatchet.'
         obj[0].tests[3].steps='Harvest a thin limb with a flint hatchet. Craft the branch with the hatchet for two oak planks and one wear. Try copper on birch and bronze on oak. A log alone gives nothing.'
     }

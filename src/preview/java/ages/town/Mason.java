@@ -620,6 +620,26 @@ final class Mason {
             set(0,5,lot.depth()-3,CARPET.yellow());
         }
     }
+    // Assign a single nearby shopkeeper even when the tailor works across town.
+    private boolean manorTenant(Plan plan){
+        if(plan.layout<14)return false;
+        Plan.Lot tenant=null;
+        double distance=32*32;
+        for(var house:plan.district.sites)if(house.use()==District.Use.MANOR){
+            var door=house.lot();
+            var entrance=new BlockPos(cx+door.x(),door.y()+1,cz+door.z());
+            for(var site:plan.district.sites){
+                switch(site.use()){
+                    case STORE,CARPENTER,TANNERY,TAILOR,APOTHECARY,JEWELER,BOOKSHOP,WAREHOUSE,LIBRARY,BREWERY -> {}
+                    default -> {continue;}
+                }
+                var l=site.lot();
+                double d=entrance.distSqr(new BlockPos(cx+l.X(-2,l.depth()-3),l.y()+1,cz+l.Z(-2,l.depth()-3)));
+                if(d<distance){distance=d;tenant=l;}
+            }
+        }
+        return lot==tenant;
+    }
     private void settle(Plan plan,Resident.Trade role,int bedU,BlockPos work,BlockPos station,BlockPos square,BlockPos aisle){
         int d=lot.depth();
         var home=at(bedU,d-3);
@@ -633,11 +653,12 @@ final class Mason {
                 bedroom=at(side*(lot.span()-1),3).above(4);
                 doorstep=at(side*(lot.span()-2),3).above(4);
             }
-            if(role==Resident.Trade.FLORIST){
-                // A short commute from a rented loft in a separate townhouse.
+            if(role==Resident.Trade.FLORIST||manorTenant(plan)){
+                // One commuter per loft. The household downstairs keeps its original bed.
+                var host=role==Resident.Trade.FLORIST?District.Use.TOWNHOUSE:District.Use.MANOR;
                 Plan.Lot best=null;
                 double distance=42*42;
-                for(var site:plan.district.sites)if(site.use()==District.Use.TOWNHOUSE){
+                for(var site:plan.district.sites)if(site.use()==host){
                     var l=site.lot();
                     var entrance=new BlockPos(cx+l.x(),l.y()+1,cz+l.z());
                     if(home.distSqr(entrance)<distance){distance=home.distSqr(entrance);best=l;}

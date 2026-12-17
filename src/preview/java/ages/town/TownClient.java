@@ -59,6 +59,8 @@ public final class TownClient implements ClientModInitializer {
                 pages.add(net.minecraft.network.chat.Component.literal(
                     "Beyond the market\n\nEnder pearl\n· A ·\nG Q G\n· A ·\nA amethyst shard\nG gold ingot\nQ quartz\n\nEcho shard\nSurround sculk with four amethyst shards in a cross."));
             }
+            for(String entry:player.getAttachedOrElse(Bonds.notes,java.util.List.of()))
+                pages.add(net.minecraft.network.chat.Component.literal("People I know\n"+entry));
             for(String entry:player.getAttachedOrElse(Law.NOTICES,java.util.List.of()))
                 pages.add(net.minecraft.network.chat.Component.literal(entry));
             for(String entry:player.getAttachedOrElse(Commerce.NOTES,java.util.List.of()))
