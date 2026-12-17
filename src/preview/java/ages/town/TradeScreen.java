@@ -124,7 +124,9 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
         }else{
             String heading=shop?"Buy  –     /     Sell  +      Prices in nickel":label(4);
             boolean qty=!icon(5).isEmpty();
-            text(g,heading,x+10,y+33,w-(shop?120:qty?74:18),GOLD);
+            boolean business=icon(48).is(Items.LECTERN);
+            text(g,business?"Trade in nickel":heading,x+10,y+33,w-(business?198:shop?120:qty?74:18),GOLD);
+            if(business)control(g,48,"Business",x+w-185,y+29,69,mx,my,false);
             if(!icon(3).isEmpty())control(g,3,"Talk",x+w-113,y+29,48,mx,my,false);
             if(qty)control(g,5,label(5),x+w-62,y+29,55,mx,my,label(5).endsWith("5"));
         }
@@ -132,7 +134,7 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
         for(int slot=10;slot<=43;slot++)if(!icon(slot).isEmpty()){
             if(board){
                 boolean show=switch(group){
-                    case 1->slot==13||slot==14||slot==16;
+                    case 1->slot==13||slot==14||slot==16||slot==17;
                     case 4->slot==19||slot>=28&&slot<=31;
                     case 5->slot>=35;
                     default->slot<=12;
@@ -157,6 +159,53 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
                 default->"Bring goods here for payment. Orders refresh at dawn.";
             }:detail(49,0);
             text(g,tip,x+10,y+175,w-20,CREAM);
+        }
+    }
+    private void employment(GuiGraphicsExtractor g,int x,int y,int w,int mx,int my){
+        text(g,label(1),x+10,y+11,w-130,CREAM);
+        text(g,detail(1,0),x+w-115,y+11,110,GOLD);
+        int pay=x+w-128,door=x+w-91;
+        text(g,"Trade",x+12,y+33,81,GOLD);
+        text(g,"Bring to the counter",x+97,y+33,w-228,GOLD);
+        text(g,"Pay",pay,y+33,35,GOLD);
+        text(g,"Door",door,y+33,78,GOLD);
+        String hint=detail(1,1);
+        for(int i=0;i<11;i++){
+            int slot=10+i,top=y+45+i*13;
+            if(icon(slot).isEmpty())break;
+            boolean hover=mx>=x+7&&mx<x+w-7&&my>=top&&my<top+13;
+            box(g,x+7,top,w-14,13,hover?0xfffff6de:i%2==0?PAPER:0xffe3ca9d);
+            text(g,label(slot),x+12,top+3,82,INK);
+            text(g,detail(slot,0),x+97,top+3,w-228,INK);
+            text(g,detail(slot,1),pay,top+3,35,SELL);
+            text(g,detail(slot,2),door,top+3,83,INK);
+            if(hover)hint=detail(slot,3)+"   ·   "+detail(slot,2);
+        }
+        tab(g,47,x+7,y+201,61,"Board",mx,my);
+        text(g,hint,x+74,y+206,w-82,LIGHT);
+    }
+    private void business(GuiGraphicsExtractor g,int x,int y,int w,int mx,int my){
+        text(g,label(1),x+11,y+11,w/2-14,CREAM);
+        text(g,detail(1,0),x+w/2,y+11,w/2-70,GOLD);
+        text(g,detail(1,3),x+w-61,y+11,55,LIGHT);
+        int unit=(w-12)/4;
+        for(int slot=2;slot<=5;slot++)if(!icon(slot).isEmpty())
+            control(g,slot,label(slot),x+7+(slot-2)*unit,y+31,unit-2,mx,my,label(slot).equals(detail(1,1)));
+        text(g,detail(1,2),x+10,y+53,w-20,GOLD);
+        int width=(w-12)/2;
+        for(int i=0;i<6;i++)if(!icon(10+i).isEmpty())
+            tile(g,10+i,x+7+i%2*width,y+68+i/2*35,width-3,32,mx,my);
+        if(detail(1,1).equals("Accounts")){
+            box(g,x+7,y+104,w-15,69,PAPER);
+            for(int i=0;i<6;i++)text(g,label(20+i),x+13,y+107+i*11,w-25,INK);
+        }
+        text(g,label(48),x+10,y+180,w-19,GOLD);
+        box(g,x+7,y+195,w-14,1,0xff866339);
+        tab(g,47,x+7,y+201,61,"Shop",mx,my);
+        text(g,label(49),x+74,y+206,w-82,LIGHT);
+        for(var cell:cells)if(cell.hit(mx,my)){
+            var lore=icon(cell.slot).get(DataComponents.LORE);
+            if(lore!=null&&lore.lines().size()>1)g.setComponentTooltipForNextFrame(font,lore.lines(),mx,my);
         }
     }
     private void conversation(GuiGraphicsExtractor g,int x,int y,int w,int mx,int my){
@@ -188,6 +237,8 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
         box(g,x-1,y-1,w+2,228,0xffba8852);
         box(g,x,y,w,226,DARK);
         box(g,x+4,y+3,w-8,24,TEAL);
+        if(icon(1).is(Items.BELL)){employment(g,x,y,w,mx,my);return;}
+        if(icon(1).is(Items.LECTERN)){business(g,x,y,w,mx,my);return;}
         if(icon(1).is(Items.WRITABLE_BOOK)){conversation(g,x,y,w,mx,my);return;}
         String balance=label(0).replace("Purse  ","").replace(" nickel"," n");
         text(g,title.getString(),x+11,y+11,w-208,CREAM);

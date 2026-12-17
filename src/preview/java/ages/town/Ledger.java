@@ -27,7 +27,9 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
         var next=previous==null?new Ledger(now,new HashMap<>(),new HashMap<>()):previous.copy(now);
         if(previous==null||!next.claims.containsKey("region"))Region.register(t,next);
         if(previous!=null&&now>previous.day){
-            for(int n=0;n<Math.min(7,now-previous.day);n++)next.dawn(t);
+            // Simulate at most a week, but expire leases using the actual date.
+            for(long day=Math.max(previous.day+1,now-6);day<=now;day++)
+                new Ledger(day,next.counts,next.claims).dawn(t);
             Region.caravan(w,t,next);
         }
         next.save(w,t);
@@ -97,19 +99,16 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
         // Local consumption and normal deliveries tend slowly toward half stock.
         for(var g:Market.goods.values()){
             int stock=stock(g),target=g.capacity()/2;
+            // Local finished goods need production or deliveries to recover from a shortage.
+            if(stock<target&&Enterprise.RECIPES.stream().anyMatch(r->r.product().good()==g&&t.has(r.role())))continue;
             if(stock!=target)change(g,Math.clamp(target-stock,-3,3));
         }
         for(String staple:List.of("bread","cooked_beef","cooked_cod","honey_bottle"))change(Market.goods.get(staple),-3);
-        if(t.has(FARMER)||t.has(FARMSTEAD))change(Market.goods.get("wheat"),6);
+        if(t.has(HERDER))process(t,HERDER,"wheat",2,"cow_carcass",1);
         if(t.has(HERDER))change(Market.goods.get("cow_hide"),2);
         if(t.has(FISHERY))change(Market.goods.get("cod"),3);
-        process(t,t.has(MILLER)?MILLER:WATERMILL,"wheat",4,"flour",4);
-        process(t,BAKER,"flour",3,"bread",5);
-        process(t,BUTCHER,"beef",3,"cooked_beef",3);
+        Enterprise.dawn(t,this);
         process(t,INNKEEPER,"cod",2,"cooked_cod",2);
-        process(t,TANNERY,"cow_hide",2,"leather",2);
-        process(t,SAWMILL,"oak_log",2,"oak_planks",8);
-        process(t,CARPENTER,"oak_planks",8,"chest",1);
         process(t,WEAVER,"string",4,"wool_blanket",1);
         Region.morning(t,this);
         process(t,BOOKSHOP,"sugar_cane",3,"paper",3);

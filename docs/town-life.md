@@ -1,6 +1,6 @@
-# Beta 3 Preview 1 · Town life
+# Beta 3 Preview 2 · Town life
 
-**Craft the Ages 0.4.0-beta.3-preview.1 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3-preview.2 · Minecraft Java 26.3 · Fabric**
 
 Choose **Talk** in a shop or at the watch. To skip the counter, sneak and interact with an awake resident. After hours, ordinary interaction usually starts a conversation. An active pursuit takes priority. Travelers and outlaws keep their own interactions.
 

@@ -51,7 +51,7 @@ final class Market {
             "paper 3","book 12","ink_sac 5","sugar_cane 3","poppy 3","dandelion 3","cornflower 3","red_dye 4",
             "flour 5","bread 7","baked_potato 5","cooked_beef 10","cooked_porkchop 10","cooked_cod 8","honey_bottle 9",
             "glass_bottle 3","torch 3","lantern 14","chest 12","barrel 12","ladder 4","flint 3","clay_ball 2",
-            "brick 4","gold_ingot 18","emerald 30","compass 30","clock 40","rabbit_hide 3")){
+            "brick 4","gold_ingot 18","emerald 30","compass 30","clock 40","rabbit_hide 3","cow_carcass 12")){
             var pair=s.split(" ");
             add(pair[0],Integer.parseInt(pair[1]),pair[0].equals("iron_ingot")?16:48,pair[0].equals("iron_ingot")?3:0);
         }
@@ -63,7 +63,7 @@ final class Market {
         shop(FARMER,"wheat wheat_seeds carrot potato","wheat_seeds");
         shop(MILLER,"flour","wheat");
         shop(WATERMILL,"flour oak_planks","wheat oak_log");
-        shop(BUTCHER,"beef porkchop chicken cooked_beef cooked_porkchop","beef porkchop chicken cow_hide pig_hide raw_game");
+        shop(BUTCHER,"beef porkchop chicken cooked_beef cooked_porkchop","beef porkchop chicken cow_hide pig_hide raw_game cow_carcass");
         shop(HERDER,"cow_hide pig_hide wool_blanket","wheat carrot");
         shop(GROOM,"leather","wheat apple carrot");
         shop(GRANARY,"wheat wheat_seeds","wheat potato beetroot");

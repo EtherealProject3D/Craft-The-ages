@@ -1,8 +1,8 @@
-# Beta 3 Preview 1 · Two-player field guide
+# Beta 3 Preview 2 · Two-player field guide
 
-For this preview, start with [two opinions of the same merchant](town-life.md#two-players). The older routes below still cover land, justice and commerce.
+For this preview, start with [running a business together](business.md#two-players). Also compare [two opinions of the same merchant](town-life.md#two-players). The older routes below still cover land, justice and commerce.
 
-**Craft the Ages 0.4.0-beta.3-preview.1** runs on Minecraft Java 26.3 with Fabric Loader 0.20.1 or later, Fabric API 0.165.2 or later and Java 25. Use the same JAR on the server and both clients. For LAN play, the host is the server. Match optional content mods on both computers. Macaw’s Furniture, Windows and Roofs are optional. Keep the same selection when reopening a save.
+**Craft the Ages 0.4.0-beta.3-preview.2** runs on Minecraft Java 26.3 with Fabric Loader 0.20.1 or later, Fabric API 0.165.2 or later and Java 25. Use the same JAR on the server and both clients. For LAN play, the host is the server. Match optional content mods on both computers. Macaw’s Furniture, Windows and Roofs are optional. Keep the same selection when reopening a save.
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 

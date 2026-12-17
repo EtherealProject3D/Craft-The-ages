@@ -7,7 +7,17 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3 Preview 1 · 0.4.0-beta.3-preview.1 · Town life](docs/town-life.md)**
+**[Beta 3 Preview 2 · 0.4.0-beta.3-preview.2 · The Living Economy](docs/business.md)**
+
+Bring three flour and one charcoal to the baker. Choose **Business** and work your first paid shift. A few days later you could be setting the price of bread, paying that same baker to work for you and watching your first sales come in.
+
+![The town board lists local jobs, supplies, pay and shop locations](docs/preview/employment.png)
+
+Check **Work → Employment** at the town board for materials, pay and shop addresses. Eleven trades now offer apprenticeships and contracts. Lease the featured product line for seven days or buy it permanently. Give a friend permission to supply and produce while you manage payroll. Shortages can interrupt production, and towns only buy what they need.
+
+Existing towns work with this preview. Open **F7 → Business** on ReTerraForged or **F7 → Terrain → Business** on ordinary terrain for eight checks. The [business guide](docs/business.md) includes recipes, contract terms and a two-player walkthrough.
+
+### [Town life](docs/town-life.md)
 
 The baker can remember seeing you steal long after you pay the fine. Your traveling companion might still be a trusted friend. Choose **Talk** at the counter and ask about **Memories**. Come back another day to make amends, or ask a trusted friend about **Work** to find an unclaimed order.
 
@@ -43,8 +53,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3 Preview 1 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 3 Preview 1** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3 Preview 2 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3 Preview 2** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
@@ -186,7 +196,7 @@ The work is grouped into four main builds, followed by focused fixes and balance
 1. **Primitive Survival** — gathering, camp life, shelter, early equipment, a quieter Overworld, and the journal. First alpha available.
 2. **From Sticks to Steel** — ores, furnaces, alloying, equipment, anvils, enchanting, and recycling. Second alpha available.
 3. **Civilization and Commerce** — five settlement sizes and 36 resident roles are available in the [settlements preview](docs/settlements.md). The [commerce preview](docs/commerce.md) adds 27 trading roles, daily work, shared stock, rooms, deeds and player stalls. The [town watch](docs/law.md) adds local law, custody and bounty contracts.
-4. **The Living World** — [Beta 1](docs/beta-1.md) combines wildlife and settlement growth with travel, workshops, shared land access and local justice. Beta 2 adds [terrain-aware settlement placement](docs/terrain.md), [living forests and cabin building](docs/forestry.md), and town-specific banishment.
+4. **The Living World** — [Beta 1](docs/beta-1.md) combines wildlife and settlement growth with travel, workshops, shared land access and local justice. Beta 2 adds [terrain-aware settlement placement](docs/terrain.md), [living forests and cabin building](docs/forestry.md), and town-specific banishment. Beta 3 previews introduce [resident relationships](docs/town-life.md) and [shop ownership](docs/business.md).
 
 Mechanical industry is a potential later expansion.
 

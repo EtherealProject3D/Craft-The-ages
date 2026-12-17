@@ -59,6 +59,14 @@ final class Conversation {
             }
             return "All the orders are filled. New ones go up at dawn.";
         }
+        if(Enterprise.recipe(r.trade())!=null){
+            var shop=new Enterprise(t,r.trade(),book);
+            if(shop.active()){
+                if(shop.days()<0)return "I handed the business over to "+shop.get("name")+". I still keep the counter here.";
+                return shop.get("name")+" leases this counter. There are "+shop.days()+" days left on the lease.";
+            }
+            return line+" Bring "+shop.recipe.ingredients()+" for a shift worth "+shop.pay(p.getStringUUID())+" nickel.";
+        }
         return line;
     }
     private static String news(Town t,Ledger book){

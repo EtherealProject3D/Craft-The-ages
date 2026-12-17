@@ -1,6 +1,6 @@
 # Craft the Ages · Settlements and city tour
 
-**0.4.0-beta.3-preview.1 · Fabric · Minecraft Java 26.3**
+**0.4.0-beta.3-preview.2 · Fabric · Minecraft Java 26.3**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -225,4 +225,4 @@ The [earlier apothecary](preview/apothecary.png) and the farm, mill and homestea
 - Check whether you can recognize the trades before reading the signs. Compare the lighting, stairs and roof joins with and without Macaw’s mods.
 - Record the coordinates, seed and mod list for anything that looks misplaced.
 
-The buildings, furnishings and resident routines are prototypes. Wheels are stationary. Fishing huts and watermills favor wet sites and have built-in channels, so they may sit inland. The notice board now offers [jobs, deliveries and stalls](commerce.md). Guards can [arrest wanted players](law.md). Taking over a workshop remains planned. Vanilla structures remain disabled across all dimensions, including strongholds. Keep ordinary survival saves on the regular alpha.
+The buildings, furnishings and resident routines are prototypes. Wheels are stationary. Fishing huts and watermills favor wet sites and have built-in channels, so they may sit inland. The notice board now offers [jobs, deliveries and stalls](commerce.md). Guards can [arrest wanted players](law.md). Players can [lease or buy a product line](business.md) at eleven kinds of shop. Vanilla structures remain disabled across all dimensions, including strongholds. Keep ordinary survival saves on the regular alpha.

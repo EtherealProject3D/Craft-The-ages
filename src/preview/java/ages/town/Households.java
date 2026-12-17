@@ -21,6 +21,7 @@ final class Households {
         Bonds.register();
         ServerLivingEntityEvents.AFTER_DEATH.register((entity,source)->{
             if(!(entity instanceof Resident r)||r.getType()!=TownPreview.RESIDENT||r.hometown()==null||!(r.level() instanceof ServerLevel w))return;
+            Enterprise.death(w,r);
             var map=new HashMap<>(w.getAttachedOrElse(JOBS,Map.of()));
             map.put((Law.day(w)+1)+":"+r.trade()+":"+r.hometown().asLong(),r.post());
             w.setAttached(JOBS,Map.copyOf(map));

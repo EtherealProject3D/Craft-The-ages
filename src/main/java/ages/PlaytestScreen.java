@@ -274,7 +274,7 @@ final class PlaytestScreen extends Screen {
                     int columns=log.session==4?3:2;
                     cell(group.title()+"  "+count,i%columns,columns,42+i/columns*23,()->{chapter=n;show(Page.LIST);}).active=count>0;
                 }
-                int tools=chapters.size()>7?4:3;
+                int tools=log.session!=4&&chapters.size()>7?4:3;
                 if(log.session==4)cell("World notes",0,3,112,()->show(Page.WORLD));
                 else if(tools==4)cell("World notes",3,4,138,()->show(Page.WORLD));
                 else cell("World notes",1,2,111,()->show(Page.WORLD));
@@ -400,7 +400,7 @@ final class PlaytestScreen extends Screen {
             case PLAYER -> drawPlayer(g);
             case AUTOMATED -> drawAutomation(g);
             case HOME -> {
-                text(g,log.session==4?"FIELD TESTS   /   BETA 3 P1":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
+                text(g,log.session==4?"FIELD TESTS   /   BETA 3 P2":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
                 if(log.session!=3)text(g,version,w-font.width(version),3,MUTED);
                 int earlier=log.priorCount();
 

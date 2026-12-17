@@ -27,10 +27,10 @@ public final class SocialTest implements FabricClientGameTest {
             &&r.isAlive()&&r.hometown()!=null&&r.hometown().closerThan(CENTER,105))found.add(r);
         return found;
     }
-    private static Resident baker(ServerLevel w){
+    static Resident baker(ServerLevel w){
         return locals(w).stream().filter(r->r.trade()==BAKER).findFirst().orElseThrow();
     }
-    private static void click(ServerPlayer p,int slot){
+    static void click(ServerPlayer p,int slot){
         var menu=p.containerMenu;
         check(menu instanceof TradeMenu&&menu.stillValid(p),"closed menu "+slot);
         menu.clicked(slot,0,ContainerInput.PICKUP,p);
@@ -45,7 +45,7 @@ public final class SocialTest implements FabricClientGameTest {
         click(p,3);
         check(p.containerMenu.getSlot(1).getItem().is(Items.WRITABLE_BOOK),"conversation");
     }
-    private static ServerPlayer guest(ServerLevel w){
+    static ServerPlayer guest(ServerLevel w){
         return new ServerPlayer(w.getServer(),w,new GameProfile(UUID.randomUUID(),"Visitor"),
             ClientInformation.createDefault()){
             @Override public OptionalInt openMenu(MenuProvider provider){

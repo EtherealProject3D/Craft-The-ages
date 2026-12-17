@@ -224,5 +224,43 @@
         "steps": "Save and reopen. Revisit a friend and verify their disposition, memories, household and opinion of each player. Try a second town with the same profession."
       }
     ]
+  },
+  {
+    "title": "Business",
+    "tip": "Visit a shop during work hours. Try the baker first. Use a disposable world for time skips.",
+    "tests": [
+      {
+        "name": "First shift",
+        "steps": "Visit a baker at work. Open Business. Bring 3 flour and 1 charcoal. Compare your pay and trust before and after a shift. A second shift here or at the guild should wait until dawn."
+      },
+      {
+        "name": "Lease a shop",
+        "steps": "Talk and work on two different days. With 3 trust and 1 shift, confirm a seven-day lease for 24 nickel. Check that your existing charter remains separate."
+      },
+      {
+        "name": "Bake for sale",
+        "steps": "Store 3 flour and 1 charcoal under Stores. Make 5 loaves. Adjust the price. Compare the bread quote at the counter with the price in Stores."
+      },
+      {
+        "name": "Paid employee",
+        "steps": "Hire the named baker. Deposit 30 nickel and set a 25 nickel budget. Check the next dawn report and account entries. Test a day with no funds or supplies."
+      },
+      {
+        "name": "Another customer",
+        "steps": "Have another player buy bread. Compare the goods and both balances. Check the recorded sale and withdraw the proceeds once. Try a full inventory."
+      },
+      {
+        "name": "Business partner",
+        "steps": "Stand near another player. Choose Next partner and Appoint partner. Have them supply and make a batch. Only the owner can collect, hire or withdraw. Revoke access with their screen open."
+      },
+      {
+        "name": "Succession",
+        "steps": "With 5 trust and 3 shifts buy the shop permanently for 120 nickel. Reopen the world. Verify staff, stock, ownership and prices. Compare with a shop in another town."
+      },
+      {
+        "name": "Lease expiry",
+        "steps": "In a separate leased shop let seven dawns pass. The guild should resume trading. Use Recover assets to take remaining coins and stock once."
+      }
+    ]
   }
 ]

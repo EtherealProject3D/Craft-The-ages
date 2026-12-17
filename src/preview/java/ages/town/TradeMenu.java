@@ -24,6 +24,14 @@ final class TradeMenu extends ChestMenu {
     private final String user;
     private final List<Market.Line> offers;
     private Ledger view;
+    private ShopBook business;
+    private boolean jobs;
+    void row(int slot,Item item,String title,String... lines){icon(slot,item,title,INFO,lines);}
+    private Enterprise managed(Ledger book,Market.Line line){
+        if(!line.buying()||Enterprise.recipe(npc.trade())==null)return null;
+        var e=new Enterprise(town,npc.trade(),book);
+        return e.active()&&line.good()==e.recipe.product().good()?e:null;
+    }
     private int page,stall=-1,price=1;
     private boolean directory,confirm,justice,stealing,bulk,conversation;
     private final boolean chatOnly;
@@ -104,6 +112,8 @@ final class TradeMenu extends ChestMenu {
         panel.clearContent();
         if(conversation){conversation();return;}
         var purse=new Purse(player);
+        if(jobs){employment();return;}
+        if(business!=null){business.paint(this,view,purse,notice);return;}
         icon(0,Purse.NICKEL,"Purse  "+purse.balance()+" nickel",SELL,"10 nickel = 1 gold","Change is automatic.");
         icon(4,Items.MAP,town.name+" / "+town.plan.size,INFO,"Notice board at "+(town.x-4)+", "+(town.z+3),"J for notes · /ages for council");
         icon(8,Purse.GOLD,"Get gold",SELL,"Exchange 10 nickel for 1 gold.");
@@ -127,17 +137,20 @@ final class TradeMenu extends ChestMenu {
     }
     private void shop(){
         var role=npc.trade();
+        if(npc.getType()==TownPreview.RESIDENT&&Enterprise.recipe(role)!=null)
+            row(48,Items.LECTERN,"Business","Work a shift, lease this shop or manage it.");
         icon(2,Items.EMERALD,"Buy from "+role.title,BUY,"Prices are in nickel.","Choose the quantity before buying.");
         icon(6,Items.CHEST,"Sell to "+role.title,SELL,"Budget  "+view.till(town,role)+" nickel","Stock is shared across town.");
         for(int i=0;i<PAGE&&page*PAGE+i<offers.size();i++){
             var line=offers.get(page*PAGE+i);
             var g=line.good();
-            int quantity=view.stock(g);
+            var firm=managed(view,line);
+            int quantity=firm==null?view.stock(g):firm.num("finished");
             boolean unlocked=g.unlocked(player);
             boolean buy=line.buying();
-            String title=(buy?"Buy  ":"Sell  ")+g.title()+"   "+line.price(town,view)+" n";
+            String title=(buy?"Buy  ":"Sell  ")+g.title()+"   "+(firm==null?line.price(town,view):firm.ask())+" n";
             icon(place(i),g.item(),title,!unlocked?ChatFormatting.RED:buy?BUY:SELL,
-                "Town stock  "+quantity+" / "+g.capacity(),
+                firm==null?"Town stock  "+quantity+" / "+g.capacity():firm.get("name")+" · Shop stock "+quantity+" / "+firm.limit(),
                 !unlocked?"Locked. "+g.requires()+" first.":buy&&quantity==0?"Sold out":!buy&&quantity==g.capacity()?"Fully supplied":"Quantity "+(bulk?5:1));
         }
         if(role==Resident.Trade.INNKEEPER)for(int i=0;i<town.rooms.size();i++){
@@ -156,6 +169,20 @@ final class TradeMenu extends ChestMenu {
         pages(offers.size());
     }
     private int reward(Market.Order order){return order.reward()+(view.deliveries(user)>=10?2:0);}
+    private void employment(){
+        row(1,Items.BELL,town.name+"  /  Employment","Prosperity "+view.counts().getOrDefault("prosperity",0)+" / 100",
+            "Residents spent "+view.counts().getOrDefault("local.spent",0)+" n in wages on meals");
+        int slot=10;
+        for(var plan:Enterprise.RECIPES){
+            if(!town.has(plan.role()))continue;
+            var e=new Enterprise(town,plan.role(),view);
+            var goods=plan.product().good();
+            String status=e.active()?e.get("name"):"Guild";
+            row(slot++,goods.item(),plan.role().title,plan.ingredients(),e.pay(user)+" n",
+                town.coords(town.shops.get(plan.role())),status+" · "+goods.title()+" "+(e.active()?e.num("finished"):view.stock(goods)));
+        }
+        row(47,Items.SPRUCE_DOOR,"Board");
+    }
     private void board(){
         icon(1,Items.COMPASS,"Town board",INFO);
         for(int i=0;i<3;i++){
@@ -175,6 +202,7 @@ final class TradeMenu extends ChestMenu {
         icon(14,Items.EMERALD,view.standing(user)+" at "+town.name,INFO,"Deliveries  "+view.deliveries(user),
             "3 deliveries for Neighbor, 10 for Supplier.","Suppliers get 2 extra nickel per board order.");
         icon(15,Items.WRITABLE_BOOK,"Town directory",INFO,"Find local businesses and their doorways.");
+        row(17,Items.BELL,"Employment","See pay, supplies and shop locations.");
         icon(16,Items.CLOCK,"Trading hours",INFO,"At work from 500 to 10,000.","Innkeeper also serves until 12,500.","This board stays open all day.");
         icon(20,Items.IRON_BARS,"Law & bounties",INFO,"Check warrants, surrender or hunt fugitives.");
         icon(19,Items.OAK_SIGN,"Market stalls",INFO,"1–2 under blue, 3–4 under red.","Rent until you give the stall back.");
@@ -307,17 +335,23 @@ final class TradeMenu extends ChestMenu {
                 broadcastFullState();
                 return;
             }
-            if(view!=Ledger.read(level,town))notice="Market changed. Review the new price.";
+            if(view!=Ledger.read(level,town)){
+                notice="Market changed. Review the new price.";
+                if(business!=null)business.stale();
+            }
             else {
                 var next=view.copy(view.day());
                 var purse=new Purse(player);
+                boolean businessClick=business!=null;
+                boolean worked=businessClick&&business.working(slot);
                 var result=act(slot,purse,next);
                 if(p.containerMenu!=this)return;
                 if(result==null){
                     purse.commit();
-                    if(justice&&slot==14)player.removeAttached(Bandit.PROOF);
+                    if(!businessClick&&justice&&slot==14)player.removeAttached(Bandit.PROOF);
                     next.save(level,town);
-                    if(npc!=null&&npc.getType()==TownPreview.RESIDENT&&!justice&&(slot==46||slot>=10&&slot<=34))Bonds.deal(npc,player,town);
+                    if(worked||!businessClick&&npc!=null&&npc.getType()==TownPreview.RESIDENT&&!justice
+                        &&(slot==46||slot>=10&&slot<=34))Bonds.deal(npc,player,town);
                     Commerce.record(player,town,next);
                     notice="Done. Purse  "+purse.balance()+" n";
                 }else notice=result;
@@ -330,6 +364,19 @@ final class TradeMenu extends ChestMenu {
     // A null result commits both private copies. A message discards both.
     private String act(int slot,Purse purse,Ledger next){
         if(slot!=43)stealing=false;
+        if(jobs){
+            if(slot==47)jobs=false;
+            return "Town board";
+        }
+        if(business!=null){
+            if(slot==47){business=null;return "Shop";}
+            return business.act(slot,next,purse);
+        }
+        if(slot==48&&npc!=null&&npc.getType()==TownPreview.RESIDENT&&Enterprise.recipe(npc.trade())!=null){
+            if(!Bonds.clear(player,town))return "Resolve local charges first.";
+            business=new ShopBook(player,town,npc);
+            return "Work with "+npc.getName().getString();
+        }
         if(slot==7||slot==8){
             boolean gold=slot==8;
             if(!purse.take(gold?Purse.NICKEL:Purse.GOLD,gold?10:1))return gold?"You need 10 nickel.":"You need 1 gold.";
@@ -403,6 +450,7 @@ final class TradeMenu extends ChestMenu {
                 next.claims().put("job."+user,"taken");
                 return null;
             }
+            if(slot==17){jobs=true;return "Employment";}
             if(slot==20){justice=true;page=0;return "Town watch";}
             if(slot==15){directory=true;return "Town directory";}
             if(slot>=28&&slot<32){stall=slot-28;price=1;return "Stall "+(stall+1);}
@@ -424,6 +472,19 @@ final class TradeMenu extends ChestMenu {
     private String trade(Market.Line line,int n,Purse purse,Ledger next){
         var g=line.good();
         if(!g.unlocked(player))return g.requires()+" first.";
+        var firm=managed(next,line);
+        if(firm!=null){
+            if(firm.owned(user))return "Collect your goods in Stores.";
+            if(firm.num("finished")<n)return "Insufficient shop stock.";
+            int price=n*firm.ask();
+            if(firm.cash()+price>Enterprise.MAX_CASH)return "Shop till full.";
+            String error=purse.pay(price);
+            if(error!=null)return error;
+            if(!purse.give(g.item(),n))return Purse.FULL;
+            firm.add("finished",-n);
+            firm.income(price,"Sold "+n+" "+g.title());
+            return null;
+        }
         int amount=n*line.price(town,view);
         int till=view.till(town,npc.trade());
         if(line.buying()){

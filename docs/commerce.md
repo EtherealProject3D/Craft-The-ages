@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.3-preview.1 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.3-preview.2 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -30,7 +30,9 @@ Pick a destination on the right to place the red marker and read its coordinates
 
 ## The town watch
 
-Choose **Law** at the notice board to check your local record or accept a hunt. The innkeeper and baker also have a two-click **Steal bread** option in Survival. Confirming takes a loaf from the same stock that shops and tavern guests use. See [the law guide](law.md) for consequences and test steps.
+Use **Work → Employment** at the board for shift requirements, or open **Business** at a participating counter. See [shop contracts](business.md) for new inventory, prices and hiring rules.
+
+Choose **Law** at the notice board to check your local record or accept a hunt. The innkeeper and baker also have a two-click **Steal bread** option in Survival. Confirming takes a loaf from public food stocks, even when a player holds the bakery contract. See [the law guide](law.md) for consequences and test steps.
 
 ## At the counter
 
@@ -72,7 +74,7 @@ Shopkeepers share a local stockroom. A sale to one shop can replenish another. B
 
 Daytime travelers and shoppers walk between storefronts and the well. Each can take one common item per town day, adding its price to the shop budget. They leave at least four in stock. These visitors wear a selection of the existing resident outfits.
 
-The first interaction after dawn settles outstanding days, up to seven days of catch-up. Stock moves gradually back toward half capacity through ordinary consumption and deliveries. Production depends on which professions are present. Examples include the miller turning wheat into flour, the baker turning flour into bread and the tanner turning cow hides into leather. Flour is a trade good in this preview. Players can sell [raw game and wild hides](wilderness.md) to butchers and tanners respectively.
+The first interaction after dawn settles outstanding days, up to seven days of catch-up. Basic supplies move gradually toward half capacity. Locally produced goods need actual batches or deliveries to refill shortages. Production depends on which professions are present. Examples include the miller turning wheat into flour, the baker using flour and charcoal for bread and the tanner turning cow hides into leather. Flour is a trade good in this preview. Players can sell [raw game and wild hides](wilderness.md) to butchers and tanners respectively.
 
 ## Evening at the inn
 
@@ -95,7 +97,7 @@ Town protection covers public land, natural blocks, streets and buildings in Sur
 3. Other players can buy single units while you are away. At dawn a business can buy up to four units from each stall when supply is below three quarters, the item is on its buying list and the price fits its bid and budget. Try wheat at one nickel. There is no guaranteed buyer.
 4. Collect proceeds in payments of up to 640 nickel. Click your listing to recover unsold goods. After withdrawing all stock and earnings, choose **Give up stall**.
 
-Stalls support unmodified, non-tiered market goods. They do not support equipment, custom stacks, coin sales or taking control of an NPC workshop.
+Stalls support unmodified, non-tiered market goods. They do not support equipment, custom stacks, coin sales or shop management. Use the Business screen at the merchant for that.
 
 ## In-game checklist
 
@@ -123,7 +125,7 @@ Stalls support unmodified, non-tiered market goods. They do not support equipmen
 
 ![Automated checks in the release](preview/automatedResults.png)
 
-Beta 3 Preview 1 records 32 automated checks. The fixed-address tests recreate the Beta 1 survey on ordinary terrain using a fixture excluded from the release JAR. They exercise the current game logic at those historical addresses. The justice and terrain suites use the current generator. The terrain tests cover the new tour, ownership, guest access, checklist filters and other changes described in the [field guide](terrain.md). Results describe the tested mod version in disposable worlds. They do not run tests in your save. Hover for the test suite. A different release without matching results displays pending status. A personal failure always stays available for review.
+Beta 3 Preview 2 records 32 automated checks. The fixed-address tests recreate the Beta 1 survey on ordinary terrain using a fixture excluded from the release JAR. They exercise the current game logic at those historical addresses. The justice and terrain suites use the current generator. The terrain tests cover the new tour, ownership, guest access, checklist filters and other changes described in the [field guide](terrain.md). Results describe the tested mod version in disposable worlds. They do not run tests in your save. Hover for the test suite. A different release without matching results displays pending status. A personal failure always stays available for review.
 
 | Suite | Checks | Main coverage |
 | --- | ---: | --- |
@@ -148,7 +150,7 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. Restart checks close the world and open the saved copy again. Use ordinary terrain without ReTerraForged. Set `CTA_TOWN_TEST` to `full` for the complete district and household tours, `justice` for the current town laws, or `forest` for the orchard and chopping block.
 
 ```powershell
-$version = '0.4.0-beta.3-preview.1'
+$version = '0.4.0-beta.3-preview.2'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {
@@ -173,6 +175,6 @@ $results = @{
 
 For a new version, change the build and test version together. After all five suites pass, run the recording command without `-VerifyOnly` to update the versioned evidence in `src/preview/resources/ages-verification.json`. It records outcomes only. Keep the logs local. Build with `.\gradlew.bat -PtownPreview build`, verify the packaged JAR in an isolated profile and use `-VerifyOnly` against its logs before publishing. A failed or incomplete run blocks the recording step.
 
-The local Beta 3 Preview 1 JAR for the copied Fabric profile has SHA-256 `62ccfe63ed71f9dddab880c669f5dadeec4bb193ab53a59e8d7214ff5bfdbcfd`. Build output can differ across environments.
+The local Beta 3 Preview 2 JAR for the copied Fabric profile has SHA-256 `5b29b42524fbee47b080651ea326ccf72b97c111fcedaf4ea85f6954d14aef67`. Build output can differ across environments.
 
 All vanilla structures remain disabled in this preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.
