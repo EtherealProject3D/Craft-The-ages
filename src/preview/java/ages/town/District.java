@@ -104,7 +104,9 @@ final class District {
             if(expansion){System.arraycopy(taken,0,blocked,0,area);grow();return;}
             if(p.size==Size.CITY){
                 for(var axis:AXES)gate(axis[0],axis[1]);
-                for(int i=-WALL-3;i<=WALL+3;i++)for(int j=WALL-3;j<=WALL+3;j++)
+                if(p.layout>=16){
+                    for(var g:gates)greenRoad(g);
+                }else for(int i=-WALL-3;i<=WALL+3;i++)for(int j=WALL-3;j<=WALL+3;j++)
                     for(var axis:AXES)p.clearance.add(new Point(axis[0]*j+axis[1]*i,axis[1]*j-axis[0]*i));
             }
             var uses=new ArrayList<>(List.of(Use.STORE,Use.FARMSTEAD,Use.COOP,Use.PLOT,Use.TOWNHOUSE,
@@ -120,7 +122,7 @@ final class District {
                 int pubs=switch(p.size){case CITY->3;case MARKET,BOROUGH->2;default->1;};
                 for(int i=0;i<pubs;i++)venue(p.taverns);
                 if(p.size==Size.CITY||p.size==Size.BOROUGH)venue(p.inns);
-                if(p.size==Size.CITY){
+                if(p.size==Size.CITY&&p.layout==15){
                     for(var gate:gates)outskirts(gate);
                     if(sites.stream().anyMatch(s->s.use()==Use.PLOT))uses.remove(Use.PLOT);
                 }
@@ -129,7 +131,20 @@ final class District {
             // selected by seed, so the same size does not imply the same shops.
             if(p.size==Size.MARKET||p.size==Size.BOROUGH)Collections.shuffle(uses.subList(2,uses.size()),random);
             int target=p.size.target;
-            if(p.layout>=15&&p.size==Size.CITY)
+            if(p.layout>=16){
+                // Homes and plots interleave on the outer lanes, including in a hamlet.
+                uses.remove(Use.PLOT);
+                uses.remove(Use.TOWNHOUSE);
+                int homes=Math.max(1,initialPlots());
+                for(int i=0;i<homes;i++){
+                    flood();
+                    int width=Math.max(4,Math.min(7,2+p.size.ordinal())-random.nextInt(2));
+                    for(int w=width;w>=3;w--)if(place(Use.PLOT,w,Math.min(14,2*w+random.nextInt(2)),false))break;
+                    flood();
+                    place(Use.TOWNHOUSE,3,7+random.nextInt(2),false);
+                }
+                target+=sites.size()-p.arcade.size();
+            }else if(p.layout>=15&&p.size==Size.CITY)
                 target+=(int)sites.stream().filter(s->s.use()==Use.PLOT).count();
             for(int i=0;i<48&&total()<target;i++){
                 Use use=i<uses.size()?uses.get(i):switch(i%5){
@@ -142,7 +157,39 @@ final class District {
 
         private void venue(List<Lot> venues){
             flood();
-            if(place(Use.STORE,5,11,false))venues.add(sites.removeLast().lot());
+            if(p.layout>=16&&venues==p.taverns){
+                int index=venues.size();
+                int d=switch(p.size){
+                    case HAMLET -> 8;
+                    case VILLAGE -> (p.seed&1)==0?11:8;
+                    case MARKET -> index==0?11:8;
+                    case BOROUGH -> index==0?14:11;
+                    case CITY -> index==0?11:index==1?14:8;
+                    default -> 11;
+                };
+                int w=d==14?6:5;
+                if(place(Use.STORE,w,d,false)||d>8&&place(Use.STORE,5,8,false))
+                    venues.add(sites.removeLast().lot());
+            }else if(place(Use.STORE,5,11,false))venues.add(sites.removeLast().lot());
+        }
+        // Only the timber arch is reserved. Leave the former wall line open
+        // for ordinary lots and cross streets. Woods survive between farm lanes.
+        private void greenRoad(Gate g){
+            int dx=g.dx(),dz=g.dz(),shift=g.shift();
+            for(int v=WALL-3;v<=WALL+3;v++)for(int u=-4;u<=4;u++){
+                int i=at(dx*v+dz*(shift+u),dz*v-dx*(shift+u));
+                if(Math.abs(u)>1)reserve(i);
+                p.clearance.add(new Point(x(i),z(i)));
+            }
+            int y=g.y(),turn=random.nextBoolean()?1:-1;
+            for(int v=WALL+6;v<=r-4;v++){
+                if((v%3)==0)shift+=turn;
+                if(v==WALL+12)turn=-turn;
+                int mid=at(dx*v+dz*shift,dz*v-dx*shift);
+                if(land[mid]<p.sea||Math.abs(land[mid]-y)>1)break;
+                y=land[mid];
+                for(int off=-1;off<=1;off++)pave(mid+(dz-dx*stride)*off,y);
+            }
         }
         // A green lane and fenced crofts beyond each viable city gate.
         private void outskirts(Gate gate){
@@ -177,13 +224,19 @@ final class District {
         private int y(int i){return road[i]!=0?road[i]:Math.max(p.sea,land[i]);}
         private void reserve(int i){
             taken[i]=true;
+            if(p.layout>=16){
+                // Every plot already owns an apron around its building.
+                // A narrow lane may run right beside the apron.
+                blocked[i]=true;
+                return;
+            }
             for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){
                 if(Math.abs(x(i)+a)<=r&&Math.abs(z(i)+b)<=r)blocked[i+a+b*stride]=true;
             }
         }
         private void flood(){
             Arrays.fill(prev,-1);count=0;
-            int edge=p.size==Size.CITY?WALL-4:r-2;
+            int edge=p.size==Size.CITY&&p.layout<16?WALL-4:r-2;
             for(int i=0;i<road.length;i++){
                 if(road[i]==0||blocked[i]||Math.max(Math.abs(x(i)),Math.abs(z(i)))>edge)continue;
                 prev[i]=i;dist[i]=0;queue[count++]=i;
@@ -208,7 +261,7 @@ final class District {
             // Lay the centreline before filling its shoulders to preserve the grade.
             for(int n=i;n!=prev[n];n=prev[n])pave(n,y(n));
             for(int n=i;n!=prev[n];n=prev[n])
-                for(int dir:dirs)if(!expansion||!taken[n+dir])pave(n+dir,y(n));
+                for(int dir:dirs)if((p.layout<16&&!expansion)||!taken[n+dir])pave(n+dir,y(n));
         }
         private boolean levelGate(int dx,int dz,int shift,int roadY){
             int low=roadY,high=roadY;
@@ -288,9 +341,22 @@ final class District {
                 projects.add(sites.removeLast().lot());
             }
         }
-        private boolean place(Use use){return place(use,use.width(),use.width()>3?9:7,false);}
+        private boolean place(Use use){
+            int w=use.width(),d=w>3?9:7;
+            if(p.layout>=16)switch(use){
+                case TAILOR,STORE,CARPENTER,BREWERY,APOTHECARY,JEWELER,BOOKSHOP,BOUNTY -> {
+                    int extra=random.nextInt(4);
+                    if(extra>0&&place(use,w+(extra>1?1:0),d+extra,false))return true;
+                }
+                default -> {}
+            }
+            return place(use,w,d,false);
+        }
         private boolean place(Use use,int w,int depth,boolean rural){
-            int limit=p.size==Size.CITY?WALL-6:r-1;
+            int limit=p.size==Size.CITY&&p.layout<16?WALL-6:r-1;
+            boolean home=p.layout>=16&&(use==Use.PLOT||use==Use.TOWNHOUSE||use==Use.MANOR);
+            int outer=(r*3)/4+(use==Use.PLOT?2:-3);
+            if(home&&p.size==Size.CITY)outer+=4;
             int best=Integer.MAX_VALUE,entry=-1,dir=0;
             int first=random.nextInt(4);
             for(int h=0;h<count;h++){
@@ -304,6 +370,19 @@ final class District {
                     int side=facing%2==0?z(i):x(i);
                     if(Math.abs(side)+w+1>limit||taken[last]||road[last]!=0||Math.abs(land[last]-level)>4)continue;
                     int score=dist[i]*3;
+                    if(home){
+                        // Prefer doors near the outskirts with space for variable
+                        // setbacks. The flood provides a grade-safe route to town.
+                        int edge=Math.max(Math.abs(x(i)),Math.abs(z(i)));
+                        score+=Math.max(0,outer-edge)*6
+                            +Math.floorMod(17*x(i)+7*z(i)+9*facing+p.seed,12);
+                        if(use==Use.TOWNHOUSE&&!sites.isEmpty()&&sites.getLast().use()==Use.PLOT){
+                            var neighbour=sites.getLast().lot();
+                            score+=Math.min(80,Math.abs(x(i)-neighbour.x())+Math.abs(z(i)-neighbour.z()));
+                        }
+                    }else if(p.layout>=16&&!rural){
+                        score+=Math.max(0,Math.max(Math.abs(x(i)),Math.abs(z(i)))-r/3)*2;
+                    }
                     if(rural){
                         int edge=Math.max(Math.abs(x(i)),Math.abs(z(i)));
                         score+=Math.max(0,limit-14-edge)*6;

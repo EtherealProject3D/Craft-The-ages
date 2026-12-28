@@ -38,7 +38,11 @@ final class Modern extends Frontage {
         site.buildShell();
         site.privateEntrance(site.s);
         site.home();
-        site.taproom();
+        if(p.layout>=16){
+            new Taproom(site).furnish();
+            site.resident(TAVERN,1-site.w,m.at(3,3),m.at(2,3));
+            if(site.w==6)site.resident(TAVERN,-2,m.at(3,7),m.at(2,7));
+        }else site.taproom();
     }
 
     private void lamp(int u,int h,int v){
@@ -67,9 +71,14 @@ final class Modern extends Frontage {
         for(int v=0;v<=3;v++)decor(0,5,v,"blue_runner",front);
         lamp(0,eave-1,3);
         if(tavern){
-            bed(-2,5,1,BED.brown());
+            if(p.layout<16||w==6)bed(-2,5,1,BED.brown());
+            else{
+                m.set(-2,5,1,BOOKSHELF);
+                m.set(-2,6,1,POTTED_FERN);
+            }
             decor(2,5,1,"room_divider",left);
-            decor(3,5,3,"armchair",front);
+            if(p.layout<16)decor(3,5,3,"armchair",front);
+            else decor(1,5,1,"armchair",back);
             for(int u=1-w;u<w;u++){
                 m.set(u,5,5,DARK_OAK_FENCE);
                 beam(u,4,5,right);
@@ -258,9 +267,22 @@ final class Modern extends Frontage {
             m.set(table,1,d-2,m.chair("spruce_chair",front));
             greatRoom(side);
             int stair=-side*(w-1);
-            stairFlight(stair,d-1);
-            for(int v=d-5;v<=d-2;v++)m.set(stair+side,5,v,SPRUCE_FENCE);
-            decor(stair,6,d-1,"forked_banner",front);
+            int foot=Architecture.innStair(p,lot);
+            if(foot==d){
+                // In a shallow inn the final tread otherwise exits into the
+                // owners' bedroom. Recess the lower landing into a rear bay.
+                for(int u=stair-side;u!=stair+2*side;u+=side){
+                    floor(u,d+1,STONE_BRICKS);
+                    for(int h=1;h<=3;h++)m.set(u,h,d+1,u==stair&&h==2?GLASS:wood);
+                    m.set(u,4,d+1,SPRUCE_SLAB);
+                }
+                for(int h=1;h<=3;h++)m.set(stair,h,d,AIR);
+                m.set(stair,0,d,SPRUCE_PLANKS);
+            }
+            stairFlight(stair,foot);
+            for(int v=foot-4;v<foot;v++)m.set(stair+side,5,v,SPRUCE_FENCE);
+            if(p.layout<16)decor(stair,6,d-1,"forked_banner",front);
+            else decor(stair,7,d-1,"forked_banner",front);
         }else privateEntrance(-side);
         guestWing(side);
         // The owners' beds face the projecting bay so the floor by their
@@ -268,7 +290,7 @@ final class Modern extends Frontage {
         for(int h=5;h<eave;h++){
             for(int v=0;v<=2;v++)m.set(-side,h,v,v==2?wood:SPRUCE_PLANKS);
             for(int u=2;u<w;u++){
-                if(spacious&&d==9&&u==w-1)continue;
+                if(p.layout<16&&spacious&&d==9&&u==w-1)continue;
                 m.set(-side*u,h,3,SPRUCE_PLANKS);
             }
         }
@@ -298,13 +320,44 @@ final class Modern extends Frontage {
         sign(side,2,d-2,front,"Dining room","06:00 - 22:00");
         decor(-side,2,d-2,"heron_banner",front);
         decor(side*(w-1),1,d-1,"firewood_stack",front);
-        if(w>4)decor(-side*2,1,d-1,"tree_planter",front);
+        if(w>4&&p.layout<16)decor(-side*2,1,d-1,"tree_planter",front);
         for(int u=1-w;u<w;u++){
             beam(u,4,4,right);
             beam(u,4,d-3,right);
         }
         int alcove=-side*(w-2);
         Direction in=m.direction(side,0);
+        if(p.layout>=16){
+            // Group a reading chair, books and light against the wall in
+            // front of the stairs. Reserve a two-tile turning space at its foot.
+            int edge=-side*(w-1);
+            for(int v=1;v<=2;v++){
+                m.set(edge,1,v,AIR);
+                m.set(edge,2,v,AIR);
+            }
+            decor(edge,1,1,"armchair",in);
+            m.set(edge,1,2,BOOKSHELF);
+            decor(edge,2,2,"reading_lamp",in);
+            if(d>=10){
+                m.set(edge,1,3,BOOKSHELF);
+                m.set(edge,2,3,BOOKSHELF);
+            }
+            decor(edge,3,4,"oak_bracket",in);
+            decor(0,3,5,"iron_chandelier",front);
+            if(w>4){
+                for(int v=2;v<=d-3;v++)for(int k:new int[]{-1,1})
+                    m.set(k,1,v,v%4==0?CARPET.yellow():CARPET.blue());
+                decor(side*(w-1),1,d-4,"tree_planter",front);
+                decor(side*(w-1),2,d-3,"wall_lantern",in.getOpposite());
+                // Two outward-facing seats against the stair stringer.
+                int start=d-5;
+                decor(alcove,1,start-1,"armchair",in);
+                decor(alcove,1,start,"bedside_table",in);
+                decor(alcove,2,start,"guest_ledger",in);
+                decor(alcove,1,start+1,"armchair",in);
+            }
+            return;
+        }
         for(int v=3;v<=d-4;v++){
             if(v==3){
                 m.set(alcove,1,v,BOOKSHELF);
@@ -339,18 +392,18 @@ final class Modern extends Frontage {
         // A short inn turns its first bed towards the street, so the head
         // never replaces a partition. Room foot and door positions are the
         // same ones the lease ledger uses on every orientation.
-        int partition=split==4?1:2;
+        int partition=split==4?1:2,wall=Architecture.roomWall(p,lot);
         for(int h=5;h<eave;h++){
-            for(int v=partition;v<d;v++)m.set(side,h,v,v==split?wood:SPRUCE_PLANKS);
-            for(int v:new int[]{partition,split})for(int u=2;u<w;u++)m.set(side*u,h,v,SPRUCE_PLANKS);
+            for(int v=partition;v<d;v++)m.set(side*wall,h,v,v==split?wood:SPRUCE_PLANKS);
+            for(int v:new int[]{partition,split})for(int u=wall+1;u<w;u++)m.set(side*u,h,v,SPRUCE_PLANKS);
         }
         for(int v=1;v<d;v++)decor(0,5,v,"blue_runner",front);
         for(int v:new int[]{3,split+1}){
             if(v+1>=d)continue;
             boolean blue=v==3;
-            door(side,5,v,hall.getOpposite(),SPRUCE_DOOR);
-            sign(0,7,v,hall,blue?"Blue room":"Green room","6 nickel");
-            decor(0,6,v-1,"room_plaque",hall);
+            door(side*wall,5,v,hall.getOpposite(),SPRUCE_DOOR);
+            sign(side*(wall-1),7,v,hall,blue?"Blue room":"Green room","6 nickel");
+            if(p.layout<16)decor(0,6,v-1,"room_plaque",hall);
             int u=side*(w-1);
             if(blue&&partition==1){
                 var b=BED.blue().defaultBlockState().setValue(HORIZONTAL_FACING,front);
@@ -358,13 +411,14 @@ final class Modern extends Frontage {
                 m.set(u,5,v-1,b.setValue(AbstractBedBlock.PART,BedPart.HEAD));
             }else bed(u,5,v,blue?BED.blue():BED.green());
             glass(side*w,6,v,hall.getOpposite());
-            lamp(side*2,eave-1,v);
-            if(w>3){
+            lamp(side*(wall+1),eave-1,v);
+            if(w>3&&(!blue||v+1<split)){
                 decor(u-side,5,v+1,"bedside_table",hall);
                 decor(u-side,6,v+1,"reading_lamp",hall);
             }
             if(w>4){
-                decor(side*2,5,v+1,"luggage_chest",hall);
+                if(p.layout<16)decor(side*2,5,v+1,"luggage_chest",hall);
+                else if(v+2<d&&(!blue||v+2<split))decor(side*(wall+1),5,v+2,"luggage_chest",hall);
                 if(v+2<d&&(!blue||v+2<split))decor(u,5,v+2,"washstand",hall);
             }
         }

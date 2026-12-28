@@ -16,7 +16,7 @@ public final class PlanCheck {
             throw new AssertionError("Insufficient headroom");
         java.util.function.IntBinaryOperator plateau=(x,z)->301;
         var high=TerrainSurvey.site(size,2,290,400,plateau,plateau).orElseThrow();
-        if(high.base!=301 || high.layout!=15)throw new AssertionError("Custom world height");
+        if(high.base!=301 || high.layout!=Plan.CURRENT)throw new AssertionError("Custom world height");
         var flat=TerrainSurvey.site(size,2,63,319,bank,bank).orElseThrow();
         if(flat.size!=size)throw new AssertionError("Unnecessary downsizing");
         java.util.function.IntBinaryOperator shelf=(x,z)->Math.max(Math.abs(x),Math.abs(z))>49?40:94;
@@ -277,12 +277,14 @@ public final class PlanCheck {
     }
     private static void newTowns(){
         int samples=0,terraces=0;
+        var themes=new HashSet<Integer>();
+        var storeSizes=new TreeSet<String>();
         for(var size:District.Size.values()){
             if(size==District.Size.LEGACY)continue;
             int d=2*size.radius/5+1;
             int[] plain=new int[d*d];Arrays.fill(plain,-61);
-            for(int seed=0;seed<12;seed++){
-                var p=new Plan(plain,seed,-64,15,size);
+            for(int layout:new int[]{15,Plan.CURRENT})for(int seed=0;seed<12;seed++){
+                var p=new Plan(plain,seed,-64,layout,size);
                 int pubs=switch(size){case CITY->3;case BOROUGH,MARKET->2;default->1;};
                 int inns=size==District.Size.BOROUGH||size==District.Size.CITY?1:0;
                 if(p.district==null||!p.district.viable()||p.taverns.size()!=pubs||p.inns.size()!=inns)
@@ -303,13 +305,43 @@ public final class PlanCheck {
                     for(int i:new int[]{2,4,5})if(!p.lots.get(i).joined())throw new AssertionError("Missing shared frontage");
                     terraces+=1+p.arcade.size()/3;
                 }
-                if(size==District.Size.CITY&&p.district.sites.stream().filter(s->s.use()==District.Use.PLOT&&
+                if(layout>=16){
+                    var copy=new Plan(plain,seed,-64,layout,size);
+                    if(!p.district.sites.equals(copy.district.sites)||!p.taverns.equals(copy.taverns)
+                        ||!p.district.gates.equals(copy.district.gates)||!p.paving.equals(copy.paving))
+                        throw new AssertionError("Reload changed the district "+size+" "+seed);
+                    var styles=new HashSet<Integer>();
+                    var areas=new HashSet<Integer>();
+                    for(var l:p.taverns){
+                        if(!styles.add(p.pub(l)))throw new AssertionError("Repeated tavern design "+l);
+                        themes.add(p.pub(l));
+                        areas.add((l.span()*2+1)*(l.depth()+1));
+                        for(int v:p.boards(l))if(v>=l.depth()||Math.abs(p.board(l,v))>=l.span())
+                            throw new AssertionError("Game outside premises "+l);
+                    }
+                    if(areas.size()!=pubs)throw new AssertionError("Repeated pub size "+size+" "+seed);
+                    for(var s:p.district.sites)if(s.use()==District.Use.STORE)
+                        storeSizes.add((2*s.lot().span()+1)+"x"+(s.lot().depth()+1));
+                    var homes=p.district.sites.stream().filter(s->s.use()==District.Use.PLOT).toList();
+                    long edge=homes.stream().filter(s->Math.max(Math.abs(s.lot().x()),Math.abs(s.lot().z()))>p.radius*.54).count();
+                    if(edge<p.district.initialPlots())throw new AssertionError("Few edge homes "+size+" "+seed);
+                    if(p.district.sites.stream().noneMatch(s->s.use()==District.Use.TOWNHOUSE))
+                        throw new AssertionError("Missing neighbours "+size+" "+seed);
+                    for(var g:p.district.gates)for(int u=-4;u<=4;u++)for(int v=-2;v<=2;v++){
+                        var pt=new Plan.Point(g.dx()*(p.wall()+v)+g.dz()*(g.shift()+u),
+                            g.dz()*(p.wall()+v)-g.dx()*(g.shift()+u));
+                        if(footprint.containsKey(pt))throw new AssertionError("Gate encroachment "+pt);
+                    }
+                }else if(size==District.Size.CITY&&p.district.sites.stream().filter(s->s.use()==District.Use.PLOT&&
                     Math.max(Math.abs(s.lot().x()),Math.abs(s.lot().z()))>p.wall()).count()<8)
                     throw new AssertionError("Missing neighbourhood");
                 samples++;
             }
         }
-        System.out.println("Verified "+samples+" Superflat layouts and "+terraces+" joined retail rows");
+        if(storeSizes.size()<3)throw new AssertionError("Insufficient shop variety "+storeSizes);
+        System.out.println("Verified general store sizes "+storeSizes);
+        if(themes.size()!=5)throw new AssertionError("Missing pub themes "+themes);
+        System.out.println("Verified "+samples+" Superflat layouts, "+terraces+" retail rows, five tavern designs and outlying homes");
     }
     public static void main(String[] args) {
         newTowns();

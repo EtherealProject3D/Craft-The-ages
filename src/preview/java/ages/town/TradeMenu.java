@@ -78,7 +78,7 @@ final class TradeMenu extends ChestMenu {
         if(npc!=null)return npc.level()==level&&(Law.officer(npc)?npc.isAlive()&&!npc.isSleeping():npc.serving())&&player.distanceToSqr(npc)<=36;
         if(town.plan.layout>=15&&stall>=0&&!Hours.stalls(level))return false;
         return player.distanceToSqr(sign.getX()+0.5,sign.getY()+0.5,sign.getZ()+0.5)<=36
-            &&(level.getBlockState(sign).getBlock() instanceof SignBlock||town.board(sign.north())||town.stallAt(sign)>=0);
+            &&(Signboard.isSign(level.getBlockState(sign))||town.board(sign.north())||town.stallAt(sign)>=0);
     }
     @Override public ItemStack quickMoveStack(Player p,int slot){return ItemStack.EMPTY;}
     private void icon(int slot,Item item,String title,ChatFormatting color,String... lines){
@@ -288,6 +288,7 @@ final class TradeMenu extends ChestMenu {
                 var role=site.role();
                 boolean house=role==Resident.Trade.TOWNHOUSE||role==Resident.Trade.MANOR;
                 String title=role==Resident.Trade.TAVERN?"Tavern":role==Resident.Trade.INNKEEPER?"Inn":role.title;
+                if(town.plan.layout>=16&&!house)title=Establishments.name(town.plan,site.lot(),role)+" · "+Establishments.kind(role);
                 pins.add(new Pin(title+" · "+(house?"Private home":Hours.label(role)),role.sample,site.exit(town)));
             }
         }else town.shops.forEach((role,pos)->pins.add(new Pin(role.title,role.sample,pos)));

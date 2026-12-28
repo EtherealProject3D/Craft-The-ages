@@ -34,14 +34,20 @@ public final class Commerce {
             var pos=hit.getBlockPos();
             var state=level.getBlockState(pos);
             var town=nearby(p,pos);
+            if(Seat.customSeat(state)&&!p.isShiftKeyDown()){
+                if(hand!=InteractionHand.MAIN_HAND||p.isPassenger()||Law.held(p))return InteractionResult.FAIL;
+                if(town!=null&&Hours.locked(p,town,pos,state)||restricted(p,pos,false))return InteractionResult.FAIL;
+                if(!Seat.sit(p.level(),pos,p,false))message(p,"This seat is occupied or blocked.");
+                return InteractionResult.SUCCESS;
+            }
             if(town==null)return Farm.restricted(p,pos,false)?InteractionResult.FAIL:InteractionResult.PASS;
             if(Hours.locked(p,town,pos,state))return InteractionResult.FAIL;
             if(ages.Decor.id(state).equals("games_table")||ages.Decor.id(state).equals("dice_tray")){
-                if(hand==InteractionHand.MAIN_HAND)Games.run(p,new String[]{"games"});
+                if(hand==InteractionHand.MAIN_HAND)Games.open(p,pos);
                 return InteractionResult.SUCCESS;
             }
             int stall=town.stallAt(pos);
-            if(stall>=0&&(state.getBlock() instanceof SignBlock||state.is(Blocks.BARREL))){
+            if(stall>=0&&(Signboard.isSign(state)||state.is(Blocks.BARREL))){
                 if(town.plan.layout>=15&&!Hours.stalls(p.level())){
                     message(p,"Market stalls open 07:00 - 18:00");
                     return InteractionResult.FAIL;
@@ -49,14 +55,14 @@ public final class Commerce {
                 if(hand==InteractionHand.MAIN_HAND)TradeMenu.open(p,town,null,pos,-2-stall);
                 return InteractionResult.SUCCESS;
             }
-            if(state.getBlock() instanceof DoorBlock||state.getBlock() instanceof SignBlock){
+            if(state.getBlock() instanceof DoorBlock||Signboard.isSign(state)){
                 int room=town.room(pos);
                 if(room>=0){
                     if(!rented(p,town,room)){
                         message(p,(room%2==0?"Blue":"Green")+" room locked. Rent at the inn for 6 nickel.");
                         return InteractionResult.FAIL;
                     }
-                    if(state.getBlock() instanceof SignBlock)return InteractionResult.FAIL;
+                    if(Signboard.isSign(state))return InteractionResult.FAIL;
                     return InteractionResult.PASS;
                 }
             }
@@ -75,7 +81,7 @@ public final class Commerce {
                 TradeMenu.open(p,town,null,pos,-1);
                 return InteractionResult.SUCCESS;
             }
-            if(state.getBlock() instanceof SignBlock)for(int i=0;i<town.plots.size();i++)if(town.plots.get(i).sign().equals(pos)){
+            if(Signboard.isSign(state))for(int i=0;i<town.plots.size();i++)if(town.plots.get(i).sign().equals(pos)){
                 TradeMenu.open(p,town,null,pos,i);
                 return InteractionResult.SUCCESS;
             }
@@ -163,7 +169,7 @@ public final class Commerce {
             var plot=town.plots.get(i);
             // Only the generated wall sign projects into the street. Reclaim
             // its supports without extending the building area onto the road.
-            boolean sign=plot.sign().equals(pos)&&p.level().getBlockState(pos).getBlock() instanceof SignBlock;
+            boolean sign=plot.sign().equals(pos)&&Signboard.isSign(p.level().getBlockState(pos));
             if(edit?!plot.column(pos)&&!sign:!plot.inside(pos))continue;
             var book=Ledger.read(p.level(),town);
             String owner=book.claims().get("plot."+i);

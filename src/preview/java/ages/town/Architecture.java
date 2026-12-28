@@ -17,6 +17,10 @@ final class Architecture {
         };
     }
 
+    static int innStair(Plan p,Plan.Lot lot){
+        return p.layout>=16&&lot.depth()==9?9:lot.depth()-1;
+    }
+    static int roomWall(Plan p,Plan.Lot lot){return p.layout>=16&&lot.span()>=5?2:1;}
     static int stairSide(Plan.Lot lot){return lot.wing()>0?-1:1;}
 
     static boolean annex(Resident.Trade job){

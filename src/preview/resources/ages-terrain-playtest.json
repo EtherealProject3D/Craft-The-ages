@@ -11,10 +11,10 @@
         ]
       },
       {
-        "name": "Highbrook",
-        "steps": "Try /tp @s 6264 175 72 0 80 in Spectator. Follow the roads to the edge of town. Check which size fits the riverbank.",
+        "name": "Oakhill",
+        "steps": "Try /tp @s 6376 175 -216 0 80 in Spectator. Follow the roads to the edge of town. Check the lanes from the borough to the outlying homes.",
         "stops": [
-          "Highbrook"
+          "Oakhill"
         ]
       },
       {

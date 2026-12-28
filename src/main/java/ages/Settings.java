@@ -34,5 +34,5 @@ public record Settings(int dayMinutes,int nightMinutes,int hostilePercent,int pi
     static int number(Properties p,String key,int min,int max) {
         return Math.clamp(Integer.parseInt(p.getProperty(key)),min,max);
     }
-    float rate(long time) { return 10f / (Math.floorMod(time,24000)<12000?dayMinutes:nightMinutes); }
+    public float rate(long time) { return 10f / (Math.floorMod(time,24000)<12000?dayMinutes:nightMinutes); }
 }

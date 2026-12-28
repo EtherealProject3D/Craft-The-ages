@@ -9,6 +9,8 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.*;
 
 // Visitors belong to the loaded streets. Permanent residents still retain
@@ -18,24 +20,32 @@ final class Visitor extends Resident {
     private boolean carrier;
     private BlockPos target;
     private int stop,leaveAt,identity;
-    private boolean finished;
+    private boolean finished,local,leaving,arrived;
+    private Seat seat;
+    private int retrySeat,restUntil;
+    private ItemStack basket=ItemStack.EMPTY;
+    private boolean far;
     private Trade shop;
     private String errand="Looking for a place to stay.";
     private static final Trade[] CLOTHES={Trade.TOWNHOUSE,Trade.MANOR,Trade.FARMSTEAD,Trade.CARPENTER,Trade.TAILOR,Trade.BOOKSHOP,Trade.FARMER,Trade.WEAVER,Trade.STORE,Trade.GROCER};
     private static final String[] NAMES={"Beck","Alys","Willem","Anja","Rowan","Petra","Ewan","Maia","Reynard","Kit"};
+    private static final String[] LAST={"Ash","Birch","Moor","Vale","Bell","Stone","Marsh","Hill","Fox","Brook","Wright","Clay","Reed","Swan","Ford"};
+    private static final String[] JOBS={"Neighbor","Merchant","Smallholder","Laborer","Apprentice","Scholar","Farmhand","Weaver","Shopper","Porter"};
     Visitor(EntityType<? extends Visitor> type,Level level){super(type,level);}
     @Override BlockPos hometown(){return town==null?null:town.shops.get(Trade.INNKEEPER);}
 
     static void register(){
         ServerTickEvents.END_SERVER_TICK.register(server->{
             var w=server.overworld();
-            if(w.getGameTime()%80!=0)return;
+            if(w.getGameTime()%4==0)FootTraffic.closeDoors(w);
+            if(w.getGameTime()%20!=0)return;
             int time=Math.floorMod(w.getOverworldClockTime(),24000);
-            if(time<500||time>=18800)return;
+            if(time>=19900)return;
             var checked=new HashSet<String>();
             for(var p:w.players()){
                 var t=Town.find(w,p.blockPosition());
-                if(t==null||time>=11500&&t.plan.layout<15||!checked.add(t.id))continue;
+                if(t==null||!checked.add(t.id))continue;
+                if(t.plan.layout<16&&(w.getGameTime()%80!=0||time<500||time>=18800||time>=11500&&t.plan.layout<15))continue;
                 var center=new BlockPos(t.x,t.plan.base+1,t.z);
                 if(!w.hasChunkAt(center))continue;
                 var crowd=w.getEntitiesOfClass(Visitor.class,new AABB(center).inflate(t.plan.radius+8),v->v.town==t||v.town!=null&&v.town.id.equals(t.id));
@@ -55,6 +65,10 @@ final class Visitor extends Resident {
                             if(w.noCollision(courier))w.addFreshEntity(courier);
                         }
                     }
+                }
+                if(t.plan.layout>=16){
+                    populate(w,t,time,crowd,book);
+                    continue;
                 }
                 for(int i=0;i<Math.min(count,NAMES.length);i++){
                     int id=i;
@@ -76,6 +90,153 @@ final class Visitor extends Resident {
         });
     }
 
+    static void populate(ServerLevel w,Town t,int time,List<Visitor> crowd,Ledger book){
+        var area=Neighborhood.of(t);
+        var present=new BitSet();
+        for(var actor:crowd)if(!actor.carrier)present.set(actor.identity);
+        int count=area.locals+area.travelers+Math.min(4,book.counts().getOrDefault("settlers",0));
+        int budget=4;
+        for(int slot=0;slot<count&&budget>0;slot++){
+            int i=Math.floorMod(slot+w.getGameTime()/20*7,count);
+            boolean local=i>=area.travelers;
+            if(present.get(i)||!Neighborhood.active(i,local,time))continue;
+            boolean lodger=!local&&i%4==0;
+            int seed=Math.floorMod(t.plan.seed+31L*i+(local?0:Law.day(w)/(lodger?3:1)*59),150);
+            int pick=seed*37+slot+(int)(w.getGameTime()/20);
+            boolean early=time-Neighborhood.arrival(i,local)<350;
+            var pool=!local&&!lodger?area.edge:early&&local?area.homes:area.streets;
+            var pos=Neighborhood.free(w,pool,pick,null,true);
+            if(pos==null)pos=Neighborhood.free(w,area.streets,pick,null,true);
+            if(pos==null)continue;
+            var v=TownPreview.VISITOR.create(w,EntitySpawnReason.EVENT);
+            if(v==null)break;
+            v.town=t;
+            v.identity=i;
+            v.local=local;
+            v.stop=seed;
+            v.addTag("cta_guest_"+i);
+            v.addTag(local?"crafttheages_local":"crafttheages_traveler");
+            int job=seed%CLOTHES.length;
+            v.uniform(CLOTHES[job]);
+            String title=local?JOBS[job]:switch(i%5){
+                case 0 -> "Traveling merchant";
+                case 1 -> "Wayfarer";
+                case 2 -> "Pilgrim";
+                case 3 -> "Visiting farmer";
+                default -> "Traveler";
+            };
+            v.setCustomName(Component.literal(NAMES[job]+" "+LAST[seed/NAMES.length]+" · "+title));
+            v.snapTo(pos,0,0);
+            if(w.noCollision(v)&&w.addFreshEntity(v))budget--;
+        }
+    }
+
+    // Street crowds can use public premises during business hours and always
+    // walk back out. Private rooms and player doors are never a shortcut.
+    boolean permitted(BlockPos door){
+        if(town==null||town.plan.layout<16)return true;
+        if(!(level() instanceof ServerLevel w))return false;
+        for(var site:town.premises){
+            var lot=site.lot();
+            if(!site.covers(town,door))continue;
+            int u=Hours.u(town,lot,door),v=Hours.v(town,lot,door);
+            int h=door.getY()-lot.y();
+            if(h>3||site.home(u,h,v))return false;
+            return Hours.open(site.role(),w)||site.covers(town,blockPosition());
+        }
+        return false;
+    }
+
+    @Override boolean claims(BlockPos pos){return seat!=null&&seat.pos().equals(pos)&&tickCount<leaveAt;}
+
+    private boolean rest(ServerLevel w,boolean indoor){
+        if(tickCount<retrySeat)return false;
+        retrySeat=tickCount+150+getRandom().nextInt(120);
+        var seats=town.seats();
+        int size=seats.size();
+        int offset=getRandom().nextInt(Math.max(1,size));
+        for(int i=0;i<size;i++){
+            var s=seats.get((i+offset)%size);
+            if(s.tavern()!=indoor||s.pos().distSqr(blockPosition())>36*36
+                    ||indoor&&town.innRoom(s.pos())<0&&!Hours.open(Trade.TAVERN,w)
+                    ||!s.available(w,this))continue;
+            seat=s;
+            seat.reserve(w,this);
+            target=s.approach();
+            errand=indoor?"I could use a bite to eat.":"Just resting my feet.";
+            leaveAt=tickCount+275;
+            return true;
+        }
+        return false;
+    }
+
+    private void outing(ServerLevel w,int time){
+        var area=Neighborhood.of(town);
+        shop=null;
+        seat=null;
+        target=null;
+        arrived=false;
+        getNavigation().stop();
+        int pick=identity*97+(++stop)*41;
+        leaveAt=tickCount+250+getRandom().nextInt(120);
+        leaving=!Neighborhood.active(identity,local,time);
+        if(leaving){
+            // A customer returns by the same door. Travelers who booked an
+            // overnight stop head for the lobby instead of taking a road.
+            if(!local&&identity%4==0){
+                target=town.at(town.roomLots.getFirst(),0,1,2);
+                errand="I'm spending the night at the inn.";
+            }else{
+                target=Neighborhood.free(w,local?area.homes:area.edge,pick,this,false);
+                errand=local?"I'm off home.":"I need to reach the next village before dawn.";
+            }
+            return;
+        }
+        boolean rainy=w.isRaining();
+        boolean evening=Hours.open(Trade.TAVERN,w);
+        if((rainy||evening&&stop%3!=0||stop%5==0)&&rest(w,rainy||evening))return;
+        if(rainy||evening&&stop%3!=0){
+            // If there is no free table, move toward the neighborhood pub
+            // or a covered market lane. Leave actual doorways unoccupied.
+            var halls=evening?town.plan.taverns:town.roomLots;
+            if(!halls.isEmpty()){
+                var l=halls.get(Math.floorMod(identity+Law.day(w),halls.size()));
+                var porch=town.at(l,identity%2==0?1:-1,1,-2);
+                if(porch.distSqr(blockPosition())<44*44&&FootTraffic.open(w,porch,this)){
+                    target=porch;
+                    errand=rainy?"I'm looking for shelter.":"I'm meeting friends for supper.";
+                }
+            }
+        }
+        if(target==null&&!evening&&stop%3!=0){
+            var shops=new ArrayList<>(town.shops.keySet());
+            for(int i=0;i<shops.size();i++){
+                var role=shops.get(Math.floorMod(i+pick,shops.size()));
+                if(!Hours.open(role,w)||Market.offers(town,role).isEmpty())continue;
+                var counter=town.shops.get(role);
+                if(counter.distSqr(blockPosition())>36*36)continue;
+                var venue=town.premises.stream().filter(s->s.role()==role).findFirst().orElse(null);
+                if(venue==null)continue;
+                var l=venue.lot();
+                // Shop customers browse in front of the counter. Open-air
+                // trades are approached from the sides of the street.
+                var pos=Architecture.residence(role)&&role!=Trade.TAVERN&&l.depth()>=7
+                    ?town.at(l,-1,1,l.depth()-4):town.at(l,stop%2==0?1:-1,1,venue.front()-2);
+                if(!FootTraffic.open(w,pos,this))continue;
+                shop=role;
+                target=pos;
+                errand="I'm calling at the "+role.title.toLowerCase(Locale.ROOT)+".";
+                break;
+            }
+        }
+        if(target==null){
+            boolean meeting=stop%4==0;
+            if(meeting)target=Neighborhood.free(w,area.square,pick,this,false);
+            errand=target==null?"Taking the long way around.":"I'm meeting friends by the well.";
+            if(target==null)target=Neighborhood.free(w,area.streets,pick,this,false);
+        }
+    }
+
     private void choose(ServerLevel w,int time){
         var shops=new ArrayList<>(town.shops.keySet());
         shops.removeIf(role->Market.offers(town,role).isEmpty()||town.plan.layout>=15&&!Hours.open(role,w));
@@ -87,7 +248,7 @@ final class Visitor extends Resident {
             target=town.at(venue,0,1,2+(identity*3+stop)%6);
             errand="I'm meeting friends at the tavern.";
         }else if(carrier||time>=10000||stop%3==0||shops.isEmpty()){
-            target=new BlockPos(town.x+(stop%3-1)*2,town.plan.base+1,town.z+(stop%2==0?2:-2));
+            target=new BlockPos(town.x+(stop%3-1)*3,town.plan.base+1,town.z+(stop%2==0?2:-2));
             errand="I'm meeting friends by the well.";
         }else{
             shop=shops.get(Math.floorMod(stop*7+tickCount/120,shops.size()));
@@ -102,6 +263,12 @@ final class Visitor extends Resident {
         // One sale per visitor per town day, even if the street unloads.
         // A browser only takes common goods and leaves the last units for players.
         if(shop==null||finished||town.plan.layout>=15&&!Hours.open(shop,w))return;
+        // A larger street crowd must not empty the shops before players arrive.
+        // Rotate purchasing slots each day, preserving the old daily budget.
+        if(town.plan.layout>=16){
+            var n=Neighborhood.of(town);
+            if(Math.floorMod(identity+Law.day(w),n.locals+n.travelers)>town.rank()+2)return;
+        }
         String key="visitor."+identity;
         var book=Ledger.read(w,town);
         if(book.claims().containsKey(key)){finished=true;return;}
@@ -120,16 +287,83 @@ final class Visitor extends Resident {
         }
     }
 
+    @Override public void rideTick(){
+        super.rideTick();
+        if(!(level() instanceof ServerLevel w)||seat==null)return;
+        var mount=getVehicle();
+        if(mount!=null&&tickCount<restUntil&&Seat.intact(w,seat.pos())
+                &&Neighborhood.active(identity,local,Hours.time(w))
+                &&(!seat.tavern()||town.innRoom(seat.pos())>=0||Hours.open(Trade.TAVERN,w))){
+            setYBodyRot(mount.getYRot());
+            if(tickCount%20==0)converse(w);
+            if(seat.tavern()&&tickCount%110==0)wave();
+            return;
+        }
+        if(mount!=null){
+            stopRiding();
+            if(!mount.isVehicle())mount.discard();
+        }
+        leaveChair(w);
+    }
+    private void leaveChair(ServerLevel w){
+        restUntil=0;
+        stopUsingItem();
+        setItemSlot(EquipmentSlot.MAINHAND,basket);
+        basket=ItemStack.EMPTY;
+        var point=Vec3.atBottomCenterOf(seat.approach()).add(0,.09,0);
+        if(position().distanceToSqr(point)<6&&w.noCollision(this,getBoundingBox().move(point.subtract(position()))))snapTo(point);
+        seat=null;
+        target=null;
+    }
+    private void walk(ServerLevel w,int time){
+        // Breaking the chair may have ejected the patron before rideTick.
+        if(restUntil!=0&&seat!=null)leaveChair(w);
+        if(tickCount%60<10)far=w.players().stream().noneMatch(p->distanceToSqr(p)<48*48);
+        if(far&&tickCount%30!=0)return;
+        if(leaving&&(tickCount>=leaveAt||target==null)){discard();return;}
+        if(target==null||tickCount>=leaveAt||!leaving&&!Neighborhood.active(identity,local,time)
+                ||seat!=null&&!seat.available(w,this)||shop!=null&&!Hours.open(shop,w))outing(w,time);
+        if(target==null||!w.hasChunkAt(target)){target=null;return;}
+        if(distanceToSqr(Vec3.atBottomCenterOf(target))>(seat!=null?.55:.85)){
+            traffic.navigate(w,this,target,leaving?1.0:.86);
+            return;
+        }
+        getNavigation().stop();
+        if(leaving){discard();return;}
+        if(seat!=null){
+            if(seat.sit(w,this)){
+                basket=getMainHandItem().copy();
+                restUntil=tickCount+180+getRandom().nextInt(320);
+                if(seat.tavern()){
+                    setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(stop%2==0?Items.HONEY_BOTTLE:Items.BREAD));
+                    startUsingItem(InteractionHand.MAIN_HAND);
+                    errand="Come, have a seat with us.";
+                }
+            }else target=null;
+            return;
+        }
+        if(!arrived){
+            arrived=true;
+            leaveAt=tickCount+65+getRandom().nextInt(120);
+            browse(w);
+        }
+        converse(w);
+    }
+
     @Override protected void customServerAiStep(ServerLevel w){
         super.customServerAiStep(w);
-        if(tickCount%10!=0)return;
+        if(isPassenger()||traffic.yieldDoor(w,this)||tickCount%10!=0)return;
         int time=Math.floorMod(w.getOverworldClockTime(),24000);
+        if(town!=null&&town.plan.layout>=16&&!carrier){
+            walk(w,time);
+            return;
+        }
         int curfew=town==null||town.plan.layout<15||carrier?12500:18800+Math.floorMod(identity*719+Law.day(w)*137,1150);
         if(town==null||time<500||time>=curfew){discard();return;}
         if(target==null||tickCount>=leaveAt)choose(w,time);
         if(!w.hasChunkAt(target)){target=null;return;}
         if(distanceToSqr(Vec3.atBottomCenterOf(target))>3){
-            if(getNavigation().isDone()||tickCount%60==0)getNavigation().moveTo(target.getX()+0.5,target.getY(),target.getZ()+0.5,0,0.86);
+            traffic.navigate(w,this,target,.86);
             return;
         }
         getNavigation().stop();

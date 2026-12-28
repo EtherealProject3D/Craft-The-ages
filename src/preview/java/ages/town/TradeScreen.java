@@ -96,7 +96,10 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
             tile(g,i,list,yy,x+w-list-8,18,mx,my);
             if(i==pin)box(g,list,yy,3,18,0xffb12a21);
         }
-        text(g,detail(pin,0),list,top+135,x+w-list-8,GOLD);
+        String targetLabel=label(pin);
+        int split=targetLabel.lastIndexOf(" · ");
+        String hours=split<0?"":"    "+targetLabel.substring(split+3);
+        text(g,detail(pin,0)+hours,list,top+135,x+w-list-8,GOLD);
         var center=detail(1,0).split(", ");
         var target=detail(pin,0).split(", ");
         if(center.length!=2||target.length!=3)return;

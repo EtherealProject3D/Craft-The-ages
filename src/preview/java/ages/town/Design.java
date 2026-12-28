@@ -21,7 +21,7 @@ final class Design {
     private static final Map<ServerLevel,Map<Integer,Town>> cache=new WeakHashMap<>();
     private static final int PITCH=192;
     private static final List<String> names=List.of("blocks","hamlet","village","market","borough","city");
-    private static final List<String> details=List.of("square","street","court","tavern","games","inn","bakery","forge","gate","homes","view");
+    private static final List<String> details=List.of("square","street","court","tavern","tavern2","tavern3","games","inn","bakery","forge","gate","homes","view");
     static Town find(ServerLevel w,BlockPos pos){
         if(!(w.getChunkSource().getGenerator() instanceof FlatLevelSource)||Math.abs(pos.getZ())>75)return null;
         int bay=Math.floorDiv(pos.getX()+PITCH/2,PITCH)-2;
@@ -37,7 +37,12 @@ final class Design {
             int d=2*size.radius/Plan.STEP+1;
             int[] plane=new int[d*d];
             Arrays.fill(plane,y);
-            return new Town(new Plan(plane,2,y-3,15,size),(key+2)*PITCH,0);
+            // Build 1 recorded only the floor. Never reinterpret those exhibits
+            // using a different plan when the save is opened with a newer build.
+            var sites=w.getAttachedOrElse(BUILT,Map.of());
+            String name=names.get(key);
+            int layout=sites.getOrDefault("layout."+name,sites.containsKey(name)?15:Plan.CURRENT);
+            return new Town(new Plan(plane,2,y-3,layout,size),(key+2)*PITCH,0);
         });
     }
     static int visit(ServerPlayer p,String name){
@@ -53,6 +58,7 @@ final class Design {
             tell(p,"First visits build a permanent exhibit on untouched flat ground. Return visits keep edits.");
             Council.links(p,"Block hall=design blocks","Hamlet=design hamlet","Village=design village","Market=design market","Borough=design borough","City=design city");
             Council.links(p,"Guild street=design street","Court=design court","Tavern=design tavern","Inn=design inn","Bakery=design bakery","Homes=design homes");
+            Council.links(p,"Tavern I=design tavern","Tavern II=design tavern2","Tavern III=design tavern3");
             return 1;
         }
         int bay=details.contains(name)?5:names.indexOf(name);
@@ -84,7 +90,7 @@ final class Design {
             // blocks, including the bedrock layer on classic flat, intact.
             var m=new Mason(w,new BoundingBox(x-r,y,-r,x+r,w.getMaxY(),r),x,0);
             if(t==null)gallery(m,y);else m.build(t.plan);
-            var copy=new HashMap<>(sites);copy.put(key,y);w.setAttached(BUILT,Map.copyOf(copy));
+            var copy=new HashMap<>(sites);copy.put(key,y);copy.put("layout."+key,Plan.CURRENT);w.setAttached(BUILT,Map.copyOf(copy));
         }
         if(t==null)move(p,x,y+1,-20,0,0);
         else {
@@ -92,20 +98,25 @@ final class Design {
             var l=switch(name){
                 case "street","court"->q.lots.get(4);
                 case "tavern","games"->q.taverns.getFirst();
+                case "tavern2"->q.taverns.get(1);
+                case "tavern3"->q.taverns.get(2);
                 case "inn"->q.lots.getFirst();
                 case "bakery"->q.lots.get(5);
                 case "forge"->q.lots.get(1);
                 default->null;
             };
             if(l!=null){
-                int v=switch(name){case "street"->-5;case "court"->11;case "forge"->-l.gap();case "tavern","inn","bakery","games"->2;default->-2;};
+                int v=switch(name){case "street"->-5;case "court"->11;case "forge"->-l.gap();case "tavern","tavern2","tavern3","inn","bakery","games"->2;default->-2;};
                 int u=switch(name){case "games"->-2;case "street"->10;case "court"->11;default->0;};
                 float yaw=(float)Math.toDegrees(Math.atan2(-l.dx(),l.dz()));
-                move(p,x+l.X(u,v),y+1,l.Z(u,v),yaw+(name.equals("court")?98:name.equals("street")?67:0),
-                    switch(name){case "games"->29;case "street"->-14;case "forge"->-19;case "court"->-9;default->0;});
+                move(p,x+l.X(u,v),y+1,l.Z(u,v),yaw+(name.equals("court")?98:name.equals("street")?67:name.equals("games")?43:0),
+                    switch(name){case "games"->35;case "street"->-14;case "forge"->-19;case "court"->-9;default->0;});
+            }else if(name.equals("homes")&&q.layout>=16){
+                var plot=q.district.sites.stream().filter(site->site.use()==District.Use.PLOT).findFirst().orElseThrow().lot();
+                move(p,x+plot.X(0,-3),y+1,plot.Z(0,-3),(float)Math.toDegrees(Math.atan2(-plot.dx(),plot.dz()))+10,-2);
             }else if(name.equals("gate")||name.equals("homes")){
                 var g=q.district.gates.getFirst();
-                int d=q.wall()+(name.equals("homes")?6:15);
+                int d=q.wall()+(q.layout>=16?6:name.equals("homes")?6:15);
                 move(p,x+g.dx()*d+g.dz()*g.shift(),y+1,g.dz()*d-g.dx()*g.shift(),
                     (float)Math.toDegrees(Math.atan2(g.dx(),-g.dz()))+(name.equals("homes")?106:0),name.equals("homes")?-6:-18);
             }else if(name.equals("view")){
@@ -113,7 +124,7 @@ final class Design {
                 move(p,x+40,y+34,-47,40,30);
             }else move(p,x,y+1,-6,0,-10);
         }
-        tell(p,(t==null?"Six collections · 72 pieces":t.name+" · "+name)+"   /ages design");
+        tell(p,(t==null?"Six collections · 72 pieces and a sign gallery":t.name+" · "+name)+"   /ages design");
         return 1;
     }
     private static void move(ServerPlayer p,int x,int y,int z,float yaw,float pitch){
@@ -122,6 +133,21 @@ final class Design {
     private static void gallery(Mason m,int y){
         String[] sections={"Framing","Shopfronts","Taverns","Inns","Merchants","Streets"};
         var catalog=Decor.ids();
+        var boards=Decor.all().stream().filter(id->id.startsWith("guild_")
+            &&!Set.of("guild_waypost","guild_plaque","guild_parchment","guild_brass").contains(id)).toList();
+        for(int i=0;i<boards.size();i++){
+            // A walk around the perimeter shows both faces of each hanging sign.
+            int side=i<15?0:i<25?-1:1;
+            int x=side==0?3*(i-7):24*side,z=side==0?-24:4*((i-15)%10)-16;
+            Direction face=side==0?Direction.SOUTH:side<0?Direction.EAST:Direction.WEST;
+            m.put(x,y,z,Blocks.STONE_BRICKS);
+            for(int h=1;h<=4;h++)m.put(x,y+h,z,Blocks.DARK_OAK_LOG);
+            m.put(x,y+5,z,Blocks.LANTERN);
+            String id=boards.get(i);
+            var role=Resident.Trade.valueOf(id.substring(6).toUpperCase(Locale.ROOT));
+            Signboard.place(m,x+face.getStepX(),y+3,z+face.getStepZ(),face,id,
+                role==Resident.Trade.TAVERN?"The Tipsy Wagon":"Exhibit "+(i+1),Establishments.kind(role));
+        }
         for(int row=0;row<6;row++){
             int z=-15+row*7;
             for(int x=-22;x<=22;x++)for(int dz=-4;dz<=1;dz++)

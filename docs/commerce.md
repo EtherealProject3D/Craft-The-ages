@@ -1,10 +1,10 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.3.1-build.1 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.3.1-build.1.1 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
-**World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Highbrook use the [ReTerraForged tour](terrain.md).
+**World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Oakhill use the [ReTerraForged tour](terrain.md).
 
 You can arrive with wheat, sell it to a baker, take a delivery job and pay for a room before dusk. Each town remembers its own supply, spending and property records. Living in the wilderness remains a complete progression path.
 
@@ -60,7 +60,7 @@ The 27 trading professions have different catalogs. Watch officers open the loca
 | Village | Bronze | Open |
 | Market town | Iron | Smelt iron |
 | Borough | Tool steel | Produce mild steel for mild steel goods and tool steel for tool steel goods |
-| Walled city | Diamond | Discover a diamond |
+| City | Diamond | Discover a diamond |
 
 Higher markets also carry lower tiers. A purchased item does not grant a manufacturing milestone. Tier checks apply in Creative as well. These are starting balance choices.
 
@@ -152,7 +152,7 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. Restart checks close the world and open the saved copy again. Use ordinary terrain without ReTerraForged. Set `CTA_TOWN_TEST` to `full` for the complete district and household tours, `justice` for the current town laws, or `forest` for the orchard and chopping block.
 
 ```powershell
-$version = '0.4.0-beta.3.1-build.1'
+$version = '0.4.0-beta.3.1-build.1.1'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {

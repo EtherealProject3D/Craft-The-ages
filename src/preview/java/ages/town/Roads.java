@@ -85,7 +85,7 @@ final class Roads {
         });
         ServerTickEvents.END_SERVER_TICK.register(server->{
             var w=server.overworld();
-            // SignBlockEntity.setText notifies the level. During CHUNK_LOAD that
+            // Signboard.write notifies the level. During CHUNK_LOAD that
             // would wait for the very same chunk to finish becoming available.
             var lanes=surveys.get(w);
             if(lanes!=null&&!lanes.isEmpty()){
@@ -100,7 +100,7 @@ final class Roads {
             var queue=pending.get(w);
             if(queue!=null)for(int n=0;n<32&&!queue.isEmpty();n++){
                 var pos=queue.removeFirst();
-                if(w.hasChunkAt(pos)&&w.getBlockEntity(pos) instanceof SignBlockEntity sign)label(w,pos,sign);
+                if(w.hasChunkAt(pos)&&w.getBlockEntity(pos) instanceof Signboard sign)label(w,pos,sign);
             }
             if(w.getGameTime()%200!=0)return;
             for(var p:w.players()){
@@ -166,18 +166,16 @@ final class Roads {
             chunk.setBlockState(ground,(d==0||Math.floorMod(x*31+z,5)!=0?DIRT_PATH:COARSE_DIRT).defaultBlockState(),2);
             return;
         }
-        chunk.setBlockState(ground.above(),OAK_SIGN.defaultBlockState(),2);
+        chunk.setBlockState(ground.above(),ages.Decor.state("guild_waypost",dx<dz?net.minecraft.core.Direction.SOUTH:net.minecraft.core.Direction.EAST),2);
         pending.computeIfAbsent(w,k->new ArrayDeque<>()).addLast(ground.above());
     }
-    private static void label(ServerLevel w,BlockPos point,SignBlockEntity sign){
+    private static void label(ServerLevel w,BlockPos point,Signboard sign){
         int x=point.getX(),z=point.getZ(),dx=distance(x,z),dz=distance(z,x);
         var target=nearest(w,x,z).stream().findFirst().orElse(null);
         String name=target==null?"Old road":target.claims().get("place");
         int a=target==null?0:target.counts().get("x")-x,b=target==null?0:target.counts().get("z")-z;
         String way=target==null?(dx<dz?"North / South":"East / West"):Region.bearing(a,b)+" "+Math.round(Math.hypot(a,b))+" m";
-        var lines=List.<Component>of(Component.literal(name),Component.literal(way),Component.empty(),Component.literal("/ages map"));
-        var text=new SignText(lines,lines,net.minecraft.world.item.DyeColor.BLACK,false);
-        for(var side:List.of(SignTextSlot.FRONT,SignTextSlot.BACK))sign.setText(text,side);
+        sign.write(name,way);
     }
     static List<Ledger> nearest(ServerLevel w,int x,int z){
         return w.getAttachedOrElse(Commerce.BOOKS,Map.of()).values().stream().filter(b->b.claims().containsKey("place"))

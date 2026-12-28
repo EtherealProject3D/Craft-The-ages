@@ -213,7 +213,8 @@ final class Outdoors {
             put(u,4,v,beam(front));
             if(v==1||v==5){
                 for(int h=1;h<=3;h++)decor(u,h,v,"oak_post");
-                decor(s,3,v,"knee_brace");
+                if(m.plan.layout>=16)put(s,3,v,Decor.state("knee_brace",m.direction(-s,0)));
+                else decor(s,3,v,"knee_brace");
             }
             if(v%2==1){
                 for(int x=-1;x<=1;x++)put(x,4,v,beam(right));
@@ -245,6 +246,18 @@ final class Outdoors {
             put(step[0],1,2+step[1],WATER.defaultBlockState().setValue(LEVEL,1));
     }
     private void bench(){
+        if(m.plan.layout>=16){
+            // A single public seat on paving, framed by plants instead of
+            // loose chairs in a row on the grass.
+            for(int u=-1;u<=1;u++){
+                put(u,0,0,COBBLESTONE);
+                put(u,0,1,STONE_BRICKS);
+            }
+            decor(0,1,1,"street_bench");
+            decor(-1,1,1,"flower_box");
+            decor(1,1,1,style%3==0?"tree_planter":"flower_box");
+            return;
+        }
         for(int u=-1;u<=1;u++){
             put(u,0,0,COARSE_DIRT);
             if(modern()&&style%2==0){

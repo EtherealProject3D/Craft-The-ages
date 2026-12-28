@@ -33,7 +33,7 @@ final class TerrainSurvey {
                     System.arraycopy(survey,(row+offset)*n+offset,heights,row*stride,stride);
             }
             if(size==Size.CITY&&!defensible(sea,floor,surface))continue;
-            var plan=new Plan(heights,seed,sea,15,size);
+            var plan=new Plan(heights,seed,sea,Plan.CURRENT,size);
             if(plan.lots.size()<6 || plan.district==null || !plan.district.viable())continue;
             if(plan.clearance.stream().anyMatch(p->plan.height(p.x(),p.z())+26>ceiling))continue;
             return Optional.of(plan);
@@ -41,7 +41,7 @@ final class TerrainSurvey {
         return Optional.empty();
     }
 
-    // Check the actual wall line, including drops between five-block survey samples.
+    // Retain the conservative plateau check for the city and its outlying lanes.
     // Stop on the first unsuitable course before doing the more expensive layout.
     private static boolean defensible(int sea,IntBinaryOperator ground,IntBinaryOperator surface){
         int low=Integer.MAX_VALUE,high=Integer.MIN_VALUE;

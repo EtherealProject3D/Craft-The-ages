@@ -14,7 +14,7 @@ enum HomeAccess {
         var state=w.getBlockState(pos);
         var block=state.getBlock();
         if(block instanceof DoorBlock||block instanceof FenceGateBlock||block instanceof TrapDoorBlock)return ENTER;
-        if(block instanceof AbstractBedBlock||state.getMenuProvider(w,pos)!=null)return USE;
+        if(Seat.customSeat(state)||block instanceof AbstractBedBlock||state.getMenuProvider(w,pos)!=null)return USE;
         return BUILD;
     }
     static HomeAccess town(Ledger book,String owner,String id){

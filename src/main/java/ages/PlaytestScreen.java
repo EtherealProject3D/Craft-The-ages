@@ -257,17 +257,24 @@ final class PlaytestScreen extends Screen {
                 onClose();
             }).setTooltip(Tooltip.create(Component.literal("/"+cmd)));
         }
-        cell("Daylight",0,4,141,()->setClock("6000"));
-        cell("Evening",1,4,141,()->setClock("12700"));
-        cell("Midnight",2,4,141,()->setClock("18000"));
+        cell("Time controls",0,4,141,()->TavernVolume.clock.accept(this));
+        cell("Evening",1,4,141,()->setClock("13000"));
+        cell("Daylight",2,4,141,()->setClock("6000"));
         cell("Town tests",3,4,141,()->minecraft.gui.setScreen(new PlaytestScreen(3)));
         if(TavernVolume.slider!=null)addRenderableWidget(TavernVolume.slider.create(x,y+165,w,18));
-        cell("Design checks",0,3,196,()->{chapter=0;show(Page.LIST);});
-        cell("Save report",1,3,196,log::export);
-        cell("Done",2,3,196,this::onClose);
+        for(int i=2;i<=3;i++){
+            int pub=i;
+            cell("Tavern "+i,i-2,5,196,()->{
+                if(minecraft.getConnection()!=null)minecraft.getConnection().sendCommand("ages design tavern"+pub);
+                onClose();
+            });
+        }
+        cell("Checks",2,5,196,()->{chapter=0;show(Page.LIST);});
+        cell("Save report",3,5,196,log::export);
+        cell("Done",4,5,196,this::onClose);
     }
     private void setClock(String time){
-        if(minecraft.getConnection()!=null)minecraft.getConnection().sendCommand("time set "+time);
+        if(minecraft.getConnection()!=null)minecraft.getConnection().sendCommand("ages clock set "+time);
         onClose();
     }
     private List<Integer> automation(){
@@ -432,7 +439,7 @@ final class PlaytestScreen extends Screen {
         g.outline(x-9,y-7,w+18,232,0xff92744f);
         switch(page){
             case DESIGN -> {
-                text(g,"TOWN DESIGN    /    BETA 3.1   ·   BUILD 1",0,3,GOLD);
+                text(g,"TOWN DESIGN    /    BETA 3.1   ·   BUILD 1.1",0,3,GOLD);
                 wrap(g,log.message.isEmpty()?"Use a fresh Superflat world with commands in Creative. First visits build permanent exhibits. Street and interior stops visit the city.":log.message,17);
             }
             case PLAYER -> drawPlayer(g);

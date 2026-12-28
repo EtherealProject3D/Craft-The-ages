@@ -27,6 +27,7 @@ public final class JournalTest implements FabricClientGameTest {
     static void playtest(ClientGameTestContext c){
         c.getInput().pressKey(InputConstants.KEY_F7);
         c.waitForScreen(PlaytestScreen.class);
+        if(PlaytestLog.towns)press(c,"Survival");
         c.waitTicks(3);
         c.takeScreenshot(TestScreenshotOptions.of("checklist"));
         press(c,"Show passed");
@@ -39,6 +40,7 @@ public final class JournalTest implements FabricClientGameTest {
         c.waitTicks(4);
         c.getInput().pressKey(InputConstants.KEY_F7);
         c.waitForScreen(PlaytestScreen.class);
+        if(PlaytestLog.towns)press(c,"Survival");
         c.runOnClient(mc->{
             var notes=mc.gui.screen().children().stream().filter(MultiLineEditBox.class::isInstance)
                 .map(MultiLineEditBox.class::cast).findFirst().orElseThrow();

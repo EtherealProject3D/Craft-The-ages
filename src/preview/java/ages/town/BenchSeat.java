@@ -19,8 +19,26 @@ final class BenchSeat extends Entity {
     @Override protected void readAdditionalSaveData(ValueInput in){}
     @Override protected void addAdditionalSaveData(ValueOutput out){}
     @Override public boolean hurtServer(ServerLevel level,DamageSource source,float damage){return false;}
+    @Override protected net.minecraft.world.phys.Vec3 getPassengerAttachmentPoint(Entity rider,EntityDimensions dim,float scale){
+        var at=super.getPassengerAttachmentPoint(rider,dim,scale);
+        return rider instanceof net.minecraft.world.entity.player.Player?
+            at.add(0,rider.getVehicleAttachmentPoint(this).y-.84,0):at;
+    }
+    @Override public net.minecraft.world.phys.Vec3 getDismountLocationForPassenger(LivingEntity rider){
+        var front=net.minecraft.core.Direction.fromYRot(getYRot());
+        for(var dir:java.util.List.of(front,front.getClockWise(),front.getCounterClockWise(),front.getOpposite())){
+            var pos=blockPosition().relative(dir);
+            var safe=net.minecraft.world.entity.vehicle.DismountHelper.findSafeDismountLocation(rider.getType(),level(),pos,true);
+            if(safe!=null&&safe.y<=pos.getY()+.15&&level().noCollision(rider,rider.getDimensions(Pose.STANDING).makeBoundingBox(safe)))return safe;
+        }
+        return super.getDismountLocationForPassenger(rider);
+    }
     @Override public void tick(){
         super.tick();
-        if(!level().isClientSide()&&!isVehicle())discard();
+        if(level() instanceof ServerLevel w){
+            if(isVehicle()&&tickCount%5==0&&(!Seat.intact(w,blockPosition())||
+                entityTags().contains("crafttheages_furniture")&&!Seat.customSeat(w.getBlockState(blockPosition()))))ejectPassengers();
+            if(!isVehicle())discard();
+        }
     }
 }

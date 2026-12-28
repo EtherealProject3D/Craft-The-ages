@@ -6,5 +6,6 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 public final class TavernVolume {
     public interface Factory { AbstractSliderButton create(int x,int y,int width,int height); }
     public static Factory slider;
+    public static java.util.function.Consumer<net.minecraft.client.gui.screens.Screen> clock;
     private TavernVolume(){}
 }

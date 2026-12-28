@@ -23,7 +23,7 @@ public final class MedievalCatalog {
     static final Set<String> unique=new LinkedHashSet<>();
     static final Map<String,String> locale=new TreeMap<>();
     static final Map<String,String> textures=new LinkedHashMap<>();
-    static final List<String> elements=new ArrayList<>();
+    static final CatalogMesh mesh=new CatalogMesh();
     static int plate,parts;
     static String name,kind;
     static double[] extent;
@@ -53,11 +53,12 @@ public final class MedievalCatalog {
         finish();
         if(!unique.add(id))throw new IllegalArgumentException(id);
         name=id;kind=type;
-        textures.clear();elements.clear();
+        textures.clear();mesh.clear();
         extent=new double[]{48,48,48,-16,-16,-16};
     }
     static void finish(){
         if(name==null)return;
+        var elements=mesh.elements(name);
         if(elements.isEmpty())throw new IllegalStateException("Missing model for "+name);
         String base=NS+"block/"+name;
         StringBuilder states=new StringBuilder();
@@ -72,7 +73,7 @@ public final class MedievalCatalog {
         double size=Math.max(12,Math.max(extent[4]-extent[1],Math.max(extent[3]-extent[0],extent[5]-extent[2])));
         double scale=Math.round(1000*10/size)/1000.0;
         double up=Math.round((8-(extent[4]+extent[1])/2)*scale*10)/10.0;
-        int yaw=name.endsWith("_sign")?253:209;
+        int yaw=name.endsWith("_sign")||name.startsWith("guild_")&&extent[2]<0?253:209;
         String gui="\"display\":{\"gui\":{\"rotation\":[25,"+yaw+",0],\"translation\":[0,"+up+",0],\"scale\":"+coord(scale,scale,scale)+"}}";
         write(ROOT+"models/block/"+name+".json","{\"parent\":\"minecraft:block/block\","+gui+
             ",\"textures\":"+dictionary(textures)+",\"elements\":["+String.join(",",elements)+"]}");
@@ -95,34 +96,21 @@ public final class MedievalCatalog {
         return quoted("#"+key);
     }
     static void b(String material,double x,double y,double z,double X,double Y,double Z){
-        block(material,null,null,"",x,y,z,X,Y,Z);
+        block(material,null,null,null,x,y,z,X,Y,Z);
     }
     static void motif(String material,String overlay,String sides,double x,double y,double z,double X,double Y,double Z){
-        block(material,"@"+overlay,sides,"",x,y,z,X,Y,Z);
+        block(material,"@"+overlay,sides,null,x,y,z,X,Y,Z);
     }
     static void slant(String material,String axis,double degrees,double pivotY,double x,double y,double z,double X,double Y,double Z){
-        String rotation="\"rotation\":{\"origin\":"+coord(8,pivotY,8)+",\"axis\":"+quoted(axis)+",\"angle\":"+number(degrees)+"},";
-        block(material,null,null,rotation,x,y,z,X,Y,Z);
+        block(material,null,null,new CatalogMesh.Turn(axis,degrees,pivotY),x,y,z,X,Y,Z);
     }
-    static void block(String material,String overlay,String sides,String rotation,double x,double y,double z,double X,double Y,double Z){
+    static void block(String material,String overlay,String sides,CatalogMesh.Turn rotation,double x,double y,double z,double X,double Y,double Z){
         if(!(x<X&&y<Y&&z<Z&&x>=-16&&y>=-16&&z>=-16&&X<=32&&Y<=32&&Z<=32))
             throw new IllegalArgumentException(name+" "+coord(x,y,z,X,Y,Z));
         extent[0]=Math.min(extent[0],x);extent[1]=Math.min(extent[1],y);extent[2]=Math.min(extent[2],z);
         extent[3]=Math.max(extent[3],X);extent[4]=Math.max(extent[4],Y);extent[5]=Math.max(extent[5],Z);
-        String faceMat=texture(material);
-        StringJoiner faces=new StringJoiner(",");
-        for(int side=0;side<6;side++){
-            boolean badge=sides!=null&&sides.contains(FACES[side]);
-            double width=side==2||side==3?Z-z:X-x, height=side<=1?Z-z:Y-y;
-            // Explicit local UVs preserve texture scale even for taller than one block props.
-            double u=Math.max(0,Math.min(side==2||side==3?z:x,16-width));
-            double v=Math.max(0,Math.min(side<=1?z:16-Y,16-height));
-            boolean solid=X-x==16&&Y-y==16&&Z-z==16;
-            faces.add(quoted(FACES[side])+":{\"texture\":"+(badge?texture(overlay):faceMat)+
-                ",\"uv\":"+(badge?"[0,0,16,16]":coord(u,v,Math.min(16,u+width),Math.min(16,v+height)))+
-                (solid?",\"cullface\":"+quoted(FACES[side]):"")+"}");
-        }
-        elements.add("{"+rotation+"\"from\":"+coord(x,y,z)+",\"to\":"+coord(X,Y,Z)+",\"faces\":{"+faces+"}}");
+        mesh.add(texture(material),overlay==null?null:texture(overlay),sides,rotation,
+            new double[]{x,y,z},new double[]{X,Y,Z});
     }
 
     // Our house and guild emblems. Small, hand-authored pixel charts are shaded at 64 px.
@@ -180,7 +168,8 @@ public final class MedievalCatalog {
     }
     static void strut(String wood,double x,double X){
         b(wood,x,0,13,X,16,16);b(wood,x,13,0,X,16,13);
-        for(int i=2;i<13;i++)b(wood,x,13-i,13-i,X,16-i,14-i);
+        // Low end attaches to the wall (+Z), high end bears on the cantilever.
+        for(int i=1;i<13;i++)b(wood,x,13-i,i,X,Math.min(13,16-i),i+1);
         for(int i:new int[]{3,12})b(I,x-.125,i,12,X+.125,i+1,13);
     }
     static void beams(){
@@ -226,9 +215,11 @@ public final class MedievalCatalog {
                 int x=i*4;
                 String m=i%2==0?cloth:T;
                 slant(m,"x",-22.5,11,x,10,0,x+4,12,16);
-                b(m,x,5,0,x+4,9,1.5);
+                // Inset the two end hems where they meet the inclined canvas.
+                double start=i==0?.125:x,end=i==3?15.875:x+4;
+                b(m,start,5,0,end,9,1.5);
                 b(m,x+.5,4,0,x+3.5,5,1.5);
-                b(m,x,14,15,x+4,15,16);
+                b(m,start,14,15,end,15,16);
             }
             return;
         }
@@ -247,10 +238,112 @@ public final class MedievalCatalog {
         wall(id);hooks();
         motif(D,badge,"east west",6.8,0,1,9.2,11,14);
     }
+
+    // Projecting shop boards use separate painted trade marks and lettering.
+    // The block entity draws the name on the two x faces of the lower rail.
+    static void guild(String trade,String badge,int style){
+        wall("guild_"+trade);
+        String trim=style==2?G:style==1?O:C;
+        String wood=style==1?FLOOR:style==2?B:W;
+        // Forged arm, wall plate, stepped brace and turned finial.
+        b(I,5.5,12,15,10.5,22,16);
+        b(K,7,19,-5,9,20.5,15);
+        for(int i=0;i<5;i++)b(I,7.25,14+i,14-i,8.75,15.75+i,15-i);
+        for(int y:new int[]{13,21})b(trim,7.5,y,14.5,8.5,y+.75,15);
+        b(I,6.5,18.5,-6,9.5,21,-4.5);
+        b(trim,7,21,-5.75,9,22,-4.75);
+        // Small hooded lamp below the finial, just clear of the painted crest.
+        b(K,7.625,17.25,-5.375,8.375,18.5,-4.625);
+        b(trim,7,16.5,-6,9,17.25,-4);
+        b(I,6.375,16,-6.625,9.625,16.5,-3.375);
+        b(FLAME,6.75,13.5,-6.25,9.25,16,-3.75);
+        for(double x:new double[]{6.5,9.125})for(double z:new double[]{-6.5,-3.875})
+            b(K,x,13.5,z,x+.375,16,z+.375);
+        b(I,6.375,13,-6.625,9.625,13.5,-3.375);
+        b(trim,7.5,12.5,-5.5,8.5,13,-4.5);
+        for(int z:new int[]{-2,11}){
+            b(K,7.5,16,z,8.5,19,z+1);
+            b(trim,7.25,17.25,z-.25,8.75,18,z+1.25);
+        }
+        // Cross-rail carrying either a barrel-shaped, gabled or inset crest.
+        b(wood,6.75,15.5,-3,9.25,16.5,13);
+        b(wood,6.8,6,-1,9.2,15.5,11);
+        for(int z:new int[]{-3,11}){
+            int start=style==0?7:style==1?6:9;
+            int top=style==0?14:style==1?12:15;
+            b(wood,7,start,z,9,top,z+2);
+            b(trim,6.75,start+1,z+.5,9.25,start+2,z+1.5);
+        }
+        motif(wood,badge,"east west",6.25,6.5,.5,9.75,15.5,9.5);
+        // Leave a clear 17 × 6 area centred at (x = 6.4 / 9.6, y = 3.25, z = 5).
+        b(D,6.4,.25,-4,9.6,6.25,14);
+        for(double y:new double[]{0,6.25})b(trim,6.25,y,-4,9.75,y+.25,14);
+        for(double z:new double[]{-4.5,14}){
+            b(wood,6.25,.5,z,9.75,6,z+.5);
+            for(int y:new int[]{1,5})b(trim,6,y,z,10,y+.5,z+.5);
+        }
+    }
+    static void plaque(String id,String face,String frame,boolean post){
+        if(post){
+            start("guild_waypost");
+            b(B,6,0,8,10,16,12);b(S,5,0,7,11,2,13);
+            b(FLOOR,5,15,7,11,16,13);
+        }else wall("guild_"+id);
+        int y=post?10:8,z=post?6:14;
+        b(W,0,y-5,z,16,y+5,z+2);
+        b(face,1,y-4,z-.5,15,y+4,z);
+        for(int i:new int[]{0,15}){
+            b(frame,i,y-4,z-.75,i+1,y+4,z);
+            for(int h:new int[]{y-3,y+2})b(I,i+.25,h,z-1,i+.75,h+.5,z-.75);
+        }
+        for(int h:new int[]{y-5,y+4})b(frame,0,h,z-.75,16,h+1,z);
+    }
+    static void guildSigns(){
+        GuildEmblems.paint();
+        guild("innkeeper","pillow",2);
+        guild("smith","anvil",0);
+        guild("grocer","apple",1);
+        guild("weaver","spool",1);
+        guild("florist","rose",0);
+        guild("baker","baker",1);
+        guild("butcher","boar",0);
+        guild("clerk","scroll",2);
+        guild("sexton","bell",2);
+        guild("miller","windmill",1);
+        guild("farmer","wheat",1);
+        guild("guard","shield",0);
+        guild("herder","ram",1);
+        guild("groom","horseshoe",1);
+        guild("store","coffer",0);
+        guild("carpenter","saw",1);
+        guild("tannery","hide",0);
+        guild("tailor","shears",2);
+        guild("apothecary","mortar",2);
+        guild("jeweler","gem",2);
+        guild("bookshop","book",0);
+        guild("warehouse","coffer",1);
+        guild("coop","hen",1);
+        guild("granary","wheat",0);
+        guild("brewery","kettle",0);
+        guild("fishery","fish",1);
+        guild("watermill","wheel",1);
+        guild("sawmill","saw",0);
+        guild("court","scales",2);
+        guild("bounty","scroll",0);
+        guild("treasury","crown",2);
+        guild("barracks","shield",2);
+        guild("library","book",2);
+        guild("farmstead","oak",1);
+        guild("tavern","tankard",0);
+        plaque("plaque",D,C,false);
+        plaque("brass",G,D,false);
+        plaque("parchment","sandstone_top",B,false);
+        plaque("waypost",D,O,true);
+    }
     static void banner(String id,String badge,String body,boolean forked){
         wall(id);
-        b(D,0,14,13,16,16,15);b(G,0,14,12.8,1,16,15.2);b(G,15,14,12.8,16,16,15.2);
-        motif(body,badge,"north south",2,3,13,14,15,14);
+        b(D,1,14,13,15,16,15);b(G,0,13.8,12.8,1,16,15.2);b(G,15,13.8,12.8,16,16,15.2);
+        motif(body,badge,"north south",2,3,13,14,14,14);
         for(int i=0;i<6;i++){
             int x=2+i*2;double low=(int)Math.floor(forked?3-Math.abs(i-2.5):Math.abs(i-2.5));
             b(body,x,low+.5,13,x+2,3,14);
@@ -666,9 +759,12 @@ public final class MedievalCatalog {
         b(S,2,0,2,14,6,14);b(P,1,6,1,15,8,15);b("dirt",2,8,2,14,8.5,14);
         b(FLOOR,6.5,8.5,6.5,9.5,21,9.5);
         for(int x:new int[]{4,9,12})flowers(x,8.5,x==9?12:4,x==12?T:A);
-        b(LEAF,3,15,3,13,25,13);b(E,1,17,1,15,23,15);
-        b("lime_terracotta",5,25,5,11,27,11);
-        for(int x:new int[]{1,10})for(int z:new int[]{3,9})b(LEAF,x,18,z,x+5,24,z+5);
+        b(LEAF,4,15,4,12,17,12);b(E,2,17,2,14,23,14);
+        b(LEAF,3,23,3,13,25,13);b("lime_terracotta",5,25,5,11,27,11);
+        for(int i:new int[]{1,14}){
+            b(LEAF,i,18,4,i+1,22,12);
+            b(LEAF,4,18,i,12,22,i+1);
+        }
 
         start("handcart");
         b(W,3,5,5,13,7,16);b(K,1,4,9,15,5,11);
@@ -734,6 +830,7 @@ public final class MedievalCatalog {
         banner("heron_banner","heron",N,false);
         banner("kettle_banner","tankard",M,false);
         banner("wheat_banner","wheat",V,false);
+        guildSigns();
         finish();
         write("ages-decor.tsv",rows.toString().stripTrailing());
         write("assets/ages_catalog/lang/en_us.json",dictionary(locale));

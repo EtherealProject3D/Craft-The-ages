@@ -1,0 +1,282 @@
+package ages.town;
+
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import static net.minecraft.world.level.block.Blocks.*;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.*;
+
+// Fixed service and game positions keep pathfinding, menus and the model in
+// agreement. Everything else belongs to a particular house and footprint.
+final class Taproom {
+    private final Modern house;
+    private final Mason m;
+    private final Direction front,back,left,right;
+    private final int theme,w,d;
+    private final Block carpet;
+    private final String banner;
+    Taproom(Modern house){
+        this.house=house;
+        m=house.m;
+        w=house.w;d=house.d;theme=house.theme;
+        front=house.front;back=house.back;left=house.left;right=house.right;
+        carpet=switch(theme){
+            case 1->CARPET.blue();
+            case 2->CARPET.gray();
+            case 3->CARPET.purple();
+            case 4->CARPET.green();
+            default->CARPET.red();
+        };
+        banner=switch(theme){
+            case 1->"heron_banner";
+            case 2->"kettle_banner";
+            case 3->"forked_banner";
+            case 4->"wheat_banner";
+            default->"town_banner";
+        };
+    }
+
+    private void deco(int u,int h,int v,String name,Direction face){house.decor(u,h,v,name,face);}
+    private void light(int u,int h,int v){m.set(u,h,v,LANTERN.defaultBlockState().setValue(HANGING,true));}
+
+    void furnish(){
+        for(int v=1;v<d;v++)for(int u=1-w;u<w;u++){
+            Block floor=switch(theme){
+                case 1->Math.abs(u)<2?BIRCH_PLANKS:DARK_OAK_PLANKS;
+                case 2->(u+v)%3==0?ANDESITE:STONE_BRICKS;
+                case 3->(u+v)%2==0?SPRUCE_PLANKS:DARK_OAK_PLANKS;
+                case 4->v>d-3?MOSS_BLOCK:OAK_PLANKS;
+                default->Math.abs(u)==1?DARK_OAK_PLANKS:SPRUCE_PLANKS;
+            };
+            m.set(u,0,v,floor);
+        }
+        // Keep the public walk, counter service lane and staff turns free.
+        for(int v=2;v<d-1;v++)m.set(0,1,v,v%4==0&&theme!=2?CARPET.yellow():carpet);
+        bar();
+        games();
+        timbers();
+        if(d>8){
+            if(theme==4)garden();
+            else hearth();
+            if(w==6){
+                for(int s:new int[]{-1,1})supper(3*s,12);
+                if(theme!=4){
+                    for(int u:new int[]{-5,5})deco(u,1,12,theme==2?"firewood_stack":"tree_planter",front);
+                }
+            }else if(theme!=4){
+                if(theme==0){
+                    // One long communal trestle with bench seating.
+                    for(int u=-4;u<=-2;u++){
+                        table(u,9);
+                        deco(u,1,10,"street_bench",front);
+                    }
+                    deco(-3,2,9,"serving_tray",front);
+                }else if(theme==1){
+                    supper(-3,9);
+                    deco(-4,1,7,"room_divider",front);
+                }else if(theme==2){
+                    for(int u=-4;u<=-2;u++){
+                        deco(u,1,10,"tapped_cask",front);
+                        m.set(u,2,10,BARREL);
+                    }
+                    table(-3,8);
+                    deco(-3,2,8,"copper_tankard",front);
+                    deco(-4,1,8,"street_bench",right);
+                    deco(-2,1,8,"street_bench",left);
+                }else{
+                    // A broad gaming hall with a sideboard, open floor and
+                    // a row of spectators looking towards the card tables.
+                    for(int v=8;v<=10;v++)deco(-4,1,v,"street_bench",right);
+                    deco(-2,1,10,"bar_counter",front);
+                    deco(-2,2,10,"serving_tray",front);
+                }
+            }
+        }
+    }
+
+    private void bar(){
+        int end=d<=8?5:8;
+        int wall=w-1;
+        for(int v=2;v<=end;v++){
+            deco(2,1,v,v==2||v==end&&theme==1?"bar_corner":"bar_counter",left);
+            if(v==4||v==7)deco(2,2,v,"copper_tankard",left);
+            if(v==6)deco(2,2,v,"serving_tray",left);
+            if(v%3==2)deco(wall,1,v,"tapped_cask",left);
+            else m.set(wall,1,v,BARREL);
+            deco(wall,2,v,v==2||v==end?banner:"bottle_shelf",left);
+            if(v<6)house.beam(wall,3,v,front);
+            if(w==6&&v%3==2)deco(4,1,v,"tapped_cask",left);
+        }
+        for(int v:m.plan.stools(house.lot))deco(1,1,v,"bar_stool",right);
+        if((theme==1||theme==3)&&d<=8){
+            // A return on the merchant bar or a short drinks pass into the hall.
+            deco(1,1,end+1,"bar_corner",front);
+            deco(1,2,end+1,"serving_tray",front);
+        }
+        if(d>8){
+            for(int v=4;v<=8;v+=2){
+                if(theme==1)deco(1,1,v,"room_divider",front);
+                if(theme==2&&w>5&&v%3!=2)m.set(4,1,v,BARREL);
+            }
+        }
+        // The stone taproom serves through a colonnade. Its counter turns
+        // toward the hearth, leaving a through-route on the far side.
+        if(theme==2){
+            for(int v=2;v<=end;v++){
+                if(v==2||v==end||v==6){
+                    deco(2,2,v,"stone_plinth",left);
+                    m.set(2,3,v,CHISELED_STONE_BRICKS);
+                }else if(v%2==1)deco(2,3,v,"stone_arch",left);
+                else m.set(2,3,v,STONE_BRICKS);
+            }
+            // Tie the tall part of the free-standing bar into the gallery.
+            for(int v=2;v<=end;v++)house.beam(2,4,v,front);
+            int turn=d<=8?end+1:end;
+            deco(1,1,turn,"bar_corner",front);
+            deco(1,2,turn,"serving_tray",front);
+            if(d<=8)deco(2,1,turn,"bar_counter",front);
+        }else if(theme==4){
+            // A vine-covered bar under an oak pergola, with a short pass
+            // fronting the entrance and a pair of planters at the far end.
+            for(int v=2;v<=end;v++){
+                m.set(2,3,v,(v%2==0?FLOWERING_AZALEA_LEAVES:OAK_LEAVES)
+                    .defaultBlockState().setValue(PERSISTENT,true));
+                if(v>5)house.beam(2,4,v,front);
+            }
+            deco(1,1,2,"bar_corner",front);
+            deco(1,2,2,"copper_tankard",front);
+            for(int v:new int[]{2,end})m.set(2,2,v,OAK_FENCE);
+        }else if(theme==3){
+            deco(1,1,2,"bar_corner",front);
+            deco(1,2,2,"dice_tray",front);
+        }
+        light(3,3,2);
+        light(3,3,5);
+    }
+
+    private void games(){
+        for(int v:m.plan.boards(house.lot)){
+            int u=m.plan.board(house.lot,v);
+            deco(u,1,v,"games_table",front);
+            if(u==-4){
+                table(-3,v);
+                deco(-3,2,v,"copper_tankard",front);
+                deco(-4,1,v-1,"armchair",back);
+            }else seat(-4,v,right);
+            seat(-2,v,left);
+        }
+        if(theme==1){
+            for(int u=-4;u<=-2;u++)deco(u,1,4,"room_divider",front);
+        }else if(theme==4){
+            deco(1-w,1,4,"tree_planter",right);
+            deco(1-w,1,1,"tree_planter",right);
+        }else if(theme==2){
+            m.set(1-w,1,4,BARREL);
+            deco(1-w,2,4,"copper_tankard",right);
+            deco(1-w,1,5,"firewood_stack",right);
+        }else if(theme==3){
+            // A ribbon of marking squares separates the players and audience.
+            for(int v=2;v<d-1;v++)m.set(-1,1,v,(v&1)==0?CARPET.black():CARPET.white());
+        }
+        deco(-3,1,1,"bar_counter",back);
+        deco(-3,2,1,"dice_tray",back);
+        deco(-2,2,1,banner,back);
+        deco(1-w,2,2,"wall_lantern",right);
+        if(theme==2||theme==4)light(-2,3,3);
+        else deco(-2,3,3,"iron_chandelier",front);
+    }
+
+    private void seat(int u,int v,Direction facing){
+        if(theme==1)deco(u,1,v,"armchair",facing);
+        else if(theme==2||theme==4)deco(u,1,v,"street_bench",facing);
+        else{
+            var chair=m.chair("spruce_chair",facing);
+            if(chair.is(SPRUCE_STAIRS))deco(u,1,v,"armchair",facing);
+            else m.set(u,1,v,chair);
+        }
+    }
+    private void table(int u,int v){
+        m.set(u,1,v,Mason.palette("mcwfurnitures:spruce_table",SPRUCE_PLANKS,front));
+    }
+    private void supper(int u,int v){
+        table(u,v);
+        deco(u,2,v,"serving_tray",front);
+        seat(u,v-1,back);
+        seat(u,v+1,front);
+        if(w==6){
+            int side=Integer.signum(u);
+            table(u+side,v);
+            deco(u+side,2,v,"copper_tankard",front);
+            seat(u+side,v-1,back);
+            seat(u+side,v+1,front);
+        }
+    }
+    private void timbers(){
+        for(int u:new int[]{-3,-1,1,3})deco(u,5,6,u<0?banner:"kettle_banner",back);
+        // Clear span over the public floor, braces against full-height posts.
+        int line=d<=8?6:7;
+        for(int u=-w;u<=w;u++)house.beam(u,7,line,right);
+        for(int s:new int[]{-1,1}){
+            for(int h=3;h<=6;h++)m.set(s*w,h,line,house.wood);
+            deco(s*(w-1),6,line,"knee_brace",s<0?right:left);
+        }
+        deco(0,6,line,"iron_chandelier",front);
+        if(d==14){
+            for(int u=-w;u<=w;u++)house.beam(u,7,10,right);
+            for(int s:new int[]{-1,1})deco(s*3,6,10,"iron_chandelier",front);
+        }
+        if(d<=8){
+            for(int s:new int[]{-1,1}){
+                deco(2*s,3,d-1,banner,front);
+                deco(s,2,d-1,"wall_lantern",front);
+            }
+            if(theme==4){
+                for(int s:new int[]{-1,1})deco(s*(w-1),1,d-1,"tree_planter",front);
+                for(int u=-1;u<=1;u++){
+                    house.glass(u,2,d,back);
+                    house.glass(u,3,d,back);
+                    deco(u,2,d+1,"flower_box",back);
+                }
+            }
+        }
+    }
+    private void hearth(){
+        // In the double-height room the flue rises to the ceiling.
+        int v=d-1;
+        for(int h=1;h<house.eave;h++)for(int u=-1;u<=1;u++){
+            if(h==3)house.beam(u,h,v,right);
+            else if(h<4||u==0)deco(u,h,v,(u+h)%3==0?"stone_plinth":"fieldstone",front);
+        }
+        deco(0,1,v,"hearth",front);
+        m.set(0,2,v,AIR);
+        deco(0,4,v-1,banner,front);
+        for(int side:new int[]{-1,1}){
+            deco(side,4,v,"reading_lamp",front);
+            deco(3*side,5,v,banner,front);
+            deco(2*side,3,v,"wall_lantern",front);
+        }
+        if(w==5){
+            deco(2,1,v,"firewood_stack",front);
+            deco(4,1,v,theme==2?"tapped_cask":"tree_planter",left);
+        }
+    }
+    private void garden(){
+        // The gable ends early, leaving a planted, open-air rear patio.
+        for(int u=-w;u<=w;u++){
+            for(int v=d-2;v<=d;v++){
+                if(Math.abs(u)==w||v==d){
+                    m.set(u,1,v,(u%3==0?FLOWERING_AZALEA_LEAVES:OAK_LEAVES)
+                        .defaultBlockState().setValue(PERSISTENT,true));
+                }else if(Math.abs(u)<=1)m.set(u,0,v,PACKED_MUD);
+            }
+            if(u%3==0)light(u,3,d-3);
+        }
+        for(int side:new int[]{-1,1}){
+            deco(side*(w-1),1,d-1,"tree_planter",front);
+            if(w==5){
+                table(side*3,d-1);
+                deco(side*3,2,d-1,"copper_tankard",front);
+                seat(side*2,d-1,side>0?right:left);
+            }
+        }
+    }
+}

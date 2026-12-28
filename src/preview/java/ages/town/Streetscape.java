@@ -84,8 +84,15 @@ final class Streetscape {
     }
     void landmark(Resident.Trade trade){
         int start=switch(trade){case FARMER,GROOM,HERDER -> 2;default -> 0;};
+        if(m.plan.layout>=16){
+            int u=trade==Resident.Trade.MILLER?w:1;
+            int h=trade==Resident.Trade.MILLER?2:3;
+            Signboard.shop(m,lot,trade,u,h,start-1,front);
+            if(trade!=Resident.Trade.MILLER)
+                m.sign(lot.X(-1,start-1),lot.y()+2,lot.Z(-1,start-1),front,Establishments.kind(trade),Hours.label(trade));
+        }
         // Keep the bell ladder support and the windmill sails free.
-        if(trade!=Resident.Trade.MILLER)label(-1,start-1,switch(trade){
+        if(m.plan.layout<16&&trade!=Resident.Trade.MILLER)label(-1,start-1,switch(trade){
             case FARMER -> "Farmhouse";case GROOM -> "Stables";case HERDER -> "Barn";
             case CLERK -> "Town Hall";case GUARD -> "Guardhouse";case SEXTON -> "Chapel";
             default -> "Butcher";

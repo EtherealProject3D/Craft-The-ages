@@ -54,6 +54,7 @@ public final class TownPreview implements ModInitializer {
         Commerce.register();
         ages.Woodcraft.register();
         Design.register();
+        DesignClock.register();
         Taverns.register();
         Council.register();
         Roads.register();
@@ -62,6 +63,7 @@ public final class TownPreview implements ModInitializer {
         Households.register();
         ages.FarmGoods.register();
         ages.Decor.register();
+        Signboard.register();
         Farm.register();
         Frontier.register();
         Haul.register();

@@ -20,9 +20,9 @@ import static net.minecraft.world.level.block.Blocks.*;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.*;
 
 final class Mason {
-    private final WorldGenLevel world;
-    private final BoundingBox clip;
-    private final int cx,cz;
+    final WorldGenLevel world;
+    final BoundingBox clip;
+    final int cx,cz;
     private Plan.Lot lot;
     Plan plan;
     private java.util.Map<Plan.Lot,Plan.Lot> lodging;
@@ -255,6 +255,7 @@ final class Mason {
     }
     void sign(int x,int y,int z,Direction face,String first,String second){
         if(!inside(x,z))return;
+        if(plan==null||plan.layout>=16){Signboard.plaque(this,x,y,z,face,first,second);return;}
         put(x,y,z,OAK_WALL_SIGN.defaultBlockState().setValue(HORIZONTAL_FACING,face));
         if(world.getBlockEntity(new BlockPos(cx+x,y,cz+z)) instanceof SignBlockEntity sign){
             var lines=java.util.List.of(Component.empty(),Component.literal(first),Component.literal(second),Component.empty());
@@ -271,7 +272,7 @@ final class Mason {
             put(x,y+4,4,DARK_OAK_SLAB);
         }
         sign(-5,y+2,3,Direction.NORTH,"Market","at noon");
-        sign(-4,y+2,3,Direction.NORTH,p.size==District.Size.CITY?"WALLED CITY":p.size.name(),p.district.total()+" plots");
+        sign(-4,y+2,3,Direction.NORTH,p.layout>=16?Establishments.town(p):p.size==District.Size.CITY?"WALLED CITY":p.size.name(),p.district.total()+" plots");
         sign(-3,y+2,3,Direction.NORTH,"Lodging","at the inn");
     }
     void hen(int u,int v){
@@ -298,7 +299,11 @@ final class Mason {
                 put(x,y-i,z,SPRUCE_LOG);
             }
         }else{
-            foundation(x,y,z,light?ANDESITE:COBBLESTONE,8);
+            int edge=Math.max(Math.abs(x),Math.abs(z));
+            boolean lane=p.layout>=16&&edge>=p.radius*(p.size==District.Size.CITY?.62:.60)
+                &&!p.rises.containsKey(pt);
+            Block path=lane?(variation<4?COARSE_DIRT:variation==4?GRAVEL:PACKED_MUD):light?ANDESITE:COBBLESTONE;
+            foundation(x,y,z,path,8);
             // Retain exposed banks, never build a kerb across another street.
             for(var d:Direction.Plane.HORIZONTAL){
                 int a=x+d.getStepX(),b=z+d.getStepZ();
@@ -390,7 +395,10 @@ final class Mason {
                 put(x+i,y+4,z-side,Decor.state(side>0?"red_awning":"blue_awning",face));
                 put(x+i,y+4,z+side,Decor.state(side>0?"red_awning":"blue_awning",face.getOpposite()));
                 if(Math.abs(i)==2){
-                    for(int h=1;h<=3;h++)put(x+i,y+h,z,Decor.state("oak_post",face));
+                    for(int h=1;h<=3;h++){
+                        if(plan.layout>=16)put(x+i,y+h,z,h==1?STONE_BRICKS:DARK_OAK_LOG);
+                        else put(x+i,y+h,z,Decor.state("oak_post",face));
+                    }
                     put(x+i,y+3,z-side,Decor.state("knee_brace",face));
                     put(x+i,y+3,z+side,Decor.state("knee_brace",face.getOpposite()));
                 }

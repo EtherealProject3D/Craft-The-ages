@@ -5,7 +5,7 @@
     "tests": [
       {
         "name": "Catalog",
-        "steps": "Visit Block hall. Walk six aisles and compare all 72 pieces with their Creative tabs. Check labels, model scale, transparency and lighting with your usual resource pack.",
+        "steps": "Walk the six aisles and the hanging signs along the edge. Move around the banner caps and planter at different angles. Check with vanilla textures and your usual pack.",
         "stops": []
       },
       {
@@ -15,7 +15,7 @@
       },
       {
         "name": "Market row",
-        "steps": "Walk High street from the well. Compare shop signs, awnings, timber patterns and display windows. Check the shared walls from both sides.",
+        "steps": "Compare trade emblems and two-sided names with the town directory. Check that custom plaques still allow buying plots, renting stalls and reading notices.",
         "stops": []
       },
       {
@@ -35,22 +35,22 @@
       },
       {
         "name": "Tavern",
-        "steps": "Visit Tavern at Evening. Check the stage, bottles, hearth and seating. Listen near the stage then walk outside. Try the music slider.",
+        "steps": "Choose Evening. Visit Tavern, Tavern 2 and Tavern 3. Compare the three names, bar lengths, table counts and servers. Sit on stools, armchairs and benches. Sneak to get up.",
         "stops": []
       },
       {
         "name": "Table games",
-        "steps": "Visit Game table after 16:00. Right-click the board and play a free game. Repeat with a second player and a small matched wager. Confirm the winner receives both stakes.",
+        "steps": "Right-click a game board after 16:00. Play free against the house. Invite another player, check the displayed stake before joining, then confirm payouts.",
         "stops": []
       },
       {
         "name": "Evening crowd",
-        "steps": "Watch a whole evening in town. Look for varied dinner arrivals, chairs in use, the musician on stage and staff returning home.",
+        "steps": "Watch table service, staggered arrivals, shoppers and travelers. Check for people stuck at doors, standing on the well or sharing a seat. Listen for the crowd as well as the music.",
         "stops": []
       },
       {
         "name": "Outskirts",
-        "steps": "At Homesteads, follow the outer lane to the city gate. Check that fenced lots are accessible and the route feels distinct from the market.",
+        "steps": "Follow the residential lanes from Homesteads into town. Check access to mixed housing and player plots, side streets, the open gateway and the surrounding countryside.",
         "stops": []
       },
       {
@@ -61,6 +61,16 @@
       {
         "name": "Persistence",
         "steps": "Change a block in Creative, leave the world and return. Revisit the exhibit. Confirm your edit remains and the visit did not duplicate residents.",
+        "stops": []
+      },
+      {
+        "name": "Clock controls",
+        "steps": "Open Time controls. Freeze at 16:00. Watch the townsfolk keep walking. Step to shop closing, then try 2x, 5x and 10x. Resume before leaving. Changes affect everyone.",
+        "stops": []
+      },
+      {
+        "name": "HUD and signs",
+        "steps": "Compare the minimap, coordinates and clock. Check the lettering on both faces of each hanging sign in daylight and after dark. Rejoin to verify the names.",
         "stops": []
       }
     ]

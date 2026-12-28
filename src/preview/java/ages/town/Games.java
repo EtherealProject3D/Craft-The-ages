@@ -19,6 +19,15 @@ import static ages.town.Council.links;
 final class Games {
     static final List<String> keys=List.of("dice","hazard","cards","checkers","morris","chess");
     static final List<String> titles=List.of("Liar's Dice","Hazard","Thirty-One","Checkers","Nine Men's Morris","Chess");
+    static final AttachmentType<List<String>> PANEL=AttachmentRegistry.<List<String>>builder()
+        .syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8.apply(net.minecraft.network.codec.ByteBufCodecs.list()),
+            AttachmentSyncPredicate.targetOnly()).buildAndRegister(Identifier.parse("crafttheages:game_panel"));
+    private static long revision;
+    private static void panel(ServerPlayer p,String... data){
+        var lines=new ArrayList<String>();
+        lines.add(Long.toString(++revision));Collections.addAll(lines,data);
+        p.setAttached(PANEL,List.copyOf(lines));
+    }
     private static final AttachmentType<Map<String,Integer>> COINS=AttachmentRegistry.<Map<String,Integer>>builder()
         .persistent(Codec.unboundedMap(Codec.STRING,Codec.INT))
         .buildAndRegister(Identifier.parse("crafttheages:table_coins"));
@@ -50,7 +59,7 @@ final class Games {
                 ||!p.blockPosition().closerThan(pos,5)||!Hours.open(Resident.Trade.TAVERN,p.level())||Law.held(p))return false;
         var t=Town.find(p.level(),pos);
         if(t==null||!Decor.id(p.level().getBlockState(pos)).equals("games_table"))return false;
-        for(var l:t.plan.taverns)if((pos.equals(t.at(l,-3,1,3))||pos.equals(t.at(l,-3,1,6)))
+        for(var l:t.plan.taverns)if((Arrays.stream(t.plan.boards(l)).anyMatch(v->pos.equals(t.at(l,t.plan.board(l,v),1,v))))
             &&Math.abs(Hours.u(t,l,p.blockPosition()))<l.span()&&Hours.v(t,l,p.blockPosition())>0
             &&Hours.v(t,l,p.blockPosition())<l.depth())return true;
         return false;
@@ -59,8 +68,8 @@ final class Games {
         var t=Town.find(p.level(),p.blockPosition());
         if(t==null)return null;
         BlockPos best=null;
-        for(var l:t.plan.taverns)for(int v:new int[]{3,6}){
-            var pos=t.at(l,-3,1,v);
+        for(var l:t.plan.taverns)for(int v:t.plan.boards(l)){
+            var pos=t.at(l,t.plan.board(l,v),1,v);
             if((best==null||pos.distSqr(p.blockPosition())<best.distSqr(p.blockPosition()))&&near(p,pos))best=pos;
         }
         return best;
@@ -85,7 +94,12 @@ final class Games {
     }
     static void heartbeat(MinecraftServer server){
         var w=server.overworld();
-        offers.values().removeIf(o->o.until<w.getGameTime()||!near(player(w,o.host),o.pos));
+        offers.values().removeIf(o->{
+            var host=player(w,o.host);
+            if(o.until>=w.getGameTime()&&near(host,o.pos))return false;
+            if(host!=null)panel(host,"result","Invitation ended","No coins were taken.",title(o.game));
+            return true;
+        });
         for(var m:new HashSet<>(live.values())){
             boolean a=near(player(w,m.offer.host),m.offer.pos),b=m.guest==null||near(player(w,m.guest),m.offer.pos);
             if(!Hours.open(Resident.Trade.TAVERN,w)||!a&&!b)finish(w,m,2,"Table closed");
@@ -105,9 +119,10 @@ final class Games {
         for(int i=0;i<2;i++){
             var p=player(w,i==0?m.offer.host:m.guest);
             if(p==null)continue;
+            panel(p,"result",reason,result==2?"Draw":(result==0?m.hostName:m.guestName)+" wins",title(m.offer.game));
             tell(p,reason+" · "+(result==2?"Draw":(result==0?m.hostName:m.guestName)+" wins")+" · "+title(m.offer.game));
             claim(p);
-            links(p,"Play again=games");
+            links(p,"Play again=games menu");
         }
     }
     static String invitation(ServerPlayer host,ServerPlayer guest){
@@ -124,8 +139,8 @@ final class Games {
         String name;
         if(guest==null){
             var npc=w.getEntitiesOfClass(Resident.class,new AABB(o.pos).inflate(12,5,12),
-                r->r.trade()==Resident.Trade.TAVERN||r.trade()==Resident.Trade.MUSICIAN);
-            if(npc.isEmpty()){tell(host,"Wait for the publican or minstrel, or invite a player.");return 0;}
+                r->r.trade()==Resident.Trade.TAVERN);
+            if(npc.isEmpty()){tell(host,"Wait for the publican, or invite a player.");return 0;}
             name=npc.getFirst().getName().getString();
         }else name=guest.getScoreboardName();
         claim(host);claim(guest);
@@ -145,27 +160,17 @@ final class Games {
         }
         offers.remove(o.host);live.put(o.host,m);
         if(guest!=null){offers.remove(guest.getUUID());live.put(guest.getUUID(),m);}
-        display(host,m,0);if(guest!=null)display(guest,m,0);
+        display(host,m);if(guest!=null)display(guest,m);
         return 1;
     }
-    private static void display(ServerPlayer p,Match m,int page){
+    private static void display(ServerPlayer p,Match m){
         if(p==null)return;
         int side=m.side(p);
-        tell(p,title(m.offer.game)+" · "+m.hostName+" vs "+m.guestName+" · "+(m.offer.cost==0?"Practice":m.offer.cost*2+" nickel pot"));
-        for(String line:m.game.lines(side))p.sendSystemMessage(Component.literal(line).withStyle(s->s.withColor(0xffe6bf)));
-        String key=m.key();
-        if(m.game.turn()==side){
-            var options=m.game.moves();
-            if(page<0||page>=(options.size()+11)/12)page=0;
-            for(int i=page*12;i<Math.min(page*12+12,options.size());i+=4){
-                var labels=new ArrayList<String>();
-                for(int j=i;j<Math.min(i+4,options.size());j++)
-                    labels.add(options.get(j)+"=games move "+key+" "+options.get(j));
-                links(p,labels.toArray(String[]::new));
-            }
-            if(options.size()>12)links(p,"Previous=games page "+Math.max(0,page-1),"More moves=games page "+(page+1));
-        }else tell(p,"Waiting for the other player.");
-        links(p,"Refresh=games","Resign=games resign "+key);
+        var lines=m.game.lines(side);
+        var moves=m.game.turn()==side?m.game.moves():List.<String>of();
+        panel(p,"play",m.offer.game,m.key(),m.hostName+" vs "+m.guestName,
+            m.offer.cost==0?"Practice":m.offer.cost*2+" nickel pot",
+            m.game.squares(),String.join("\n",lines),String.join(" ",moves),side==0?"P1":"P2");
     }
     private static int handle(ServerPlayer p,Match m,String[] args){
         String action=args.length>1?args[1]:"";
@@ -187,21 +192,45 @@ final class Games {
                     }
                     finish(p.level(),m,m.game.outcome(),"Game over");
                 }else{
-                    display(player(p.level(),m.offer.host),m,0);
-                    display(player(p.level(),m.guest),m,0);
+                    display(player(p.level(),m.offer.host),m);
+                    display(player(p.level(),m.guest),m);
                 }
                 return 1;
             }
         }
-        int page=0;
-        if(action.equals("page")&&args.length>2)try{page=Integer.parseInt(args[2]);}catch(NumberFormatException ignored){}
-        display(p,m,page);return action.isEmpty()||action.equals("page")?1:0;
+        display(p,m);
+        return action.isEmpty()||action.equals("menu")?1:0;
     }
     static int run(ServerPlayer p,String[] args){
+        int result=act(p,args);
+        if(result==0&&!live.containsKey(p.getUUID())&&p.hasAttached(PANEL)){
+            String message=closest(p)==null?"Use a table between 16:00 and 02:00.":"Check the stake, staff and table availability.";
+            panel(p,"result","Game unavailable",message,"See chat for details");
+        }
+        return result;
+    }
+    static void open(ServerPlayer p,BlockPos pos){
+        if(live.containsKey(p.getUUID())){run(p,new String[]{"games"});return;}
+        claim(p);
+        if((pos==null||!near(p,pos))&&closest(p)==null){
+            panel(p,"result","Table unavailable","Use a tavern game table between 16:00 and 02:00.","Come back during opening hours.");return;
+        }
+        var choice=pos!=null&&near(p,pos)?pos:closest(p);
+        for(var other:p.level().players()){
+            String id=invitation(other,p);
+            if(id!=null){
+                var offer=offers.get(other.getUUID());
+                panel(p,"join",id,other.getScoreboardName(),title(offer.game),Integer.toString(offer.cost));return;
+            }
+        }
+        panel(p,"menu",Long.toString(choice.asLong()));
+    }
+    private static int act(ServerPlayer p,String[] args){
         var active=live.get(p.getUUID());
         if(active!=null)return handle(p,active,args);
         claim(p);
         String action=args.length>1?args[1]:"";
+        if(action.equals("menu")||action.isEmpty()){open(p,null);return 1;}
         if(action.equals("join")&&args.length==3){
             for(var o:List.copyOf(offers.values()))if(o.key.equals(args[2])&&p.level().getGameTime()<=o.until){
                 var host=player(p.level(),o.host);
@@ -210,7 +239,12 @@ final class Games {
             tell(p,"That invitation expired.");return 0;
         }
         BlockPos pos=closest(p);
-        if(pos==null){tell(p,"Sit by a tavern game table between 16:00 and 02:00.");return 0;}
+        if(args.length==5&&(action.equals("invite")||action.equals("npc"))){
+            try{pos=BlockPos.of(Long.parseLong(args[4]));}catch(NumberFormatException bad){return 0;}
+            if(!near(p,pos))return 0;
+            args=Arrays.copyOf(args,4);
+        }
+        if(pos==null){tell(p,"Stand near a tavern game table between 16:00 and 02:00.");return 0;}
         if(action.equals("choose")&&args.length==3&&keys.contains(args[2])){
             tell(p,title(args[2])+" · Stakes in nickel per player. Leaving or idling for two minutes forfeits.");
             for(String mode:List.of("npc","invite")){
@@ -225,23 +259,18 @@ final class Games {
             var o=new Offer(UUID.randomUUID().toString(),p.getUUID(),pos,args[2],Integer.parseInt(args[3]),p.level().getGameTime()+600);
             if(action.equals("npc"))return start(p,null,o);
             offers.put(p.getUUID(),o);
+            panel(p,"waiting",title(o.game),Integer.toString(o.cost));
             tell(p,"Invitation open for 30 seconds. Both stakes are taken on acceptance.");
             for(var other:p.level().players())if(other!=p&&near(other,pos)){
+                var shown=other.getAttached(PANEL);
+                if(shown!=null&&shown.get(1).equals("menu"))panel(other,"join",o.key,p.getScoreboardName(),title(o.game),Integer.toString(o.cost));
                 tell(other,p.getScoreboardName()+" invites you to "+title(o.game)+". Leaving or idling forfeits.");
                 links(other,"Join for "+o.cost+" nickel=games join "+o.key);
             }
             return 1;
         }
-        for(var host:p.level().players()){
-            var key=invitation(host,p);
-            if(key!=null){
-                var o=offers.get(host.getUUID());
-                links(p,"Join "+host.getScoreboardName()+" · "+title(o.game)+" · "+o.cost+" nickel=games join "+key);
-            }
-        }
-        tell(p,"Tavern games · Choose a game, then an opponent and a stake.");
-        for(int i=0;i<6;i+=2)links(p,titles.get(i)+"=games choose "+keys.get(i),titles.get(i+1)+"=games choose "+keys.get(i+1));
-        return action.isEmpty()?1:0;
+        open(p,pos);
+        return 0;
     }
     private Games(){}
 }

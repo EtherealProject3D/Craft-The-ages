@@ -28,7 +28,7 @@ final class Commons {
     }
     private Commons(Plan p){
         this.p=p;
-        limit=p.size==District.Size.CITY?p.wall()-6:p.radius-1;
+        limit=p.size==District.Size.CITY&&p.layout<16?p.wall()-6:p.radius-1;
         taken=new HashSet<>(p.clearance);
         taken.addAll(p.paving.keySet());
         rng=new Random(p.seed^0x721da539L);

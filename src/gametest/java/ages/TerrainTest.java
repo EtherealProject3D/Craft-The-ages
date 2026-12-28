@@ -110,7 +110,7 @@ final class TerrainTest {
                 if(hit==null)throw new AssertionError("Missing "+id);
                 int x=(hit.getX()>>4)*16+8,z=(hit.getZ()>>4)*16+8;
                 if(!realms()&&(id.equals("wayside")&&(x!=344||z!=40) || id.equals("outlaw_camp")&&(x!=-760||z!=184)
-                        || id.equals("market_town")&&(x!=6264||z!=72)))throw new AssertionError("Tour stop moved "+id+" "+x+" "+z);
+                        || id.equals("market_town")&&(x!=6376||z!=-216)))throw new AssertionError("Tour stop moved "+id+" "+x+" "+z);
                 System.out.println("TERRAIN "+id+" "+x+" "+z);
             }
         });
@@ -202,7 +202,7 @@ final class TerrainTest {
         test.runOnServer(server->{
             var host=server.overworld().players().getFirst();
             var owner=TradeTest.customer(host);
-            var sign=new BlockPos(-1219,90,-1090);
+            var sign=new BlockPos(-1262,86,-1123);
             owner.setPos(sign.getX(),sign.getY(),sign.getZ());
             owner.getInventory().setItem(0,new net.minecraft.world.item.ItemStack(TradeTest.coin(true),20));
             var inside=sign.offset(-1,-2,3);
@@ -236,13 +236,21 @@ final class TerrainTest {
         client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
         client.waitTicks(20);
         client.takeScreenshot("terrain-view");
-        test.runCommand("tp @a 6264 175 72 0 80");
+        client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
+        client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F7);
+        client.waitForScreen(PlaytestScreen.class);
+        JournalTest.press(client,"Travel");
+        client.waitTicks(3);
+        JournalTest.press(client,"Oakhill");
         client.waitTicks(100);
+        client.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
         test.runOnServer(server->{
             var level=server.overworld();
+            if(!level.players().getFirst().blockPosition().equals(new BlockPos(6376,175,-216)))
+                throw new AssertionError("Oakhill F7");
             int y=level.getSeaLevel();
-            while(y<=level.getMaxY()&&!level.getBlockState(new BlockPos(6264,y,72)).is(Blocks.WATER_CAULDRON))y++;
-            if(y>level.getMaxY())throw new AssertionError("Eastern market missing");
+            while(y<=level.getMaxY()&&!level.getBlockState(new BlockPos(6376,y,-216)).is(Blocks.WATER_CAULDRON))y++;
+            if(y!=67)throw new AssertionError("Oakhill well moved "+y);
             System.out.println("TERRAIN Eastern market well "+y);
         });
         test.runCommand("execute as @a at @s run ages terrain");

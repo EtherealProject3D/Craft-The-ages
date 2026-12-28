@@ -198,7 +198,18 @@ final class Quarter {
             case COURT -> "Courthouse";case MANOR -> "Merchant";case FISHERY -> "Fishing Hut";
             default -> use.name().charAt(0)+use.name().substring(1).toLowerCase(java.util.Locale.ROOT);
         };
-        m.sign(lot.X(-1,start-1),lot.y()+2,lot.Z(-1,start-1),front,title,use==MANOR?"Manor":"");
+        String detail=use==MANOR?"Manor":"";
+        if(m.plan.layout>=16&&!loft){
+            var role=Resident.Trade.valueOf(use.name());
+            title=Establishments.kind(role);
+            detail=Hours.label(role);
+            int u=civic?w-1:1;
+            int v=civic?-2:start-1;
+            int h=civic?5:3;
+            if(civic)set(u,h,v+1,DARK_OAK_LOG);
+            Signboard.shop(m,lot,role,u,h,v,front);
+        }
+        m.sign(lot.X(-1,start-1),lot.y()+2,lot.Z(-1,start-1),front,title,detail);
     }
 
     private void stack(int u,int v,Block b){set(u,1,v,b);set(u,2,v,b);}
@@ -314,12 +325,27 @@ final class Quarter {
         for(int u=-w;u<=w;u++)for(int v=0;v<=d;v++){
             if((Math.abs(u)==w||v==d||v==0)&&!(v==0&&u==0)){
                 boolean corner=Math.abs(u)==w&&(v==d||v==0);
-                if(corner)set(u,1,v,STONE_BRICKS);
+                if(m.plan.layout>=16&&use==PLOT&&!corner){
+                    int style=lot.style()%4;
+                    if(style==0||style==2&&v!=0){
+                        set(u,1,v,((3*u+v)%5==0?FLOWERING_AZALEA_LEAVES:OAK_LEAVES).defaultBlockState().setValue(PERSISTENT,true));
+                    }else set(u,1,v,rail(style==1?COBBLESTONE_WALL:SPRUCE_FENCE,Math.abs(u)==w?front:right));
+                }else if(corner)set(u,1,v,STONE_BRICKS);
                 else set(u,1,v,rail(use==PLOT?SPRUCE_FENCE:COBBLESTONE_WALL,Math.abs(u)==w?front:right));
-                if(corner)set(u,2,v,LANTERN);
+                if(corner&&(m.plan.layout<16||use!=PLOT||v==0))set(u,2,v,LANTERN);
             }
         }
         if(use==PLOT){
+            if(m.plan.layout>=16){
+                for(int u=-w;u<=w;u++)for(int v=-2;v<=-1;v++){
+                    if(Math.abs(u)<=1)continue;
+                    int patch=Math.floorMod(lot.style()+u*3+v,9);
+                    base(u,v,patch==0?MOSS_BLOCK:GRASS_BLOCK);
+                    if(v==-1&&patch<4)set(u,1,v,patch==0?CORNFLOWER:patch==1?POPPY:SHORT_GRASS);
+                    if(v==-1&&u==1-w)set(u,1,v,FLOWERING_AZALEA);
+                }
+                set(0,0,0,COARSE_DIRT);
+            }
             set(1,1,0,SPRUCE_LOG);
             set(1,2,0,SPRUCE_LOG);
             m.sign(lot.X(1,-1),lot.y()+2,lot.Z(1,-1),front,"Homestead","Open plot");

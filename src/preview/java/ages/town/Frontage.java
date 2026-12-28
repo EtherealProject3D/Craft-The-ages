@@ -16,7 +16,7 @@ class Frontage {
     final Mason m;
     final Plan.Lot lot;
     final Resident.Trade job;
-    final int w,d,s,eave;
+    final int w,d,s,eave,theme;
     final Direction front,back,right,left;
     final boolean joined,watch,inn,tavern,stone;
     final Block wood;
@@ -32,11 +32,18 @@ class Frontage {
         right=m.direction(1,0);left=right.getOpposite();
         style=lot.style();joined=lot.joined();watch=job==GUARD||job==BARRACKS;
         inn=job==INNKEEPER;tavern=job==TAVERN;
-        stone=watch||job==TREASURY;
+        theme=tavern?m.plan.pub(lot):-1;
+        stone=watch||job==TREASURY||theme==2;
         eave=inn||tavern||style%5==1?9:8;
-        wood=style%3==0?SPRUCE_LOG:DARK_OAK_LOG;
-        crosswise=!joined&&(watch||job==SMITH||!inn&&!tavern&&style%4==2);
-        roof=stone||job==SMITH||tavern?"deepslate":switch(style%5){
+        wood=switch(theme){
+            case 1->STRIPPED_DARK_OAK_LOG;
+            case 2->SPRUCE_LOG;
+            case 4->OAK_LOG;
+            default->style%3==0?SPRUCE_LOG:DARK_OAK_LOG;
+        };
+        crosswise=!joined&&(watch||job==SMITH||theme==1||theme==3||!inn&&!tavern&&style%4==2);
+        roof=theme==0?"bricks":theme==3?"orange_terracotta":theme==4?"spruce_planks":
+            stone||job==SMITH||tavern?"deepslate":switch(style%5){
             case 0,1 -> "bricks";
             case 2 -> "spruce_planks";
             case 3 -> "orange_terracotta";
@@ -84,10 +91,13 @@ class Frontage {
                 for(int h=2;h<=eave+6;h++)m.set(u,h,v,AIR);
             }
             if(a>w||v< -1||v>d)continue;
+            if(theme==4&&d>=11&&v>d-3)continue;
             for(int h=1;h<=eave;h++){
                 int edge=h>=4?-1:0;
                 if(v<edge)continue;
-                boolean end=v==edge||v==d,side=a==w;
+                boolean patio=theme==4&&d>=11&&v==d-3;
+                if(patio&&a<w&&h<4)continue;
+                boolean end=v==edge||v==d||patio,side=a==w;
                 if(!side&&!end){
                     if(h==eave||h==4&&(!tavern||v<=5))m.set(u,h,v,SPRUCE_PLANKS);
                     continue;
@@ -131,9 +141,9 @@ class Frontage {
                     if(w>3)glass(bay+(w==5?-side:side),h,0,front);
                 }
                 if(watch)m.set(bay,h,d,IRON_BARS);
-                else glass(bay,h,d,back);
+                else if(theme!=4||d<11)glass(bay,h,d,back);
                 glass(bay,h+4,-1,front);
-                glass(bay,h+4,d,back);
+                glass(bay,h+4,theme==4&&d>=11?d-3:d,back);
                 if(w==5)glass(bay-side,h+4,-1,front);
             }
             if(!stone){
@@ -196,12 +206,19 @@ class Frontage {
         if(inn||tavern||stone){
             for(int side:new int[]{-1,1})decor(side*w,6,-2,inn?"forked_banner":"town_banner",front);
         }
-        if(job==BAKER||job==SMITH||tavern||job==BREWERY)
+        if(m.plan.layout>=16){
+            // Keep clear of the neighbouring mason's shared wall and of the awning.
+            Signboard.shop(m,lot,job,joined?1-w:-w,4,-2,front);
+            if(theme==1||theme==4)for(int u=-2;u<=2;u++)
+                decor(u,3,-1,theme==4?"green_awning":"blue_awning",front);
+            if(theme==4)for(int u:new int[]{1-w,w-1})decor(u,1,-1,"tree_planter",front);
+        }else if(job==BAKER||job==SMITH||tavern||job==BREWERY)
             decor(-w,4,-2,emblem,front);
         else if(!inn&&!stone)decor(-w,5,-2,emblem,front);
     }
 
     private void roofline(){
+        int d=theme==4&&this.d>=11?this.d-3:this.d;
         int verge=joined?w:w+1;
         for(int u=-verge;u<=verge;u++)for(int v=-2;v<=d+1;v++){
             if(!m.inside(lot.X(u,v),lot.Z(u,v)))continue;

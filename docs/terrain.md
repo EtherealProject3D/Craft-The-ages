@@ -1,6 +1,6 @@
 # Beta 2 · ReTerraForged field guide
 
-**Craft the Ages 0.4.0-beta.3.1-build.1 · Java Edition 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1.1 · Java Edition 26.3 · Fabric**
 
 ## Choose a world
 
@@ -15,10 +15,10 @@ Medieval Realms favors wider plains and dales, gentler hills, taller mountain ra
 | Medieval Realms | `/tp @s 520 150 72 0 80` | Outlaw camp |
 | Both | `/tp @s 344 150 40 0 80` | Wayside entrance and threshold |
 | Default | `/tp @s -1224 130 -1156 0 55` | Foxhill market, well at Y 88 |
-| Default | `/tp @s 6264 175 72 0 80` | Highbrook borough, well at Y 74 |
+| Default | `/tp @s 6376 175 -216 0 80` | Oakhill borough, well at Y 67 |
 | Default | `/tp @s -756 91 202 180 65` | Road crossing near the outlaw camp |
 
-![Highbrook borough above the river](preview/highbrook.png)
+In Default, the Foxhill homestead at `-1262 86 -1123` has a parchment deed sign. The Oakhill stop replaces the old eastern stop on newly generated terrain.
 
 ## Field checks
 
@@ -26,7 +26,7 @@ F7 has 28 terrain checks, including eight in **Woodland** and eight in **Woodcut
 
 1. **Start in Survival.** Break leaves by hand. With a stick in your main hand, break gravel for 1–3 loose stones. A bare hand can still yield gravel. Look for tin from Y 20 to 136. Nickel retains nine attempts from Y −48 to 64 and gains five from Y 32 to 96 per new chunk. Some attempts miss suitable rock. Use an iron pickaxe.
 2. **Walk the town with auto-jump off.** Check slopes in both directions, intersections, forge yards, barn entrances, gates and raised doorways. Main roads can widen to five blocks, with narrower lanes and cobblestone retaining walls. Record coordinates for any jump, exposed foundation or blocked path.
-3. **Visit a square.** The gallows or execution block opposite the notice board is scenery. Current sentencing is unchanged. Walled cities need a dry perimeter with at most six blocks of relief, level gate approaches within two blocks and room outside the walls. Unsuitable sites try smaller settlements.
+3. **Visit a square.** The gallows or execution block opposite the notice board is scenery. Current sentencing is unchanged. New cities have open approaches and outlying neighborhoods. Their surveys still require a dry plateau and gentle slopes near the gatehouses. Unsuitable sites try smaller settlements.
 4. **Test property rights.** Try one public dig, buy a plot and check owner, guest and revoked access. Repeating a witnessed violation within 15 seconds can trigger a charge. Tunnel in from outside at least ten blocks below the original ground and street surface. Test at depths nine and ten. See [the deed guide](commerce.md).
 5. **Follow the country road.** Short, clear gaps between fresh road sections can receive timber decks. Merchants check for a reachable destination and can turn back. Longer crossings and obstructed terrain still need observation.
 6. **Save and return.** Leave a marker on your own land or outside town. Reopen the world and confirm the marker, town, local record and F7 state.

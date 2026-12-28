@@ -62,7 +62,7 @@ public final class DesignTest implements FabricClientGameTest {
             capture(c,test,"street");capture(c,test,"tavern");
             test.runOnServer(s->{
                 var w=s.overworld();var p=w.players().getFirst();var t=Town.find(w,p.blockPosition());
-                check(t!=null&&t.plan.layout==15,"city missing");
+                check(t!=null&&t.plan.layout==Plan.CURRENT,"city missing");
                 ArchitectureTest.check(w,t);
                 check(w.getBlockState(new BlockPos(t.x+t.plan.wall(),w.getMinY(),t.z+15)).is(Blocks.BEDROCK),"base layer");
                 DesignLifeTest.check(c,t,p);
@@ -99,8 +99,14 @@ public final class DesignTest implements FabricClientGameTest {
                 check(new Purse(p).balance()==8&&Taverns.music(p)==0&&Council.run(p,"games npc chess 1")==0,"closing refunds");
                 System.out.println("DESIGN table charge, stale move, refund, quiet hours passed");
             });
+            // Close the result screen before the next visual stop.
+            c.waitTicks(5);
+            if(c.computeOnClient(mc->mc.gui.screen() instanceof GameScreen))
+                c.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            c.waitTicks(5);
+            c.waitFor(mc->mc.gui.screen()==null,100);
             test.runCommand("time set noon");
-            for(String name:new String[]{"view","gate","homes","court","forge","inn","bakery","blocks"})capture(c,test,name);
+            for(String name:new String[]{"tavern2","tavern3","view","gate","homes","court","forge","inn","bakery","blocks"})capture(c,test,name);
             test.runOnServer(s->{
                 var w=s.overworld();var p=w.players().getFirst();
                 int y=p.blockPosition().getY()+1;
@@ -109,6 +115,15 @@ public final class DesignTest implements FabricClientGameTest {
                     var pos=new BlockPos(384+(col-6)*3+(col<6?-1:2),y,-15+i/12*7);
                     check(Decor.id(w.getBlockState(pos)).equals(Decor.ids().get(i)),"gallery "+i);
                 }
+                int boards=0;
+                for(int a=-24;a<=24;a++)for(int b=-24;b<=24;b++){
+                    var q=new BlockPos(384+a,y+1,b);
+                    if(w.getBlockEntity(q) instanceof Signboard sign){
+                        check(!sign.first.isBlank()&&!sign.second.isBlank(),"empty hanging board at "+q);
+                        boards++;
+                    }
+                }
+                check(boards==35,"trade gallery "+boards);
                 p.setGameMode(GameType.SURVIVAL);
                 check(Design.visit(p,"city")==0,"survival tour");
                 p.setGameMode(GameType.CREATIVE);
@@ -136,7 +151,12 @@ public final class DesignTest implements FabricClientGameTest {
             world.getServer().runOnServer(s->{
                 var w=s.overworld();
                 var t=Town.find(w,w.players().getFirst().blockPosition());
-                check(t!=null&&t.plan.taverns.size()==3,"reload");
+                check(t!=null&&t.plan.taverns.size()==3&&t.plan.layout==Plan.CURRENT,"reload");
+                for(var lot:t.plan.taverns){
+                    var q=t.at(lot,-lot.span(),4,-2);
+                    check(w.getBlockEntity(q) instanceof Signboard board&&board.first.equals(
+                        Establishments.name(t.plan,lot,Resident.Trade.TAVERN)),"reloaded sign "+q);
+                }
                 System.out.println("DESIGN flat exhibition reload passed");
             });
         }

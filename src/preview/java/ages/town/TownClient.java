@@ -26,6 +26,9 @@ public final class TownClient implements ClientModInitializer {
     @Override public void onInitializeClient(){
         offerRealms();
         TavernMusic.register();
+        SignboardRenderer.register();
+        GameScreen.register();
+        ages.TavernVolume.clock=parent->net.minecraft.client.Minecraft.getInstance().gui.setScreen(new ClockScreen(parent));
         SentencePose.register();
         ages.forest.ForestClient.register();
         ages.forest.FallRenderer.register();
@@ -83,8 +86,9 @@ public final class TownClient implements ClientModInitializer {
                 int minutes=Math.floorMod(mc.level.getOverworldClockTime()+6000,24000)*60/1000;
                 String clock=String.format(java.util.Locale.ROOT,"%02d:%02d",minutes/60,minutes%60);
                 int x=(g.guiWidth()-mc.font.width(clock))/2;
-                g.fill(x-5,3,x+mc.font.width(clock)+5,16,0x990e211e);
-                g.text(mc.font,clock,x,6,0xffffde98,true);
+                int top=net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("voxelmap")?23:3;
+                g.fill(x-5,top,x+mc.font.width(clock)+5,top+13,0x990e211e);
+                g.text(mc.font,clock,x,top+3,0xffffde98,true);
             });
         for(var type:java.util.List.of(Wildlife.DEER,Wildlife.BOAR,Wildlife.BEAR))
             EntityRendererRegistry.register(type,c->new WildRenderer(c,type));

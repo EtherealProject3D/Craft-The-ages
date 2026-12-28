@@ -21,7 +21,7 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
         for(var place:p.extras){
             var l=place.plot();
             if(place.kind()==Commons.Kind.BENCH){
-                for(int u:new int[]{0,-1,1})result.add(new Seat(at(l,cx,cz,u,1),at(l,cx,cz,u,0),null,false));
+                for(int u:p.layout>=16?new int[]{0}:new int[]{0,-1,1})result.add(new Seat(at(l,cx,cz,u,1),at(l,cx,cz,u,0),null,false));
             }else if(place.kind()==Commons.Kind.GREEN){
                 for(int s:new int[]{-1,1})for(int v:new int[]{2,4})
                     result.add(new Seat(at(l,cx,cz,2*s,v),at(l,cx,cz,s,v),at(l,cx,cz,0,0),false));
@@ -32,14 +32,32 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
             if(!p.lots.isEmpty())inns.add(p.lots.getFirst());
             for(var l:inns)if(l.span()>=4&&l.depth()>=9){
                 int side=l.style()%2==0?1:-1,u=side*(l.span()-2);
+                if(p.layout>=16){
+                    result.add(new Seat(at(l,cx,cz,-u-side,1),at(l,cx,cz,-u,1),at(l,cx,cz,0,1),true));
+                    if(l.span()>4)for(int v:new int[]{l.depth()-6,l.depth()-4})
+                        result.add(new Seat(at(l,cx,cz,-u,v),at(l,cx,cz,side-u,v),at(l,cx,cz,0,1),true));
+                }
                 for(int v:new int[]{l.depth()-4,l.depth()-2})
                     result.add(new Seat(at(l,cx,cz,u,v),at(l,cx,cz,u-side,v),at(l,cx,cz,0,1),true));
             }
             for(var l:p.taverns){
-                for(int v:new int[]{3,5,7})
+                for(int v:p.stools(l))
                     result.add(new Seat(at(l,cx,cz,1,v),at(l,cx,cz,0,v),at(l,cx,cz,0,1),true));
-                for(int v:new int[]{3,6})
-                    result.add(new Seat(at(l,cx,cz,-2,v),at(l,cx,cz,-1,v),at(l,cx,cz,0,1),true));
+                for(int v:p.boards(l)){
+                    var exit=at(l,cx,cz,0,1);
+                    result.add(new Seat(at(l,cx,cz,-2,v),at(l,cx,cz,-1,v),exit,true));
+                    if(p.layout<16)continue;
+                    // A booth has an end chair. Standard tables have a second
+                    // seat by the wall, reached past the side of the table.
+                    if(p.board(l,v)==-4)
+                        result.add(new Seat(at(l,cx,cz,-4,v-1),at(l,cx,cz,-3,v-1),exit,true));
+                    else{
+                        int side=p.pub(l)==2&&v==6?1:-1;
+                        result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-4,v+side),exit,true));
+                    }
+                }
+                if(l.depth()>=14)for(int side:new int[]{-1,1})for(int v:new int[]{11,13})
+                    result.add(new Seat(at(l,cx,cz,3*side,v),at(l,cx,cz,2*side,v),at(l,cx,cz,0,1),true));
             }
         }else if(!p.lots.isEmpty()){
             var inn=p.lots.getFirst();
@@ -74,11 +92,13 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
     }
 
     static boolean customSeat(net.minecraft.world.level.block.state.BlockState state){
-        var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        return id.getNamespace().equals("crafttheages")&&(id.getPath().equals("bar_stool")||id.getPath().equals("street_bench"));
+        return switch(ages.Decor.id(state)){
+            case "bar_stool","street_bench","armchair" -> true;
+            default -> false;
+        };
     }
     static boolean intact(ServerLevel level,BlockPos pos){
-        if(!level.hasChunkAt(pos)||!level.getBlockState(pos.above()).isAir())return false;
+        if(!level.hasChunkAt(pos)||!level.getBlockState(pos.above()).getCollisionShape(level,pos.above()).isEmpty())return false;
         var state=level.getBlockState(pos);
         if(state.is(Blocks.SPRUCE_STAIRS)||customSeat(state))return true;
         var key=BuiltInRegistries.BLOCK.getKey(state.getBlock());
@@ -86,15 +106,33 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
             &&state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
     }
 
+    // A walking patron reserves the seat, not its approach. Recheck the actual
+    // mount and the live reservation on use, including player/NPC races.
+    private static final Map<ServerLevel,Map<BlockPos,java.lang.ref.WeakReference<Resident>>> reservations=new WeakHashMap<>();
+    void reserve(ServerLevel level,Resident who){
+        reservations.computeIfAbsent(level,key->new HashMap<>()).put(pos,new java.lang.ref.WeakReference<>(who));
+    }
+    static boolean available(ServerLevel level,BlockPos pos,LivingEntity who){
+        if(!who.isAlive()||who.isPassenger()||who.isSpectator()||!intact(level,pos))return false;
+        var map=reservations.get(level);
+        if(map!=null){
+            var ref=map.get(pos);
+            var other=ref==null?null:ref.get();
+            if(other!=null&&other.isAlive()&&other.claims(pos)){
+                // Walkers yield to a player who has already reached an empty seat.
+                if(other!=who&&!(who instanceof net.minecraft.world.entity.player.Player))return false;
+            }else if(ref!=null)map.remove(pos);
+        }
+        return level.getEntities(who,new AABB(pos).deflate(.08),
+            e->e.isVehicle()||e instanceof LivingEntity&&!e.isSpectator()).isEmpty();
+    }
     boolean available(ServerLevel level,Resident who){
-        if(!intact(level,pos)||!level.hasChunkAt(approach))return false;
-        var area=new AABB(pos);
-        if(!level.getEntities(who,area,e->e.isVehicle()||e instanceof LivingEntity&&!e.isSpectator()).isEmpty())return false;
-        return who.claims(pos)||level.getEntitiesOfClass(Resident.class,area.inflate(42),
-            r->r!=who&&r.claims(pos)).isEmpty();
+        return level.hasChunkAt(approach)&&available(level,pos,who);
     }
 
-    boolean sit(ServerLevel level,Resident who){
+    boolean sit(ServerLevel level,Resident who){return sit(level,pos,who,tavern);}
+    static boolean sit(ServerLevel level,BlockPos pos,LivingEntity who,boolean tavern){
+        if(!available(level,pos,who))return false;
         var state=level.getBlockState(pos);
         var view=state.getValue(BlockStateProperties.HORIZONTAL_FACING);
         boolean stairs=state.is(Blocks.SPRUCE_STAIRS);
@@ -109,6 +147,7 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
         if(custom&&BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().equals("bar_stool"))height+=3.0/16;
         mount.snapTo(Vec3.atBottomCenterOf(pos).add(0,height,0),view.toYRot(),0);
         mount.addTag(TAG);
+        if(custom)mount.addTag("crafttheages_furniture");
         if(tavern)mount.addTag("crafttheages_tavern");
         if(!level.addFreshEntity(mount))return false;
         if(!who.startRiding(mount)){

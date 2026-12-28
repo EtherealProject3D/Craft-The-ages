@@ -170,8 +170,9 @@ public final class SocialTest implements FabricClientGameTest {
                 return;
             }
             check(!t.plan.taverns.isEmpty(),"no shared home");
-            var l=t.plan.taverns.getFirst();
-            var crew=all.stream().filter(r->r.hometown().equals(t.at(l,-4,5,3))
+            var l=t.plan.taverns.stream().filter(venue->venue.span()==6||t.plan.layout<16)
+                .findFirst().orElseThrow(()->new AssertionError("No shared household in fixture"));
+            var crew=all.stream().filter(r->r.hometown().equals(t.at(l,1-l.span(),5,3))
                 ||r.hometown().equals(t.at(l,-2,5,3))).toList();
             check(crew.size()==2,"no shared home");
             supper[0]=crew.getFirst().schedule(w).supper();

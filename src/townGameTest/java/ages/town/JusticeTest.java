@@ -21,7 +21,7 @@ public final class JusticeTest implements FabricClientGameTest {
     private static Town town(ServerLevel w,BlockPos center){
         w.getChunkAt(center);
         var t=Town.find(w,center);
-        check(t!=null&&t.plan.layout==15,"current survey "+center);
+        check(t!=null&&t.plan.layout==Plan.CURRENT,"current survey "+center);
         return t;
     }
     private static void travel(ClientGameTestContext c,TestServerContext test,BlockPos pos){

@@ -43,9 +43,9 @@ final class SocialLife {
         var home=resident.hometown();
         address=home;
         if(resident.trade()==TAVERN||resident.trade()==MUSICIAN){
-            // The publican and minstrel share the rooms above their bar.
+            // Large taverns house a publican and a second server above the bar.
             // Their evening meal is after last orders, away from the patrons.
-            for(var l:town.plan.taverns)if(home.equals(town.at(l,resident.trade()==TAVERN?-4:-2,5,3))){
+            for(var l:town.plan.taverns)if(home.equals(town.at(l,resident.trade()==TAVERN&&!resident.server()?1-l.span():-2,5,3))){
                 address=town.at(l,0,1,0);
                 mealSpot=home;
                 tavernHousehold=true;

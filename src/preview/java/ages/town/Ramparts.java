@@ -14,6 +14,12 @@ final class Ramparts {
     Ramparts(Mason mason,Plan plan){m=mason;p=plan;WALL=p.wall();}
 
     void build(){
+        if(p.layout>=16){
+            // Open roads take the place of enclosing ramparts. One shallow
+            // timber gateway per main approach leaves the neighbouring meadows open.
+            for(var g:p.district.gates)arch(g);
+            return;
+        }
         for(int[] axis:District.AXES){
             int dx=axis[0],dz=axis[1];
             District.Gate gate=null;
@@ -45,6 +51,36 @@ final class Ramparts {
             int x=(dx+dz)*WALL,z=(dz-dx)*WALL;
             tower(x,z,Math.max(p.sea,p.height(x,z)),dx,dz);
         }
+    }
+    private void arch(District.Gate g){
+        int dx=g.dx(),dz=g.dz(),y=g.y();
+        int x=dx*WALL+dz*g.shift(),z=dz*WALL-dx*g.shift();
+        Direction out=dx>0?Direction.EAST:dx<0?Direction.WEST:dz>0?Direction.SOUTH:Direction.NORTH;
+        var beam=DARK_OAK_LOG.defaultBlockState().setValue(AXIS,out.getClockWise().getAxis());
+        for(int u=-4;u<=4;u++){
+            int a=x+u*dz,b=z-u*dx;
+            for(int v=-2;v<=2;v++){
+                m.foundation(a+v*dx,y,b+v*dz,Math.abs(u)<=2?COBBLESTONE:GRASS_BLOCK,10);
+                if(Math.abs(u)==3&&Math.abs(v)==1){
+                    for(int h=1;h<=5;h++)m.put(a+v*dx,y+h,b+v*dz,h<3?STONE_BRICKS:DARK_OAK_LOG);
+                    m.put(a+v*dx*2,y+4,b+v*dz*2,ages.Decor.state("wall_lantern",v<0?out.getOpposite():out));
+                }
+                if(Math.abs(v)==1)m.put(a+v*dx,y+6,b+v*dz,beam);
+                if(Math.abs(v)==1&&Math.abs(u)==2)m.put(a+v*dx,y+5,b+v*dz,
+                    ages.Decor.state("knee_brace",u<0?out.getCounterClockWise():out.getClockWise()));
+                if(v==0)m.put(a,y+8,b,beam);
+                else m.put(a+v*dx,y+8-Math.abs(v),b+v*dz,BRICK_STAIRS.defaultBlockState()
+                    .setValue(HORIZONTAL_FACING,v<0?out:out.getOpposite()));
+            }
+            m.put(a,y+6,b,beam);
+            if(Math.abs(u)==3||u==0)m.put(a,y+7,b,beam);
+            if(u==0){
+                m.put(a,y+5,b,LANTERN.defaultBlockState().setValue(HANGING,true));
+                m.put(a+dx,y+5,b+dz,beam);
+                m.put(a+2*dx,y+5,b+2*dz,ages.Decor.state("town_banner",out));
+            }
+        }
+        Signboard.road(m,x+4*dz+2*dx,y+1,z-4*dx+2*dz,out,Establishments.town(p),"City gate");
     }
     private void gatehouse(District.Gate g){
         int dx=g.dx(),dz=g.dz(),y=g.y();

@@ -27,6 +27,19 @@ final class Plan {
     final District.Size size;
     final int radius;
     District district;
+    static final int CURRENT=16;
+    // Stable floorplans across chunk seams. Each size on the exhibition tour
+    // opens on a different theme and no venue repeats within a settlement.
+    int pub(Lot lot){
+        int index=taverns.indexOf(lot);
+        return index<0||layout<16?-1:Math.floorMod(seed+size.ordinal()-2+2*index,5);
+    }
+    int[] boards(Lot l){return l.depth()>=14?new int[]{3,6,9}:new int[]{3,6};}
+    int board(Lot l,int v){
+        // Below the balcony some games are played from facing booths.
+        return v==6&&l.depth()>=11&&(pub(l)==1||pub(l)==4)?-4:-3;
+    }
+    int[] stools(Lot l){return l.depth()<=8?new int[]{3,5}:new int[]{3,5,7};}
     static final int INNER_WALL=53;
     int wall(){return layout>=15?INNER_WALL:District.WALL;}
     final List<Lot> inns=new ArrayList<>(),taverns=new ArrayList<>(),arcade=new ArrayList<>();
@@ -230,7 +243,9 @@ final class Plan {
             var old=site.lot();
             int best=0;
             Lot choice=old;
-            for(int width=old.span();width<=6;width++)for(int depth=old.depth();depth<=12;depth++){
+            int maxWidth=layout>=16?Math.min(7,old.span()+old.style()%2):6;
+            int maxDepth=layout>=16?Math.min(14,old.depth()+old.style()%3):12;
+            for(int width=old.span();width<=maxWidth;width++)for(int depth=old.depth();depth<=maxDepth;depth++){
                 int area=(2*width+1)*(depth+1);
                 if(area<=best)continue;
                 boolean safe=true;

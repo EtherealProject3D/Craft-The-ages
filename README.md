@@ -7,13 +7,13 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1 · Town design](docs/town-design.md)** · `0.4.0-beta.3.1-build.1`
+**[Beta 3.1 Build 1.1 · Town design](docs/town-design.md)** · `0.4.0-beta.3.1-build.1.1`
 
-Walk under the lanterns and banners on Elderford’s high street. Stop at the bakery, follow a side passage to the courtyard, then catch the evening performance at a tavern. The city has two inns, three taverns, private homes above the shops and homesteads outside its gates.
+Follow the hanging trade signs along Elderford’s high street. At dusk, pull up a stool at The Tipsy Wagon, take a booth in The Rusty Anvil or slip into The Golden Griffin for a game of dice. Each tavern has its own floor plan. Beyond the shops, open lanes wind past the last cottages to the homesteads.
 
-![The high street in the Superflat city exhibit](docs/preview/b31-street.png)
+![The high street in the Superflat city exhibit](docs/preview/b311-street.png)
 
-**Try the new town in minutes.** Restart Minecraft, create a fresh **Creative → Superflat** world with commands enabled and press **F7 → High street**. Try **Evening → Tavern** and **Block hall**. The twelve design checks are separate from earlier results. The [tour guide](docs/town-design.md) covers all five exhibits, the 72-piece catalog and variants, Creative tabs, music setup and two-player testing.
+**Try the new town in minutes.** Restart Minecraft, create a fresh **Creative → Superflat** world with commands enabled and press **F7 → High street**. Choose **Evening**, then open F7 again to visit **Tavern**, **Tavern 2** or **Tavern 3**. Right-click a board to choose a game. Try **Time controls** to watch a change of shift. The [tour guide](docs/town-design.md) covers the five settlement sizes, 117 building pieces, local music and multiplayer checks.
 
 New terrain uses the updated settlement planner where the site permits. Already generated towns keep their buildings. Each player needs their own optional music pack. This build continues to use nickel and gold.
 
@@ -63,7 +63,7 @@ Choose **Create New World → Game → ReTerraForged Settings**. Scroll to the t
 
 ![Highgate in the Medieval Realms preset](docs/preview/highgate.png)
 
-Look for cobblestone and andesite streets with slabs on gentle slopes and stairs on steeper approaches. Walled cities need a defensible perimeter. Highbrook on the Default tour now fits an unwalled borough. Public terrain is protected. Build on your own homestead or tunnel at least ten blocks underground.
+Look for cobblestone and andesite streets with slabs on gentle slopes and stairs on steeper approaches. New cities need room for open gatehouses and residential lanes on gentle ground. Public terrain is protected. Build on your own homestead or tunnel at least ten blocks underground.
 
 ### Multiplayer and original terrain
 
@@ -71,10 +71,10 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3.1 Build 1 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 3.1 Build 1** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3.1 Build 1.1 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3.1 Build 1.1** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
-![Walled city on the water, seed 777777](docs/preview/greenCity.png)
+![Looking over the roofs of Elderford and its open lanes](docs/preview/b311-view.png)
 
 **[Metallurgy guide and new recipes](docs/metallurgy.md)** · [First night and settings](docs/primitive-survival.md) · [Build from source](docs/primitive-survival.md#building-and-testing)
 
@@ -180,7 +180,7 @@ The journal should help a player learn every essential process in the wilderness
 
 ## Life in a medieval town
 
-The first settlements can appear 1,600 blocks from the world generator's spawn origin. Look for hamlets, villages and market towns nearby. Boroughs can appear from 3,400 blocks out and walled cities from 5,000. Each town starts with a terrain survey. Streets bend around slopes, and buildings face their approach paths. Macaw’s Roofs, Doors, Windows, Lights and Furniture supply optional details. Vanilla blocks fill in when those mods are absent.
+The first settlements can appear 1,600 blocks from the world generator's spawn origin. Look for hamlets, villages and market towns nearby. Boroughs can appear from 3,400 blocks out and cities from 5,000. Each town starts with a terrain survey. Streets bend around slopes, and buildings face their approach paths. Macaw’s Roofs, Doors, Windows, Lights and Furniture supply optional details. Vanilla blocks fill in when those mods are absent.
 
 Residents have 36 roles with distinct clothing, beds and daily routines. Right-click a merchant at work to trade. Use **Talk** to say hello. Day visitors browse shops and buy common goods. After work, residents stroll along the streets and turn to face nearby neighbors. Later, some walk to the tavern or a nearby bench before going home. Visit the [market square and chapel](docs/town-preview.md) or follow the [city tour](docs/settlements.md) past the watermill, apothecary and courthouse. The [market guide](docs/commerce.md) covers daily jobs, shops, lodging, homesteads and player stalls. Select **Law** at the board or speak to the watch to [check warrants, surrender or take a bounty](docs/law.md).
 

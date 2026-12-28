@@ -38,9 +38,7 @@ final class Town {
     Town(Plan p,int x,int z){
         this.plan=p;this.x=x;this.z=z;
         id=x+","+z;
-        String[] first={"Ash","Birch","Elder","Thorn","Oak","Fox","Raven","Heather","High","Stone","Alder","Briar","Kings","Willow","Grey","Hart"};
-        String[] last={"ford","bridge","stead","wick","mere","field","brook","bury","combe","haven","wood","gate","wall","hall","fell","hill"};
-        name=first[(int)(p.seed&15)]+last[(int)((p.seed>>>8)&15)];
+        name=Establishments.town(p);
         for(int side:new int[]{-1,1})for(int offset:new int[]{-1,1})
             stalls.add(new BlockPos(x+4*side+offset,p.base+1,z+3*side));
         for(var g:p.district.gates){
@@ -85,7 +83,7 @@ final class Town {
         for(int v:new int[]{3,l.depth()/2+2})if(v+1<l.depth()){
             roomLots.add(l);
             rooms.add(at(l,side*(l.span()-1),5,v));
-            doors.add(at(l,side,5,v));
+            doors.add(at(l,side*Architecture.roomWall(plan,l),5,v));
         }
     }
     int innRoom(BlockPos desk){

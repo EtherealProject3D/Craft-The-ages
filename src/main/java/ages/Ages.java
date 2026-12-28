@@ -20,6 +20,7 @@ public final class Ages implements ModInitializer {
     public interface GameAnimal {String species();}
     static final Map<String,Item> ITEMS = new LinkedHashMap<>();
     static boolean dedicatedTabs;
+    public static java.util.function.ToIntFunction<net.minecraft.server.level.ServerLevel> clockSpeed=w->1;
     public static final Settings CONFIG = Settings.load();
     public static java.util.function.ToIntFunction<net.minecraft.server.level.ServerLevel> monsterRate=w->CONFIG.hostilePercent();
     static final ToolMaterial EARLY = new ToolMaterial(BlockTags.INCORRECT_FOR_STONE_TOOL,60,3,1,4,ItemTags.STONE_TOOL_MATERIALS);
@@ -87,7 +88,7 @@ public final class Ages implements ModInitializer {
                 server.getPlayerList().getPlayers().forEach(Journal::observe);
             var clock=level.registryAccess().get(WorldClocks.OVERWORLD).orElseThrow();
             var manager=level.clockManager();
-            float rate=CONFIG.rate(level.getOverworldClockTime());
+            float rate=CONFIG.rate(level.getOverworldClockTime())*clockSpeed.applyAsInt(level);
             if (manager.getInstance(clock).rate()!=rate) manager.setRate(clock,rate);
         });
     }

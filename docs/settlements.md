@@ -1,12 +1,12 @@
 # Craft the Ages · Settlements and city tour
 
-**0.4.0-beta.3.1-build.1 · Fabric · Minecraft Java 26.3**
+**0.4.0-beta.3.1-build.1.1 · Fabric · Minecraft Java 26.3**
 
-For **Beta 3.1 Build 1**, start with the [Superflat town tour](town-design.md). It has five settlement sizes and a walkable catalog. New terrain can support shared market walls, separate taverns, additional inns and residential lanes beyond the walls.
+For **Beta 3.1 Build 1.1**, start with the [Superflat town tour](town-design.md). It has five settlement sizes and a walkable catalog. New terrain can support shared market walls, separate taverns, additional inns and residential lanes that open onto the countryside.
 
 **Earlier world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
-**World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Highbrook use the [ReTerraForged tour](terrain.md).
+**World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Oakhill use the [ReTerraForged tour](terrain.md).
 
 ![City gate beside the water](preview/gate.png)
 
@@ -53,7 +53,7 @@ Restart Minecraft. Use a **new default world**, seed **`777777`**, with commands
 
 The board by the well shows the size and occupied or reserved plot count. A shared wheat garden, the board and fortifications are outside that count. The original six workers meet at the well after work. Other residents step outside their own doors.
 
-Centers start at least 1,600 blocks from the generator’s spawn origin. Nearer sites can be hamlets, villages or market towns. Boroughs can start at 3,400 blocks and walled cities at 5,000. The seed selects a size within those limits. Ground that cannot support enough connected plots for that size is skipped. Existing saved settlements keep their layouts.
+Centers start at least 1,600 blocks from the generator’s spawn origin. Nearer sites can be hamlets, villages or market towns. Boroughs can start at 3,400 blocks and cities at 5,000. The seed selects a size within those limits. Ground that cannot support enough connected plots for that size is skipped. Existing saved settlements keep their layouts.
 
 ![A six-household hamlet among the birches](preview/hamlet.png)
 

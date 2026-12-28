@@ -82,7 +82,7 @@ final class DesignLifeTest {
                 taverns++;
                 require(Hours.welcome(guest,t,s,false)==Hours.open(TAVERN,w),"public bar");
                 require(!Hours.welcome(guest,t,s,true),"private residence");
-                for(int v:new int[]{3,5,7})require(Seat.intact(w,t.at(l,1,1,v)),"bar stool "+v);
+                for(int v:t.plan.stools(l))require(Seat.intact(w,t.at(l,1,1,v)),"bar stool "+v);
             }else if(s.role()==INNKEEPER){
                 require(t.innRoom(t.at(l,0,1,3))==2*inns,"room assignment");
                 require(Hours.welcome(guest,t,s,false),"inn closed");
@@ -97,7 +97,7 @@ final class DesignLifeTest {
             require(r.schedule(w)!=null,"resident schedule");
             workers.merge(r.trade(),1,Integer::sum);
         }
-        require(workers.containsKey(TAVERN)&&workers.containsKey(MUSICIAN)&&workers.containsKey(INNKEEPER),"missing staff "+workers);
+        require(workers.containsKey(TAVERN)&&!workers.containsKey(MUSICIAN)&&workers.containsKey(INNKEEPER),"missing staff "+workers);
         homestead(t,p,guest);
         System.out.println("TOWN LIFE 24-hour shift coverage, staggered routines, doors, stools, rooms, sentencing and custody OK "+workers);
     }

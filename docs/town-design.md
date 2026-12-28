@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1** · `0.4.0-beta.3.1-build.1` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.1** · `0.4.0-beta.3.1-build.1.1` · Minecraft Java 26.3 · Fabric
 
 ## Take a walk through Elderford
 
@@ -9,11 +9,11 @@ Create a **new Creative world** with commands enabled. Choose **Superflat** with
 1. Press **F7** and choose **High street**. The first visit builds the city. Take a moment to let distant chunks appear. Look up at the heraldry, then follow the lane around the bakery to the rear doors.
 2. Choose **Courtyard**. Check the back stairs, the planted lane, the handcart and the open path between the trees and the doors.
 3. Visit **Inn** and **Bakery** in daylight. Compare the reception desk and guest hall with the baker's display cases, brick oven and scales.
-4. Choose **Evening**, then **Tavern**. Look for the raised stage, hearth, games tables, publican and minstrel. Give residents a little time to arrive.
-5. Visit **Gateway** and **Homesteads**. Follow the green lane along the wall. **Aerial** starts you in flight so you can compare roofs and courtyards.
-6. Open **Design checks** to mark the twelve review items. **Save report** exports your notes under `crafttheages-playtests`. The tour has its own checklist per world.
+4. Choose **Evening**, then **Tavern**. Visit **Tavern 2** and **Tavern 3** as well. Give residents a little time to arrive. Watch the servers and try a game.
+5. Visit **Gateway** and **Homesteads**. Follow the lane out past the gatehouse to the cottages, fields and open plots. **Aerial** starts you in flight so you can compare roofs and courtyards.
+6. Open **Checks** to mark the fourteen review items. **Save report** exports your notes under `crafttheages-playtests`. The tour has its own checklist per world.
 
-![Elderford’s joined market street with timber fronts, flower boxes, shop signs and suspended lanterns](preview/b31-street.png)
+![Elderford’s joined market street with timber fronts, flower boxes, shop signs and suspended lanterns](preview/b311-street.png)
 
 The first visit permanently builds each exhibit in its own bay. The tour checks for a flat, unchanged surface and refuses an obstructed bay. Use a disposable Superflat world for construction tests. Existing exhibits are left in place on repeat visits. Time buttons change the world clock, affecting contracts, harvests and sentences for everyone. The tour requires Creative or Spectator and permission to teleport. Survival players can walk through a built exhibit.
 
@@ -26,17 +26,23 @@ The first visit permanently builds each exhibit in its own bay. The tour checks 
 | Borough | `/ages design borough` | 1152, 0 | 2 | 2 |
 | City | `/ages design city` | 1344, 0 | 3 | 2 |
 
-Use `/ages design` for clickable chat links. City destinations also accept `street`, `court`, `gate`, `view`, `homes`, `forge`, `inn`, `bakery`, `tavern`, `games` and `square` after `/ages design`. Remote players can open **F7 → Town design**. The design menu opens automatically in a local Superflat world.
+Use `/ages design` for clickable chat links. City destinations also accept `street`, `court`, `gate`, `view`, `homes`, `forge`, `inn`, `bakery`, `tavern`, `tavern2`, `tavern3`, `games` and `square` after `/ages design`. Remote players can open **F7 → Town design**. The design menu opens automatically in a local Superflat world.
+
+### Watch a day in town
+
+From **F7 → Town design → Time controls**, try 09:00 for opening shops, 16:00 for the first tavern shift, 19:00 for supper and 02:00 for closing. The panel shows which of nine example businesses are open. Pick a preset, move the slider and click **Apply**, or step forward or back by 15 minutes or an hour. **Freeze** holds the time while people move. **Resume** restores normal speed. Try 2×, 5× or 10× to watch traffic change.
+
+Use Creative or Spectator with command permission in the Overworld. The clock is shared by everyone in the world. Presets stay on the same Minecraft day. Stepping across a day boundary can affect timed activities. Return to normal speed after experimenting.
 
 ## Buildings and materials
 
-In the block hall, six aisles of twelve labeled pieces cover framing, awnings and signs, taverns, lodging, retail displays and streets. Search the **CTA** tabs in Creative for those 72 pieces, six additional variants and the mod's existing tools and materials. The 15 tabs separate related groups. Place a directional piece while facing its support. Wall fittings and lamps need space above or in front of their backing. These props are for Creative building and town generation. The display bed, casks, shelves and hearth are decorative. Inns use functional beds in the guest rooms.
+In the block hall, six aisles of twelve labeled pieces cover framing, awnings and signs, taverns, lodging, retail displays and streets. Walk the perimeter to see the 35 trade emblems. The **CTA** tabs in Creative include all 117 pieces, counting the 72 core designs, six variants, 35 hanging trade signs and four plaque and waypost designs. Shops have two-sided names and matching trade emblems. Plaques handle hours, rooms, notices, market stalls and land sales. Players can still make and use ordinary signs. The 15 tabs separate related groups. Place a directional piece while facing its support. Wall fittings and lamps need space above or in front of their backing. These props are for Creative building and town generation. The display bed, casks, shelves and hearth are decorative. Inns use functional beds in the guest rooms.
 
 ![The inn with a blue and gold runner leading to its fireplace](preview/b31-inn.png)
 
 The models reference the active pack's wood, stone and cloth materials. Original motifs and small props use dedicated art. Macaw's compatible blocks are selected when available, with vanilla alternatives for seats and roofing. Screenshots here show an actual Fabric run with standard textures.
 
-The same planner runs on new terrain. It reserves attached rows as a group, including the court and side passages. On steep land it can use detached shops, omit a venue or choose a smaller settlement. Walls need a gentle site. Saved settlement surveys retain their original layout. For terrain tests, make a separate ordinary or [Medieval Realms](terrain.md) world and use `/locate structure crafttheages:market_town`. The coordinates above apply only to the flat tour.
+The same planner runs on new terrain. It reserves attached rows as a group, including the court and side passages. On steep land it can use detached shops, omit a venue or choose a smaller settlement. The city retains its gatehouses and opens into residential lanes. Storefronts can vary in width and depth, even within a single trade. General stores can occupy 7 × 8, 7 × 9, 9 × 10 or 9 × 11 blocks. Saved settlement surveys retain their original layout. For terrain tests, make a separate ordinary or [Medieval Realms](terrain.md) world and use `/locate structure crafttheages:market_town`. The coordinates above apply only to the flat tour.
 
 ## Opening hours and homes
 
@@ -58,19 +64,35 @@ Read the posted hours or check the town map. In Survival, staff can ask you to l
 
 Owners can remove a purchased plot's sign and supports. The deed is stored in the town ledger. The sign itself is no longer needed. Use `/ages invite Name` for entry, `/ages helper Name` for household use and `/ages trust Name` for building. Review with `/ages access` or remove a grant with `/ages revoke Name`. Wilderness farms use `/ages farm invite`, `helper`, `share` and `revoke` with the player's name. Grants are permissions. Ownership remains with the deed holder.
 
+## Three taverns in Elderford
+
+Each town chooses names and interiors from its survey. Names stay with their buildings after a reload. The five designs include a communal alehouse, a merchant's house, a stone taproom, a games hall and a garden tavern. The flat city lets you compare three sizes in one evening.
+
+| F7 stop | Name | Footprint | What to try |
+| --- | --- | --- | --- |
+| Tavern | The Tipsy Wagon | 11 × 12 | Visit the bar or join one of two game tables. |
+| Tavern 2 | The Rusty Anvil | 13 × 15 | Look for the extra server, dining tables and three game boards. |
+| Tavern 3 | The Golden Griffin | 11 × 9 | Take one of two bar stools in a compact room with two game boards. |
+
+![Inside The Rusty Anvil with its long bar and game tables](preview/b311-anvil.png)
+
+![The small bar and planted windows at The Golden Griffin](preview/b311-griffin.png)
+
+Right-click an empty bar stool, bench or armchair with an empty hand. Sneak to stand. A resident or another player can occupy a seat. People choose different places to visit during the day and try alternate routes around busy entrances. The extra walkers and travelers appear near loaded streets. Give a newly loaded town time to fill up.
+
 ## Tavern games
 
-![A musician on stage across from the publican’s counter and game tables](preview/b31-tavern.png)
+![The game picker with six illustrated choices](preview/b311-games.png)
 
-Right-click a game table, then open chat with **T**. You can also use `/ages games` beside the table. Pick Liar's Dice, Hazard, Thirty-One, Checkers, Nine Men's Morris or Chess. Follow the clickable moves. In Hazard the first player casts against the banker. Use **More moves** for long lists and **Refresh** to redraw a position.
+During opening hours, right-click the board on a game table. You can also use `/ages games` beside the table. Choose Liar's Dice, Hazard, Thirty-One, Checkers, Nine Men's Morris or Chess. Click **Free** or the stake you want in the **Play the house** or **Invite a nearby player** row. Use the on-screen moves to play.
 
-* Practice free or stake **1, 2 or 5 nickel** per side. A publican or minstrel can play for the house. Each table has a limited house purse that starts at 24 nickel.
+* Practice free or stake **1, 2 or 5 nickel** per side. The house opponent plays automatically. Each table has a limited house purse that starts at 24 nickel.
 * Invite a nearby player for 30 seconds. Both players must be at the table when the invitation is accepted. Both pay the displayed stake then. A winner takes the pot. A draw returns both stakes.
 * Stay near the table. Resignation, departure or two minutes without a move forfeits the game. Closing time cancels play and refunds the stakes. A saved unfinished match becomes a refund after restart. If your inventory is full, make space and type `/ages games` to collect.
 
 ## Optional local music
 
-The client reads a playlist from an enabled resource pack. A server sends only a volume level. Each player supplies their own local audio and can use the **F7 → Town design** slider and Minecraft's jukebox volume control. The sound fades outside the tavern and stops at closing. Without the pack, the musical performance is silent.
+The client reads a playlist from an enabled resource pack. A server sends only a volume level. Each player supplies their own local audio and can use the **F7 → Town design** slider and Minecraft's jukebox volume control. The sound fades outside the tavern and stops at closing. New taverns use background music and local sounds. There is no stage performer. Without the pack, you still hear the room ambience.
 
 To prepare your own local pack, use a recording you have permission to use and install FFmpeg. Run this command in PowerShell from the repository, with your recording's path.
 
@@ -79,6 +101,26 @@ To prepare your own local pack, use a recording you have permission to use and i
 ```
 
 Copy the resulting `build/Craft the Ages Tavern` folder into your instance's `resourcepacks` directory. Enable it in Resource Packs and rejoin the world. The converter keeps your source intact and needs a fresh output directory. It writes streamed Ogg Vorbis segments, a sound event index, a playlist and pack metadata. No recording is distributed with the project.
+
+## Checks for this build
+
+The generator checks the faces of each model for overlapping surfaces as it creates the catalog. Use the block hall to compare the planter, banner hardware and timber joints at oblique angles. In the inn, check the bookshelves, ceiling brackets and stair approach. Walk the market too, paying attention to the stalls and well.
+
+With VoxelMap present, the clock moves down to leave space for centered coordinates. If only coordinates are visible, check **Hide Minimap** in VoxelMap and look for duplicate controls bound to its toggle. Shader tests with Distant Horizons, Iris and Complementary Unbound produced render errors in the log during chat display. Those runs reached the end of the tour. Check the same scene with shaders off if you see artifacts.
+
+### Automated routes
+
+With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and release JAR. For a separate test client, set the PowerShell environment variable `$env:CTA_TOWN_TEST` to a route in the table below, then run `.\gradlew.bat -PtownPreview -PgameTest runClient`. Use `Remove-Item Env:CTA_TOWN_TEST` when finished. Keep the test build separate from the installed mod.
+
+| Route | Coverage |
+| --- | --- |
+| `design` | Settlement sizes, shop access, catalog, posted names, game payouts and world reload |
+| `furniture` | F7 clock, passenger positions, occupied seats, dismounts, planter and banner views, saved signs |
+| `games` | Select and play each of the six games using the client interface |
+| `shift` | Evening arrivals, seating, staff returning home and reopening |
+| `journal` | Open Survival from the town checklist, save notes and use the metallurgy workshop |
+
+The [commerce guide](commerce.md#automated-playtest) covers the other town routes and the checks recorded in F7. Personal notes and screenshots stay local.
 
 ## Two-player review
 

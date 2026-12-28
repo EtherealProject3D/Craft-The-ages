@@ -17,6 +17,12 @@ final class TavernRules {
             default -> throw new IllegalArgumentException("Unknown game "+key);
         };
     }
+    // Only public pieces travel to the client. Private hands use the existing per-viewer text.
+    String squares(){
+        if(game instanceof Board b)return String.valueOf(b.board);
+        if(game instanceof Morris m)return String.valueOf(m.board);
+        return "";
+    }
     int turn(){return game.side;}
     int outcome(){return game.result;}
     List<String> lines(int viewer){return List.copyOf(game.view(viewer));}

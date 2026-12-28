@@ -26,13 +26,18 @@ public final class Decor {
         "tool_steel_pickaxe","tool_steel_chestplate","gold_coin","wagon_kit","fire_starter");
     public static List<String> ids(){return List.copyOf(CATALOG.keySet()).subList(0,72);}
     public static List<String> all(){return List.copyOf(CATALOG.keySet());}
+    public static Set<Block> signboards(){
+        var signs=new LinkedHashSet<Block>();
+        for(var piece:CATALOG.values())if(piece instanceof SignPiece)signs.add(piece);
+        return Set.copyOf(signs);
+    }
     public static String id(BlockState state){return state.getBlock() instanceof Piece p?p.id:"";}
     public static BlockState state(String id,Direction front){
         Piece p=CATALOG.get(id);
         if(p==null)return null;
         return p.defaultBlockState().setValue(Piece.FACING,front==null||front.getAxis().isVertical()?Direction.NORTH:front);
     }
-    private static final class Piece extends HorizontalDirectionalBlock {
+    private static class Piece extends HorizontalDirectionalBlock {
         final String id;
         final int tab;
         final boolean tall,wall;
@@ -49,6 +54,7 @@ public final class Decor {
                 case "window_surround"->Shapes.or(box(0,0,0,16,2,16),box(1,2,3,4,13,13),box(12,2,3,15,13,13),box(0,13,2,16,16,14));
                 case "street_lamp"->Shapes.or(box(3,0,6,13,6,16),box(6,6,9,10,30,13),box(5,18,1,11,30,7));
                 case "waypost"->Shapes.or(box(5,0,6,11,32,12),box(0,10,5,16,27,7));
+                case "guild_waypost"->Shapes.or(box(6,0,7,10,16,11),box(0,5,5,16,15,8));
                 case "oak_post"->Shapes.or(box(2,0,2,14,3,14),box(4,3,4,12,16,12));
                 case "armchair"->Shapes.or(box(1,0,1,15,8,15),box(1,8,11,15,17,15),box(1,8,1,4,11,11),box(12,8,1,15,11,11));
                 case "street_bench"->Shapes.or(box(0,0,3,16,8,12),box(0,8,11,16,15,14));
@@ -70,13 +76,20 @@ public final class Decor {
             return shapes.get(state.getValue(FACING));
         }
     }
+    private static final class SignPiece extends Piece implements EntityBlock {
+        SignPiece(Properties properties,String[] data){super(properties,data);}
+        @Override public ages.town.Signboard newBlockEntity(BlockPos pos,BlockState state){
+            return new ages.town.Signboard(pos,state);
+        }
+    }
     private static void part(String[] data){
         String id=data[0];
         int light=switch(id){
             case "hearth","iron_chandelier","street_lamp"->15;
             case "wall_lantern"->14;
             case "reading_lamp"->12;
-            default->0;
+            case "guild_plaque","guild_brass","guild_parchment","guild_waypost"->0;
+            default->id.startsWith("guild_")?10:0;
         };
         boolean stone=Set.of("lime_plaster","fieldstone","stone_plinth","window_surround","stone_arch","stone_trough","village_well","hearth","drain_grate").contains(id);
         boolean fabric=id.endsWith("_awning")||id.endsWith("_banner")||id.equals("blue_runner")||id.equals("awning_corner");
@@ -86,7 +99,8 @@ public final class Decor {
                 .mapColor(stone?MapColor.STONE:fabric?MapColor.WOOL:metal?MapColor.METAL:MapColor.WOOD)
                 .sound(stone?SoundType.STONE:fabric?SoundType.WOOL:metal?SoundType.METAL:SoundType.WOOD);
             if(light>0)p.lightLevel(s->light);
-            if(data[2].equals("wall")||data[2].equals("ornament"))p.noCollision();
+            if(data[2].equals("wall")||data[2].equals("ornament")||id.equals("guild_waypost"))p.noCollision();
+            if(id.startsWith("guild_"))return new SignPiece(p,data);
             return new Piece(p,data);
         });
         CATALOG.put(id,block);
