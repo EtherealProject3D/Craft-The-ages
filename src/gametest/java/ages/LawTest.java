@@ -172,7 +172,7 @@ final class LawTest {
             p.closeContainer();
             var r=find(p,"Town guard");
             r.hurtServer(p.level(),p.damageSources().playerAttack(p),1);
-            watch(p,"Assault");
+            watch(p,"Assault on the watch");
             p.closeContainer();
             p.teleportTo(r.getX(),r.getY(),r.getZ());
         });
@@ -226,7 +226,7 @@ final class LawTest {
         check(seen[0],"LAW traveling hunter dispatched");
         c.waitTicks(38);
         server.runOnServer(s->cell(s.overworld().players().getFirst()));
-        server.runCommand("time add 72000");
+        server.runCommand("time add 24000");
         c.waitTicks(80);
         server.runOnServer(s->{
             var p=s.overworld().players().getFirst();

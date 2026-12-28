@@ -31,17 +31,17 @@ final class Visitor extends Resident {
             var w=server.overworld();
             if(w.getGameTime()%80!=0)return;
             int time=Math.floorMod(w.getOverworldClockTime(),24000);
-            if(time<500||time>=11500)return;
+            if(time<500||time>=18800)return;
             var checked=new HashSet<String>();
             for(var p:w.players()){
                 var t=Town.find(w,p.blockPosition());
-                if(t==null||!checked.add(t.id))continue;
+                if(t==null||time>=11500&&t.plan.layout<15||!checked.add(t.id))continue;
                 var center=new BlockPos(t.x,t.plan.base+1,t.z);
                 if(!w.hasChunkAt(center))continue;
                 var crowd=w.getEntitiesOfClass(Visitor.class,new AABB(center).inflate(t.plan.radius+8),v->v.town==t||v.town!=null&&v.town.id.equals(t.id));
                 var book=Ledger.read(w,t);
                 int count=1+t.rank()+Math.min(4,book.counts().getOrDefault("settlers",0));
-                if(book.claims().containsKey("cargo")&&crowd.stream().noneMatch(v->v.carrier)){
+                if(time<11500&&book.claims().containsKey("cargo")&&crowd.stream().noneMatch(v->v.carrier)){
                     var origin=t.gates.isEmpty()?center.offset(2,0,-3):t.gates.values().iterator().next();
                     if(w.hasChunkAt(origin)){
                         var courier=TownPreview.VISITOR.create(w,EntitySpawnReason.EVENT);
@@ -78,10 +78,15 @@ final class Visitor extends Resident {
 
     private void choose(ServerLevel w,int time){
         var shops=new ArrayList<>(town.shops.keySet());
-        shops.removeIf(role->Market.offers(town,role).isEmpty());
+        shops.removeIf(role->Market.offers(town,role).isEmpty()||town.plan.layout>=15&&!Hours.open(role,w));
         shop=null;
         stop++;
-        if(carrier||time>=10000||stop%3==0||shops.isEmpty()){
+        if(!carrier&&time>=10000&&town.plan.layout>=15&&!town.plan.taverns.isEmpty()&&stop%4!=0){
+            var venues=town.plan.taverns;
+            var venue=venues.get(Math.floorMod(identity+Law.day(w),venues.size()));
+            target=town.at(venue,0,1,2+(identity*3+stop)%6);
+            errand="I'm meeting friends at the tavern.";
+        }else if(carrier||time>=10000||stop%3==0||shops.isEmpty()){
             target=new BlockPos(town.x+(stop%3-1)*2,town.plan.base+1,town.z+(stop%2==0?2:-2));
             errand="I'm meeting friends by the well.";
         }else{
@@ -96,7 +101,7 @@ final class Visitor extends Resident {
     private void browse(ServerLevel w){
         // One sale per visitor per town day, even if the street unloads.
         // A browser only takes common goods and leaves the last units for players.
-        if(shop==null||finished)return;
+        if(shop==null||finished||town.plan.layout>=15&&!Hours.open(shop,w))return;
         String key="visitor."+identity;
         var book=Ledger.read(w,town);
         if(book.claims().containsKey(key)){finished=true;return;}
@@ -119,7 +124,8 @@ final class Visitor extends Resident {
         super.customServerAiStep(w);
         if(tickCount%10!=0)return;
         int time=Math.floorMod(w.getOverworldClockTime(),24000);
-        if(town==null||time<500||time>=12500){discard();return;}
+        int curfew=town==null||town.plan.layout<15||carrier?12500:18800+Math.floorMod(identity*719+Law.day(w)*137,1150);
+        if(town==null||time<500||time>=curfew){discard();return;}
         if(target==null||tickCount>=leaveAt)choose(w,time);
         if(!w.hasChunkAt(target)){target=null;return;}
         if(distanceToSqr(Vec3.atBottomCenterOf(target))>3){

@@ -1,6 +1,6 @@
-# Beta 3 · Farms, wilderness and freight
+# Beta 3.1 Build 1 · Farms, wilderness and freight
 
-**Craft the Ages 0.4.0-beta.3 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1 · Minecraft Java 26.3 · Fabric**
 
 Beta 3 combines the [town life](town-life.md) and [business](business.md) previews with three ways to spend a season. Build a farm away from town, prepare for a winter in the woods or earn money on the road. You can grow crops, keep animals and make every food here without visiting a shop.
 
@@ -14,7 +14,9 @@ Find open land at least 40 blocks from world spawn, outside towns and other clai
 | --- | --- |
 | No argument | Show boundaries, zone centers, stored produce and remaining harvests. |
 | `name Willow Farm` | Choose a name up to 32 characters long. |
-| `share Alex` or `revoke Alex` | Add an online player or remove a saved guest by name. |
+| `invite Alex` | Give access through doors and gates. Open countryside remains walkable. |
+| `helper Alex` | Allow household use including storage and beds. |
+| `share Alex` or `revoke Alex` | Grant building and farm access or remove a saved guest by name. |
 | `expand` | Spend 32 oak planks to widen the square from 33 to 49 and then 65 blocks. Keep the area loaded and clear. Height stays the same. |
 | `field`, `pasture` or `orchard` | Mark one center per zone at your feet. Repeat to move that zone. |
 | `hire` | Pay one gold coin in town for three successful harvests, up to 30 in reserve. |

@@ -43,7 +43,7 @@ final class Law {
         Bounties.register();
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim,source,before,amount,blocked)->{
             if(victim instanceof Resident r&&!(r instanceof Agent)&&r.isAlive()&&!blocked&&amount>0
-                &&source.getEntity() instanceof ServerPlayer p)charge(p,home(p,r),ASSAULT);
+                &&source.getEntity() instanceof ServerPlayer p)charge(p,home(p,r),attack(r.trade(),amount));
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((victim,source)->{
             if(!(source.getEntity() instanceof ServerPlayer p)||!eligible(p))return;
@@ -78,6 +78,10 @@ final class Law {
         });
     }
 
+    static Warrant.Crime attack(Resident.Trade role,float damage){
+        if(role==Resident.Trade.GUARD||role==Resident.Trade.BARRACKS)return GUARD_ATTACK;
+        return damage>=6?AGGRAVATED:ASSAULT;
+    }
     static boolean eligible(ServerPlayer p){
         return !p.isCreative()&&!p.isSpectator()&&p.level()==p.level().getServer().overworld();
     }

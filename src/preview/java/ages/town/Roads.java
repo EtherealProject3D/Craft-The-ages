@@ -74,6 +74,7 @@ final class Roads {
     static void register(){
         ServerChunkEvents.CHUNK_LOAD.register((w,chunk,fresh)->{
             if(!fresh||w!=w.getServer().overworld()||!chunk.getAllReferences().isEmpty())return;
+            if(w.getChunkSource().getGenerator() instanceof net.minecraft.world.level.levelgen.FlatLevelSource)return;
             var pos=chunk.getPos();
             int x=pos.getMiddleBlockX(),z=pos.getMiddleBlockZ();
             var origin=w.getRespawnData().pos();

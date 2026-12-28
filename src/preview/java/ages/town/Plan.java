@@ -8,6 +8,7 @@ final class Plan {
     record Point(int x,int z){}
     record Lot(int x,int z,int dx,int dz,int span,int depth,int y,int style,int gap,int wing){
         // Signed width of a side extension, measured outwards from the shared wall.
+        boolean joined(){return style>=10000&&style<20000;}
         int outer(){return Integer.signum(wing)*(span+Math.abs(wing));}
         int wingStart(boolean smithy){return smithy?0:depth-4;}
         Lot expanded(int width,int length,int extension){
@@ -26,6 +27,9 @@ final class Plan {
     final District.Size size;
     final int radius;
     District district;
+    static final int INNER_WALL=53;
+    int wall(){return layout>=15?INNER_WALL:District.WALL;}
+    final List<Lot> inns=new ArrayList<>(),taverns=new ArrayList<>(),arcade=new ArrayList<>();
     List<Commons.Place> extras=List.of();
     final Map<Point,Integer> paving=new LinkedHashMap<>();
     // A positive rise is placed on the lower tile. Preserve the flat landing by each door.
@@ -69,6 +73,26 @@ final class Plan {
         var candidates=new ArrayList<Lot>();
         int[][] axes={{1,0},{0,1},{-1,0},{0,-1}};
         for(int[] axis:axes)street(axis[0],axis[1],candidates);
+        var frontage=new ArrayList<Lot>();
+        if(layout>=15&&size.ordinal()>=District.Size.MARKET.ordinal()){
+            int arm=Math.floorMod(seed,4);
+            for(int i=0;i<4&&frontage.isEmpty();i++){
+                int[] axis=axes[(arm+i)%4];
+                if(arcade(frontage,axis[0],axis[1],1)&&size.ordinal()>=District.Size.BOROUGH.ordinal())
+                    arcade(arcade,axis[0],axis[1],-1);
+            }
+        }
+        // A borough has no gate planner. Continue two through streets past
+        // the dense centre so a house cannot strand the entire outer district.
+        if(layout>=15&&size==District.Size.BOROUGH)for(var axis:axes){
+            int y=paving.getOrDefault(new Point(axis[0]*31,axis[1]*31),base);
+            for(int d=32;d<=51;d++){
+                int h=height(axis[0]*d,axis[1]*d);
+                if(h<sea||Math.abs(h-y)>1)break;
+                for(int u=-1;u<=1;u++)paving.putIfAbsent(new Point(axis[0]*d+axis[1]*u,axis[1]*d-axis[0]*u),h);
+                y=h;
+            }
+        }
         Collections.shuffle(candidates,rng);
         for(var lot:candidates){
             if(!fits(lot)){
@@ -82,11 +106,17 @@ final class Plan {
                 for(int v=-2;v<=lot.depth+1;v++)occupied.add(lot.point(u,v));
             for(int v=-lot.gap;v<0;v++)for(int u=-1;u<=1;u++)
                 paving.putIfAbsent(lot.point(u,v),layout>=14&&v< -1?Math.clamp(height(lot.X(u,v),lot.Z(u,v)),Math.max(sea,lot.y-1),lot.y):lot.y);
-            if(lots.size()>=Math.min(13,size.core))break;
+            if(lots.size()+frontage.size()>=Math.min(13,size.core))break;
         }
         // Keep the old survey and road sequence, including in previously saved starts.
         if(layout>=3&&lots.size()>=6){
             expandBuildings();
+            if(!frontage.isEmpty()){
+                lots.add(2,frontage.get(0));
+                Collections.swap(lots,3,4);
+                lots.add(4,frontage.get(1));
+                lots.add(5,frontage.get(2));
+            }
             if(layout>=5)infill();
             if(layout>=8)district=new District(this,occupied);
             clearance.addAll(occupied);
@@ -132,9 +162,11 @@ final class Plan {
     private void grade(){
         Set<Point> landings=new HashSet<>();
         for(var l:lots)landing(l,landings);
+        for(var l:inns)landing(l,landings);
+        for(var l:taverns)landing(l,landings);
         for(var s:district.sites)landing(s.lot(),landings);
         for(var l:district.projects)landing(l,landings);
-        for(var g:district.gates)for(int u=-2;u<=2;u++)for(int d=District.WALL-4;d<=District.WALL+5;d++)
+        for(var g:district.gates)for(int u=-2;u<=2;u++)for(int d=wall()-4;d<=wall()+5;d++)
             landings.add(new Point(g.dx()*d+g.dz()*(g.shift()+u),g.dz()*d-g.dx()*(g.shift()+u)));
         for(var pt:paving.keySet())if(pt.x*pt.x+pt.z*pt.z<=32)landings.add(pt);
         // Lower raised shoulders and fit gentle rises without severing a walkable link.
@@ -333,6 +365,26 @@ final class Plan {
         return y>=sea-1&&y>=lot.y-4&&y<=lot.y+(layout>=14?1:2);
     }
 
+    // Survey the whole terrace before claiming it. Neighbours share one masonry
+    // party wall. Two side passages connect the public walk to a rear court.
+    private boolean arcade(List<Lot> into,int dx,int dz,int side){
+        int facingX=dz*side,facingZ=-dx*side;
+        int y=Math.max(sea,height(dx*19+facingX*6,dz*19+facingZ*6));
+        for(int a=5;a<=33;a++)for(int b=3;b<=19;b++){
+            int x=dx*a+facingX*b,z=dz*a+facingZ*b,h=height(x,z);
+            if(h<sea||h>y+1||h<y-2||occupied.contains(new Point(x,z)))return false;
+            if(b==3&&Math.abs(paving.getOrDefault(new Point(x-facingX,z-facingZ),y)-y)>1)return false;
+        }
+        for(int a=5;a<=33;a++)for(int b=3;b<=19;b++){
+            var q=new Point(dx*a+facingX*b,dz*a+facingZ*b);
+            occupied.add(q);
+            if(b<5||b>=15||a<7||a>31)paving.putIfAbsent(q,y);
+        }
+        for(int a:new int[]{11,19,27})into.add(new Lot(dx*a+facingX*5,dz*a+facingZ*5,
+            facingX,facingZ,4,9,y,10000+rng.nextInt(10000),5,0));
+        return true;
+    }
+
     // Choose a bend every few blocks, favoring gentle grades and dry ground.
     private void street(int dx,int dz,List<Lot> candidates){
         int y=base,shift=0,target=0;
@@ -348,6 +400,7 @@ final class Plan {
                     if(cost<best){best=cost;target=t;}
                 }
             }
+            if(layout>=15&&size.ordinal()>=District.Size.MARKET.ordinal()&&d<32)target=0;
             if(d%5!=0)shift+=Integer.compare(target,shift);
             int x=dx*d+dz*shift,z=dz*d-dx*shift,h=height(x,z);
             if(h<sea-1||Math.abs(h-y)>3)break;

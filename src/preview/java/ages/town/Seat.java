@@ -27,7 +27,21 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
                     result.add(new Seat(at(l,cx,cz,2*s,v),at(l,cx,cz,s,v),at(l,cx,cz,0,0),false));
             }
         }
-        if(!p.lots.isEmpty()){
+        if(p.layout>=15){
+            var inns=new ArrayList<>(p.inns);
+            if(!p.lots.isEmpty())inns.add(p.lots.getFirst());
+            for(var l:inns)if(l.span()>=4&&l.depth()>=9){
+                int side=l.style()%2==0?1:-1,u=side*(l.span()-2);
+                for(int v:new int[]{l.depth()-4,l.depth()-2})
+                    result.add(new Seat(at(l,cx,cz,u,v),at(l,cx,cz,u-side,v),at(l,cx,cz,0,1),true));
+            }
+            for(var l:p.taverns){
+                for(int v:new int[]{3,5,7})
+                    result.add(new Seat(at(l,cx,cz,1,v),at(l,cx,cz,0,v),at(l,cx,cz,0,1),true));
+                for(int v:new int[]{3,6})
+                    result.add(new Seat(at(l,cx,cz,-2,v),at(l,cx,cz,-1,v),at(l,cx,cz,0,1),true));
+            }
+        }else if(!p.lots.isEmpty()){
             var inn=p.lots.getFirst();
             if(inn.span()>=4&&inn.depth()>=9){
                 int side=inn.style()%2==0?1:-1,table=-side*(inn.span()-2);
@@ -43,10 +57,12 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
 
     static List<Seat> nearby(ServerLevel level,BlockPos square,boolean visitInn){
         if(!level.hasChunkAt(square))return List.of();
-        var town=level.structureManager().getStructureWithPieceAt(square,h->h.value() instanceof MarketTown);
-        for(var piece:town.getPieces())if(piece instanceof TownPiece streets){
-            return streets.seats().stream()
+        var town=Town.find(level,square);
+        if(town!=null){
+            return town.seats().stream()
                 .filter(s->s.approach.distSqr(square)<=(s.tavern&&visitInn?40*40:16*16))
+                .filter(s->!s.tavern||town.plan.layout<15||Hours.open(Resident.Trade.TAVERN,level)
+                    ||town.innRoom(s.pos)>=0)
                 .sorted(Comparator.comparingInt((Seat s)->s.tavern==visitInn?0:1)
                     .thenComparingDouble(s->s.approach.distSqr(square))).toList();
         }
@@ -57,10 +73,14 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
         return vehicle instanceof BenchSeat||vehicle!=null&&CHAIR.equals(BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()));
     }
 
+    static boolean customSeat(net.minecraft.world.level.block.state.BlockState state){
+        var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return id.getNamespace().equals("crafttheages")&&(id.getPath().equals("bar_stool")||id.getPath().equals("street_bench"));
+    }
     static boolean intact(ServerLevel level,BlockPos pos){
         if(!level.hasChunkAt(pos)||!level.getBlockState(pos.above()).isAir())return false;
         var state=level.getBlockState(pos);
-        if(state.is(Blocks.SPRUCE_STAIRS))return true;
+        if(state.is(Blocks.SPRUCE_STAIRS)||customSeat(state))return true;
         var key=BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return key.getNamespace().equals("mcwfurnitures")&&key.getPath().endsWith("_chair")
             &&state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
@@ -79,11 +99,15 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
         var view=state.getValue(BlockStateProperties.HORIZONTAL_FACING);
         boolean stairs=state.is(Blocks.SPRUCE_STAIRS);
         if(stairs)view=view.getOpposite();
-        EntityType<?> type=stairs?TownPreview.SEAT:BuiltInRegistries.ENTITY_TYPE.getOptional(CHAIR).orElse(null);
+        boolean custom=customSeat(state);
+        EntityType<?> type=stairs||custom?TownPreview.SEAT:BuiltInRegistries.ENTITY_TYPE.getOptional(CHAIR).orElse(null);
         if(type==null||!type.canSerialize())return false;
         var mount=type.create(level,EntitySpawnReason.EVENT);
         if(mount==null)return false;
-        mount.snapTo(Vec3.atBottomCenterOf(pos).add(0,stairs?0.66:0.4,0),view.toYRot(),0);
+        // A street bench is half a block high. The bar stool seat is three pixels higher.
+        double height=stairs||custom?0.66:0.4;
+        if(custom&&BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().equals("bar_stool"))height+=3.0/16;
+        mount.snapTo(Vec3.atBottomCenterOf(pos).add(0,height,0),view.toYRot(),0);
         mount.addTag(TAG);
         if(tavern)mount.addTag("crafttheages_tavern");
         if(!level.addFreshEntity(mount))return false;

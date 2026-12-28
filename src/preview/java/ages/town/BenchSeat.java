@@ -8,7 +8,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.*;
 
 // Save the mount with its passenger so unloading a seated resident cannot erase them.
-// Only used for stair seats. Macaw's supplies its own mount for actual chairs.
+// Used by stairs, street benches and stools. Macaw's chairs supply their own mount.
 final class BenchSeat extends Entity {
     BenchSeat(EntityType<? extends BenchSeat> type,Level level){
         super(type,level);

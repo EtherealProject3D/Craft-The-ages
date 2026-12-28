@@ -1,0 +1,140 @@
+package ages;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.*;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.*;
+
+/** The same list of parts drives the Creative tabs, flat showroom and generated architecture. */
+public final class Decor {
+    private static final Map<String,Piece> CATALOG=new LinkedHashMap<>();
+    private static final List<String> TABS=List.of("timber","signs","tavern","homes","shops","streets",
+        "forestry","agriculture","kitchen","metallurgy","tools","armory","commerce","transport","primitive");
+    private static final List<String> ICONS=List.of("braced_panel","striped_awning","copper_tankard","key_rack",
+        "merchant_scales","wall_lantern","flint_hatchet","barley","smoked_meat","mild_steel_ingot",
+        "tool_steel_pickaxe","tool_steel_chestplate","gold_coin","wagon_kit","fire_starter");
+    public static List<String> ids(){return List.copyOf(CATALOG.keySet()).subList(0,72);}
+    public static List<String> all(){return List.copyOf(CATALOG.keySet());}
+    public static String id(BlockState state){return state.getBlock() instanceof Piece p?p.id:"";}
+    public static BlockState state(String id,Direction front){
+        Piece p=CATALOG.get(id);
+        if(p==null)return null;
+        return p.defaultBlockState().setValue(Piece.FACING,front==null||front.getAxis().isVertical()?Direction.NORTH:front);
+    }
+    private static final class Piece extends HorizontalDirectionalBlock {
+        final String id;
+        final int tab;
+        final boolean tall,wall;
+        final Map<Direction,VoxelShape> shapes;
+        Piece(Properties properties,String[] data){
+            super(properties);
+            id=data[0];tab=Integer.parseInt(data[1]);
+            wall=data[2].equals("wall");
+            double[] b=new double[6];
+            for(int i=0;i<6;i++)b[i]=Double.parseDouble(data[3+i]);
+            tall=b[4]>17;
+            var shape=switch(id){
+                case "stone_arch"->Shapes.or(box(0,0,3,3,16,13),box(13,0,3,16,16,13),box(3,13,3,13,16,13));
+                case "window_surround"->Shapes.or(box(0,0,0,16,2,16),box(1,2,3,4,13,13),box(12,2,3,15,13,13),box(0,13,2,16,16,14));
+                case "street_lamp"->Shapes.or(box(3,0,6,13,6,16),box(6,6,9,10,30,13),box(5,18,1,11,30,7));
+                case "waypost"->Shapes.or(box(5,0,6,11,32,12),box(0,10,5,16,27,7));
+                case "oak_post"->Shapes.or(box(2,0,2,14,3,14),box(4,3,4,12,16,12));
+                case "armchair"->Shapes.or(box(1,0,1,15,8,15),box(1,8,11,15,17,15),box(1,8,1,4,11,11),box(12,8,1,15,11,11));
+                case "street_bench"->Shapes.or(box(0,0,3,16,8,12),box(0,8,11,16,15,14));
+                case "sales_counter"->box(0,0,1,16,16,16);
+                case "bar_corner","corner_counter"->Shapes.or(box(0,0,6,16,16,16),box(6,0,0,16,16,6));
+                case "knee_brace","oak_bracket"->Shapes.or(box(5,0,12,11,16,16),box(5,12,0,11,16,12),box(5,6,6,11,12,12));
+                default->box(b[0],b[1],b[2],b[3],b[4],b[5]);
+            };
+            shapes=Shapes.rotateHorizontal(shape);
+            registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH));
+        }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING);}
+        @Override public BlockState getStateForPlacement(BlockPlaceContext ctx){
+            if(tall&&!ctx.getLevel().isEmptyBlock(ctx.getClickedPos().above()))return null;
+            Direction face=ctx.getClickedFace();
+            return defaultBlockState().setValue(FACING,wall&&face.getAxis().isHorizontal()?face:ctx.getHorizontalDirection().getOpposite());
+        }
+        @Override protected VoxelShape getShape(BlockState state,BlockGetter w,BlockPos pos,CollisionContext context){
+            return shapes.get(state.getValue(FACING));
+        }
+    }
+    private static void part(String[] data){
+        String id=data[0];
+        int light=switch(id){
+            case "hearth","iron_chandelier","street_lamp"->15;
+            case "wall_lantern"->14;
+            case "reading_lamp"->12;
+            default->0;
+        };
+        boolean stone=Set.of("lime_plaster","fieldstone","stone_plinth","window_surround","stone_arch","stone_trough","village_well","hearth","drain_grate").contains(id);
+        boolean fabric=id.endsWith("_awning")||id.endsWith("_banner")||id.equals("blue_runner")||id.equals("awning_corner");
+        boolean metal=Set.of("merchant_scales","copper_tankard","wall_lantern","iron_chandelier").contains(id);
+        var block=(Piece)Ages.block(id,p->{
+            p.strength(stone?1.6f:fabric?.5f:1.0f)
+                .mapColor(stone?MapColor.STONE:fabric?MapColor.WOOL:metal?MapColor.METAL:MapColor.WOOD)
+                .sound(stone?SoundType.STONE:fabric?SoundType.WOOL:metal?SoundType.METAL:SoundType.WOOD);
+            if(light>0)p.lightLevel(s->light);
+            if(data[2].equals("wall")||data[2].equals("ornament"))p.noCollision();
+            return new Piece(p,data);
+        });
+        CATALOG.put(id,block);
+        var key=ResourceKey.create(Registries.ITEM,Ages.id(id));
+        Ages.ITEMS.put(id,Registry.register(BuiltInRegistries.ITEM,key,new BlockItem(block,new Item.Properties().setId(key).useBlockDescriptionPrefix())));
+    }
+    private static int category(String id){
+        var part=CATALOG.get(id);
+        if(part!=null)return part.tab;
+        if(id.startsWith("stone_")&&!id.equals("stone_club")||id.equals("cobblestone_hatchet"))return -1;
+        if(id.endsWith("_sapling")||id.endsWith("_round_log")||id.equals("flint_hatchet")||id.equals("cut_branch")||id.equals("chopping_block"))return 6;
+        if(FarmGoods.CROPS.contains(id)||id.endsWith("_seeds")||id.endsWith("_trough")||id.endsWith("watering_can"))return 7;
+        if(id.endsWith("_coin"))return 12;
+        if(id.equals("wagon_kit"))return 13;
+        if(id.matches(".*_(club|spear|sword|helmet|chestplate|leggings|boots)"))return 11;
+        if(id.matches(".*_(knife|pickaxe|axe|shovel|hoe)"))return 10;
+        if(id.endsWith("_carcass")||id.endsWith("_hide"))return 14;
+        return switch(id){
+            case "manure","compost","nesting_box","linen"->7;
+            case "flour","raw_game","roast_game","hand_mill","butter_churn","cheese_press","drying_rack","smokehouse","brewing_barrel",
+                "fruit_press","cooking_pot","bread_oven","cheese","butter","porridge","apple_juice","grape_juice","vegetable_stew",
+                "jerky","smoked_meat","dried_fish","ale","wine","cider"->8;
+            case "wool_blanket","loose_stone","field_guide","fire_starter","hide_tent"->14;
+            default->9;
+        };
+    }
+    public static void register(){
+        try(var input=Objects.requireNonNull(Decor.class.getResourceAsStream("/ages-decor.tsv"));
+            var reader=new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8))){
+            reader.lines().forEach(line->part(line.split("\t")));
+        }catch(IOException e){throw new UncheckedIOException(e);}
+        Ages.dedicatedTabs=true;
+        var bins=new ArrayList<List<Item>>();
+        for(int i=0;i<TABS.size();i++)bins.add(new ArrayList<>());
+        for(Item item:BuiltInRegistries.ITEM){
+            var name=BuiltInRegistries.ITEM.getKey(item);
+            if(!name.getNamespace().equals("crafttheages"))continue;
+            int page=category(name.getPath());
+            if(page>=0)bins.get(page).add(item);
+        }
+        for(int i=0;i<TABS.size();i++){
+            String path=TABS.get(i);
+            Item icon=Objects.requireNonNull(BuiltInRegistries.ITEM.getValue(Ages.id(ICONS.get(i))));
+            var items=List.copyOf(bins.get(i));
+            Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,Ages.id("catalog/"+path),FabricCreativeModeTab.builder()
+                .title(Component.translatable("tab.crafttheages."+path)).icon(()->new ItemStack(icon))
+                .displayItems((ctx,out)->items.forEach(item->out.accept(new ItemStack(item)))).build());
+        }
+    }
+    private Decor(){}
+}

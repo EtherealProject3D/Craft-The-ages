@@ -1,8 +1,10 @@
 # Craft the Ages · Settlements and city tour
 
-**0.4.0-beta.3 · Fabric · Minecraft Java 26.3**
+**0.4.0-beta.3.1-build.1 · Fabric · Minecraft Java 26.3**
 
-**Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
+For **Beta 3.1 Build 1**, start with the [Superflat town tour](town-design.md). It has five settlement sizes and a walkable catalog. New terrain can support shared market walls, separate taverns, additional inns and residential lanes beyond the walls.
+
+**Earlier world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
 **World selection** — The fixed coordinates here use ordinary terrain with ReTerraForged switched off. For Foxhill and Highbrook use the [ReTerraForged tour](terrain.md).
 

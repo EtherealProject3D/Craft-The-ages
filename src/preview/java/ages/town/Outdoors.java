@@ -1,5 +1,6 @@
 package ages.town;
 
+import ages.Decor;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,6 +23,8 @@ final class Outdoors {
     }
     private void put(int u,int h,int v,Block b){m.set(u,h,v,b);}
     private void put(int u,int h,int v,BlockState b){m.set(u,h,v,b);}
+    private void decor(int u,int h,int v,String id){put(u,h,v,Decor.state(id,front));}
+    private boolean modern(){return m.plan.layout>=15;}
     private void floor(int u,int v,Block b,int clearance){
         m.foundation(l.X(u,v),l.y(),l.Z(u,v),b,clearance);
     }
@@ -110,6 +113,10 @@ final class Outdoors {
         return block.defaultBlockState().setValue(PERSISTENT,true);
     }
     private void tree(int v,int h,boolean pink){
+        if(modern()){
+            orchard(v,h,pink);
+            return;
+        }
         var leaf=leaves(pink?CHERRY_LEAVES:OAK_LEAVES);
         for(int y=h-2;y<=h+1;y++)for(int u=-2;u<=2;u++)for(int j=-2;j<=2;j++){
             int dist=u*u+j*j;
@@ -120,6 +127,31 @@ final class Outdoors {
         }
         post(0,v,h-1,pink?CHERRY_LOG:OAK_LOG);
         put(1,h-2,v,(pink?CHERRY_LOG:OAK_LOG).defaultBlockState().setValue(AXIS,right.getAxis()));
+    }
+    private void orchard(int v,int h,boolean pink){
+        // Three overlapping crowns lean into the green. The lowest branch
+        // is above head height, including at each public seat.
+        boolean birch=!pink&&style%3==0;
+        Block trunk=pink?CHERRY_LOG:birch?BIRCH_LOG:OAK_LOG;
+        var leaf=leaves(pink?CHERRY_LEAVES:birch?BIRCH_LEAVES:OAK_LEAVES);
+        int lean=style%2==0?1:-1;
+        for(int branch=-1;branch<=1;branch++){
+            int x=branch*lean,z=branch==0?0:branch;
+            int peak=h+(branch==0?2:branch>0?1:0);
+            for(int u=-2;u<=2;u++)for(int j=-2;j<=2;j++)for(int i=-2;i<=0;i++){
+                int distance=(u-x)*(u-x)+(j-z)*(j-z);
+                int radius=i==-1?4:i==0?1:2;
+                if(distance>radius||distance>1&&Math.floorMod(13*u+7*j+i+style,5)==0)continue;
+                put(u,peak+i,v+j,leaf);
+            }
+        }
+        post(0,v,h,trunk);
+        for(int side:new int[]{-1,1}){
+            int y=side<0?h-2:h-1;
+            put(side*lean,y,v,trunk.defaultBlockState().setValue(AXIS,right.getAxis()));
+            put(side*lean,y,v+side,trunk.defaultBlockState().setValue(AXIS,front.getAxis()));
+            put(side*lean,y+1,v+side,leaf);
+        }
     }
     private Block bloom(int i){
         return switch(Math.floorMod(i+style,5)){
@@ -135,6 +167,16 @@ final class Outdoors {
             if(i<2)put(u,1,v,bloom(u+v));
             if(i==3||i==6)put(u,1,v,SHORT_GRASS);
             if(i==4&&Math.abs(u)==2)put(u,1,v,leaves(AZALEA_LEAVES));
+        }
+        if(modern()){
+            int side=style%2==0?1:-1;
+            for(int i=0;i<=2;i++){
+                put(side*i,1,4,leaves(i==1?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES));
+                put(-side*2,1,4-i,i==2?MOSSY_COBBLESTONE_SLAB.defaultBlockState():leaves(OAK_LEAVES));
+            }
+            put(side*2,2,4,leaves(OAK_LEAVES));
+            put(side,1,3,FERN);
+            if(style%3==0)decor(-side,1,1,"firewood_stack");
         }
     }
     private void garden(){
@@ -152,7 +194,35 @@ final class Outdoors {
             put(2*s,1,3,Mason.palette("mcwfurnitures:oak_table",OAK_PLANKS,front));
             put(2*s,1,4,m.chair("oak_chair",front));
         }
-        tree(3,6,true);
+        if(modern()){
+            for(int side:new int[]{-1,1}){
+                decor(side*2,2,3,style%2==0?"serving_tray":"copper_tankard");
+                decor(side*3,1,0,"stone_plinth");
+                put(side*3,2,5,leaves(FLOWERING_AZALEA_LEAVES));
+            }
+            if(style%3==0){
+                pergola();
+                return;
+            }
+        }
+        tree(3,6,!modern()||style%2==0);
+    }
+    private void pergola(){
+        for(int s:new int[]{-1,1})for(int v=1;v<=5;v++){
+            int u=s*2;
+            put(u,4,v,beam(front));
+            if(v==1||v==5){
+                for(int h=1;h<=3;h++)decor(u,h,v,"oak_post");
+                decor(s,3,v,"knee_brace");
+            }
+            if(v%2==1){
+                for(int x=-1;x<=1;x++)put(x,4,v,beam(right));
+                hang(0,3,v);
+            }
+            put(u,5,v,leaves(v%2==0?FLOWERING_AZALEA_LEAVES:OAK_LEAVES));
+            if(v!=3)put(s,5,v,leaves(AZALEA_LEAVES));
+        }
+        decor(0,1,3,"village_well");
     }
     private void fountain(){
         // The entire lip is a full block above ground. Even at a
@@ -164,7 +234,10 @@ final class Outdoors {
             if(r==2){
                 boolean corner=Math.abs(u)==2&&(v==0||v==4);
                 put(u,1,v,corner?CHISELED_STONE_BRICKS:STONE_BRICKS);
-                if(corner)put(u,2,v,LANTERN);
+                if(corner){
+                    if(modern())decor(u,2,v,"street_lamp");
+                    else put(u,2,v,LANTERN);
+                }else if(modern()&&(u==0||v==2))decor(u,1,v,"fieldstone");
             }
         }
         put(0,1,2,WATER);
@@ -174,9 +247,14 @@ final class Outdoors {
     private void bench(){
         for(int u=-1;u<=1;u++){
             put(u,0,0,COARSE_DIRT);
+            if(modern()&&style%2==0){
+                put(u,0,1,STONE_BRICKS);
+                decor(u,1,1,"street_bench");
+                continue;
+            }
             var seat=m.rowSeat(front);
             put(u,1,1,seat);
-            if(u!=0&&seat.is(SPRUCE_STAIRS))
+            if(u!=0&&seat.is(SPRUCE_STAIRS)&&!modern())
                 put(u,1,0,SPRUCE_TRAPDOOR.defaultBlockState().setValue(OPEN,true).setValue(HORIZONTAL_FACING,front));
         }
     }
@@ -185,13 +263,39 @@ final class Outdoors {
             if(u==0)put(u,1,0,bloom(style));
             else put(u,1,0,leaves(u>0?FLOWERING_AZALEA_LEAVES:OAK_LEAVES));
         }
+        if(modern())switch(style%4){
+            case 0 -> decor(0,1,0,"tree_planter");
+            case 1 -> {
+                decor(0,1,0,"stone_trough");
+                put(1,2,0,leaves(AZALEA_LEAVES));
+            }
+            case 2 -> {
+                decor(-1,1,0,"rain_barrel");
+                decor(0,1,0,"tree_planter");
+            }
+            default -> put(-1,2,0,leaves(FLOWERING_AZALEA_LEAVES));
+        }
     }
     private void lamp(){
+        if(modern()&&style%4!=0){
+            put(0,0,0,STONE_BRICKS);
+            decor(0,1,0,style%7==0?"waypost":"street_lamp");
+            return;
+        }
         put(0,1,0,STONE_BRICKS);put(0,2,0,DARK_OAK_FENCE);put(0,3,0,DARK_OAK_FENCE);
         put(0,4,0,LANTERN);
     }
     private void cart(){
         for(int u=-2;u<=2;u++)for(int v=0;v<=2;v++)put(u,0,v,COARSE_DIRT);
+        if(modern()&&style%3!=0){
+            decor(0,1,1,"handcart");
+            decor(-2,1,2,"rain_barrel");
+            decor(2,1,1,"flour_sack");
+            decor(2,1,2,style%3==1?"flour_sack":"produce_stand");
+            put(-2,0,0,GRASS_BLOCK);
+            put(-2,1,0,bloom(style));
+            return;
+        }
         for(int u=-1;u<=1;u++){
             put(u,1,1,beam(right));put(u,2,1,u==-1?BARREL:style%2==0?HAY_BLOCK:MELON);
         }
@@ -214,5 +318,11 @@ final class Outdoors {
             if(u!=0)put(u,2,2,WOOL.white());
         }
         for(int u=-1;u<=1;u++)put(u,0,1,COARSE_DIRT);
+        if(modern()){
+            decor(-2,1,0,"rain_barrel");
+            decor(1,1,0,"stone_trough");
+            put(-2,1,3,leaves(FLOWERING_AZALEA_LEAVES));
+            put(-1,1,3,bloom(style));
+        }
     }
 }

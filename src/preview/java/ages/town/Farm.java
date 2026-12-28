@@ -47,10 +47,11 @@ public final class Farm {
         for(var b:all(w).values())if(contains(b,pos,0))return b;
         return null;
     }
-    static boolean restricted(ServerPlayer p,BlockPos pos){
+    static boolean restricted(ServerPlayer p,BlockPos pos){return restricted(p,pos,true);}
+    static boolean restricted(ServerPlayer p,BlockPos pos,boolean edit){
         if(p.level()!=p.level().getServer().overworld())return false;
         var b=here(p.level(),pos);
-        if(b==null||b.claims().get("owner").equals(p.getStringUUID())||b.claims().containsKey("guest."+p.getStringUUID()))return false;
+        if(b==null||HomeAccess.farm(b,p.getStringUUID()).permits(edit?HomeAccess.BUILD:HomeAccess.request(p.level(),pos)))return false;
         Commerce.message(p,"Private homestead · "+b.claims().get("name"));
         return true;
     }
@@ -103,12 +104,13 @@ public final class Farm {
                 if(!contains(b,pos,0)){tell(p,"Stand inside your farm.");return 0;}
                 m.put(op,""+pos.asLong());
             }
-            case "share"->{
+            case "invite","helper","share"->{
                 var guest=w.getServer().getPlayerList().getPlayerByName(arg);
-                if(guest==null||guest==p){tell(p,"Use /ages farm share with an online player name.");return 0;}
-                m.put("guest."+guest.getStringUUID(),guest.getGameProfile().name());
+                if(guest==null||guest==p){tell(p,"Name another online player.");return 0;}
+                HomeAccess.grant(m,null,guest.getStringUUID(),guest.getGameProfile().name(),op.equals("share")?"guest":op);
+                tell(guest,"Farm access · "+op+" at "+m.get("name")+" by "+p.getGameProfile().name());
             }
-            case "revoke"->m.entrySet().removeIf(e->e.getKey().startsWith("guest.")&&e.getValue().equalsIgnoreCase(arg));
+            case "revoke"->m.entrySet().removeIf(e->HomeAccess.farmGrant(e.getKey())&&e.getValue().equalsIgnoreCase(arg));
             case "hire"->{
                 var town=Town.find(w,pos);
                 if(town==null||!Bonds.clear(p,town)||!purse.take(Purse.GOLD,1)||c.getOrDefault("labour",0)>27){
@@ -135,7 +137,10 @@ public final class Farm {
         for(String zone:List.of("field","pasture","orchard"))if(m.containsKey(zone))
             tell(p,zone+" · "+BlockPos.of(Long.parseLong(m.get(zone))).toShortString());
         for(String crop:FarmGoods.CROPS)if(c.containsKey(crop))tell(p,crop+" × "+c.get(crop));
-        tell(p,"/ages farm name, share or revoke followed by a name. Mark a zone at your feet.");
+        tell(p,"/ages farm name followed by a name. Mark a zone at your feet.");
+        tell(p,"/ages farm invite Name for entry, helper Name for storage, beds and workstations, share Name for building and farm work.");
+        tell(p,"/ages farm revoke Name removes a guest.");
+        m.forEach((k,v)->{if(HomeAccess.farmGrant(k))tell(p,(k.startsWith("guest.")?"share":k.split("[.]")[0])+" · "+v);});
         Council.links(p,"Field=farm field","Pasture=farm pasture","Orchard=farm orchard","Collect=farm collect");
         Council.links(p,"Hire 3 for 1 gold=farm hire","Expand 32 oak planks=farm expand","Release=farm release");
         return 1;

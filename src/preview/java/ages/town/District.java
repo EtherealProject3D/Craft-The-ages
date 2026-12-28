@@ -69,7 +69,7 @@ final class District {
     private final Plan p;
     District(Plan plan,Set<Point> reserved){
         p=plan;
-        if(p.size!=Size.HAMLET)new Planner(reserved,false);
+        if(p.layout>=15||p.size!=Size.HAMLET)new Planner(reserved,false);
     }
     final List<Lot> gardens=new ArrayList<>(),projects=new ArrayList<>();
     int initialPlots(){
@@ -82,6 +82,7 @@ final class District {
     // Discard the flood grids when planning finishes. Saved pieces only need
     // the resulting streets and sites, even when hundreds of chunks are loaded.
     private final class Planner {
+        private final int WALL=p.wall();
         private final int r,stride;
         private final int[] land,road,prev,queue,dist,dirs;
         private final boolean[] taken,blocked;
@@ -110,10 +111,27 @@ final class District {
                 Use.CARPENTER,Use.TAILOR,Use.FISHERY,Use.GRANARY,Use.BREWERY,Use.CEMETERY,Use.LIBRARY,
                 Use.WATERMILL,Use.APOTHECARY,Use.SAWMILL,Use.TANNERY,Use.WAREHOUSE,Use.COURT,
                 Use.BOUNTY,Use.MANOR,Use.BARRACKS,Use.TREASURY,Use.BOOKSHOP,Use.JEWELER));
+            if(p.layout>=15){
+                Use[] row={Use.TAILOR,Use.APOTHECARY,Use.BOOKSHOP};
+                for(int i=0;i<p.arcade.size();i++){
+                    sites.add(new Site(row[i],p.arcade.get(i),i));
+                    uses.remove(row[i]);
+                }
+                int pubs=switch(p.size){case CITY->3;case MARKET,BOROUGH->2;default->1;};
+                for(int i=0;i<pubs;i++)venue(p.taverns);
+                if(p.size==Size.CITY||p.size==Size.BOROUGH)venue(p.inns);
+                if(p.size==Size.CITY){
+                    for(var gate:gates)outskirts(gate);
+                    if(sites.stream().anyMatch(s->s.use()==Use.PLOT))uses.remove(Use.PLOT);
+                }
+            }
             // A village keeps a food producer. Larger places also get trades
             // selected by seed, so the same size does not imply the same shops.
             if(p.size==Size.MARKET||p.size==Size.BOROUGH)Collections.shuffle(uses.subList(2,uses.size()),random);
-            for(int i=0;i<48&&total()<p.size.target;i++){
+            int target=p.size.target;
+            if(p.layout>=15&&p.size==Size.CITY)
+                target+=(int)sites.stream().filter(s->s.use()==Use.PLOT).count();
+            for(int i=0;i<48&&total()<target;i++){
                 Use use=i<uses.size()?uses.get(i):switch(i%5){
                     case 0 -> Use.PLOT;case 1 -> Use.FARMSTEAD;default -> Use.TOWNHOUSE;
                 };
@@ -122,6 +140,37 @@ final class District {
             }
         }
 
+        private void venue(List<Lot> venues){
+            flood();
+            if(place(Use.STORE,5,11,false))venues.add(sites.removeLast().lot());
+        }
+        // A green lane and fenced crofts beyond each viable city gate.
+        private void outskirts(Gate gate){
+            int dx=gate.dx(),dz=gate.dz(),y=gate.y(),shift=gate.shift();
+            if(Math.abs(shift)>24)return;
+            for(int side:new int[]{-1,1})for(int step=0;step<2;step++){
+                int offset=shift+side*(10+16*step);
+                var l=new Lot(dx*61+dz*offset,dz*61-dx*offset,dx,dz,6,12,y,random.nextInt(10000),3,0);
+                boolean dry=true;
+                for(int a=0;a<=16;a++)for(int b=-7;b<=7;b++){
+                    int h=p.height(l.X(b,a-3),l.Z(b,a-3));
+                    if(h<p.sea||Math.abs(h-y)>1||taken[at(l.X(b,a-3),l.Z(b,a-3))])dry=false;
+                }
+                for(int u=0;u<=10+step*16;u++)for(int d=57;d<=59;d++){
+                    int h=p.height(dx*d+dz*(shift+u*side),dz*d-dx*(shift+u*side));
+                    if(h<p.sea||Math.abs(h-y)>1)dry=false;
+                }
+                if(!dry)break;
+                for(int u=0;u<=10+step*16;u++)for(int d=57;d<=59;d++)
+                    pave(at(dx*d+dz*(shift+u*side),dz*d-dx*(shift+u*side)),y);
+                for(int v=-2;v<=13;v++)for(int u=-7;u<=7;u++){
+                    int i=at(l.X(u,v),l.Z(u,v));
+                    reserve(i);p.clearance.add(l.point(u,v));
+                    if(v<0&&Math.abs(u)<=1)pave(i,y);
+                }
+                sites.add(new Site(Use.PLOT,l,0));
+            }
+        }
         private int at(int x,int z){return (z+r)*stride+x+r;}
         private int x(int i){return i%stride-r;}
         private int z(int i){return i/stride-r;}

@@ -25,6 +25,7 @@ public final class TownClient implements ClientModInitializer {
     }
     @Override public void onInitializeClient(){
         offerRealms();
+        TavernMusic.register();
         SentencePose.register();
         ages.forest.ForestClient.register();
         ages.forest.FallRenderer.register();
@@ -114,7 +115,7 @@ public final class TownClient implements ClientModInitializer {
     private static final class Renderer extends HumanoidMobRenderer<Resident,Appearance,HumanoidModel<Appearance>>{
         private static final Identifier[] SKINS=java.util.Arrays.stream(Resident.Trade.values())
             .map(role->Identifier.fromNamespaceAndPath("crafttheages","textures/entity/resident/"+
-                role.name().toLowerCase(java.util.Locale.ROOT)+".png")).toArray(Identifier[]::new);
+                (role==Resident.Trade.TAVERN?Resident.Trade.BREWERY:role==Resident.Trade.MUSICIAN?Resident.Trade.PEDDLER:role).name().toLowerCase(java.util.Locale.ROOT)+".png")).toArray(Identifier[]::new);
         Renderer(EntityRendererProvider.Context context){
             super(context,new Person(context),0.42f);
         }

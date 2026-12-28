@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.3 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.3.1-build.1 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -78,9 +78,11 @@ The first interaction after dawn settles outstanding days, up to seven days of c
 
 ## Evening at the inn
 
-The innkeeper serves through the break until tick 12,500. Pay **6 nickel** to rent the blue or green bed upstairs until dawn. A player can rent one bed per town per night. Both Creative and Survival require a paid rental. Guests can use the door and bed for their room until dawn. Unregistered visitors are returned to the hall. New inns label the doors. Check the coordinates on the offer in older inns.
+New inns have round-the-clock reception. Meals run from 06:00 until 22:00. Stand at the desk of the inn you want. For bar hours and games, see the [town guide](town-design.md). Pay **6 nickel** to rent the blue or green bed upstairs until dawn. A player can rent one bed per town per night. Both Creative and Survival require a paid rental. Guests can use the door and bed for their room until dawn. Unregistered visitors are returned to the hall. New inns label the doors. Check the coordinates on the offer in older inns.
 
 ![Guests eating and drinking at a tavern table](preview/dining.png)
+
+New towns stagger arrival and supper by resident or household. The older tour below uses the original schedule.
 
 Watch guests gather with `/time set 10500`, then use `/time set 11200`. Give them 20 seconds to walk. On the tour seed, visit `/tp @s -6861 69 88 145 10` in Spectator. Run `/time set 11800` to see supper. Each seated tavern guest can take one available serving per day from town supplies. At 12,500 they leave for bed.
 
@@ -88,7 +90,7 @@ Watch guests gather with `/time set 10500`, then use `/time set 11200`. Give the
 
 **Homesteads** cost **100 nickel**. Look for an available plot under **Land** and travel to the sign. The first city sign on the tour seed is at `-6846 65 30`. Review the bounds and click twice to confirm. The deed is permanent, limited to one per player in each town. There is no resale or transfer yet.
 
-Town protection covers public land, natural blocks, streets and buildings in Survival and Creative. Use your deed or ask the owner to run `/ages trust Name`. Use `/ages revoke Name` to end access. Signs, plot posts and guest rooms remain protected. At least ten blocks under original ground and any lower street surface, tunnels are public, even beneath a deed. The rule applies to the entire town footprint. Explosions are filtered throughout the protected layer, including owned plots. Test indirect effects such as fluid spread, fire, pistons and third-party building tools separately.
+Town protection covers public land, natural blocks, streets and buildings in Survival and Creative. Use your deed or ask the owner to run `/ages trust Name`. Use `/ages revoke Name` to end access. Once you own the plot, you can remove its sign and posts. The claim survives. Use `/ages invite Name` for entry, `/ages helper Name` for household use or `/ages trust Name` for construction. Guest rooms still require a rental. At least ten blocks under original ground and any lower street surface, tunnels are public, even beneath a deed. The rule applies to the entire town footprint. Explosions are filtered throughout the protected layer, including owned plots. Test indirect effects such as fluid spread, fire, pistons and third-party building tools separately.
 
 **Market stalls** cost **10 nickel** to rent until relinquished. Four listings are available at each town board, with one stall per player per town. Look under the blue canopy for stalls 1 and 2 and the red canopy for 3 and 4. Open a listing from its sign, the barrel behind it or the board. In older towns use the two decorated barrels in each canopy.
 
@@ -150,7 +152,7 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. Restart checks close the world and open the saved copy again. Use ordinary terrain without ReTerraForged. Set `CTA_TOWN_TEST` to `full` for the complete district and household tours, `justice` for the current town laws, or `forest` for the orchard and chopping block.
 
 ```powershell
-$version = '0.4.0-beta.3'
+$version = '0.4.0-beta.3.1-build.1'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {

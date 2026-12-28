@@ -53,12 +53,15 @@ public final class TownPreview implements ModInitializer {
         Law.register();
         Commerce.register();
         ages.Woodcraft.register();
+        Design.register();
+        Taverns.register();
         Council.register();
         Roads.register();
         Peddler.register();
         MillRotor.register();
         Households.register();
         ages.FarmGoods.register();
+        ages.Decor.register();
         Farm.register();
         Frontier.register();
         Haul.register();

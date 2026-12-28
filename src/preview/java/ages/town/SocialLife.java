@@ -30,6 +30,8 @@ final class SocialLife {
     private BlockPos meeting;
     private Resident partner;
     private boolean atTable;
+    private int visitUntil,nextAttempt;
+    private boolean lateHousehold,tavernHousehold;
 
     SocialLife(Resident r){resident=r;}
     Temper temper(){
@@ -40,6 +42,16 @@ final class SocialLife {
         if(address!=null)return;
         var home=resident.hometown();
         address=home;
+        if(resident.trade()==TAVERN||resident.trade()==MUSICIAN){
+            // The publican and minstrel share the rooms above their bar.
+            // Their evening meal is after last orders, away from the patrons.
+            for(var l:town.plan.taverns)if(home.equals(town.at(l,resident.trade()==TAVERN?-4:-2,5,3))){
+                address=town.at(l,0,1,0);
+                mealSpot=home;
+                tavernHousehold=true;
+                return;
+            }
+        }
         for(var site:town.plan.district.sites){
             if(site.use()!=District.Use.TOWNHOUSE&&site.use()!=District.Use.MANOR)continue;
             var l=site.lot();
@@ -48,8 +60,22 @@ final class SocialLife {
             // The two beds have different heights but share the same street door.
             address=town.at(l,0,1,0);
             mealSpot=town.at(l,upstairs?1:-1,1,3);
+            if(town.plan.layout>=15&&town.plan.lots.size()>GROOM.ordinal()){
+                var groom=town.plan.lots.get(GROOM.ordinal());
+                lateHousehold=l.equals(Architecture.lodging(town.plan).get(groom));
+            }
             break;
         }
+    }
+    // Commuters and their housemates agree to eat together. Different
+    // addresses still have different hours, and the stable hand eats late.
+    Hours.Day household(Town t,Hours.Day day,long date){
+        address(t);
+        if(mealSpot==null)return day;
+        int meet=tavernHousehold?20400+Math.floorMod(address.asLong()+date*157,200)
+            :(lateHousehold?15500:12400)+Math.floorMod(address.asLong()+date*157,400);
+        return new Hours.Day(day.start(),day.end(),Math.max(day.rest(),meet+1450),day.rise(),
+            meet,meet+1300,meet+800,day.tidy(),day.refill());
     }
     String family(Town t){
         address(t);
@@ -87,11 +113,15 @@ final class SocialLife {
     private boolean local(ServerLevel w,Resident other,Town t){
         if(other==resident||other.getType()!=TownPreview.RESIDENT||other.hometown()==null||
             !other.isAlive()||other.isSleeping()||other.isPassenger()||other.pursuing||other.life.partner!=null)return false;
+        var day=other.schedule(w);
+        if(day!=null&&(day.duty(Hours.time(w))||day.asleep(Hours.time(w))))return false;
         var home=Town.find(w,other.hometown());
         return home!=null&&home.id.equals(t.id);
     }
     private boolean canMeet(ServerLevel w,Resident who,BlockPos spot){
-        if(!w.hasChunkAt(spot)||!w.getBlockState(spot).getCollisionShape(w,spot).isEmpty())return false;
+        if(!w.hasChunkAt(spot))return false;
+        var floor=w.getBlockState(spot).getCollisionShape(w,spot);
+        if(!floor.isEmpty()&&floor.max(net.minecraft.core.Direction.Axis.Y)>.25)return false;
         if(who.distanceToSqr(Vec3.atBottomCenterOf(spot))<.82)return true;
         var path=who.getNavigation().createPath(spot,0);
         return path!=null&&path.canReach();
@@ -104,34 +134,42 @@ final class SocialLife {
         host.life.meeting=there;
         atTable=host.life.atTable=dinner;
         if(dinner)mealDay=host.life.mealDay=Law.day(w);
-        else visitDay=host.life.visitDay=Law.day(w);
+        else{
+            visitDay=host.life.visitDay=Law.day(w);
+            visitUntil=host.life.visitUntil=Hours.time(w)+700;
+        }
         return true;
     }
     private void plan(ServerLevel w,boolean dinner,long day){
         var t=Town.find(w,resident.hometown());
         if(t==null)return;
         address(t);
-        if(dinner){
-            mealDay=day;
-            if(mealSpot==null)return;
-        }else visitDay=day;
+        if(dinner&&mealSpot==null){mealDay=day;return;}
+        // A visitor may be behind the counter when work ends. A blocked
+        // route at that instant shouldn't cancel every visit for the day.
+        nextAttempt=resident.tickCount+60;
         var candidates=w.getEntitiesOfClass(Resident.class,resident.getBoundingBox().inflate(dinner?50:26),
-            r->local(w,r,t)&&!Law.officer(r)&&r.trade()!=INNKEEPER);
+            r->local(w,r,t)&&(!Law.officer(r)||dinner&&r.trade()==COURT)&&r.trade()!=INNKEEPER);
         candidates.sort(Comparator.comparingInt((Resident r)->r.getStringUUID().equals(friend)?0:1)
             .thenComparingDouble(r->resident.distanceToSqr(r)));
         for(var other:candidates){
             other.life.address(t);
             if(dinner){
                 if(!address.equals(other.life.address)||other.life.mealSpot==null||mealSpot.equals(other.life.mealSpot))continue;
-                kin=name(other);
-                other.life.kin=name(resident);
-                if(arrange(w,other,mealSpot,other.life.mealSpot,true))return;
+                if(arrange(w,other,mealSpot,other.life.mealSpot,true)){
+                    kin=name(other);
+                    other.life.kin=name(resident);
+                    return;
+                }
             }else{
                 if(other.life.visitDay==day||address.equals(other.life.address))continue;
+                var hours=other.schedule(w);
+                if(hours!=null&&hours.social(Hours.time(w)))continue;
                 // Meet at the host's threshold. Never path into a private player plot.
                 var door=other.street();
                 if(door==null||door.distSqr(resident.blockPosition())>26*26)continue;
-                if(arrange(w,other,door.east(),door,false)||arrange(w,other,door.south(),door,false))return;
+                for(var direction:net.minecraft.core.Direction.Plane.HORIZONTAL)
+                    if(arrange(w,other,door.relative(direction),door,false))return;
             }
         }
     }
@@ -144,16 +182,25 @@ final class SocialLife {
         meeting=null;
     }
     BlockPos destination(ServerLevel w,int time,boolean retreat){
-        boolean visit=time>=10600&&time<11000;
-        boolean dinner=time>=11000&&time<12500;
-        if(retreat||!visit&&!dinner||resident.trade()==INNKEEPER||Law.officer(resident)){
+        var routine=resident.schedule(w);
+        boolean visit=routine==null?time>=10600&&time<11000:time>=Math.min(11400,routine.outing()-1300)&&time<routine.outing();
+        boolean dinner=routine==null?time>=11000&&time<12500:routine.social(time);
+        // An invitation uses a shared end time. A host's independently chosen
+        // outing must not cancel the appointment on their next AI tick.
+        if(routine!=null&&partner!=null&&!atTable&&time<visitUntil&&visitDay==Law.day(w)
+                &&!(mealSpot!=null&&dinner)){
+            visit=true;
+            dinner=false;
+        }
+        if(retreat||!visit&&!dinner||resident.trade()==INNKEEPER||resident.trade()==GUARD||resident.trade()==BARRACKS
+                ||routine!=null&&dinner&&mealSpot==null&&meetsAtInn(Law.day(w))){
             cancel();
             return null;
         }
         if(partner!=null&&(atTable!=dinner||!partner.isAlive()||partner.isRemoved()||partner.pursuing
             ||partner.isSleeping()||partner.isPassenger()||!w.hasChunkAt(meeting)))cancel();
         long day=Law.day(w);
-        if(partner==null&&(dinner?mealDay:visitDay)!=day)plan(w,dinner,day);
+        if(partner==null&&resident.tickCount>=nextAttempt&&(dinner?mealDay:visitDay)!=day)plan(w,dinner,day);
         return meeting;
     }
     void arrived(ServerLevel w){
@@ -164,6 +211,7 @@ final class SocialLife {
                 resident.supper(w);
         }else{
             meet(partner);
+            partner.life.meet(resident);
             if(resident.tickCount%65==0)resident.wave();
         }
     }

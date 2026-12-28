@@ -12,6 +12,10 @@ final class Town {
     final String id,name;
     final List<Plot> plots=new ArrayList<>();
     final List<BlockPos> rooms=new ArrayList<>();
+    final List<Plan.Lot> roomLots=new ArrayList<>();
+    final List<Hours.Site> premises=new ArrayList<>();
+    private List<Seat> seats;
+    List<Seat> seats(){return seats==null?(seats=Seat.layout(plan,x,z)):seats;}
     final Set<BlockPos> posts=new HashSet<>();
     final List<BlockPos> doors=new ArrayList<>(),stalls=new ArrayList<>();
     final Map<String,BlockPos> gates=new LinkedHashMap<>();
@@ -19,6 +23,11 @@ final class Town {
     record Plot(BlockPos sign,int west,int east,int north,int south){
         boolean column(BlockPos pos){
             return pos.getX()>=west&&pos.getX()<=east&&pos.getZ()>=north&&pos.getZ()<=south;
+        }
+        BlockPos gate(){
+            int dx=sign.getX()<west?1:sign.getX()>east?-1:0;
+            int dz=sign.getZ()<north?1:sign.getZ()>south?-1:0;
+            return sign.offset(-dz,-1,dx);
         }
         boolean inside(BlockPos pos){
             return pos.equals(sign)||column(pos)
@@ -36,19 +45,19 @@ final class Town {
             stalls.add(new BlockPos(x+4*side+offset,p.base+1,z+3*side));
         for(var g:p.district.gates){
             String name=g.dx()==1?"East":g.dx()==-1?"West":g.dz()==1?"South":"North";
-            gates.put(name+" gate",new BlockPos(x+g.dx()*District.WALL+g.dz()*g.shift(),g.y()+1,
-                z+g.dz()*District.WALL-g.dx()*g.shift()));
+            gates.put(name+" gate",new BlockPos(x+g.dx()*p.wall()+g.dz()*g.shift(),g.y()+1,
+                z+g.dz()*p.wall()-g.dx()*g.shift()));
         }
         for(int i=0;i<Math.min(Plan.BUILDINGS,p.lots.size());i++){
             var l=p.lots.get(i);
             shops.put(Resident.Trade.values()[i],at(l,0,1,-1));
-            if(i==0){
-                int side=l.style()%2==0?1:-1;
-                for(int v:new int[]{3,l.depth()/2+2})if(v+1<l.depth()){
-                    rooms.add(at(l,side*(l.span()-1),5,v));
-                    doors.add(at(l,side,5,v));
-                }
-            }
+            if(i==0)inn(l);
+            else premises.add(new Hours.Site(l,Resident.Trade.values()[i],0));
+        }
+        for(var l:p.inns)inn(l);
+        for(var l:p.taverns){
+            shops.putIfAbsent(TAVERN,at(l,0,1,-1));
+            premises.add(new Hours.Site(l,TAVERN,0));
         }
         for(var site:p.district.sites){
             var l=site.lot();
@@ -64,13 +73,34 @@ final class Town {
                     case SAWMILL,TANNERY->2;
                     default->0;
                 };
-                shops.putIfAbsent(Resident.Trade.valueOf(site.use().name()),at(l,0,1,start-1));
+                var role=Resident.Trade.valueOf(site.use().name());
+                shops.putIfAbsent(role,at(l,0,1,start-1));
+                premises.add(new Hours.Site(l,role,start));
             }
         }
+    }
+    private void inn(Plan.Lot l){
+        premises.add(new Hours.Site(l,INNKEEPER,0));
+        int side=l.style()%2==0?1:-1;
+        for(int v:new int[]{3,l.depth()/2+2})if(v+1<l.depth()){
+            roomLots.add(l);
+            rooms.add(at(l,side*(l.span()-1),5,v));
+            doors.add(at(l,side,5,v));
+        }
+    }
+    int innRoom(BlockPos desk){
+        for(int i=0;i<roomLots.size();i++){
+            var l=roomLots.get(i);
+            int u=Hours.u(this,l,desk),v=Hours.v(this,l,desk);
+            if(Math.abs(u)<=l.span()&&v>=0&&v<=l.depth())return i;
+        }
+        return -1;
     }
     BlockPos at(Plan.Lot l,int u,int h,int v){return new BlockPos(x+l.X(u,v),l.y()+h,z+l.Z(u,v));}
     static Town find(ServerLevel w,BlockPos pos){
         if(w!=w.getServer().overworld()||!w.hasChunkAt(pos))return null;
+        var preview=Design.find(w,pos);
+        if(preview!=null)return preview;
         var start=w.structureManager().getStructureWithPieceAt(pos,h->h.value() instanceof MarketTown);
         for(var piece:start.getPieces())if(piece instanceof TownPiece t&&t.plan.layout>=10&&t.plan.district!=null)return t.town();
         return null;
@@ -109,12 +139,12 @@ final class Town {
         if(dx>=-6&&dx<=-2&&dz==4&&h>=0&&h<=4||board(pos)||stallAt(pos)>=0)return true;
         if(posts.contains(pos))return true;
         for(var lot:plots)if(lot.sign().equals(pos))return true;
-        if(doors.isEmpty())return false;
-        var l=plan.lots.getFirst();
-        int u=(pos.getX()-x-l.x())*l.dz()-(pos.getZ()-z-l.z())*l.dx();
-        int v=(pos.getX()-x-l.x())*l.dx()+(pos.getZ()-z-l.z())*l.dz();
-        return u*(l.style()%2==0?1:-1)>=1&&Math.abs(u)<=l.span()&&v>=2&&v<=l.depth()
-            &&pos.getY()>=l.y()+4&&pos.getY()<=l.y()+8;
+        for(var l:roomLots){
+            int u=Hours.u(this,l,pos),v=Hours.v(this,l,pos);
+            if(u*(l.style()%2==0?1:-1)>=1&&Math.abs(u)<=l.span()&&v>=2&&v<=l.depth()
+                    &&pos.getY()>=l.y()+4&&pos.getY()<=l.y()+8)return true;
+        }
+        return false;
     }
     // A two-block grid of surveyed roads and buildings. No chunk loads or map items.
     private String[] chart;
@@ -125,6 +155,7 @@ final class Town {
         for(var row:grid)Arrays.fill(row,'.');
         for(var pt:plan.paving.keySet())grid[r+Math.floorDiv(pt.z(),2)][r+Math.floorDiv(pt.x(),2)]='r';
         var lots=new ArrayList<>(plan.lots);
+        lots.addAll(plan.inns);lots.addAll(plan.taverns);
         for(var site:plan.district.sites)lots.add(site.lot());
         for(var l:lots)for(int v=0;v<=l.depth();v++)for(int u=-l.span();u<=l.span();u++)
             grid[r+Math.floorDiv(l.Z(u,v),2)][r+Math.floorDiv(l.X(u,v),2)]='h';

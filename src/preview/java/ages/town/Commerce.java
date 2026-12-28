@@ -19,6 +19,7 @@ public final class Commerce {
     static AttachmentType<Map<String,Ledger>> BOOKS;
     static AttachmentType<List<String>> NOTES;
     static void register(){
+        Hours.register();
         ages.Camping.protectedSite=Commerce::denied;
         BOOKS=AttachmentRegistry.<Map<String,Ledger>>builder()
             .persistent(Codec.unboundedMap(Codec.STRING,Ledger.CODEC))
@@ -33,9 +34,18 @@ public final class Commerce {
             var pos=hit.getBlockPos();
             var state=level.getBlockState(pos);
             var town=nearby(p,pos);
-            if(town==null)return Farm.restricted(p,pos)?InteractionResult.FAIL:InteractionResult.PASS;
+            if(town==null)return Farm.restricted(p,pos,false)?InteractionResult.FAIL:InteractionResult.PASS;
+            if(Hours.locked(p,town,pos,state))return InteractionResult.FAIL;
+            if(ages.Decor.id(state).equals("games_table")||ages.Decor.id(state).equals("dice_tray")){
+                if(hand==InteractionHand.MAIN_HAND)Games.run(p,new String[]{"games"});
+                return InteractionResult.SUCCESS;
+            }
             int stall=town.stallAt(pos);
             if(stall>=0&&(state.getBlock() instanceof SignBlock||state.is(Blocks.BARREL))){
+                if(town.plan.layout>=15&&!Hours.stalls(p.level())){
+                    message(p,"Market stalls open 07:00 - 18:00");
+                    return InteractionResult.FAIL;
+                }
                 if(hand==InteractionHand.MAIN_HAND)TradeMenu.open(p,town,null,pos,-2-stall);
                 return InteractionResult.SUCCESS;
             }
@@ -43,7 +53,7 @@ public final class Commerce {
                 int room=town.room(pos);
                 if(room>=0){
                     if(!rented(p,town,room)){
-                        message(p,(room==0?"Blue":"Green")+" room locked. Rent at the inn for 6 nickel.");
+                        message(p,(room%2==0?"Blue":"Green")+" room locked. Rent at the inn for 6 nickel.");
                         return InteractionResult.FAIL;
                     }
                     if(state.getBlock() instanceof SignBlock)return InteractionResult.FAIL;
@@ -65,7 +75,7 @@ public final class Commerce {
                 TradeMenu.open(p,town,null,pos,-1);
                 return InteractionResult.SUCCESS;
             }
-            for(int i=0;i<town.plots.size();i++)if(town.plots.get(i).sign().equals(pos)){
+            if(state.getBlock() instanceof SignBlock)for(int i=0;i<town.plots.size();i++)if(town.plots.get(i).sign().equals(pos)){
                 TradeMenu.open(p,town,null,pos,i);
                 return InteractionResult.SUCCESS;
             }
@@ -83,10 +93,7 @@ public final class Commerce {
         });
     }
     private static Town nearby(ServerPlayer p,BlockPos pos){
-        var w=p.level();
-        if(w!=w.getServer().overworld()||!w.hasChunkAt(pos)||
-            w.getChunkAt(pos).getAllReferences().keySet().stream().noneMatch(MarketTown.class::isInstance))return null;
-        return Town.find(w,pos);
+        return Town.find(p.level(),pos);
     }
     private static boolean rented(ServerPlayer p,Town town,int room){
         return p.getStringUUID().equals(Ledger.read(p.level(),town).claims().get("room."+room));
@@ -94,10 +101,29 @@ public final class Commerce {
     private static void secureRooms(ServerPlayer p){
         var pos=p.blockPosition();
         var town=nearby(p,pos);
-        if(town==null||town.doors.isEmpty())return;
+        Hours.tick(p,town);
+        if(town==null)return;
+        if(Law.eligible(p)&&!Law.held(p)){
+            for(int i=0;i<town.plots.size();i++){
+                var lot=town.plots.get(i);
+                if(!lot.column(pos)||!lot.inside(pos))continue;
+                var book=Ledger.read(p.level(),town);
+                var owner=book.claims().get("plot."+i);
+                if(owner!=null&&HomeAccess.town(book,owner,p.getStringUUID())==HomeAccess.NONE){
+                    if(p.isSleeping())p.stopSleepInBed(true,true);
+                    p.closeContainer();
+                    Households.warning(p,town,false);
+                    Law.move(p.level(),p,lot.gate(),false);
+                    message(p,"Private homestead. Ask the owner for an invitation.");
+                    return;
+                }
+                break;
+            }
+        }
+        if(town.doors.isEmpty())return;
         var w=p.level();
-        var l=town.plan.lots.getFirst();
         for(int i=0;i<town.doors.size();i++){
+            var l=town.roomLots.get(i);
             var door=town.doors.get(i);
             if(!pos.closerThan(door,9))continue;
             var state=w.getBlockState(door);
@@ -111,7 +137,7 @@ public final class Commerce {
             int side=l.style()%2==0?1:-1;
             int u=((pos.getX()-door.getX())*l.dz()-(pos.getZ()-door.getZ())*l.dx())*side;
             int v=(pos.getX()-door.getX())*l.dx()+(pos.getZ()-door.getZ())*l.dz();
-            int end=i==0?l.depth()/2+1-3:l.depth()-(l.depth()/2+2);
+            int end=i%2==0?l.depth()/2+1-3:l.depth()-(l.depth()/2+2);
             if(!tenant&&u>0&&u<l.span()-1&&v>=0&&v<end&&pos.getY()>=door.getY()&&pos.getY()<door.getY()+3){
                 var hall=door.offset(-side*l.dz(),0,side*l.dx());
                 if(p.isSleeping())p.stopSleepInBed(true,true);
@@ -129,24 +155,25 @@ public final class Commerce {
         return restricted(p,pos,true);
     }
     private static boolean restricted(ServerPlayer p,BlockPos pos,boolean edit){
-        if(Farm.restricted(p,pos))return true;
+        if(Farm.restricted(p,pos,edit))return true;
         var town=nearby(p,pos);
         if(town==null)return false;
-        if(edit&&(town.protectedBlock(pos)||town.room(pos)>=0)){
-            Households.warning(p,town,true);
-            message(p,"Protected town property.");
-            return true;
-        }
         if(edit&&town.tunnel(p.level(),pos))return false;
-        for(int i=0;i<town.plots.size();i++)if(edit?town.plots.get(i).column(pos):town.plots.get(i).inside(pos)){
+        for(int i=0;i<town.plots.size();i++){
+            var plot=town.plots.get(i);
+            // Only the generated wall sign projects into the street. Reclaim
+            // its supports without extending the building area onto the road.
+            boolean sign=plot.sign().equals(pos)&&p.level().getBlockState(pos).getBlock() instanceof SignBlock;
+            if(edit?!plot.column(pos)&&!sign:!plot.inside(pos))continue;
             var book=Ledger.read(p.level(),town);
             String owner=book.claims().get("plot."+i);
             if(owner==null){
                 message(p,"Unclaimed homestead. Purchase at its sign first.");
                 return true;
             }
-            if(!owner.equals(p.getStringUUID())&&!Council.trusted(book,owner,p.getStringUUID())){
-                Households.warning(p,town,edit);
+            var access=HomeAccess.town(book,owner,p.getStringUUID());
+            if(!access.permits(edit?HomeAccess.BUILD:HomeAccess.request(p.level(),pos))){
+                if(access==HomeAccess.NONE)Households.warning(p,town,edit);
                 message(p,"Private homestead of "+book.claims().get("name.plot."+i));
                 return true;
             }
@@ -154,7 +181,7 @@ public final class Commerce {
         }
         if(edit){
             Households.warning(p,town,true);
-            message(p,"Protected land · Build on your plot or tunnel 10 blocks below ground.");
+            message(p,town.protectedBlock(pos)||town.room(pos)>=0?"Protected town property.":"Protected land · Build on your plot or tunnel 10 blocks below ground.");
         }
         return edit;
     }
@@ -174,7 +201,8 @@ public final class Commerce {
         }
         if(!merchant.serving()||Market.offers(town,merchant.trade()).isEmpty()){
             record(p,town,Ledger.read(p.level(),town));
-            if(!merchant.serving())message(p,"Visit during work hours. The notice board is always open.");
+            if(!merchant.serving()&&!Market.offers(town,merchant.trade()).isEmpty())
+                message(p,town.plan.layout>=15?merchant.trade().title+" · "+Hours.label(merchant.trade())+" · Visit the counter.":"Visit during work hours. The notice board is always open.");
             return false;
         }
         TradeMenu.open(p,town,merchant,null,-1);

@@ -58,6 +58,7 @@ final class Market {
         for(var crop:ages.FarmGoods.CROPS)add(crop,4,48,0);
         for(String product:List.of("linen","jerky","smoked_meat","dried_fish","cheese","butter","ale","cider","wine"))add(product,8,32,0);
         shop(INNKEEPER,"bread cooked_beef cooked_porkchop baked_potato honey_bottle cooked_cod","bread apple beef cod glass_bottle ale cider wine cheese butter smoked_meat");
+        shop(TAVERN,"ale cider wine bread cheese smoked_meat","barley hops grapes glass_bottle honey_bottle");
         shop(BAKER,"bread baked_potato","wheat flour egg potato charcoal");
         shop(GROCER,"carrot potato beetroot apple sweet_berries","wheat carrot potato apple sweet_berries cabbage onion grapes");
         shop(FLORIST,"poppy cornflower dandelion red_dye","poppy cornflower dandelion");

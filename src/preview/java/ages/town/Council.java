@@ -54,6 +54,8 @@ final class Council {
         var args=input.strip().split(" +");
         String action=args[0],arg=args.length>1?args[1]:"";
         if(w!=w.getServer().overworld()){tell(p,"Return to the Overworld first.");return 0;}
+        if(action.equals("games"))return Games.run(p,args);
+        if(action.equals("design"))return Design.visit(p,arg);
         if(action.equals("farm"))return Farm.command(p,args);
         if(action.equals("trail"))return Frontier.command(p,args);
         if(action.equals("freight"))return Haul.command(p,args);
@@ -158,24 +160,26 @@ final class Council {
         }
         if(action.equals("access")){
             if(arg.equals("clear")){
-                m.keySet().removeIf(k->k.startsWith("trust."+id+".")||k.startsWith("partner."+id+"."));
+                m.keySet().removeIf(k->HomeAccess.townGrant(k,id));
                 return null;
             }
-            tell(p,"/ages trust Name grants home access. /ages partner Name grants workshop supply and production only.");
-            tell(p,"/ages revoke Name removes both grants in this town. /ages access clear removes everyone.");
-            m.forEach((k,v)->{if(k.startsWith("trust."+id+".")||k.startsWith("partner."+id+"."))tell(p,k.split("[.]")[0]+" · "+v);});
+            tell(p,"Town plot · /ages invite Name for doors and gates. /ages helper Name adds beds, storage and workstations.");
+            tell(p,"/ages trust Name allows building too. Each new grant replaces the old home grant.");
+            tell(p,"/ages partner Name is for workshop supply and production only.");
+            tell(p,"/ages revoke Name removes home and workshop grants here. /ages access clear removes everyone.");
+            m.forEach((k,v)->{if(HomeAccess.townGrant(k,id))tell(p,k.split("[.]")[0]+" · "+v);});
             return "";
         }
         if(action.equals("revoke")){
-            m.entrySet().removeIf(e->(e.getKey().startsWith("trust."+id+".")||e.getKey().startsWith("partner."+id+"."))&&e.getValue().equalsIgnoreCase(arg));
+            m.entrySet().removeIf(e->HomeAccess.townGrant(e.getKey(),id)&&e.getValue().equalsIgnoreCase(arg));
             return null;
         }
-        if(action.equals("trust")||action.equals("partner")){
-            if(action.equals("trust")&&m.entrySet().stream().noneMatch(e->e.getKey().startsWith("plot.")&&e.getValue().equals(id)))return "Buy a homestead first.";
+        if(action.equals("trust")||action.equals("invite")||action.equals("helper")||action.equals("partner")){
+            if(!action.equals("partner")&&m.entrySet().stream().noneMatch(e->e.getKey().startsWith("plot.")&&e.getValue().equals(id)))return "Buy a homestead first.";
             if(action.equals("partner")&&!m.containsKey("firm."+id))return "Open a workshop first.";
             var other=p.level().getServer().getPlayerList().getPlayerByName(arg);
             if(other==null||other==p)return "Name another online player.";
-            m.put(action+"."+id+"."+other.getStringUUID(),other.getGameProfile().name());
+            HomeAccess.grant(m,id,other.getStringUUID(),other.getGameProfile().name(),action);
             tell(other,"Access granted · "+action+" in "+t.name+" by "+p.getGameProfile().name());
             return null;
         }

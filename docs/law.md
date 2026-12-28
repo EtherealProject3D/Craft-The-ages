@@ -1,6 +1,6 @@
 # The town watch
 
-**Craft the Ages · 0.4.0-beta.3 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.3.1-build.1 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -41,7 +41,9 @@ The law applies to Survival and Adventure players in the Overworld. Creative and
 | Petty theft | Choose **Steal bread** at the baker or inn and confirm. One loaf leaves shared stock. | 1 night | 4 nickel |
 | Trespass or property damage | Repeat a witnessed protected-use or edit attempt after a warning | 1 night | 4 nickel |
 | Livestock theft | Attach a lead to town livestock or kill one of those animals | 2 nights | 8 nickel |
-| Assault | Injure a resident who survives | 3 nights | 12 nickel |
+| Assault | Hit a civilian for less than 6 damage | 1 night | 4 nickel |
+| Aggravated assault | Hit a civilian for at least 6 damage | 2 nights | 8 nickel |
+| Assault on the watch | Strike a guard or watch officer | 3 nights | 12 nickel |
 | Murder | Cause a town resident's death | Return to world spawn | 16 nickel |
 
 An awake guard or watch captain within 32 blocks can pursue you near town. You have five seconds before an officer can arrest you. A traveling hunter can appear near you after a minute, even in a town where you're welcome. Hunters need room on nearby ground. You can also surrender at the issuing board or to a local officer.
@@ -49,6 +51,8 @@ An awake guard or watch captain within 32 blocks can pursue you near town. You h
 For a quick jurisdiction check, leave Birchwick while wanted and visit the hamlet with `/tp @s 1364 71 -1479` on the tour seed. Its board should show a clean record. The Birchwick warrant should remain in **J**. A hunter who catches you there returns you to Birchwick.
 
 ## Serving a sentence
+
+New guardhouses have separate cells. When a second player is sentenced, the watch looks for a free cell. If your settlement has no guardhouse, custody still works at the square.
 
 Each town keeps only your most serious outstanding charge. Serving it clears that town's case. Warrants elsewhere and delivery standing stay separate. Warrants, sentences and accepted hunts are saved with the world or player.
 

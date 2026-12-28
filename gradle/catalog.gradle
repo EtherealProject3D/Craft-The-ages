@@ -1,0 +1,15 @@
+// The build-time catalog tool is pure JDK code; no server or game-test entrypoints are packaged.
+sourceSets.create('catalogTools') {
+    java.srcDir 'src/catalog/java'
+}
+def catalogAssets=tasks.register('catalogAssets',JavaExec) {
+    def destination=layout.buildDirectory.dir('generated/catalog')
+    dependsOn catalogToolsClasses
+    classpath=sourceSets.catalogTools.runtimeClasspath
+    mainClass='MedievalCatalog'
+    inputs.files(sourceSets.catalogTools.allSource)
+    outputs.dir(destination)
+    systemProperty 'java.awt.headless','true'
+    args destination.get().asFile.absolutePath
+}
+sourceSets.main.resources.srcDir(catalogAssets)

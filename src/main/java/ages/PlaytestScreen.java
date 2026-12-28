@@ -16,7 +16,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import static ages.PlaytestLog.*;
 
 final class PlaytestScreen extends Screen {
-    private enum Page { HOME, LIST, CHECK, WORLD, RECIPES, TRAVEL, PLAYER, AUTOMATED }
+    private enum Page { HOME, LIST, CHECK, WORLD, RECIPES, TRAVEL, PLAYER, AUTOMATED, DESIGN }
     private record Card(String name,String[][] rows){}
     private record Reference(String title,Card[] cards,String[] lines){}
     private static final int GOLD=0xffffcc75, IVORY=0xfff7f2df, MUTED=0xffb6d0c8, GREEN=0xff83e0ac, RED=0xffff9180;
@@ -46,7 +46,9 @@ final class PlaytestScreen extends Screen {
         var server=minecraft.getSingleplayerServer();
         var remote=minecraft.getCurrentServer();
         boolean terrain=server!=null&&TerrainProfile.active(server.overworld().registryAccess());
-        if(session==0)session=terrain?4:3;
+        if(session==0)session=server!=null&&server.overworld().getChunkSource().getGenerator() instanceof
+            net.minecraft.world.level.levelgen.FlatLevelSource?5:terrain?4:3;
+        if(session==5)page=Page.DESIGN;
         terrainTour=terrain?TerrainProfile.tour(server):"";
         String world=server!=null?"local/"+server.getWorldPath(LevelResource.ROOT).normalize().getFileName()
             :remote!=null?"server/"+remote.ip:"other";
@@ -79,7 +81,7 @@ final class PlaytestScreen extends Screen {
     }
     private void show(Page target){
         if(target==Page.RECIPES&&page!=Page.RECIPES)returnPage=page;
-        page=target;
+        page=target==Page.HOME&&log.session==5?Page.DESIGN:target;
         if(target!=Page.CHECK&&target!=Page.RECIPES)evaluating=false;
         log.put("evaluation",evaluating?"yes":"no");
         log.put("resume",page==Page.CHECK||page==Page.RECIPES&&returnPage==Page.CHECK?"yes":"no");
@@ -231,13 +233,42 @@ final class PlaytestScreen extends Screen {
                 select(n);
             });
         }
-        cell("All sections",0,2,162,()->show(Page.HOME));
-        cell("Automated results",1,2,162,()->{automaticPage=0;show(Page.AUTOMATED);});
+        cell("All sections",0,3,162,()->show(Page.HOME));
+        cell("Town design",1,3,162,()->minecraft.gui.setScreen(new PlaytestScreen(5)));
+        cell("Automated results",2,3,162,()->{automaticPage=0;show(Page.AUTOMATED);});
         cell("Travel",0,5,196,()->show(Page.TRAVEL));
         cell("Terrain",1,5,196,()->minecraft.gui.setScreen(new PlaytestScreen(4)));
         cell("Save report",2,5,196,log::export);
         cell("Survival",3,5,196,()->minecraft.gui.setScreen(new PlaytestScreen(2)));
         cell("Done",4,5,196,this::onClose);
+    }
+    private void designPage(){
+        String[] labels={"Block hall","Hamlet","Village","Market","Borough","City","Aerial","Gateway","High street",
+            "Courtyard","Bakery","Forge","Inn","Tavern","Game table","Homesteads"};
+        String[] commands={"blocks","hamlet","village","market","borough","city","view","gate","street",
+            "court","bakery","forge","inn","tavern","games","homes"};
+        for(int i=0;i<labels.length;i++){
+            String cmd="ages design "+commands[i];
+            cell(labels[i],i%4,4,51+i/4*22,()->{
+                if(minecraft.getConnection()==null)return;
+                log.save();
+                if(log.error)return;
+                minecraft.getConnection().sendCommand(cmd);
+                onClose();
+            }).setTooltip(Tooltip.create(Component.literal("/"+cmd)));
+        }
+        cell("Daylight",0,4,141,()->setClock("6000"));
+        cell("Evening",1,4,141,()->setClock("12700"));
+        cell("Midnight",2,4,141,()->setClock("18000"));
+        cell("Town tests",3,4,141,()->minecraft.gui.setScreen(new PlaytestScreen(3)));
+        if(TavernVolume.slider!=null)addRenderableWidget(TavernVolume.slider.create(x,y+165,w,18));
+        cell("Design checks",0,3,196,()->{chapter=0;show(Page.LIST);});
+        cell("Save report",1,3,196,log::export);
+        cell("Done",2,3,196,this::onClose);
+    }
+    private void setClock(String time){
+        if(minecraft.getConnection()!=null)minecraft.getConnection().sendCommand("time set "+time);
+        onClose();
     }
     private List<Integer> automation(){
         return indices(i->checks.get(i).route()!=null).stream()
@@ -261,6 +292,7 @@ final class PlaytestScreen extends Screen {
         x=(width-w)/2;
         y=(height-218)/2;
         switch(page){
+            case DESIGN -> designPage();
             case PLAYER -> playerPage();
             case AUTOMATED -> automaticPage();
             case HOME -> {
@@ -399,10 +431,14 @@ final class PlaytestScreen extends Screen {
         g.fill(x-9,y-7,x+w+9,y+225,0xfa112322);
         g.outline(x-9,y-7,w+18,232,0xff92744f);
         switch(page){
+            case DESIGN -> {
+                text(g,"TOWN DESIGN    /    BETA 3.1   ·   BUILD 1",0,3,GOLD);
+                wrap(g,log.message.isEmpty()?"Use a fresh Superflat world with commands in Creative. First visits build permanent exhibits. Street and interior stops visit the city.":log.message,17);
+            }
             case PLAYER -> drawPlayer(g);
             case AUTOMATED -> drawAutomation(g);
             case HOME -> {
-                text(g,log.session==4?"FIELD TESTS   /   BETA 3":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
+                text(g,log.session==4?"FIELD TESTS   /   BETA 3.1":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
                 if(log.session!=3)text(g,version,w-font.width(version),3,MUTED);
                 int earlier=log.priorCount();
 

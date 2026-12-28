@@ -7,7 +7,17 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3 · 0.4.0-beta.3 · Homesteads, seasons and freight](docs/living-world.md)**
+**[Beta 3.1 Build 1 · Town design](docs/town-design.md)** · `0.4.0-beta.3.1-build.1`
+
+Walk under the lanterns and banners on Elderford’s high street. Stop at the bakery, follow a side passage to the courtyard, then catch the evening performance at a tavern. The city has two inns, three taverns, private homes above the shops and homesteads outside its gates.
+
+![The high street in the Superflat city exhibit](docs/preview/b31-street.png)
+
+**Try the new town in minutes.** Restart Minecraft, create a fresh **Creative → Superflat** world with commands enabled and press **F7 → High street**. Try **Evening → Tavern** and **Block hall**. The twelve design checks are separate from earlier results. The [tour guide](docs/town-design.md) covers all five exhibits, the 72-piece catalog and variants, Creative tabs, music setup and two-player testing.
+
+New terrain uses the updated settlement planner where the site permits. Already generated towns keep their buildings. Each player needs their own optional music pack. This build continues to use nickel and gold.
+
+### [Homesteads, seasons and freight](docs/living-world.md)
 
 Claim a stretch of wilderness with `/ages farm claim`. Plant barley, tend a pair of cows and turn the milk into cheese. As winter approaches, put grain in the trough, roof your vegetable patch and take a wool blanket on the road. You can live off the land year-round. A nearby town gives you another way to make a living.
 
@@ -23,7 +33,7 @@ Bring three flour and one charcoal to the baker. Choose **Business** and work yo
 
 Check **Work → Employment** at the town board for materials, pay and shop addresses. Eleven trades now offer apprenticeships and contracts. Lease the featured product line for seven days or buy it permanently. Give a friend permission to supply and produce while you manage payroll. Shortages can interrupt production, and towns only buy what they need.
 
-Existing towns work with Beta 3. Open **F7 → Business** on ReTerraForged or **F7 → Terrain → Business** on ordinary terrain for eight checks. The [business guide](docs/business.md) includes recipes, contract terms and a two-player walkthrough.
+Existing towns keep their businesses. Open **F7 → Business** on ReTerraForged or **F7 → Terrain → Business** on ordinary terrain for eight checks. The [business guide](docs/business.md) includes recipes, contract terms and a two-player walkthrough.
 
 ### [Town life](docs/town-life.md)
 
@@ -61,8 +71,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 3** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3.1 Build 1 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3.1 Build 1** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Walled city on the water, seed 777777](docs/preview/greenCity.png)
 
@@ -191,7 +201,7 @@ Residents have assigned beds and workplaces. Use **Talk** or sneak and interact 
 
 The town watch keeps local warrants separate from delivery standing. You can be wanted in one town and welcome in another. After a minute, a traveling bounty hunter can follow you across the Overworld. Other players can also take your case from the issuing town’s notice board.
 
-Petty theft carries one night in jail. Livestock theft carries two because losing an animal can cost a family its livelihood. Assault carries three nights, the maximum. Murder returns you to the world starting point with your inventory, bed and property intact. Public sentencing is optional and graphic effects default to off. See the [playtest guide](docs/law.md) for the current rules and limitations.
+Petty theft carries one night in jail. Livestock theft carries two because losing an animal can cost a family its livelihood. A minor assault costs one night, a severe one costs two, and striking a guard costs three. Murder returns you to the world starting point with your inventory, bed and property intact. Public sentencing is optional and graphic effects default to off. See the [playtest guide](docs/law.md) for the current rules and limitations.
 
 ### A quieter wilderness
 

@@ -1,0 +1,68 @@
+[
+  {
+    "title": "Town design",
+    "tip": "Use F7 in a fresh Superflat world. Creative and commands are required for the tour.",
+    "tests": [
+      {
+        "name": "Catalog",
+        "steps": "Visit Block hall. Walk six aisles and compare all 72 pieces with their Creative tabs. Check labels, model scale, transparency and lighting with your usual resource pack.",
+        "stops": []
+      },
+      {
+        "name": "Roofline",
+        "steps": "Choose Aerial, then Gateway. Compare gables, overhangs and chimneys down each street. Check for clipped roofs, hovering details or missing walls.",
+        "stops": []
+      },
+      {
+        "name": "Market row",
+        "steps": "Walk High street from the well. Compare shop signs, awnings, timber patterns and display windows. Check the shared walls from both sides.",
+        "stops": []
+      },
+      {
+        "name": "Courtyard",
+        "steps": "Enter the rear courtyard through a side lane. Check the private stairs, upper doors, street lights and clearance behind the shops.",
+        "stops": []
+      },
+      {
+        "name": "Shop floor",
+        "steps": "Visit Bakery during daylight. Watch the merchant at the counter and shelves. Try the front and private doors after closing in Survival. Switch back to Creative for visits.",
+        "stops": []
+      },
+      {
+        "name": "Inn",
+        "steps": "Visit Inn at midnight. Inspect the desk and guest rooms. Try to order food after 22:00 and return for breakfast.",
+        "stops": []
+      },
+      {
+        "name": "Tavern",
+        "steps": "Visit Tavern at Evening. Check the stage, bottles, hearth and seating. Listen near the stage then walk outside. Try the music slider.",
+        "stops": []
+      },
+      {
+        "name": "Table games",
+        "steps": "Visit Game table after 16:00. Right-click the board and play a free game. Repeat with a second player and a small matched wager. Confirm the winner receives both stakes.",
+        "stops": []
+      },
+      {
+        "name": "Evening crowd",
+        "steps": "Watch a whole evening in town. Look for varied dinner arrivals, chairs in use, the musician on stage and staff returning home.",
+        "stops": []
+      },
+      {
+        "name": "Outskirts",
+        "steps": "At Homesteads, follow the outer lane to the city gate. Check that fenced lots are accessible and the route feels distinct from the market.",
+        "stops": []
+      },
+      {
+        "name": "Town sizes",
+        "steps": "Visit Hamlet, Village, Market and Borough to compare street widths, pub counts, open spaces and local character.",
+        "stops": []
+      },
+      {
+        "name": "Persistence",
+        "steps": "Change a block in Creative, leave the world and return. Revisit the exhibit. Confirm your edit remains and the visit did not duplicate residents.",
+        "stops": []
+      }
+    ]
+  }
+]

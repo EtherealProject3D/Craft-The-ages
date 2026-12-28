@@ -3,14 +3,15 @@ package ages.town;
 import net.minecraft.core.Direction;
 import static net.minecraft.world.level.block.Blocks.*;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.*;
-import static ages.town.District.WALL;
+
 
 // Place one course at a time on the terrain. Gate roads and their clearances
 // were reserved before the district planner chose any building sites.
 final class Ramparts {
     private final Mason m;
     private final Plan p;
-    Ramparts(Mason mason,Plan plan){m=mason;p=plan;}
+    private final int WALL;
+    Ramparts(Mason mason,Plan plan){m=mason;p=plan;WALL=p.wall();}
 
     void build(){
         for(int[] axis:District.AXES){
@@ -48,6 +49,25 @@ final class Ramparts {
     private void gatehouse(District.Gate g){
         int dx=g.dx(),dz=g.dz(),y=g.y();
         int x=dx*WALL+dz*g.shift(),z=dz*WALL-dx*g.shift();
+        if(p.layout>=15){
+            // Cut stone piers flank the outer walk. Keep the gate approach and
+            // the gaps in the homestead fences free of posts and foliage.
+            for(int side:new int[]{-1,1})for(int i=8;i<=39;i++){
+                int u=g.shift()+i*side;
+                if(Math.abs(u)>WALL-5)continue;
+                int xx=dx*(WALL+2)+dz*u,zz=dz*(WALL+2)-dx*u;
+                int h=p.height(xx,zz);
+                if(h<p.sea)continue;
+                if(i%8==0){
+                    for(int n=0;n<=3;n++)m.put(xx,h+n,zz,n==1?CHISELED_STONE_BRICKS:STONE_BRICKS);
+                    m.put(xx,h+4,zz,STONE_BRICK_SLAB);
+                    m.put(xx+dx,h+3,zz+dz,ages.Decor.state("wall_lantern",dx>0?Direction.EAST:dx<0?Direction.WEST:dz>0?Direction.SOUTH:Direction.NORTH));
+                }else{
+                    m.put(xx,h,zz,MOSS_BLOCK);
+                    if(i%5!=1)m.put(xx,h+1,zz,(i%3==0?FLOWERING_AZALEA_LEAVES:OAK_LEAVES).defaultBlockState().setValue(PERSISTENT,true));
+                }
+            }
+        }
         for(int sign:new int[]{-1,1})tower(x+sign*4*dz,z-sign*4*dx,y,dx,dz);
         for(int u=-2;u<=2;u++)for(int v=-2;v<=2;v++){
             int xx=x+u*dz+v*dx,zz=z-u*dx+v*dz;
@@ -58,6 +78,18 @@ final class Ramparts {
             if(v==2){
                 m.put(xx,y+9,zz,u%2==0?CHISELED_STONE_BRICKS:STONE_BRICK_SLAB);
                 if(u==0)m.put(xx,y+10,zz,LANTERN);
+            }
+            if(p.layout>=15&&Math.abs(v)==2){
+                Direction facing=dx>0?Direction.EAST:dx<0?Direction.WEST:dz>0?Direction.SOUTH:Direction.NORTH;
+                if(v<0)facing=facing.getOpposite();
+                if(Math.abs(u)==2){
+                    m.put(xx+facing.getStepX(),y+4,zz+facing.getStepZ(),ages.Decor.state("wall_lantern",facing));
+                    m.put(xx+facing.getStepX(),y+7,zz+facing.getStepZ(),ages.Decor.state("forked_banner",facing));
+                }
+                if(u==0){
+                    m.put(xx,y+7,zz,CHISELED_STONE_BRICKS);
+                    m.put(xx+facing.getStepX(),y+7,zz+facing.getStepZ(),ages.Decor.state("town_banner",facing));
+                }
             }
             if(Math.abs(u)==2){
                 m.put(xx,y+1,zz,CHISELED_STONE_BRICKS);

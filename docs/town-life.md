@@ -1,6 +1,8 @@
-# Beta 3 · Town life
+# Beta 3.1 Build 1 · Town life
 
-**Craft the Ages 0.4.0-beta.3 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1 · Minecraft Java 26.3 · Fabric**
+
+In newly generated [Beta 3.1 towns](town-design.md), look for posted business hours, staggered breaks, privately entered homes and taverns open from 16:00 to 02:00. Friends can visit private quarters. The older tour addresses and fixed meal times apply to earlier surveys.
 
 Choose **Talk** in a shop or at the watch. To skip the counter, sneak and interact with an awake resident. After hours, ordinary interaction usually starts a conversation. An active pursuit takes priority. Travelers and outlaws keep their own interactions.
 

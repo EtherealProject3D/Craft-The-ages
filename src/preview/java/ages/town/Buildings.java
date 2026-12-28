@@ -26,6 +26,32 @@ final class Buildings {
         put(u,h+1,v,state.setValue(DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER));
     }
     private void lamp(int u,int h,int v){put(u,h,v,LANTERN.defaultBlockState().setValue(HANGING,true));}
+
+    // Windmills, stables and civic buildings keep their individual roofs.
+    // Close off a staff room behind a proper door. A worker with a rented
+    // loft uses it as a private office, without a second bed at work.
+    void privateWing(Resident.Trade role,boolean office){
+        int street=switch(role){
+            case FARMER,GROOM,HERDER,SAWMILL,TANNERY -> 2;
+            case FISHERY,FARMSTEAD,COOP -> 3;
+            default -> 0;
+        };
+        for(int u=1-w;u<=-1;u++)for(int v=d-4;v<d;v++){
+            if(v==d-4){
+                // Very shallow stables have the street wall on this row.
+                if(v>street)for(int h=1;h<=3;h++)put(u,h,v,h==3?DARK_OAK_LOG:SPRUCE_PLANKS);
+                continue;
+            }
+            for(int h=1;h<=2;h++)put(u,h,v,u==-1?SPRUCE_PLANKS:AIR);
+            put(u,3,v,u==-1?DARK_OAK_LOG:SPRUCE_PLANKS);
+        }
+        door(-1,1,d-3,SPRUCE_DOOR,right.getOpposite());
+        put(-2,3,d-2,ages.Decor.state("wall_lantern",right.getOpposite()));
+        if(office){
+            put(-2,1,d-2,CRAFTING_TABLE);
+            put(-2,2,d-2,ages.Decor.state("guest_ledger",right.getOpposite()));
+        }
+    }
     private void bed(int u,int h,int v,Block color){
         var state=color.defaultBlockState().setValue(HORIZONTAL_FACING,front.getOpposite());
         put(u,h,v,state.setValue(net.minecraft.world.level.block.AbstractBedBlock.PART,BedPart.FOOT));

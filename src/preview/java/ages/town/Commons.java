@@ -28,7 +28,7 @@ final class Commons {
     }
     private Commons(Plan p){
         this.p=p;
-        limit=p.size==District.Size.CITY?District.WALL-6:p.radius-1;
+        limit=p.size==District.Size.CITY?p.wall()-6:p.radius-1;
         taken=new HashSet<>(p.clearance);
         taken.addAll(p.paving.keySet());
         rng=new Random(p.seed^0x721da539L);
@@ -50,6 +50,14 @@ final class Commons {
     private void build(){
         for(var s:p.district.sites){
             var l=s.lot();
+            if(p.layout>=15)switch(s.use()){
+                case BOOKSHOP,TAILOR,JEWELER -> {shopWing(l,STUDY);continue;}
+                case APOTHECARY,STORE -> {shopWing(l,GLASSHOUSE);continue;}
+                case WAREHOUSE,BREWERY,CARPENTER -> {shopWing(l,WORKSHED);continue;}
+                case FARMSTEAD -> {extend(l,GLASSHOUSE,1,5,false);continue;}
+                case GRANARY,TANNERY,SAWMILL -> {extend(l,WORKSHED,1,3,false);continue;}
+                default -> {}
+            }
             switch(s.use()){
                 case TOWNHOUSE,MANOR -> extend(l,STUDY,-1,3,true);
                 case BOOKSHOP,TAILOR,JEWELER -> extend(l,STUDY,0,3,true);
@@ -65,6 +73,10 @@ final class Commons {
         // side. The opposite side can contain the staircase.
         for(int n:new int[]{4,2}){
             var l=p.lots.get(n);
+            if(p.layout>=15){
+                shopWing(l,n==4?GLASSHOUSE:WORKSHED);
+                continue;
+            }
             int side=(l.style()%2==0?1:-1)*(n==4?-1:1);
             extend(l,n==4?GLASSHOUSE:WORKSHED,side,3,false);
         }
@@ -87,6 +99,12 @@ final class Commons {
             place(BENCH,1,1,8);
             place(FLOWERS,1,0,6);
         }
+        if(p.layout>=15)for(int i=0;i<1+count/6;i++){
+            // Small street orchards use only surplus verge after larger
+            // amenities have claimed sites. Never plant across an aisle.
+            place(GROVE,2,4,12);
+            place(FLOWERS,1,0,5);
+        }
         for(int i=0;i<4+count/2;i++)if(!place(LAMP,0,0,10))break;
         // Leave some grass open. Groups of small trees occupy unused ground
         // beyond the street frontage, following the local elevation.
@@ -95,6 +113,11 @@ final class Commons {
             var l=new Lot(x,z-2,0,1,2,4,p.height(x,z),rng.nextInt(1000),0,0);
             if(fits(l,0,1)&&spaced(l,GROVE,11)){reserve(GROVE,l,0);n++;}
         }
+    }
+    // The service lane is at the back. Only the opposite side from the
+    // residential stair can take a workshop and its ground-floor passage.
+    private void shopWing(Lot l,Kind kind){
+        if(!l.joined()&&l.wing()==0)extend(l,kind,-1,2,false);
     }
     // The joining wall is v=0. The first exterior course (v=1) lies
     // inside the parent's own reserved eaves. No adjacent lot can use it.

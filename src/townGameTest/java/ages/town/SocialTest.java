@@ -128,29 +128,64 @@ public final class SocialTest implements FabricClientGameTest {
         p.closeContainer();
         System.out.println("SOCIAL saved identity, bond, eyewitness, fine and grudge OK");
     }
+    private static Object route(Resident r){
+        try{
+            var field=Resident.class.getDeclaredField("turns");
+            field.setAccessible(true);
+            return field.get(r);
+        }catch(ReflectiveOperationException ex){throw new AssertionError(ex);}
+    }
     private static void outing(TestServerContext test,ClientGameTestContext c){
         test.runCommand("gamemode spectator @a");
         test.runCommand("tp @a 5512 98 456");
-        test.runCommand("time set 10610");
-        c.waitTicks(225);
+        test.runCommand("time set 11550");
+        boolean[] visiting={false};
+        for(int i=0;i<15&&!visiting[0];i++){
+            c.waitTicks(30);
+            test.runOnServer(s->visiting[0]=locals(s.overworld()).stream().filter(r->r.life.visiting()).count()>=2);
+        }
         test.runOnServer(s->{
             var all=locals(s.overworld());
             long friends=all.stream().filter(r->!r.life.friend().isEmpty()).count();
             System.out.println("SOCIAL friends "+friends+" of "+all.size());
+            if(!visiting[0])for(var r:all)System.out.println("SOCIAL visit "+r.trade()+" now "+r.blockPosition()+" door "+r.street()+" work "+r.workplace()+" "+r.schedule(s.overworld()));
             check(friends>=2,"no social contacts");
             long visitors=all.stream().filter(r->r.life.visiting()).count();
             check(visitors>=2,"no visits at the door");
             System.out.println("SOCIAL doorstep visits OK "+visitors);
         });
-        test.runCommand("time set 11010");
-        c.waitTicks(270);
+        int[] supper={0};
+        test.runOnServer(s->{
+            var w=s.overworld();
+            var all=locals(w);
+            var t=Town.find(w,CENTER);
+            // Prefer an actual commuter household where terrain permits it.
+            var lodging=Architecture.lodging(t.plan);
+            for(var host:lodging.values()){
+                var family=all.stream().filter(r->r.hometown().equals(t.at(host,-2,1,host.depth()-3))
+                    ||r.hometown().equals(t.at(host,-1,5,4))).toList();
+                if(family.size()<2)continue;
+                supper[0]=family.getFirst().schedule(w).supper();
+                check(family.getLast().schedule(w).supper()==supper[0],"commuter timetable");
+                return;
+            }
+            check(!t.plan.taverns.isEmpty(),"no shared home");
+            var l=t.plan.taverns.getFirst();
+            var crew=all.stream().filter(r->r.hometown().equals(t.at(l,-4,5,3))
+                ||r.hometown().equals(t.at(l,-2,5,3))).toList();
+            check(crew.size()==2,"no shared home");
+            supper[0]=crew.getFirst().schedule(w).supper();
+            check(crew.getLast().schedule(w).supper()==supper[0]&&supper[0]>21000,"household timetable");
+        });
+        test.runCommand("time set "+(supper[0]-770));
+        c.waitTicks(450);
         test.runOnServer(s->{
             var w=s.overworld();
             var t=Town.find(w,CENTER);
-            for(var r:locals(w))if(!r.life.kin().isEmpty())
+            for(var r:locals(w))if(r.trade()==TAVERN||r.trade()==MUSICIAN||!r.life.kin().isEmpty())
                 System.out.println("SOCIAL family "+r.trade()+" "+r.family(t)+" "+r.life.kin()+" "+r.hometown()+" now "+r.blockPosition());
         });
-        test.runCommand("time set 11801");
+        test.runCommand("time set "+(supper[0]+1));
         c.waitTicks(12);
         test.runOnServer(s->{
             var all=locals(s.overworld());
@@ -158,14 +193,29 @@ public final class SocialTest implements FabricClientGameTest {
             check(together>=2,"family supper "+together);
             System.out.println("SOCIAL family supper OK "+together);
         });
-        test.runCommand("time set midnight");
+        test.runCommand("time set "+(supper[0]>21000?22600:21000));
         c.waitTicks(400);
         test.runOnServer(s->{
             for(var r:locals(s.overworld()))if(!r.life.kin().isEmpty())check(r.isSleeping(),"bed "+r.getName().getString());
             System.out.println("SOCIAL household beds OK");
         });
-        test.runCommand("time set noon");
-        c.waitTicks(330);
+        test.runCommand("time set "+(supper[0]>21000?11100:6000));
+        boolean[] arrived={false};
+        for(int i=0;i<12&&!arrived[0];i++){
+            c.waitTicks(50);
+            int stage=i;
+            test.runOnServer(s->{
+                var family=locals(s.overworld()).stream().filter(r->!r.life.kin().isEmpty()).toList();
+                arrived[0]=family.size()>=2&&family.stream().allMatch(Resident::serving);
+                for(var r:family)if(stage%3==0||stage==11||arrived[0]){
+                    var post=r.post();
+                    var path=r.getNavigation().getPath();
+                    System.out.println("SOCIAL return "+stage+" "+r.trade()+" at "+r.position()+" to "+r.workplace()
+                        +" station "+post.get(3)+" "+s.overworld().getBlockState(post.get(3))+" serving "+r.serving()
+                        +" sleep "+r.isSleeping()+" turns "+route(r)+" path "+(path==null?"none":path.getTarget()+" reachable "+path.canReach()));
+                }
+            });
+        }
         test.runOnServer(s->{
             var w=s.overworld();
             var family=locals(w).stream().filter(r->!r.life.kin().isEmpty()).toList();

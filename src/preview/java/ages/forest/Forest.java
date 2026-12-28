@@ -56,11 +56,8 @@ public final class Forest {
                 sapling=add(name+"_sapling",props,p->new SaplingBlock(
                     species.conifer()?TreeGrower.SPRUCE:TreeGrower.OAK,p));
                 var key=ResourceKey.create(Registries.ITEM,id(name+"_sapling"));
-                var item=Registry.register(BuiltInRegistries.ITEM,key,new BlockItem(sapling,
+                Registry.register(BuiltInRegistries.ITEM,key,new BlockItem(sapling,
                     new Item.Properties().setId(key).useBlockDescriptionPrefix()));
-                net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(
-                    ResourceKey.create(Registries.CREATIVE_MODE_TAB,Identifier.withDefaultNamespace("natural_blocks")))
-                    .register(output->output.accept(new ItemStack(item)));
             }
             SAPLINGS.put(sapling,species);
             Stem stem=add(name+"_stem",wood().randomTicks().overrideLootTable(log.getLootTable()),p->new Stem(p,species));

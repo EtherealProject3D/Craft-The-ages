@@ -76,6 +76,7 @@ final class TradeMenu extends ChestMenu {
         if(p!=player||player.level()!=level||!p.isAlive()||p.isSpectator()||Law.held(player))return false;
         if(conversation)return npc.level()==level&&npc.isAlive()&&!npc.isSleeping()&&!npc.pursuing&&player.distanceToSqr(npc)<=36;
         if(npc!=null)return npc.level()==level&&(Law.officer(npc)?npc.isAlive()&&!npc.isSleeping():npc.serving())&&player.distanceToSqr(npc)<=36;
+        if(town.plan.layout>=15&&stall>=0&&!Hours.stalls(level))return false;
         return player.distanceToSqr(sign.getX()+0.5,sign.getY()+0.5,sign.getZ()+0.5)<=36
             &&(level.getBlockState(sign).getBlock() instanceof SignBlock||town.board(sign.north())||town.stallAt(sign)>=0);
     }
@@ -119,7 +120,7 @@ final class TradeMenu extends ChestMenu {
         icon(8,Purse.GOLD,"Get gold",SELL,"Exchange 10 nickel for 1 gold.");
         icon(7,Purse.NICKEL,"Get nickel",SELL,"Exchange 1 gold for 10 nickel.");
         if(npc!=null&&npc.getType()==TownPreview.RESIDENT)icon(3,Items.FEATHER,"Talk",INFO,"Speak with "+npc.getName().getString());
-        if((npc!=null&&!justice)||stall>=0)
+        if((npc!=null&&!justice&&!roomsOnly())||stall>=0)
             icon(5,Items.CHEST,"Qty "+(bulk?5:1),INFO,"Click to switch between 1 and 5.",
                 stall<0?"Applies to shop purchases and sales.":"Applies to stall price changes.");
         icon(49,Items.PAPER,notice,INFO,"Only standard, unmodified goods are accepted.","Payments use the hotbar and backpack.");
@@ -135,8 +136,26 @@ final class TradeMenu extends ChestMenu {
         if((page+1)*PAGE<count)icon(53,Items.ARROW,"Next page",INFO);
         icon(50,Items.BOOK,"Page "+(page+1)+" / "+((count+PAGE-1)/PAGE),INFO);
     }
+    private boolean roomsOnly(){
+        return npc!=null&&npc.trade()==Resident.Trade.INNKEEPER&&town.plan.layout>=15&&!Hours.kitchen(level);
+    }
+    private void rooms(){
+        int first=town.innRoom(npc.workplace());
+        if(first<0)return;
+        for(int i=first;i<Math.min(first+2,town.rooms.size());i++){
+            String owner=view.claims().get("room."+i);
+            icon(38+(i-first)*4,i==first?Items.BED.blue():Items.BED.green(),(i==first?"Blue":"Green")+" room   "+(owner==null?"6 n":user.equals(owner)?"Yours":"Taken"),INFO,
+                owner==null?"Rent until dawn for 6 nickel":user.equals(owner)?"Your room until dawn":"Occupied",
+                "Upstairs bed at "+town.coords(town.rooms.get(i)));
+        }
+    }
     private void shop(){
         var role=npc.trade();
+        if(role==Resident.Trade.INNKEEPER)rooms();
+        if(roomsOnly()){
+            icon(13,Items.CLOCK,"Night desk",INFO,"Rooms available around the clock.","Food and drink served from 06:00 to 22:00.");
+            return;
+        }
         if(npc.getType()==TownPreview.RESIDENT&&Enterprise.recipe(role)!=null)
             row(48,Items.LECTERN,"Business","Work a shift, lease this shop or manage it.");
         icon(2,Items.EMERALD,"Buy from "+role.title,BUY,"Prices are in nickel.","Choose the quantity before buying.");
@@ -152,12 +171,6 @@ final class TradeMenu extends ChestMenu {
             icon(place(i),g.item(),title,!unlocked?ChatFormatting.RED:buy?BUY:SELL,
                 firm==null?"Town stock  "+quantity+" / "+g.capacity():firm.get("name")+" · Shop stock "+quantity+" / "+firm.limit(),
                 !unlocked?"Locked. "+g.requires()+" first.":buy&&quantity==0?"Sold out":!buy&&quantity==g.capacity()?"Fully supplied":"Quantity "+(bulk?5:1));
-        }
-        if(role==Resident.Trade.INNKEEPER)for(int i=0;i<town.rooms.size();i++){
-            String owner=view.claims().get("room."+i);
-            icon(38+i*4,i==0?Items.BED.blue():Items.BED.green(),(i==0?"Blue":"Green")+" room   "+(owner==null?"6 n":user.equals(owner)?"Yours":"Taken"),INFO,
-                owner==null?"Rent until dawn for 6 nickel":user.equals(owner)?"Your room until dawn":"Occupied",
-                "Upstairs bed at "+town.coords(town.rooms.get(i)));
         }
         var job=Market.job(town,view.day());
         if(job.client()==role&&view.job(user).equals("taken"))
@@ -203,7 +216,8 @@ final class TradeMenu extends ChestMenu {
             "3 deliveries for Neighbor, 10 for Supplier.","Suppliers get 2 extra nickel per board order.");
         icon(15,Items.WRITABLE_BOOK,"Town directory",INFO,"Find local businesses and their doorways.");
         row(17,Items.BELL,"Employment","See pay, supplies and shop locations.");
-        icon(16,Items.CLOCK,"Trading hours",INFO,"At work from 500 to 10,000.","Innkeeper also serves until 12,500.","This board stays open all day.");
+        if(town.plan.layout>=15)icon(16,Items.CLOCK,"Trading hours",INFO,"See each shop's hours in the directory.","Market stalls 07:00 - 18:00","Inns open all day · Meals 06:00 - 22:00","Taverns 16:00 - 02:00");
+        else icon(16,Items.CLOCK,"Trading hours",INFO,"At work from 500 to 10,000.","Innkeeper also serves until 12,500.","This board stays open all day.");
         icon(20,Items.IRON_BARS,"Law & bounties",INFO,"Check warrants, surrender or hunt fugitives.");
         icon(19,Items.OAK_SIGN,"Market stalls",INFO,"1–2 under blue, 3–4 under red.","Rent until you give the stall back.");
         for(int i=0;i<4;i++){
@@ -226,7 +240,7 @@ final class TradeMenu extends ChestMenu {
         var record=Exile.history(player).get(town.id);
         icon(10,Items.PAPER,personal==null?"No local warrant":personal.crime().title,INFO,
             record==null?"No prior sentences":record.status(),
-            personal==null?"No outstanding charges":personal.crime().sentence(),"Theft 1 night · livestock 2 · assault 3",
+            personal==null?"No outstanding charges":personal.crime().sentence(),"Theft or assault 1 night · livestock 2","Aggravated assault 2 · attacking guards 3",
             "Murder returns you to world spawn.");
         if(personal!=null)icon(11,Items.IRON_BARS,"Surrender",ChatFormatting.RED,personal.crime().sentence(),
             "Start serving your sentence now.");
@@ -269,7 +283,14 @@ final class TradeMenu extends ChestMenu {
     private void directory(){
         var pins=new ArrayList<Pin>();
         town.gates.forEach((name,pos)->pins.add(new Pin(name,Items.SPRUCE_FENCE_GATE,pos)));
-        town.shops.forEach((role,pos)->pins.add(new Pin(role.title,role.sample,pos)));
+        if(town.plan.layout>=15){
+            for(var site:town.premises){
+                var role=site.role();
+                boolean house=role==Resident.Trade.TOWNHOUSE||role==Resident.Trade.MANOR;
+                String title=role==Resident.Trade.TAVERN?"Tavern":role==Resident.Trade.INNKEEPER?"Inn":role.title;
+                pins.add(new Pin(title+" · "+(house?"Private home":Hours.label(role)),role.sample,site.exit(town)));
+            }
+        }else town.shops.forEach((role,pos)->pins.add(new Pin(role.title,role.sample,pos)));
         for(int i=0;i<town.stalls.size();i++)pins.add(new Pin("Stall "+(i+1),Items.BARREL,town.stalls.get(i)));
         for(int i=0;i<town.openPlots(view);i++)pins.add(new Pin("Homestead "+(i+1),Items.OAK_SIGN,town.plots.get(i).sign()));
         icon(1,Items.FILLED_MAP,"Directory",INFO,town.chart());
@@ -286,7 +307,8 @@ final class TradeMenu extends ChestMenu {
         var lot=town.plots.get(plot);
         String owner=view.claims().get("name.plot."+plot);
         icon(13,Items.SPRUCE_FENCE,"Homestead "+(plot+1),INFO,"X "+lot.west()+" to "+lot.east()+"    Z "+lot.north()+" to "+lot.south(),
-            "From "+(sign.getY()-6)+" to "+(sign.getY()+30)+" in height","Owner  "+(owner==null?"Unclaimed":owner));
+            "From "+(sign.getY()-6)+" to "+(sign.getY()+30)+" in height","Owner  "+(owner==null?"Unclaimed":owner),
+            "After purchase you may remove the sign and posts.","Use /ages access to manage visitors.");
         if(plot>=town.openPlots(view)){
             icon(31,Items.BRICK,"Reserved for expansion",INFO,"Use /ages works to fund the next two projects.");
             return;
@@ -364,6 +386,7 @@ final class TradeMenu extends ChestMenu {
     // A null result commits both private copies. A message discards both.
     private String act(int slot,Purse purse,Ledger next){
         if(slot!=43)stealing=false;
+        if(roomsOnly()&&slot!=38&&slot!=42&&slot!=3&&slot!=7&&slot!=8)return "The kitchen opens at 06:00.";
         if(jobs){
             if(slot==47)jobs=false;
             return "Town board";
@@ -423,10 +446,10 @@ final class TradeMenu extends ChestMenu {
                 return null;
             }
             if(npc.trade()==Resident.Trade.INNKEEPER&&(slot==38||slot==42)){
-                int room=slot==38?0:1;
-                if(town.rooms.stream().anyMatch(b->!level.hasChunkAt(b)))return "Visit the inn first.";
+                int first=town.innRoom(npc.workplace()),room=first+(slot==38?0:1);
+                if(first<0||room>=town.rooms.size()||!level.hasChunkAt(town.rooms.get(room)))return "Visit the inn first.";
                 if(view.claims().containsKey("room."+room))return "Already rented.";
-                if(user.equals(view.claims().get("room."+(1-room))))return "You already have a room.";
+                for(int i=0;i<town.rooms.size();i++)if(user.equals(view.claims().get("room."+i)))return "You already have a room.";
                 var bed=level.getBlockState(town.rooms.get(room));
                 if(!(bed.getBlock() instanceof AbstractBedBlock)||bed.getValue(AbstractBedBlock.OCCUPIED))return "Bed unavailable.";
                 next.claims().put("room."+room,user);
@@ -453,7 +476,9 @@ final class TradeMenu extends ChestMenu {
             if(slot==17){jobs=true;return "Employment";}
             if(slot==20){justice=true;page=0;return "Town watch";}
             if(slot==15){directory=true;return "Town directory";}
-            if(slot>=28&&slot<32){stall=slot-28;price=1;return "Stall "+(stall+1);}
+            if(slot>=28&&slot<32){
+                if(town.plan.layout>=15&&!Hours.stalls(level))return "Market stalls open 07:00 - 18:00";
+                stall=slot-28;price=1;return "Stall "+(stall+1);}
             if(slot>=10&&slot<=12){
                 int i=slot-10;
                 String key="order."+i;

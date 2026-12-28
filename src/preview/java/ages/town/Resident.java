@@ -62,7 +62,9 @@ public class Resident extends PathfinderMob {
         HIGHWAYMAN("Highwayman","Crow","Reed",Items.PAPER,"Turn back."),
         TRACKER("Bounty hunter","Rowan","Hugh",Items.PAPER,"I have a commission."),
         FUGITIVE("Fugitive","Hal","Gideon",Items.PAPER,"I should be going."),
-        PEDDLER("Peddler","Perry","Morgan",Items.BREAD,"Fresh bread.");
+        PEDDLER("Peddler","Perry","Morgan",Items.BREAD,"Fresh bread."),
+        TAVERN("Publican","Rowan","Iris",Items.HONEY_BOTTLE,"Pull up a stool. Last orders at two."),
+        MUSICIAN("Minstrel","Alys","Thomas",Items.FEATHER,"There is a tune for every road into town.");
 
         final String title,first,second,greeting;
         final Item sample;
@@ -160,7 +162,8 @@ public class Resident extends PathfinderMob {
         private static boolean seat(BlockState state){
             if(state.isAir())return false;
             var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());
-            return id.getNamespace().equals("mcwfurnitures")&&id.getPath().endsWith("_chair");
+            return id.getNamespace().equals("mcwfurnitures")&&id.getPath().endsWith("_chair")
+                ||Seat.customSeat(state);
         }
         @Override public PathType getPathTypeOfMob(PathfindingContext context,int x,int y,int z,Mob mob){
             var pos=new BlockPos(x,y,z);
@@ -192,6 +195,7 @@ public class Resident extends PathfinderMob {
     }
 
     BlockPos hometown(){return home;}
+    BlockPos workplace(){return work;}
     java.util.List<BlockPos> post(){
         return aisle==null?java.util.List.of(home,bed,work,station,square):java.util.List.of(home,bed,work,station,square,aisle);
     }
@@ -202,6 +206,10 @@ public class Resident extends PathfinderMob {
         getEntityData().set(TRADE,trade.ordinal());
         this.home=home;this.bed=bed;this.work=work;this.station=station;this.square=square;this.aisle=aisle;
         String name=((seed>>>trade.ordinal())&1)==0?trade.first:trade.second;
+        if(trade==Trade.INNKEEPER&&bed.getY()>work.getY()||trade==Trade.TAVERN||trade==Trade.MUSICIAN){
+            int variant=Math.floorMod(home.getX()*31+home.getZ(),2);
+            name=variant==0?trade.first:trade.second;
+        }
         if(trade.ordinal()>=Plan.BUILDINGS){
             addTag("crafttheages_outer");
             addTag("crafttheages_"+trade.name().toLowerCase(java.util.Locale.ROOT));
@@ -257,6 +265,42 @@ public class Resident extends PathfinderMob {
         destination=target;
         sample(false);
         turns.clear();
+        boolean returning=target.equals(work)||stocking&&target.equals(shelf);
+        if((trade()==Trade.MUSICIAN||trade()==Trade.TAVERN)&&returning&&getY()>=home.getY()-1){
+            // Sleeping moves a resident to a bed edge. Start in the open gallery,
+            // take the exterior flight to the street, then use the public door.
+            var town=Town.find((ServerLevel)level(),home);
+            if(town!=null)for(var l:town.plan.taverns){
+                if(!town.at(l,trade()==Trade.TAVERN?-4:-2,5,3).equals(home))continue;
+                int side=Architecture.stairSide(l);
+                turns.add(town.at(l,side*4,5,4));
+                turns.add(town.at(l,side*6,5,5));
+                turns.add(town.at(l,side*6,1,0));
+                turns.add(town.at(l,0,1,-2));
+                if(trade()==Trade.MUSICIAN){
+                    turns.add(town.at(l,0,1,7));
+                    turns.add(town.at(l,-3,1,7));
+                }
+                break;
+            }
+        }
+        if(trade()==Trade.TAVERN){
+            // A full-height bar has only a one-block-wide service lane.
+            // Reach the opening before turning, in either direction.
+            var lateral=work.subtract(station);
+            var corner=work.offset(2*lateral.getZ(),0,-2*lateral.getX());
+            var entry=corner.offset(lateral.multiply(-3));
+            boolean atBar=Math.abs(getY()-work.getY())<.4
+                &&distanceToSqr(Vec3.atBottomCenterOf(work))<9;
+            if(atBar&&!target.equals(work)&&!stocking){
+                turns.add(corner);
+                turns.add(entry);
+            }else if(!atBar&&returning){
+                turns.add(entry);
+                turns.add(corner);
+            }
+            return;
+        }
         // Guide the innkeeper around the end of the bar instead of cutting
         // diagonally across stools, which have different collision shapes in modpacks.
         if(aisle==null)return;
@@ -276,8 +320,17 @@ public class Resident extends PathfinderMob {
         }
     }
 
+    private boolean reachedTurn(BlockPos point){
+        // Vanilla navigation stops on the lower half tread when the next
+        // node is the landing. Accept that half-step, but keep sharp turns
+        // along the flat counter precise so nobody cuts through a bar stool.
+        boolean stair=(trade()==Trade.TAVERN||trade()==Trade.MUSICIAN)
+            &&Math.abs(getY()-point.getY()-0.5)<0.05;
+        return distanceToSqr(Vec3.atBottomCenterOf(point))<(stair?0.82:0.14);
+    }
+
     private boolean walkAisle(ServerLevel level,BlockPos target){
-        if(aisle==null||Math.abs(target.getY()-getY())>0.15)return false;
+        if(aisle==null&&trade()!=Trade.TAVERN&&trade()!=Trade.MUSICIAN||Math.abs(target.getY()-getY())>0.15)return false;
         Vec3 step=Vec3.atBottomCenterOf(target).subtract(position());
         if(step.horizontalDistanceSqr()>64)return false;
         // Check the entire swept area above the runner. Use normal collision and
@@ -289,7 +342,69 @@ public class Resident extends PathfinderMob {
         return true;
     }
 
-    private static boolean breakTime(int time){return time>=11000&&time<12500;}
+    private Boolean modern;
+    private boolean second,single;
+    private long plannedDay=Long.MIN_VALUE;
+    private Hours.Day routine;
+    Hours.Day schedule(ServerLevel level){
+        if(home==null)return null;
+        if(modern==null){
+            var t=Town.find(level,home);
+            if(t==null)return null;
+            modern=t.plan.layout>=15;
+            if(modern&&trade()==Trade.INNKEEPER){
+                int room=t.innRoom(work);
+                single=room<0;
+                if(!single){
+                    var l=t.roomLots.get(room);
+                    single=l.span()<=3||l.depth()<9;
+                    second=!single&&Math.abs(Hours.u(t,l,bed))==3;
+                }
+            }
+        }
+        if(!modern)return null;
+        long today=Law.day(level);
+        if(today!=plannedDay){
+            plannedDay=today;
+            routine=Hours.routine(trade(),getUUID().getLeastSignificantBits(),today,second,single,life.meetsAtInn(today));
+            var town=Town.find(level,home);
+            if(town!=null)routine=life.household(town,routine,today);
+        }
+        return routine;
+    }
+    private boolean breakTime(int time){return routine==null?time>=11000&&time<12500:routine.social(time);}
+    private BlockPos shelf,supplies;
+    private boolean stocking;
+    private BlockPos counter(ServerLevel w,int time){
+        stocking=false;
+        if(routine==null||!routine.stocking(time)||!Architecture.residence(trade())||Law.officer(this))return work;
+        if(shelf==null){
+            // Move along the staff side of the counter, never into the customers' queue.
+            shelf=work;
+            supplies=station;
+            int dx=Integer.signum(work.getZ()-station.getZ()),dz=Integer.signum(station.getX()-work.getX());
+            if(Math.abs(dx)+Math.abs(dz)!=1)return work;
+            for(int side:new int[]{1,-1}){
+                var spot=work.offset(dx*side,0,dz*side);
+                if(!w.hasChunkAt(spot)||w.getBlockState(spot.below()).isAir()
+                    ||!w.noCollision(this,getBoundingBox().move(Vec3.atBottomCenterOf(spot).subtract(position()))))continue;
+                for(var facing:net.minecraft.core.Direction.Plane.HORIZONTAL){
+                    var block=spot.relative(facing);
+                    var item=w.getBlockState(block);
+                    if(item.isAir()||item.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)continue;
+                    var key=BuiltInRegistries.BLOCK.getKey(item.getBlock()).getPath();
+                    if(!key.contains("shelf")&&!key.contains("shelve")&&!key.contains("cabinet")
+                        &&!key.contains("barrel")&&!key.contains("crate")&&!key.contains("counter")&&!key.contains("chest"))continue;
+                    shelf=spot;
+                    supplies=block;
+                    break;
+                }
+                if(!shelf.equals(work))break;
+            }
+        }
+        stocking=!shelf.equals(work);
+        return shelf;
+    }
     boolean claims(BlockPos pos){return claim!=null&&claim.pos().equals(pos)&&tickCount<arriveBy;}
 
     private void findSeat(ServerLevel level){
@@ -297,13 +412,13 @@ public class Resident extends PathfinderMob {
         // Rotate who walks to the tavern each evening. Keep the innkeeper's
         // service route free, and let the other households rest near their street.
         long day=Math.floorDiv(level.getOverworldClockTime(),24000);
-        boolean visitInn=trade().ordinal()<6&&life.meetsAtInn(day);
+        boolean visitInn=(routine!=null||trade().ordinal()<6)&&life.meetsAtInn(day);
         for(var seat:Seat.nearby(level,square,visitInn)){
             if(!seat.available(level,this))continue;
             var path=getNavigation().createPath(seat.approach(),0);
             if(path==null||!path.canReach())continue;
             claim=seat;
-            arriveBy=tickCount+320;
+            arriveBy=tickCount+(routine!=null?550:320);
             getNavigation().moveTo(path,1.0);
             return;
         }
@@ -342,10 +457,10 @@ public class Resident extends PathfinderMob {
             return;
         }
         long now=level.getOverworldClockTime(),day=Math.floorDiv(now,24000);
-        if(Math.floorMod(now,24000)<11800||day<=lastSupper||!getMainHandItem().isEmpty())return;
+        if(Math.floorMod(now,24000)<(routine==null?11800:routine.supper())||day<=lastSupper||!getMainHandItem().isEmpty())return;
         lastSupper=day;
         var town=Town.find(level,blockPosition());
-        if(town==null)return;
+        if(town==null||routine!=null&&!Hours.kitchen(level)&&town.innRoom(blockPosition())>=0)return;
         var meal=Ledger.serve(level,town,trade().ordinal());
         if(meal==null)return;
         dining=true;
@@ -365,6 +480,7 @@ public class Resident extends PathfinderMob {
         var mount=getVehicle();
         if(!(level() instanceof ServerLevel level)||mount==null||!mount.entityTags().contains(Seat.TAG))return;
         triedSeat=true;
+        schedule(level);
         if(breakTime(Math.floorMod(level.getOverworldClockTime(),24000))&&Seat.intact(level,mount.blockPosition())){
             setYBodyRot(mount.getYRot());
             if(mount.entityTags().contains("crafttheages_tavern"))supper(level);
@@ -412,9 +528,10 @@ public class Resident extends PathfinderMob {
             }
             return;
         }
-        if(aisle==null&&tickCount%5!=0)return;
+        if(aisle==null&&trade()!=Trade.TAVERN&&trade()!=Trade.MUSICIAN&&tickCount%5!=0)return;
         int time=Math.floorMod(level.getOverworldClockTime(),24000);
-        boolean night=time>=12500&&time<23000;
+        var day=schedule(level);
+        boolean night=day!=null?day.asleep(time):time>=12500&&time<23000;
         if(dining&&(!breakTime(time)||!isUsingItem()||tickCount>=finishBy))clearMeal();
         if(isSleeping()){
             if(night)return;
@@ -424,16 +541,18 @@ public class Resident extends PathfinderMob {
             claim=null;
             triedSeat=false;
         }
-        boolean shift=time>=500&&time<10000;
+        boolean shift=day!=null?day.duty(time):time>=500&&time<10000;
+        if(!shift)stocking=false;
         boolean walking=!night&&!shift&&!breakTime(time)&&time>=10000&&trade().ordinal()<6&&aisle==null;
-        if(!walking&&time>=10600&&time<11000&&trade().ordinal()>=6)walking=true;
+        if(day!=null)walking=!night&&!shift&&!breakTime(time)&&time>=9000;
+        else if(!walking&&time>=10600&&time<11000&&trade().ordinal()>=6)walking=true;
         if(!walking)stroll=null;
         if(night||shift)companion=null;
         boolean retreat=level.isThundering()&&!shift&&!night||getLastHurtByMob()!=null&&tickCount-getLastHurtByMobTimestamp()<100;
-        var meeting=life.destination(level,time,retreat);
+        var meeting=life.destination(level,time,retreat||day!=null&&(shift||night));
         if(meeting!=null||retreat)claim=null;
         else if(claim!=null&&approachSeat(level))return;
-        var target=night||retreat?home:shift?work:meeting!=null?meeting:walking?promenade(level):square;
+        var target=night||retreat?home:shift?counter(level,time):meeting!=null?meeting:walking?promenade(level):square;
         // Leave through the garden opening or tavern aisle before heading
         // across town. A direct line home can run straight into a table.
         if(seatExit!=null){
@@ -441,7 +560,7 @@ public class Resident extends PathfinderMob {
             else target=seatExit;
         }
         if(!target.equals(destination))beginTrip(target);
-        while(!turns.isEmpty()&&distanceToSqr(Vec3.atBottomCenterOf(turns.peek()))<0.14){
+        while(!turns.isEmpty()&&reachedTurn(turns.peek())){
             getNavigation().stop();
             turns.remove();
         }
@@ -470,10 +589,16 @@ public class Resident extends PathfinderMob {
             boolean present=!level.getBlockState(station).isAir();
             sample(present);
             if(present){
-                float yaw=(float)Math.toDegrees(Math.atan2(work.getX()-station.getX(),station.getZ()-work.getZ()));
+                var facing=stocking?supplies:station;
+                float yaw=(float)Math.toDegrees(Math.atan2(target.getX()-facing.getX(),facing.getZ()-target.getZ()));
                 setYRot(yaw);
                 setYBodyRot(yaw);
-                getLookControl().setLookAt(Vec3.atCenterOf(station).add(0,0.65,0));
+                getLookControl().setLookAt(Vec3.atCenterOf(facing).add(0,0.65,0));
+                if(trade()==Trade.MUSICIAN&&Hours.open(trade(),level)&&tickCount%20==0){
+                    wave();
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE,getX(),getY()+2.1,getZ(),0,
+                        (tickCount/20%24)/24.0,0,0,1);
+                }else if(stocking&&tickCount%30==0)wave();
                 if(tickCount%200==0&&(trade()==Trade.FARMER||trade()==Trade.FARMSTEAD))Households.tend(level,work);
                 if(tickCount%65==0)swing(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
             }
@@ -483,6 +608,11 @@ public class Resident extends PathfinderMob {
     boolean serving(){
         if(station==null||isSleeping()||isPassenger()||!isAlive())return false;
         int time=Math.floorMod(level().getOverworldClockTime(),24000);
+        if(level() instanceof ServerLevel w&&schedule(w)!=null){
+            if(!Hours.open(trade(),w)||!routine.duty(time))return false;
+            if(trade()==Trade.INNKEEPER)return distanceToSqr(Vec3.atBottomCenterOf(work))<=9;
+            return distanceToSqr(Vec3.atBottomCenterOf(work))<=4&&!w.getBlockState(station).isAir();
+        }
         if(trade()==Trade.INNKEEPER&&time>=10000&&time<12500)return true;
         return time>=500&&time<10000&&getMainHandItem().is(trade().sample)
             &&distanceToSqr(Vec3.atBottomCenterOf(work))<=4&&!level().getBlockState(station).isAir();

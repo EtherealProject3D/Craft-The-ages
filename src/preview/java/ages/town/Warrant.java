@@ -8,7 +8,7 @@ import net.minecraft.server.level.*;
 record Warrant(String user,String name,String town,String place,BlockPos square,BlockPos cell,
                Crime crime,long issued,long release,long deadline){
     enum Crime {
-        THEFT("Petty theft",1), LIVESTOCK("Livestock theft",2), ASSAULT("Assault",3), MURDER("Murder",0), TRESPASS("Trespass",1), DAMAGE("Property damage",1);
+        THEFT("Petty theft",1), LIVESTOCK("Livestock theft",2), ASSAULT("Assault",1), AGGRAVATED("Aggravated assault",2), GUARD_ATTACK("Assault on the watch",3), MURDER("Murder",0), TRESPASS("Trespass",1), DAMAGE("Property damage",1);
         final String title;
         final int nights;
         Crime(String title,int nights){this.title=title;this.nights=nights;}
@@ -32,13 +32,34 @@ record Warrant(String user,String name,String town,String place,BlockPos square,
         var square=new BlockPos(t.x-4,t.plan.base+1,t.z+1);
         int guard=Resident.Trade.GUARD.ordinal();
         var cell=t.has(Resident.Trade.GUARD)?t.at(t.plan.lots.get(guard),2,1,1):square;
+        if(t.plan.layout>=15){
+            var first=Architecture.cell(t,0);
+            cell=first==null?square:first;
+        }
         return new Warrant(p.getStringUUID(),p.getName().getString(),t.id,t.name,square,cell,
             crime,p.level().getGameTime(),0,0);
     }
     Warrant sentence(ServerLevel w){
         var config=ages.Ages.CONFIG;
         long limit=w.getGameTime()+1200L*(config.dayMinutes()+config.nightMinutes())*crime.nights;
-        return new Warrant(user,name,town,place,square,cell,crime,issued,
+        // Choose at arrest, not at issue. Two people can be wanted before either surrenders.
+        BlockPos assigned=cell;
+        if(!cell.equals(square)){
+            w.getChunkAt(cell);
+            Town t=Town.find(w,cell);
+            if(t!=null&&t.plan.layout>=15&&t.id.equals(town)){
+                assigned=square;
+                for(int i=0;i<12;i++){
+                    var candidate=Architecture.cell(t,i);
+                    if(candidate==null)break;
+                    if(Law.cases(w).values().stream().noneMatch(a->a.held()&&a.cell.equals(candidate))){
+                        assigned=candidate;
+                        break;
+                    }
+                }
+            }
+        }
+        return new Warrant(user,name,town,place,square,assigned,crime,issued,
             Law.day(w)+crime.nights,limit);
     }
     Warrant atSquare(){return new Warrant(user,name,town,place,square,square,crime,issued,release,deadline);}

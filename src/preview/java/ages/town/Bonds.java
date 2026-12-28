@@ -104,7 +104,7 @@ final class Bonds {
             long day=Law.day(p.level());
             int loss=switch(crime){
                 case MURDER->6;
-                case ASSAULT,LIVESTOCK->4;
+                case ASSAULT,AGGRAVATED,GUARD_ATTACK,LIVESTOCK->4;
                 default->2;
             };
             store(r,p,new Memory(Math.min(-loss,m.score),m.spoke,m.dealt,m.apologized,crime.title,day));

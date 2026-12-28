@@ -33,7 +33,7 @@ final class TerrainSurvey {
                     System.arraycopy(survey,(row+offset)*n+offset,heights,row*stride,stride);
             }
             if(size==Size.CITY&&!defensible(sea,floor,surface))continue;
-            var plan=new Plan(heights,seed,sea,14,size);
+            var plan=new Plan(heights,seed,sea,15,size);
             if(plan.lots.size()<6 || plan.district==null || !plan.district.viable())continue;
             if(plan.clearance.stream().anyMatch(p->plan.height(p.x(),p.z())+26>ceiling))continue;
             return Optional.of(plan);
@@ -45,7 +45,7 @@ final class TerrainSurvey {
     // Stop on the first unsuitable course before doing the more expensive layout.
     private static boolean defensible(int sea,IntBinaryOperator ground,IntBinaryOperator surface){
         int low=Integer.MAX_VALUE,high=Integer.MIN_VALUE;
-        int w=District.WALL;
+        for(int w:new int[]{Plan.INNER_WALL,District.WALL})
         for(var axis:District.AXES){
             int dx=axis[0],dz=axis[1],previous=0;
             for(int u=-w;u<=w;u++){

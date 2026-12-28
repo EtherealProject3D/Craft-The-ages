@@ -16,7 +16,7 @@ public final class PlanCheck {
             throw new AssertionError("Insufficient headroom");
         java.util.function.IntBinaryOperator plateau=(x,z)->301;
         var high=TerrainSurvey.site(size,2,290,400,plateau,plateau).orElseThrow();
-        if(high.base!=301 || high.layout!=14)throw new AssertionError("Custom world height");
+        if(high.base!=301 || high.layout!=15)throw new AssertionError("Custom world height");
         var flat=TerrainSurvey.site(size,2,63,319,bank,bank).orElseThrow();
         if(flat.size!=size)throw new AssertionError("Unnecessary downsizing");
         java.util.function.IntBinaryOperator shelf=(x,z)->Math.max(Math.abs(x),Math.abs(z))>49?40:94;
@@ -275,7 +275,45 @@ public final class PlanCheck {
         }
         System.out.println("Checked "+checked+" repeatable tree forms, dimensions and leaf distances");
     }
+    private static void newTowns(){
+        int samples=0,terraces=0;
+        for(var size:District.Size.values()){
+            if(size==District.Size.LEGACY)continue;
+            int d=2*size.radius/5+1;
+            int[] plain=new int[d*d];Arrays.fill(plain,-61);
+            for(int seed=0;seed<12;seed++){
+                var p=new Plan(plain,seed,-64,15,size);
+                int pubs=switch(size){case CITY->3;case BOROUGH,MARKET->2;default->1;};
+                int inns=size==District.Size.BOROUGH||size==District.Size.CITY?1:0;
+                if(p.district==null||!p.district.viable()||p.taverns.size()!=pubs||p.inns.size()!=inns)
+                    throw new AssertionError("Venue capacity "+size+" "+seed);
+                var all=new ArrayList<>(p.lots);
+                all.addAll(p.taverns);all.addAll(p.inns);
+                for(var s:p.district.sites)all.add(s.lot());
+                var footprint=new HashMap<Plan.Point,Plan.Lot>();
+                for(var l:all){
+                    if(!p.paving.containsKey(l.point(0,-1)))throw new AssertionError("Missing landing "+l);
+                    for(int u=-l.span();u<=l.span();u++)for(int v=0;v<=l.depth();v++){
+                        var pt=l.point(u,v);var prev=footprint.put(pt,l);
+                        if(prev!=null&&!(prev.joined()&&l.joined()&&Math.abs(u)==l.span()))
+                            throw new AssertionError("Overlap "+l+" with "+prev+" at "+pt);
+                    }
+                }
+                if(pubs>=2){
+                    for(int i:new int[]{2,4,5})if(!p.lots.get(i).joined())throw new AssertionError("Missing shared frontage");
+                    terraces+=1+p.arcade.size()/3;
+                }
+                if(size==District.Size.CITY&&p.district.sites.stream().filter(s->s.use()==District.Use.PLOT&&
+                    Math.max(Math.abs(s.lot().x()),Math.abs(s.lot().z()))>p.wall()).count()<8)
+                    throw new AssertionError("Missing neighbourhood");
+                samples++;
+            }
+        }
+        System.out.println("Verified "+samples+" Superflat layouts and "+terraces+" joined retail rows");
+    }
     public static void main(String[] args) {
+        newTowns();
+        RulesCheck.run();
         landing();
         forests();
         terrain();

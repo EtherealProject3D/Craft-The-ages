@@ -1,5 +1,6 @@
 package ages.town;
 
+import ages.Decor;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.*;
@@ -23,6 +24,8 @@ final class Mason {
     private final BoundingBox clip;
     private final int cx,cz;
     private Plan.Lot lot;
+    Plan plan;
+    private java.util.Map<Plan.Lot,Plan.Lot> lodging;
     private boolean newSeating,animated;
     boolean rotor(int u,int h,int v,boolean water){
         if(!animated)return false;
@@ -136,6 +139,7 @@ final class Mason {
     }
 
     void build(Plan p){
+        plan=p;
         newSeating=p.layout>=10;
         animated=p.layout>=12;
         trimTrees(p);
@@ -181,6 +185,8 @@ final class Mason {
             for(var site:p.district.sites){
                 lot=site.lot();
                 if(!clip.intersects(cx+lot.x()-14,cz+lot.z()-14,cx+lot.x()+14,cz+lot.z()+14))continue;
+                if(p.layout>=15&&site.use()!=District.Use.PLOT&&site.use()!=District.Use.CEMETERY
+                        &&Modern.building(this,p,lot,Resident.Trade.valueOf(site.use().name())))continue;
                 new Quarter(this,site,p.layout>=9).build();
                 if(site.use()==District.Use.PLOT||site.use()==District.Use.CEMETERY)continue;
                 var job=Resident.Trade.valueOf(site.use().name());
@@ -199,6 +205,7 @@ final class Mason {
         for(int n=0;n<p.lots.size();n++){
             lot=p.lots.get(n);
             if(!clip.intersects(cx+lot.x()-13,cz+lot.z()-13,cx+lot.x()+13,cz+lot.z()+13))continue;
+            if(p.layout>=15&&n<Plan.BUILDINGS&&Modern.building(this,p,lot,Resident.Trade.values()[n]))continue;
             if(p.layout>=5&&n>=6){
                 if(n>=Plan.BUILDINGS){garden();continue;}
                 var trade=Resident.Trade.values()[n];
@@ -218,11 +225,22 @@ final class Mason {
             if(p.layout>=9&&n<6)new Streetscape(this,lot).market(n);
             if(p.layout>=4&&n<6)household(p,n);
         }
+        for(var inn:p.inns){
+            lot=inn;
+            if(clip.intersects(cx+lot.x()-15,cz+lot.z()-15,cx+lot.x()+15,cz+lot.z()+15))
+                Modern.building(this,p,lot,Resident.Trade.INNKEEPER);
+        }
+        for(var pub:p.taverns){
+            lot=pub;
+            if(clip.intersects(cx+lot.x()-15,cz+lot.z()-15,cx+lot.x()+15,cz+lot.z()+15))
+                Modern.tavern(this,p,lot);
+        }
         for(var place:p.extras){
             lot=place.plot();
             if(!clip.intersects(cx+lot.x()-8,cz+lot.z()-8,cx+lot.x()+8,cz+lot.z()+8))continue;
             new Outdoors(this,place).build();
         }
+        if(p.layout>=15)Courts.build(this,p);
         // Facade and yard clearance can erase steps. Restore only clear street tiles.
         for(var pt:p.rises.keySet()){
             int x=pt.x(),z=pt.z();
@@ -347,6 +365,39 @@ final class Mason {
                 if(Math.abs(i)==2&&j==0)for(int h=2;h<=3;h++)put(x+i,y+h,z,OAK_FENCE);
                 put(x+i,y+4,z+j,i%2==0?(sign>0?WOOL.red():WOOL.blue()):WOOL.white());
             }
+        }
+        if(plan.layout>=15)marketDay(y);
+    }
+
+    private void marketDay(int y){
+        // The survey marker is still the filled cauldron. Keep the four
+        // rentable signs at knee height, with a whole barrel behind each.
+        for(Direction face:Direction.Plane.HORIZONTAL){
+            int x=face.getStepX(),z=face.getStepZ();
+            put(x,y+1,z,Decor.state("stone_plinth",face));
+            put(x*2,y+3,z*2,LANTERN.defaultBlockState().setValue(HANGING,true));
+            put(x*2,y+4,z*2,DARK_OAK_LOG.defaultBlockState().setValue(AXIS,face.getAxis()));
+        }
+        for(int side:new int[]{-1,1}){
+            var face=side>0?Direction.NORTH:Direction.SOUTH;
+            for(int end:new int[]{-1,1}){
+                put(end,y+1,side,Decor.state("fieldstone",face));
+                for(int h=2;h<=3;h++)put(end,y+h,side,Decor.state("oak_post",face));
+            }
+            int x=side*4,z=side*4;
+            for(int i=-2;i<=2;i++){
+                put(x+i,y+4,z,DARK_OAK_LOG.defaultBlockState().setValue(AXIS,Direction.Axis.X));
+                put(x+i,y+4,z-side,Decor.state(side>0?"red_awning":"blue_awning",face));
+                put(x+i,y+4,z+side,Decor.state(side>0?"red_awning":"blue_awning",face.getOpposite()));
+                if(Math.abs(i)==2){
+                    for(int h=1;h<=3;h++)put(x+i,y+h,z,Decor.state("oak_post",face));
+                    put(x+i,y+3,z-side,Decor.state("knee_brace",face));
+                    put(x+i,y+3,z+side,Decor.state("knee_brace",face.getOpposite()));
+                }
+            }
+            put(x-1,y+2,z,Decor.state(side>0?"produce_stand":"pastry_case",face));
+            put(x+1,y+2,z,Decor.state(side>0?"merchant_scales":"flour_sack",face));
+            put(x,y+2,z,Decor.state("coin_box",face));
         }
     }
     void set(int u,int h,int v,BlockState state){
@@ -493,7 +544,7 @@ final class Mason {
         }
     }
 
-    private BlockPos at(int u,int v){
+    BlockPos at(int u,int v){
         return new BlockPos(cx+lot.X(u,v),lot.y()+1,cz+lot.Z(u,v));
     }
 
@@ -567,7 +618,7 @@ final class Mason {
     }
 
     // Fixed item frames are visual samples, separate from the town ledger.
-    private void display(int u,int h,int v,Direction face,net.minecraft.world.item.Item item){
+    void display(int u,int h,int v,Direction face,net.minecraft.world.item.Item item){
         var pos=at(u,v).above(h-1);
         if(!clip.isInside(pos)||!world.getBlockState(pos).isAir())return;
         var frame=new net.minecraft.world.entity.decoration.ItemFrame(world.getLevel(),pos,face);
@@ -653,7 +704,15 @@ final class Mason {
                 bedroom=at(side*(lot.span()-1),3).above(4);
                 doorstep=at(side*(lot.span()-2),3).above(4);
             }
-            if(role==Resident.Trade.FLORIST||manorTenant(plan)){
+            if(plan.layout>=15&&Architecture.annex(role)){
+                if(lodging==null)lodging=Architecture.lodging(plan);
+                var host=lodging.get(lot);
+                if(host!=null){
+                    bedroom=new BlockPos(cx+host.X(-2,4),host.y()+5,cz+host.Z(-2,4));
+                    doorstep=new BlockPos(cx+host.X(-1,4),host.y()+5,cz+host.Z(-1,4));
+                }
+                new Buildings(this,lot).privateWing(role,host!=null);
+            }else if(plan.layout<15&&(role==Resident.Trade.FLORIST||manorTenant(plan))){
                 // One commuter per loft. The household downstairs keeps its original bed.
                 var host=role==Resident.Trade.FLORIST?District.Use.TOWNHOUSE:District.Use.MANOR;
                 Plan.Lot best=null;
@@ -677,6 +736,11 @@ final class Mason {
             set(bedU,1,d-1,BARREL);
             set(bedU,2,d-1,POTTED_FERN);
         }
+        inhabit(plan,role,home,doorstep,bedroom,work,station,square,aisle);
+    }
+
+    void inhabit(Plan plan,Resident.Trade role,BlockPos home,BlockPos doorstep,BlockPos bedroom,
+                 BlockPos work,BlockPos station,BlockPos square,BlockPos aisle){
         // A single owning chunk spawns the household, even if the bed crosses a seam.
         if(!clip.isInside(home))return;
         var person=TownPreview.RESIDENT.create(world.getLevel(),net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
@@ -780,7 +844,7 @@ final class Mason {
         set(u,3,v,STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(AXIS,direction(0,1).getAxis()));
     }
 
-    private void sideHall(Direction front,Block timber,Block plaster,String roof){
+    void sideHall(Direction front,Block timber,Block plaster,String roof){
         int w=lot.span(),sign=Integer.signum(lot.wing()),length=Math.abs(lot.wing());
         int centre=lot.wingStart(false)+2;
         var outward=direction(sign,0);
@@ -816,7 +880,7 @@ final class Mason {
         for(int i=1;i<length-1;i++)set(sign*(w+i),1,centre,CARPET.cyan());
     }
 
-    private void smithy(Direction front){
+    void smithy(Direction front){
         int w=lot.span(),sign=Integer.signum(lot.wing()),length=Math.abs(lot.wing());
         var beam=DARK_OAK_LOG.defaultBlockState().setValue(AXIS,direction(1,0).getAxis());
         // An open-sided stone yard with a slate canopy and a clear route through the shop.
