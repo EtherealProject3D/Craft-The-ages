@@ -18,6 +18,7 @@ import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.storage.*;
 import net.minecraft.world.phys.Vec3;
 
@@ -216,6 +217,7 @@ public class Resident extends PathfinderMob {
     }
     void uniform(Trade role){getEntityData().set(TRADE,role.ordinal());}
     Trade trade(){return Trade.values()[getEntityData().get(TRADE)];}
+    int appearance(){return getUUID().hashCode();}
 
     // The second server works the far half of the long counter in a large taproom.
     boolean server(){return trade()==Trade.TAVERN&&work!=null&&square!=null&&work.distSqr(square)>64;}
@@ -365,7 +367,7 @@ public class Resident extends PathfinderMob {
         return distanceToSqr(Vec3.atBottomCenterOf(point))<(stair?0.82:0.14);
     }
 
-    private boolean walkAisle(ServerLevel level,BlockPos target){
+    boolean walkAisle(ServerLevel level,BlockPos target){
         if(aisle==null&&trade()!=Trade.TAVERN&&trade()!=Trade.MUSICIAN||Math.abs(target.getY()-getY())>0.15)return false;
         Vec3 step=Vec3.atBottomCenterOf(target).subtract(position());
         if(step.horizontalDistanceSqr()>64)return false;
@@ -373,6 +375,9 @@ public class Resident extends PathfinderMob {
         // movement controls in the clear lane so the pathfinder cannot skip a corner.
         var space=getBoundingBox().move(0,0.09,0).expandTowards(step.x,0,step.z);
         if(!level.noCollision(this,space))return false;
+        // Even a wide-open door must be reserved through normal navigation.
+        for(var pos:BlockPos.betweenClosed(blockPosition(),target))
+            if(level.getBlockState(pos).getBlock() instanceof DoorBlock)return false;
         getNavigation().stop();
         getMoveControl().setWantedPosition(target.getX()+0.5,target.getY(),target.getZ()+0.5,0.85);
         return true;
@@ -565,10 +570,9 @@ public class Resident extends PathfinderMob {
 
     @Override protected void customServerAiStep(ServerLevel level){
         super.customServerAiStep(level);
-        if(Games.playing(this))return;
         if(home==null||isPassenger())return;
         if(stepOff!=null)leaveSeat(level);
-        if(traffic.yieldDoor(level,this))return;
+        if(traffic.yieldDoor(level,this)||Games.playing(this))return;
         if((trade()==Trade.GUARD||trade()==Trade.BARRACKS||trade()==Trade.INNKEEPER)&&Law.patrol(level,this)){
             claim=null;
             turns.clear();
@@ -627,7 +631,8 @@ public class Resident extends PathfinderMob {
         }
         if(!turns.isEmpty())target=turns.peek();
         if(!level.hasChunkAt(target))return;
-        if(!turns.isEmpty()||distanceToSqr(Vec3.atBottomCenterOf(target))>0.82){
+        if(!turns.isEmpty()||distanceToSqr(Vec3.atBottomCenterOf(target))>0.82
+                ||meeting!=null&&FootTraffic.approach(level,blockPosition())){
             sample(false);
             if(walkAisle(level,target))return;
             traffic.navigate(level,this,target,1.0);

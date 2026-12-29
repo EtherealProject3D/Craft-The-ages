@@ -1,6 +1,7 @@
 // The build-time catalog tool is pure JDK code; no server or game-test entrypoints are packaged.
 sourceSets.create('catalogTools') {
     java.srcDir 'src/catalog/java'
+    java.exclude 'ResidentSkins.java'
 }
 def catalogAssets=tasks.register('catalogAssets',JavaExec) {
     def destination=layout.buildDirectory.dir('generated/catalog')
@@ -13,3 +14,22 @@ def catalogAssets=tasks.register('catalogAssets',JavaExec) {
     args destination.get().asFile.absolutePath
 }
 sourceSets.main.resources.srcDir(catalogAssets)
+
+// Keep portrait changes independent of the block and item catalog.
+sourceSets.create('portraitTools') {
+    java.srcDir 'src/catalog/java'
+    java.include 'ResidentSkins.java'
+}
+def residentSkins=tasks.register('residentSkins',JavaExec) {
+    def path='assets/crafttheages/textures/entity/resident'
+    def originals=file("src/preview/resources/${path}")
+    def destination=layout.buildDirectory.dir('generated/residents')
+    dependsOn portraitToolsClasses
+    classpath=sourceSets.portraitTools.runtimeClasspath
+    mainClass='ResidentSkins'
+    inputs.dir(originals)
+    outputs.dir(destination)
+    systemProperty 'java.awt.headless','true'
+    args originals.absolutePath, destination.get().dir(path).asFile.absolutePath
+}
+sourceSets.main.resources.srcDir(residentSkins)

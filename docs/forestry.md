@@ -1,8 +1,10 @@
 # Beta 2 · Living trees and woodcutting
 
-**Craft the Ages 0.4.0-beta.3.1-build.1.13 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1.14 · Minecraft Java 26.3 · Fabric**
 
 ## Walk the woodland
+
+Build 1.14 updates existing trees. Inspect a thin branch from the side and below. The bark grain should keep its scale across the joint and run toward the tip. Circle an oak, spruce and willow to compare the broad, pointed and hanging clusters. Each cluster uses two angled volumes inside its block to keep neighboring leaves from sharing a face. Look up through stacked leaves and pan slowly with shaders on and off to check for flicker.
 
 Restart Minecraft. Try a fresh world with structures on and seed `777777`. On the **Medieval Realms** preset, enable commands, enter `/gamemode spectator` and choose **F7 → Travel → Woodland**. The same stop is `/tp @s -850 65 -242 -84 -15`. Face the birches, then walk toward Highgate to inspect branches near the eaves. On **Default** use **Travel → Foxhill**. See the [terrain guide](terrain.md) for the other stops.
 

@@ -119,9 +119,11 @@ public final class TownClient implements ClientModInitializer {
         }
     }
     private static final class Renderer extends HumanoidMobRenderer<Resident,Appearance,HumanoidModel<Appearance>>{
-        private static final Identifier[] SKINS=java.util.Arrays.stream(Resident.Trade.values())
-            .map(role->Identifier.fromNamespaceAndPath("crafttheages","textures/entity/resident/"+
-                (role==Resident.Trade.TAVERN?Resident.Trade.BREWERY:role==Resident.Trade.MUSICIAN?Resident.Trade.PEDDLER:role).name().toLowerCase(java.util.Locale.ROOT)+".png")).toArray(Identifier[]::new);
+        private static final Identifier[][] SKINS=java.util.Arrays.stream(Resident.Trade.values())
+            .map(role->java.util.stream.IntStream.range(0,Visitor.skinCount(role))
+                .mapToObj(i->Identifier.fromNamespaceAndPath("crafttheages","textures/entity/resident/"+
+                    role.name().toLowerCase(java.util.Locale.ROOT)+(i==0?"":"_"+i)+".png"))
+                .toArray(Identifier[]::new)).toArray(Identifier[][]::new);
         Renderer(EntityRendererProvider.Context context){
             super(context,new Person(context),0.42f);
         }
@@ -135,7 +137,8 @@ public final class TownClient implements ClientModInitializer {
                 state.bodyRot=facing;
                 state.yRot=Math.clamp(look,-55f,55f);
             }
-            state.texture=SKINS[resident.trade().ordinal()];
+            var choices=SKINS[resident.trade().ordinal()];
+            state.texture=choices[Math.floorMod(resident.appearance(),choices.length)];
         }
     }
 }

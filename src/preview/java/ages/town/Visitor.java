@@ -4,6 +4,7 @@ import java.util.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.*;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
@@ -34,6 +35,32 @@ final class Visitor extends Resident {
     Visitor(EntityType<? extends Visitor> type,Level level){super(type,level);}
     @Override BlockPos hometown(){return town==null?null:town.shops.get(Trade.INNKEEPER);}
 
+    // Temporary visitors get new UUIDs when a street reloads. Pick their
+    // clothes by town and slot, then share the choice with every client.
+    private static final EntityDataAccessor<Integer> LOOK=SynchedEntityData.defineId(Visitor.class,EntityDataSerializers.INT);
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder){
+        super.defineSynchedData(builder);
+        builder.define(LOOK,-1);
+    }
+    static int skinCount(Trade role){return Arrays.asList(CLOTHES).contains(role)?16:4;}
+    @Override int appearance(){
+        int look=getEntityData().get(LOOK);
+        return look<0?super.appearance():look;
+    }
+    void dress(Trade job,long seed,List<? extends Resident> crowd){
+        uniform(job);
+        int count=skinCount(job);
+        int first=Math.floorMod(seed+job.ordinal()*7L,count);
+        int used=0;
+        for(var other:crowd)if(other.trade()==job)used|=1<<Math.floorMod(other.appearance(),count);
+        int look=first;
+        while((used&(1<<look))!=0){
+            look=(look+1)%count;
+            if(look==first)break;
+        }
+        getEntityData().set(LOOK,look);
+    }
+
     static void register(){
         ServerTickEvents.END_SERVER_TICK.register(server->{
             var w=server.overworld();
@@ -48,10 +75,13 @@ final class Visitor extends Resident {
                 if(t.plan.layout<16&&(w.getGameTime()%80!=0||time<500||time>=18800||time>=11500&&t.plan.layout<15))continue;
                 var center=new BlockPos(t.x,t.plan.base+1,t.z);
                 if(!w.hasChunkAt(center))continue;
-                var crowd=w.getEntitiesOfClass(Visitor.class,new AABB(center).inflate(t.plan.radius+8),v->v.town==t||v.town!=null&&v.town.id.equals(t.id));
+                // Include permanent workers when choosing unused looks, but
+                // only count this town's temporary guests toward its quota.
+                var crowd=w.getEntitiesOfClass(Resident.class,new AABB(center).inflate(t.plan.radius+8),
+                    r->!(r instanceof Visitor v)||v.town==t||v.town!=null&&v.town.id.equals(t.id));
                 var book=Ledger.read(w,t);
                 int count=1+t.rank()+Math.min(4,book.counts().getOrDefault("settlers",0));
-                if(time<11500&&book.claims().containsKey("cargo")&&crowd.stream().noneMatch(v->v.carrier)){
+                if(time<11500&&book.claims().containsKey("cargo")&&crowd.stream().noneMatch(r->r instanceof Visitor v&&v.carrier)){
                     var origin=t.gates.isEmpty()?center.offset(2,0,-3):t.gates.values().iterator().next();
                     if(w.hasChunkAt(origin)){
                         var courier=TownPreview.VISITOR.create(w,EntitySpawnReason.EVENT);
@@ -81,7 +111,7 @@ final class Visitor extends Resident {
                     v.identity=i;
                     v.stop=i;
                     v.addTag("cta_guest_"+i);
-                    v.uniform(CLOTHES[i]);
+                    v.dress(CLOTHES[i],t.plan.seed+i,crowd);
                     v.setCustomName(Component.literal(NAMES[i]+(i>t.rank()?" · Settler":i%3==0?" · Traveler":" · Shopper")));
                     v.snapTo(pos,0,0);
                     if(w.noCollision(v)){w.addFreshEntity(v);break;}
@@ -90,10 +120,10 @@ final class Visitor extends Resident {
         });
     }
 
-    static void populate(ServerLevel w,Town t,int time,List<Visitor> crowd,Ledger book){
+    static void populate(ServerLevel w,Town t,int time,List<Resident> crowd,Ledger book){
         var area=Neighborhood.of(t);
         var present=new BitSet();
-        for(var actor:crowd)if(!actor.carrier)present.set(actor.identity);
+        for(var actor:crowd)if(actor instanceof Visitor v&&!v.carrier)present.set(v.identity);
         int count=area.locals+area.travelers+Math.min(4,book.counts().getOrDefault("settlers",0));
         int budget=4;
         for(int slot=0;slot<count&&budget>0;slot++){
@@ -117,7 +147,7 @@ final class Visitor extends Resident {
             v.addTag("cta_guest_"+i);
             v.addTag(local?"crafttheages_local":"crafttheages_traveler");
             int job=seed%CLOTHES.length;
-            v.uniform(CLOTHES[job]);
+            v.dress(CLOTHES[job],t.plan.seed+i/CLOTHES.length,crowd);
             String title=local?JOBS[job]:switch(i%5){
                 case 0 -> "Traveling merchant";
                 case 1 -> "Wayfarer";
@@ -127,7 +157,10 @@ final class Visitor extends Resident {
             };
             v.setCustomName(Component.literal(NAMES[job]+" "+LAST[seed/NAMES.length]+" · "+title));
             v.snapTo(pos,0,0);
-            if(w.noCollision(v)&&w.addFreshEntity(v))budget--;
+            if(w.noCollision(v)&&w.addFreshEntity(v)){
+                crowd.add(v);
+                budget--;
+            }
         }
     }
 
@@ -331,7 +364,8 @@ final class Visitor extends Resident {
         if(target==null||tickCount>=leaveAt||!leaving&&!Neighborhood.active(identity,local,time)
                 ||seat!=null&&!seat.available(w,this)||shop!=null&&!Hours.open(shop,w))outing(w,time);
         if(target==null||!w.hasChunkAt(target)){target=null;return;}
-        if(distanceToSqr(Vec3.atBottomCenterOf(target))>(seat!=null?.55:.85)){
+        if(distanceToSqr(Vec3.atBottomCenterOf(target))>(seat!=null?.55:.85)
+                ||!arrived&&seat==null&&FootTraffic.approach(w,blockPosition())&&!FootTraffic.approach(w,target)){
             traffic.navigate(w,this,target,leaving?1.0:.86);
             return;
         }
@@ -361,8 +395,8 @@ final class Visitor extends Resident {
 
     @Override protected void customServerAiStep(ServerLevel w){
         super.customServerAiStep(w);
-        if(Games.playing(this)||Dining.attend(w,this))return;
-        if(isPassenger()||traffic.yieldDoor(w,this)||tickCount%10!=0)return;
+        if(!isPassenger()&&traffic.yieldDoor(w,this))return;
+        if(Games.playing(this)||Dining.attend(w,this)||isPassenger()||tickCount%10!=0)return;
         int time=Math.floorMod(w.getOverworldClockTime(),24000);
         if(town!=null&&town.plan.layout>=16&&!carrier){
             walk(w,time);

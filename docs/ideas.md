@@ -140,6 +140,7 @@ Keep using the current Minecraft town generator for the building workshops. A fi
 
 - [ ] **Playtest** [wildlife](wilderness.md) populations over several seasons, herd recovery after hunting and encounters with travelers and outlaws when two players are nearby.
 - [ ] **Playtest** [forest growth](forestry.md), felling and decay at normal speed. Recheck tree edges around buildings and roads for branches inside rooms and abruptly cut crowns.
+- [ ] **Tree appearance.** Walk around a thin birch branch and check that the grain follows it through the tip. Look up through stacked oak leaves and pan past them with shaders on and off to check for flicker. Compare the silhouette of an oak, a spruce and a willow from the edge of a clearing.
 
 ## Merchants and Markets
 
@@ -187,6 +188,8 @@ The [town watch guide](law.md) covers the current charges, fines, jail terms, wa
 ## The Living World
 
 - [ ] **Refine NPC behavior.** Watch residents and travelers move between homes, shops and taverns. Check crowded doors, chairs, shift changes, evening gatherings and the population at different hours.
+- [ ] **Busy entrances.** At closing time, watch a tavern with a carpeted entrance from inside and outside. Check that staff and guests pass in both directions, friends chat off to the side and a player can still get through.
+- [ ] **Crowd variety.** Compare a busy market on both LAN clients. Look for repeated faces or clothing among neighboring shoppers and staff. Reconnect and compare the same named residents.
 - [ ] **Playtest** [relationships](town-life.md) across two players. Check that friendships, witnessed crimes, grudges and apologies stay personal after reconnecting.
 - [ ] **Playtest** town growth as public projects finish, new plots open and residents fill vacancies.
 - [ ] **Ideas** for later discussion include family trees and rivalries that develop between residents.

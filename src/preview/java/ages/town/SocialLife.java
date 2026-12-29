@@ -2,6 +2,7 @@ package ages.town;
 
 import java.util.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.*;
 import net.minecraft.world.phys.Vec3;
@@ -119,7 +120,7 @@ final class SocialLife {
         return home!=null&&home.id.equals(t.id);
     }
     private boolean canMeet(ServerLevel w,Resident who,BlockPos spot){
-        if(!w.hasChunkAt(spot))return false;
+        if(!w.hasChunkAt(spot)||FootTraffic.approach(w,spot))return false;
         var floor=w.getBlockState(spot).getCollisionShape(w,spot);
         if(!floor.isEmpty()&&floor.max(net.minecraft.core.Direction.Axis.Y)>.25)return false;
         if(who.distanceToSqr(Vec3.atBottomCenterOf(spot))<.82)return true;
@@ -165,11 +166,19 @@ final class SocialLife {
                 if(other.life.visitDay==day||address.equals(other.life.address))continue;
                 var hours=other.schedule(w);
                 if(hours!=null&&hours.social(Hours.time(w)))continue;
-                // Meet at the host's threshold. Never path into a private player plot.
-                var door=other.street();
-                if(door==null||door.distSqr(resident.blockPosition())>26*26)continue;
-                for(var direction:net.minecraft.core.Direction.Plane.HORIZONTAL)
-                    if(arrange(w,other,door.relative(direction),door,false))return;
+                // Stand together on the pavement beside the entrance. A visit
+                // can last several hundred ticks, longer than a queue can wait.
+                var street=other.street();
+                if(street==null||street.distSqr(resident.blockPosition())>26*26||!w.hasChunkAt(street))continue;
+                for(var direction:Direction.Plane.HORIZONTAL){
+                    var beside=street.relative(direction);
+                    if(!FootTraffic.open(w,beside,other))continue;
+                    for(var step:Direction.Plane.HORIZONTAL){
+                        var guest=beside.relative(step);
+                        if(!guest.equals(street)&&FootTraffic.open(w,guest,resident)
+                                &&arrange(w,other,guest,beside,false))return;
+                    }
+                }
             }
         }
     }

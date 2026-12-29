@@ -7,9 +7,13 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1.13 · Tavern audio](docs/town-design.md#optional-local-music)** · `0.4.0-beta.3.1-build.1.13`
+**[Beta 3.1 Build 1.14 · Trees and townsfolk](docs/beta-1.md)** · `0.4.0-beta.3.1-build.1.14`
 
-The [sound pack builder](docs/town-design.md#prepare-a-private-sound-pack) now matches the loudness of each music recording and sets the crowd track a little lower. The two volume sliders keep your settings. To hear the new mix, install the updated private pack or [join a LAN host](docs/multiplayer-update.md#optional-packs-on-your-home-network) that has it.
+Look up through a [tree crown](docs/forestry.md#walk-the-woodland) to see the new three-dimensional leaf clusters. Oak, spruce and willow have different silhouettes. Bark now follows thin branches through the tips, keeping the grain at the same scale.
+
+At [busy entrances](docs/town-life.md#busy-entrances-and-crowds), NPCs take turns crossing and step aside for oncoming traffic. Friends meet off the doorstep. Townsfolk and travelers now draw from 292 skins across 43 roles. The models and skins are in the JAR. Update both computers and restart Minecraft to see them in existing worlds.
+
+The [sound pack builder](docs/town-design.md#prepare-a-private-sound-pack) matches the loudness of each music recording and sets the crowd track a little lower. The two volume sliders keep your settings. To hear the new mix, install the updated private pack or [join a LAN host](docs/multiplayer-update.md#optional-packs-on-your-home-network) that has it.
 
 Minecraft can autosave while a tavern match or **F7 → Freeze** holds the clock. The pause lasts for the session and preserves any separate time pause set by the world owner. Existing worlds work.
 
@@ -35,7 +39,7 @@ Look for the hanging copper mug on Elderford’s high street. Pull up a stool at
 
 **Stay for supper.** At a dining table a server comes to take your order. At a game table use **Call server** to order between moves. At the bar speak to the keeper. Eating and drinking sounds are muted inside inns and taverns. To sell supplies, [ask a specialist for a quote](docs/commerce.md#selling-supplies).
 
-**Updating a second computer?** Open **Mods → Craft the Ages → Configure → Updates → Check for updates** on Build 1.9 or later. Builds 1.3–1.8 still have **Craft the Ages → Check for updates** on the title screen. Install the update, restart Minecraft and join the host. You can also [download the release JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.13/craft-the-ages-0.4.0-beta.3.1-build.1.13.jar) and replace your old copy in `mods`. Existing worlds work for LAN downloads.
+**Updating a second computer?** Open **Mods → Craft the Ages → Configure → Updates → Check for updates** on Build 1.9 or later. Builds 1.3–1.8 still have **Craft the Ages → Check for updates** on the title screen. Install the update, restart Minecraft and join the host. You can also [download the release JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.14/craft-the-ages-0.4.0-beta.3.1-build.1.14.jar) and replace your old copy in `mods`. Existing worlds work for LAN downloads.
 
 ### [Homesteads, seasons and freight](docs/living-world.md)
 
@@ -91,8 +95,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3.1 Build 1.13 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 3.1 Build 1.13** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3.1 Build 1.14 JAR on the server and clients. Restart Minecraft. Existing trees and towns get these refinements. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3.1 Build 1.14** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Looking over the roofs of Elderford and its open lanes](docs/preview/b311-view.png)
 

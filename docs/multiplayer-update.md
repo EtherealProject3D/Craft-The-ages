@@ -1,6 +1,6 @@
 # Keeping two computers in sync
 
-**Craft the Ages · Beta 3.1 Build 1.13 · Fabric 26.3**
+**Craft the Ages · Beta 3.1 Build 1.14 · Fabric 26.3**
 
 ## Open the settings
 
@@ -10,7 +10,7 @@ If the other computer still has Build 1.3–1.8, [update it using the old title-
 
 ## First install on the other computer
 
-Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.13 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.13/craft-the-ages-0.4.0-beta.3.1-build.1.13.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. [Join a sharing LAN host](#optional-packs-on-your-home-network) to download the supported packs.
+Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.14 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.14/craft-the-ages-0.4.0-beta.3.1-build.1.14.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. [Join a sharing LAN host](#optional-packs-on-your-home-network) to download the supported packs.
 
 Start the same Fabric profile on both computers. Compare the installed build numbers before you join. A host on Build 1.3 or later checks the guest's build at login and explains a mismatch. Existing Build 1.2 towns work without regeneration. Keep backups of important worlds when switching beta versions.
 
@@ -26,9 +26,11 @@ Automatic checks contact the project's public GitHub release channel once per la
 
 ## Optional packs on your home network
 
-[Update both computers](#later-updates) to Build 1.13. Use a trusted private network and files you have permission to share. Existing worlds work.
+[Update both computers](#later-updates) to Build 1.14. Use a trusted private network and files you have permission to share. Existing worlds work.
 
-Build 1.13 recognizes the [normalized tavern recordings](town-design.md#prepare-a-private-sound-pack). The host needs the updated private sound pack as well as the mod. Guests with the complete Build 1.12 pack receive 66 changed files (about 370 MB). Both players keep their volume settings.
+The new tree models and NPC skins are inside the Build 1.14 JAR. If both PCs already have the full Build 1.13 pack, they can keep it. A separate tree preview pack is unnecessary.
+
+Build 1.13 and later recognize the [normalized tavern recordings](town-design.md#prepare-a-private-sound-pack). The host needs the updated private sound pack as well as the mod. Guests with the complete Build 1.12 pack receive 66 changed files (about 370 MB). Both players keep their volume settings.
 
 1. **Host with the packs** — [open settings](#open-the-settings) and choose **Sync packs over LAN → Share with guests in my LAN worlds**. Turn it on once. This preference starts off. While enabled, any player who joins a world you open to LAN from your private network can receive the listed packs.
 2. **Second computer** — restart with the updated JAR and join that world. **Download when joining LAN** starts on. Leave it on for automatic updates. The transfer runs over the game connection and needs no pairing code or extra port. Dedicated servers do not offer this transfer.

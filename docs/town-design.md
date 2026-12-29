@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.13** · `0.4.0-beta.3.1-build.1.13` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.14** · `0.4.0-beta.3.1-build.1.14` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 

@@ -198,7 +198,7 @@ public final class Dining {
             if(!w.noCollision(waiter)||!w.getEntitiesOfClass(LivingEntity.class,waiter.getBoundingBox()).isEmpty())continue;
             waiter.setAttached(ROOM,new Room(origin,counter));
             waiter.addTag(STAFF);
-            waiter.uniform(v.site.role());
+            waiter.dress(v.site.role(),origin.asLong(),w.getEntitiesOfClass(Resident.class,new AABB(origin).inflate(16)));
             String name=List.of("Mira","Hugh","Isla","Kit","Alma","Leon").get(Math.floorMod(origin.hashCode(),6));
             waiter.setCustomName(Component.literal(name+" · Server"));
             w.addFreshEntity(waiter);

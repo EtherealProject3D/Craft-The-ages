@@ -40,36 +40,54 @@ def forestAssets = tasks.register('forestAssets') {
         // shared block edge. Their overlap hides the seam on a tapered arm.
         ['twig':1.65,'bough':2.6,'tip':1.45].each { part,r ->
             def y=part=='tip'?3.32:12.68
+            def start=-1.35
+            def end=part=='tip'?17.35:22.5
             def quads=[]
             [-1,0,1].each { strip ->
                 def h=strip==0?r:r*0.67
                 def x=strip*r*2/3
-                def skin=face('bark',[0,0,16,2*h])
-                skin.rotation=90
-                def ends=face('end',[8+x-r/3,8-h,8+x+r/3,8+h])
-                def faces=[north:ends,south:ends,up:face('bark',[0,0,2*r/3,16]),down:face('bark',[0,0,2*r/3,16])]
-                if(strip!=1)faces.west=skin
-                if(strip!= -1)faces.east=skin
-                quads<<slice([8+x-r/3,y-h,-1.35],[8+x+r/3,y+h,part=='tip'?17.35:22.5],
-                    'x',22.5,[8,y,8],faces)
+                def left=8+x-r/3, right=8+x+r/3
+                def ends=face('end',[left,8-h,right,8+h])
+                // Run bark grain along local Z, one texture unit per model unit.
+                // Tile at 16 without a cut end or a second surface at the join.
+                [[start,start+16],[start+16,end]].each { z0,z1 ->
+                    def length=z1-z0
+                    def skin=[8-h,0,8+h,length]
+                    def faces=[up:face('bark',[left,0,right,length]),down:face('bark',[left,length,right,0])]
+                    if(strip!=1)faces.west=face('bark',skin)+[rotation:270]
+                    if(strip!= -1)faces.east=face('bark',skin)+[rotation:90]
+                    if(z0==start)faces.north=ends
+                    if(z1==end)faces.south=ends
+                    quads<<slice([left,y-h,z0],[right,y+h,z1],'x',22.5,[8,y,8],faces)
+                }
             }
             model(part,[textures:[particle:'#bark'],elements:quads])
         }
-        // Double-sided leaf sprays slope in different planes. No cube faces.
-        ['broad','needle','veil'].each { shape ->
-            def elements=[]
-            def leaf=[texture:'#leaf',tintindex:0,uv:[0,0,16,16]]
-            def plane={ from,to,axis,angle,sides ->
-                def e=slice(from,to,axis,angle,[8,8,8],sides)
-                e.shade_direction_override='up'
-                elements<<e
+        // Two offset volumes per crown. Keep the rotated corners inside the cell
+        // so adjacent crowns cannot share a plane, even in a vertical stack.
+        def tuft = { center,size,axis,angle ->
+            def from=(0..2).collect { center[it]-size[it]/2 }
+            def to=(0..2).collect { center[it]+size[it]/2 }
+            // Default face UVs follow the size of each surface in the active pack.
+            def faces=['north','south','west','east','up','down'].collectEntries {
+                [(it):[texture:'#leaf',tintindex:0]]
             }
-            def r=shape=='needle'?10:11
-            plane([8-r,-2,8],[8+r,18,8],'y',45,[north:leaf,south:leaf])
-            plane([8,-2,8-r],[8,18,8+r],'y',45,[west:leaf,east:leaf])
-            def slope=shape=='needle'?45:shape=='veil'?32:19
-            plane([-2,8,-2],[18,8,18],'x',slope,[up:leaf,down:leaf])
-            if(shape!='veil')plane([-1,7,-1],[17,7,17],'z',-slope,[up:leaf,down:leaf])
+            slice(from,to,axis,angle,center,faces)
+        }
+        [
+            broad: [
+                tuft([8,6.3,8], [15.6,8.5,13.8], 'x',15),
+                tuft([7.5,10.5,8.8], [12,8,13.3], 'z',-14)
+            ],
+            needle: [
+                tuft([5.7,8.65,7.9], [6.55,12.35,15.25], 'z',-25),
+                tuft([10.55,7.28,8.4], [6.7,11.9,13.65], 'z',20)
+            ],
+            veil: [
+                tuft([5.55,7.5,8.85], [8.9,13.6,12], 'z',-8),
+                tuft([10.7,9.45,6.55], [9.8,10.9,10.7], 'x',12)
+            ]
+        ].each { shape,elements ->
             model(shape,[ambientocclusion:false,textures:[particle:'#leaf'],elements:elements])
         }
         // Each resting section reuses the active pack's bark and end grain.

@@ -1,6 +1,14 @@
-# Beta 3.1 Build 1.13 · Town life
+# Beta 3.1 Build 1.14 · Town life
 
-**Craft the Ages 0.4.0-beta.3.1-build.1.13 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1.14 · Minecraft Java 26.3 · Fabric**
+
+## Busy entrances and crowds
+
+Stand outside a tavern while your LAN partner watches from inside. When two NPCs approach the same wooden door, one should step aside until the other clears the frame. Try a carpeted entrance and a door you opened yourself. Pedestrians leave a player-opened door open. A door they open themselves should close once everyone has cleared it. Friends should gather beside the entrance and leave the landing free.
+
+Compare a named resident on both screens, then reconnect. Permanent residents keep their appearance. Visitors and dining staff favor looks that others in the same role are not already wearing. The ten common street roles have 16 looks each and the other 33 roles have four each. All 292 skins come with the mod.
+
+## Daily routines
 
 In newly generated [Beta 3.1 towns](town-design.md), look for posted business hours, staggered breaks, privately entered homes and taverns open from 16:00 to 02:00. Friends can visit private quarters. Local walkers and travelers arrive throughout the day around loaded streets. Crowds thin out at night. These extra visitors have limited schedules and disappear when their visit ends. Larger taverns employ an extra server. The older tour addresses and fixed meal times apply to earlier surveys.
 
