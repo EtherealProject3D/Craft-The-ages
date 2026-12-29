@@ -12,7 +12,12 @@ final class DesignClock {
     static final AttachmentType<Integer> SPEED=AttachmentRegistry.<Integer>builder()
         .syncWith(ByteBufCodecs.VAR_INT,AttachmentSyncPredicate.all())
         .buildAndRegister(Identifier.parse("crafttheages:clock_speed"));
-    static void register(){ages.Ages.clockSpeed=w->w.getAttachedOrElse(SPEED,1);}
+    static void register(){ages.Ages.clockSpeed=DesignClock::speed;}
+    private static int speed(ServerLevel w){
+        // Keep the F7 setting intact. Match deadlines use game ticks and keep running.
+        if(Games.allPlaying(w.getServer().getPlayerList().getPlayers()))return 0;
+        return w.getAttachedOrElse(SPEED,1);
+    }
     static int run(ServerPlayer p,String[] args){
         if(!Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(p.createCommandSourceStack())
             ||!(p.isCreative()||p.isSpectator())){
@@ -36,7 +41,7 @@ final class DesignClock {
             case "speed" -> {
                 if(value!=0&&value!=1&&value!=2&&value!=5&&value!=10)return 0;
                 w.setAttached(SPEED,value);
-                w.clockManager().setRate(clock,value*ages.Ages.CONFIG.rate(now));
+                w.clockManager().setRate(clock,speed(w)*ages.Ages.CONFIG.rate(now));
             }
             default -> {return 0;}
         }

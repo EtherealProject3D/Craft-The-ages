@@ -104,7 +104,7 @@ final class PackShare implements AutoCloseable {
                     long total=0;
                     for(String name:list){
                         var path=checked(root,name);
-                        if((total+=Files.size(path))>LIMIT)throw new IOException("Too many pack files");
+                        if((total+=Files.size(path))>PACK_LIMIT)throw new IOException("Too many pack files");
                         String digest=hash(path);
                         frame(out,key,(name+"\n"+digest).getBytes(java.nio.charset.StandardCharsets.UTF_8));
                         if(in.readBoolean())frame(out,key,Files.readAllBytes(path));

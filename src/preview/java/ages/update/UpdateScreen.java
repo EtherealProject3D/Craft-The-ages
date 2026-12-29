@@ -2,6 +2,8 @@ package ages.update;
 
 import ages.Ages;
 import ages.Settings;
+import ages.TavernVolume;
+import ages.town.TavernMusic;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.concurrent.*;
@@ -12,9 +14,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.*;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.network.chat.Component;
 
-/** The update controls are available before joining a world, never during play. */
+/** Audio is available from the pause menu. Installations require leaving the world. */
 public final class UpdateScreen extends Screen {
     private static final Path ROOT=FabricLoader.getInstance().getGameDir().toAbsolutePath().normalize();
     private static final Path OPT_OUT=ROOT.resolve("config/crafttheages-manual-updates");
@@ -24,7 +27,7 @@ public final class UpdateScreen extends Screen {
     private static volatile String checkMessage="Check for a new release";
     private static volatile boolean checking,checked,newer;
     private final Screen parent;
-    private enum Page { HOME, SETTINGS, NOTES, LAN, HOST, JOIN, READY }
+    private enum Page { HOME, UPDATES, SETTINGS, NOTES, LAN, HOST, JOIN, READY }
     private Page page=Page.HOME;
     private int x,y,w,day=Ages.CONFIG.dayMinutes(),night=Ages.CONFIG.nightMinutes();
     private EditBox ip,pair;
@@ -37,15 +40,12 @@ public final class UpdateScreen extends Screen {
         ClientLifecycleEvents.CLIENT_STARTED.register(PackSelection::started);
         ClientLoginNetworking.registerGlobalReceiver(VersionCheck.CHANNEL,
             (mc,listener,in,callbacks)->CompletableFuture.completedFuture(VersionCheck.packet()));
+        boolean fallback=!FabricLoader.getInstance().isModLoaded("modmenu");
         ScreenEvents.AFTER_INIT.register((mc,screen,width,height)->{
-            if(!(screen instanceof TitleScreen)||mc.level!=null)return;
-            if(!checked&&!Files.exists(OPT_OUT)&&System.getProperty("fabric.client.gametest")==null)check();
-            var button=Button.builder(Component.literal("Craft the Ages"),
-                b->mc.gui.setScreen(new UpdateScreen(screen))).bounds(6,6,112,20).build();
-            Screens.getWidgets(screen).add(button);
-            ScreenEvents.afterTick(screen).register(s->{
-                if(newer)button.setMessage(Component.literal("Craft the Ages ↑"));
-            });
+            if(screen instanceof TitleScreen&&!checked&&!Files.exists(OPT_OUT)&&System.getProperty("fabric.client.gametest")==null)check();
+            if(fallback&&screen instanceof OptionsScreen)
+                Screens.getWidgets(screen).add(Button.builder(Component.literal("Craft the Ages"),
+                    b->mc.gui.setScreen(new UpdateScreen(screen))).bounds(6,5,108,20).build());
         });
     }
     private static synchronized void check(){
@@ -62,19 +62,30 @@ public final class UpdateScreen extends Screen {
             }finally{checking=false;}
         });
     }
-    private UpdateScreen(Screen parent){
+    UpdateScreen(Screen parent){
         super(Component.literal("Craft the Ages"));this.parent=parent;
         Path result=ROOT.resolve(ProfileUpdate.AREA+"/result");
         try{if(Files.exists(result))message=Files.readString(result).strip();}
         catch(IOException ignored){}
     }
-    private void page(Page target){page=target;message="";rebuildWidgets();}
+    private void page(Page target){
+        if(page==Page.HOME)TavernMusic.preview(-1);
+        page=target;message="";rebuildWidgets();
+    }
     private Button button(int left,int row,int width,String text,Runnable r){
         var b=Button.builder(Component.literal(text),ignore->r.run()).bounds(x+left,y+row,width,19).build();
         b.active=!busy;return addRenderableWidget(b);
     }
     private void half(int col,int row,String text,Runnable r){
         button(col*(w/2+2),row,w/2-2,text,r);
+    }
+    private void mix(int column,int style,String title){
+        boolean playing=TavernMusic.preview()==style;
+        int width=(w-6)/3;
+        button(column*(width+3),95,width,playing?"Stop preview":title,()->{
+            TavernMusic.preview(playing?-1:style);
+            message="";rebuildWidgets();
+        });
     }
     private void clock(boolean dayTime,int row){
         int initial=dayTime?day:night;
@@ -101,15 +112,26 @@ public final class UpdateScreen extends Screen {
         available=newer;
         switch(page){
             case HOME -> {
+                addRenderableWidget(TavernVolume.slider.create(x,y+31,w,20));
+                addRenderableWidget(TavernVolume.ambience.create(x,y+54,w,20));
+                boolean inWorld=minecraft.level!=null;
+                if(!inWorld){
+                    mix(0,0,"Alehouse");
+                    mix(1,3,"Games Hall");
+                    mix(2,1,"Other taverns");
+                }
+                half(0,121,"Clock & settings",()->page(Page.SETTINGS));
+                button(w/2+2,121,w/2-2,newer?"Updates ↑":"Updates",()->page(Page.UPDATES)).active=!inWorld;
+                button(0,144,w,"Sync packs over LAN",()->page(Page.LAN)).active=!inWorld;
+            }
+            case UPDATES -> {
                 half(0,75,"Check for updates",()->{message="";check();});
                 button(w/2+2,75,w/2-2,"Download update",()->{
                     var latest=release;
                     if(latest!=null)prepare("Release "+latest.version(),()->latest.download(ROOT));
                 }).active=available&&!busy;
-                half(0,98,"What's new",()->page(Page.NOTES));
-                half(1,98,"Mod settings",()->page(Page.SETTINGS));
-                button(0,121,w,"Sync packs over LAN",()->page(Page.LAN));
-                button(0,144,w,"Restore last update",()->prepare("Restore backup",()->ProfileUpdate.restore(ROOT)))
+                button(0,98,w,"What's new",()->page(Page.NOTES));
+                button(0,121,w,"Restore last update",()->prepare("Restore backup",()->ProfileUpdate.restore(ROOT)))
                     .active=Files.isRegularFile(ROOT.resolve(ProfileUpdate.AREA+"/previous"))&&!busy;
             }
             case SETTINGS -> {
@@ -171,14 +193,16 @@ public final class UpdateScreen extends Screen {
         });
     }
     @Override public void tick(){
-        if(page==Page.HOME&&available!=newer&&!busy)rebuildWidgets();
+        if((page==Page.HOME||page==Page.UPDATES)&&available!=newer&&!busy)rebuildWidgets();
     }
-    @Override public void removed(){if(share!=null)share.close();}
+    @Override public void removed(){TavernMusic.preview(-1);if(share!=null)share.close();}
     @Override public void onClose(){
         if(busy)return;
         if(share!=null){share.close();share=null;}
         if(staged!=null){try{staged.discard();}catch(IOException ignored){}staged=null;}
         if(page==Page.HOME)minecraft.gui.setScreen(parent);
+        else if(page==Page.NOTES)page(Page.UPDATES);
+        else if(page==Page.JOIN||page==Page.HOST)page(Page.LAN);
         else page(Page.HOME);
     }
     private void text(GuiGraphicsExtractor g,int row,String line,int color){
@@ -189,10 +213,15 @@ public final class UpdateScreen extends Screen {
         g.fill(x-10,y-7,x+w+10,y-5,0xffd7a25c);
         g.fill(x-5,y,x+w+5,y+24,0xff25453f);
         text(g,8,"CRAFT THE AGES    /    "+switch(page){
-            case HOME -> "Fabric 26.3";case SETTINGS -> "Settings";case NOTES -> "What's new";case READY -> "Ready";
+            case HOME -> "Tavern audio";case UPDATES -> "Updates";case SETTINGS -> "Settings";case NOTES -> "What's new";case READY -> "Ready";
             default -> "LAN packs";},GOLD);
         switch(page){
             case HOME -> {
+                text(g,81,TavernMusic.status(),PAPER);
+                if(minecraft.level!=null)text(g,100,"Leave the world to preview, update or sync.",GOLD);
+                text(g,168,"Installed    "+VersionCheck.VERSION,GREEN);
+            }
+            case UPDATES -> {
                 text(g,35,"Installed    "+VersionCheck.VERSION,PAPER);
                 text(g,52,checkMessage,newer?GREEN:GOLD);
             }
@@ -202,8 +231,8 @@ public final class UpdateScreen extends Screen {
             }
             case NOTES -> {
                 var latest=release;
-                text(g,37,latest==null?"Taverns and trade":latest.version(),GOLD);
-                String notes=latest==null?"Sync packs over LAN to enable Craft The Ages automatically on the receiving computer. Your other resource packs and shader settings stay as you chose them.":latest.notes();
+                text(g,37,latest==null?"Tavern sound settings":latest.version(),GOLD);
+                String notes=latest==null?"Preview tavern mixes and adjust music and ambience separately. Sync local recordings over LAN. While everyone is playing a tavern game, the town clock pauses. Turn timers keep running.":latest.notes();
                 int row=56;
                 for(var line:font.split(Component.literal(notes),w)){
                     if(row>170)break;

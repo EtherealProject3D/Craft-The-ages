@@ -4,8 +4,11 @@ import java.nio.file.*;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.input.KeyEvent;
 import ages.update.UpdateScreen;
 import ages.update.VersionCheck;
@@ -20,11 +23,18 @@ public final class UpdateScreenTest implements FabricClientGameTest {
             .orElseThrow(()->new AssertionError("Missing "+label)).onPress(new KeyEvent(InputConstants.KEY_RETURN,0,0)));
         c.waitTicks(4);
     }
+    // The standalone game-test harness can run with or without Mod Menu on its classpath.
+    private static Screen modConfig(Screen parent){
+        try{
+            return (Screen)Class.forName("com.terraformersmc.modmenu.ModMenu")
+                .getMethod("getConfigScreen",String.class,Screen.class).invoke(null,"crafttheages",parent);
+        }catch(ReflectiveOperationException e){throw new AssertionError("Opening Craft the Ages in Mod Menu",e);}
+    }
     @Override public void runTest(ClientGameTestContext c){
         try{
             var buf=new FriendlyByteBuf(Unpooled.buffer());
             try{
-                var version=net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("crafttheages")
+                var version=FabricLoader.getInstance().getModContainer("crafttheages")
                     .orElseThrow().getMetadata().getVersion().getFriendlyString();
                 check(VersionCheck.accepts(true,buf.writeUtf(version)));
                 check(!VersionCheck.accepts(true,buf.writeUtf("older-build")));
@@ -47,20 +57,32 @@ public final class UpdateScreenTest implements FabricClientGameTest {
                 c.waitFor(mc->mc.gui.screen() instanceof TitleScreen,1200);
                 c.waitTicks(12);
                 c.takeScreenshot("cta-title");
-                button(c,"Craft the Ages");
+                boolean modMenu=FabricLoader.getInstance().isModLoaded("modmenu");
+                c.runOnClient(mc->{
+                    var title=mc.gui.screen();
+                    check(title.children().stream().noneMatch(w->w instanceof Button b&&b.getMessage().getString().startsWith("Craft the Ages")));
+                    mc.gui.setScreen(modMenu?modConfig(title):new OptionsScreen(title,mc.options));
+                });
+                if(!modMenu)button(c,"Craft the Ages");
                 c.waitForScreen(UpdateScreen.class);
-                c.takeScreenshot("cta-updates");
-                button(c,"Mod settings");
+                c.takeScreenshot("cta-settings");
+                button(c,"Clock & settings");
                 button(c,"Reset clock");
                 c.takeScreenshot("cta-clock");
                 button(c,"Save clock");
                 check(Settings.load().dayMinutes()==20&&Ages.CONFIG.nightMinutes()==20);
                 button(c,"Sync packs");c.takeScreenshot("cta-packs");
-                button(c,"Receive from");button(c,"Back");
-                button(c,"What's new");button(c,"Back");
-                button(c,"Done");c.waitForScreen(TitleScreen.class);
+                button(c,"Receive from");button(c,"Back");button(c,"Back");
+                button(c,"Updates");c.takeScreenshot("cta-updates");
+                button(c,"What's new");button(c,"Back");button(c,"Back");
+                button(c,"Done");
+                if(!modMenu){
+                    c.waitForScreen(OptionsScreen.class);
+                    c.runOnClient(mc->mc.gui.screen().onClose());
+                }
+                c.waitForScreen(TitleScreen.class);
             }finally{Settings.saveClock(d,n);}
-            System.out.println("UPDATE title menu, pack controls, release notes, legacy migration, reset and clock persistence passed");
+            System.out.println("UPDATE settings entry, pack controls, release notes, legacy migration, reset and clock persistence passed");
         }catch(java.io.IOException e){throw new AssertionError(e);}
     }
 }

@@ -4,7 +4,7 @@ Work through the ten categories in the [development roadmap](../README.md#develo
 
 ## Building Design
 
-**First priority · Tavern Workshop 01.** The workshop has 15 taverns across five styles and three sizes. Start with any one of them. Keep track of which edits should apply to a single layout, a style or every tavern.
+**First priority · Tavern Workshop 01.** All 15 plots across five styles and three sizes have had a design review. The next generator pass needs to account for the new game tables and seats, revised serving areas, stone hearths and covered garden patios. Verify those changes in working towns before closing out taverns.
 
 ### How to review each building type
 
@@ -145,7 +145,7 @@ Keep using the current Minecraft town generator for the building workshops. A fi
 
 - [ ] **Playtest** [specialist sales](commerce.md#selling-supplies), coin exchange, stock and budgets over several days. Recheck job delivery hours, smith stock and finding a rented stall.
 - [ ] **Playtest** [inn rentals](commerce.md). Check who can enter and sleep in a rented room before and after dawn.
-- [ ] **Playtest** [tavern service and games](town-design.md#tavern-games) with two players. Check invitations, refusal, seating, resignation, stakes, refunds, closing time and ordering during a game.
+- [ ] **Playtest** [tavern service and games](town-design.md#tavern-games) with two players. Check invitations, refusal, seating, resignation, stakes, refunds, closing time and ordering during a game. Try two separate games and check that the clock pauses only while everyone is playing.
 
 ## A Place to Call Home
 
@@ -203,18 +203,18 @@ The [town watch guide](law.md) covers the current charges, fines, jail terms, wa
 
 ## Sounds and Music
 
-**Planned for later.** Make town and city soundscapes a highlight of the mod. A player walking from the market into a tavern should hear the street recede, pick up the room chatter and music, then hear the fire more clearly as they sit by the hearth.
+**In progress.** Make town and city soundscapes a highlight of the mod. A player walking from the market into a tavern should hear the street recede, pick up the room chatter and music, then hear the fire more clearly as they sit by the hearth.
 
 - [ ] **Sound library.** Review the creator's `sounds` folder once it's ready. Use its organization to identify music, ambient loops and individual sound effects.
 - [ ] **Town and city ambience.** Give markets, residential streets and interiors distinct sounds. Compare a busy afternoon with a quiet night in both a town and a city.
-- [ ] **Independent controls.** Let each player adjust music and ambience separately. Muting music should leave the crowd and fire audible. Muting ambience should leave the music playing.
+- [x] **Independent tavern controls.** Each player can [preview the mix](town-design.md#optional-local-music) and adjust music and ambience separately. The ambience slider covers the crowd, room sounds and hearth.
 - [ ] **Tavern playlists.** Give each [style](town-design.md#tavern-workshop-01) its own music across all three sizes. Use the [shared playlist](town-design.md#optional-local-music) until a style has its own tracks.
-  - [ ] Alehouse · A1, B1, C1
+  - [x] Alehouse · A1, B1, C1
   - [ ] Merchant's House · A2, B2, C2
   - [ ] Stone Taproom · A3, B3, C3
-  - [ ] Games Hall · A4, B4, C4
+  - [x] Games Hall · A4, B4, C4
   - [ ] Garden Tavern · A5, B5, C5
-- [ ] **Fireplaces.** Refine the existing crackle in larger taverns. Anchor it to the actual hearth and let it fade with distance. Check that rooms without a fireplace stay free of fire sounds.
+- [ ] **Fireplaces.** Replace the existing crackle with a separate recording when available. Keep it anchored to the actual hearth and let it fade with distance. Check that rooms without a fireplace stay free of fire sounds.
 - [ ] **Playtest the mix.** With two players, walk from the street to the bar, sit near the fireplace and return outside. Listen for abrupt changes, doubled effects or chatter that drowns out the music. Check that each player's volume settings stay independent.
 - [x] **Shared resource pack.** Build 1.8 renames `Craft the Ages Tavern` to `Craft The Ages`. [LAN sync](multiplayer-update.md#optional-packs-on-your-home-network) enables it automatically on the receiving computer. Block definitions and default visuals stay in the mod.
 

@@ -15,13 +15,19 @@ final class Taverns {
         .syncWith(ByteBufCodecs.VAR_INT,AttachmentSyncPredicate.targetOnly())
         .buildAndRegister(Identifier.parse("crafttheages:tavern_music"));
 
-    static int music(ServerPlayer player){
+    static final AttachmentType<Integer> STYLE=AttachmentRegistry.<Integer>builder()
+        .syncWith(ByteBufCodecs.VAR_INT,AttachmentSyncPredicate.targetOnly())
+        .buildAndRegister(Identifier.parse("crafttheages:tavern_style"));
+    private record Room(int gain,int style){}
+    private static final Room QUIET=new Room(0,-1);
+    static int music(ServerPlayer player){return room(player).gain();}
+    private static Room room(ServerPlayer player){
         var w=player.level();
-        if(!Hours.open(Resident.Trade.TAVERN,w))return 0;
+        if(!Hours.open(Resident.Trade.TAVERN,w))return QUIET;
         var pos=player.blockPosition();
         var t=Town.find(w,pos);
-        if(t==null)return 0;
-        int gain=0;
+        if(t==null)return QUIET;
+        Room closest=QUIET;
         for(var l:t.plan.taverns){
             int x=Hours.u(t,l,pos),z=Hours.v(t,l,pos),h=pos.getY()-l.y();
             if(h<0||h>7||Math.abs(x)>l.span()+3||z< -5||z>l.depth()+2)continue;
@@ -29,9 +35,10 @@ final class Taverns {
             double distance=Math.hypot(x,z-l.depth()*.5);
             double level=Math.max(.20,1-distance*.045)*(h>4?.33:1);
             if(outdoor>0)level*=.38*(1-outdoor/6.0);
-            gain=Math.max(gain,5*(int)Math.round(level*20));
+            int gain=5*(int)Math.round(level*20);
+            if(gain>closest.gain())closest=new Room(gain,t.plan.pub(l));
         }
-        return gain;
+        return closest;
     }
     // Small positional foley events. The local playlist stays separate from
     // ambient sounds, and each room emits once even with multiple listeners.
@@ -53,7 +60,7 @@ final class Taverns {
             var random=w.getRandom();
             var hearth=town.at(l,0,1,l.depth()-1);
             if(w.hasChunkAt(hearth)&&ages.Decor.id(w.getBlockState(hearth)).equals("hearth")&&random.nextBoolean())
-                w.playSound(null,hearth,SoundEvents.CAMPFIRE_CRACKLE,SoundSource.AMBIENT,.24f,1f);
+                TavernAmbience.emit(w,hearth,SoundEvents.CAMPFIRE_CRACKLE,.24f,1f);
             if(actors.size()<2||random.nextInt(9)>=actors.size())continue;
             var who=actors.get(random.nextInt(actors.size()));
             SoundEvent effect=switch(random.nextInt(8)){
@@ -64,17 +71,20 @@ final class Taverns {
                 default -> SoundEvents.VILLAGER_AMBIENT;
             };
             float volume=.07f+Math.min(8,actors.size())*.022f;
-            w.playSound(null,who.blockPosition(),effect,SoundSource.AMBIENT,volume,.85f+.35f*random.nextFloat());
+            TavernAmbience.emit(w,who.blockPosition(),effect,volume,.85f+.35f*random.nextFloat());
         }
     }
     static void register(){
+        TavernAmbience.register();
         Games.register();
         ServerTickEvents.END_SERVER_TICK.register(server->{
             if(server.getTickCount()%10!=0)return;
             Games.heartbeat(server);
             Set<BlockPos> heard=server.getTickCount()%50==0?new HashSet<>():null;
             for(var p:server.getPlayerList().getPlayers()){
-                int gain=music(p);
+                Room room=room(p);
+                int gain=room.gain();
+                if(room.style()!=p.getAttachedOrElse(STYLE,-1))p.setAttached(STYLE,room.style());
                 if(gain!=p.getAttachedOrElse(MUSIC,0))p.setAttached(MUSIC,gain);
                 if(gain>0&&heard!=null)ambience(p,heard);
             }

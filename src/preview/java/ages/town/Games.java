@@ -61,6 +61,11 @@ final class Games {
     private static String title(String game){return titles.get(keys.indexOf(game));}
     static boolean playing(Resident npc){return patrons.contains(npc.getUUID());}
     static boolean playing(ServerPlayer p){return live.containsKey(p.getUUID());}
+    static boolean allPlaying(List<ServerPlayer> players){
+        if(live.isEmpty()||players.isEmpty())return false;
+        for(var p:players)if(!playing(p))return false;
+        return true;
+    }
     static boolean coolingDown(Resident npc,long now){return declined.getOrDefault(npc.getUUID(),0L)>now;}
     static boolean reserved(ServerLevel w,BlockPos pos,LivingEntity who){
         if(w!=w.getServer().overworld())return false;

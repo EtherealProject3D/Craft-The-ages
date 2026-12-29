@@ -268,7 +268,10 @@ final class PlaytestScreen extends Screen {
         cell("Evening",1,4,141,()->setClock("13000"));
         cell("Daylight",2,4,141,()->setClock("6000"));
         cell("Town tests",3,4,141,()->minecraft.gui.setScreen(new PlaytestScreen(3)));
-        if(TavernVolume.slider!=null)addRenderableWidget(TavernVolume.slider.create(x,y+165,w,18));
+        if(TavernVolume.slider!=null){
+            addRenderableWidget(TavernVolume.slider.create(x,y+165,w/2-2,18));
+            addRenderableWidget(TavernVolume.ambience.create(x+w/2+2,y+165,w/2-2,18));
+        }
         for(int i=2;i<=3;i++){
             int pub=i;
             cell("Tavern "+i,i-2,5,196,()->{

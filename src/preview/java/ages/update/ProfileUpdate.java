@@ -21,7 +21,8 @@ public final class ProfileUpdate {
     static final String SHADER="shaderpacks/ComplementaryUnbound_r5.10.1.zip";
     private static final Pattern PACK=Pattern.compile(
         "pack\\.mcmeta|pack\\.png|assets/(?:crafttheages|minecraft)/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\\.(?:json|png|png\\.mcmeta|ogg)");
-    static final long LIMIT=128L*1024*1024;
+    static final long PACK_LIMIT=512L*1024*1024;
+    private static final long RELEASE_LIMIT=128L*1024*1024;
     static String jar(String version){return CTA+version+".jar";}
     static boolean pack(String path){
         if(path.equals(FAITHFUL)||path.equals(SHADER))return true;
@@ -98,7 +99,7 @@ public final class ProfileUpdate {
         try(var out=Files.newOutputStream(staged,StandardOpenOption.CREATE_NEW)){
             byte[] buffer=new byte[32768];
             for(int n;(n=in.read(buffer))!=-1;){
-                if((total+=n)>LIMIT)throw new IOException("Update too large");
+                if((total+=n)>(pack(newFile)?PACK_LIMIT:RELEASE_LIMIT))throw new IOException("Update too large");
                 out.write(buffer,0,n);
             }
         }

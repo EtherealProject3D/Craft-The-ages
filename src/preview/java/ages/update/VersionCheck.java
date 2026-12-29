@@ -22,7 +22,7 @@ public final class VersionCheck {
         ServerLoginNetworking.registerGlobalReceiver(CHANNEL,(server,listener,understood,in,sync,sender)->{
             if(!accepts(understood,in))
                 listener.disconnect(Component.literal("This world needs Craft the Ages "+VERSION+
-                    ". Open Craft the Ages on the main menu to update. Both computers need the same build."));
+                    ". Open Mods > Craft the Ages > Configure > Updates. Both computers need the same build."));
         });
     }
     private VersionCheck(){}

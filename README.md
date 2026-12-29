@@ -7,9 +7,11 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1.8 · Automatic resource pack setup over LAN](docs/multiplayer-update.md#optional-packs-on-your-home-network)** · `0.4.0-beta.3.1-build.1.8`
+**[Beta 3.1 Build 1.9 · Tavern music and ambience](docs/town-design.md#optional-local-music)** · `0.4.0-beta.3.1-build.1.9`
 
-Update both computers, then choose **Craft the Ages → Sync packs over LAN** on the title screen. The receiving game automatically enables **Craft The Ages**, the new name for the tavern resource pack. Your music stays on your home network. Existing worlds work without regeneration.
+Open **Mods → Craft the Ages → Configure** with Mod Menu, or **Options → Craft the Ages** without it. Before joining a world, preview **Alehouse**, **Games Hall** or **Other taverns**. Click the same button again to stop. Adjust **Tavern music** and **Tavern ambience** independently here or in **F7 → Town design**. Each player keeps their own mix.
+
+The **town clock pauses** when every connected player is in a [tavern game](docs/town-design.md#tavern-games). You can play against the house, a patron or another player, even at different tables. Turn timers keep running. When someone finishes or a new player joins, the clock returns to its previous setting.
 
 All 15 [tavern designs](docs/town-design.md#tavern-workshop-01) line up each board with two facing players. The Stone Taprooms have open counters. In the grand Stone Taproom, three games share one end of the room and a six-seat table has a clear aisle on each side. Try **F7 → Town design → Tavern 2** on a fresh Creative Superflat tour or visit a newly generated settlement. Existing towns keep their original tables and chair assignments.
 
@@ -25,7 +27,7 @@ Look for the hanging copper mug on Elderford’s high street. Pull up a stool at
 
 **Stay for supper.** At a dining table a server comes to take your order. At a game table use **Call server** to order between moves. At the bar speak to the keeper. Eating and drinking sounds are muted inside inns and taverns. To sell supplies, [ask a specialist for a quote](docs/commerce.md#selling-supplies).
 
-**Updating a second computer?** From Build 1.3 onward use **Craft the Ages → Check for updates** on the title screen. See the [multiplayer guide](docs/multiplayer-update.md) for earlier versions and optional LAN pack transfers. Restart both games. The checklist works in existing worlds.
+**Updating a second computer?** Builds 1.3–1.8 still have **Craft the Ages → Check for updates** on the title screen. After both computers are on Build 1.9, open the new configuration screen and [sync the sound pack over LAN](docs/multiplayer-update.md#optional-packs-on-your-home-network). Your audio stays private. Existing worlds work without regeneration.
 
 ### [Homesteads, seasons and freight](docs/living-world.md)
 
@@ -81,8 +83,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3.1 Build 1.8 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 3.1 Build 1.8** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3.1 Build 1.9 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3.1 Build 1.9** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Looking over the roofs of Elderford and its open lanes](docs/preview/b311-view.png)
 

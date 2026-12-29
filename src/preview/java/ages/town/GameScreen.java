@@ -287,7 +287,12 @@ final class GameScreen extends Screen {
                 var choices=data.get(8).isBlank()?List.<String>of():Arrays.asList(data.get(8).split(" "));
                 var lines=data.get(7).split("\n");
                 if(data.get(6).isEmpty())tabletop(g,choices,lines);else board(g,choices,lines);
-                text(g,data.get(4),9,201,w-120,INK);
+                var level=minecraft.level;
+                boolean paused=level!=null&&level.clockManager().getInstance(
+                    level.registryAccess().get(net.minecraft.world.clock.WorldClocks.OVERWORLD).orElseThrow()).rate()==0;
+                int label=paused?font.width("Clock paused")+10:0;
+                text(g,data.get(4),9,201,w-120-label,INK);
+                if(paused)text(g,"Clock paused",w-110-label,201,label,TEAL);
                 button(g,"Resign",w-104,197,95,18,RUST,()->confirm=true);
             }
             case "join" -> {

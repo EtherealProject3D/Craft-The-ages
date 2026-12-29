@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.8** · `0.4.0-beta.3.1-build.1.8` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.9** · `0.4.0-beta.3.1-build.1.9` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 
@@ -133,6 +133,10 @@ At a game board use **Call server** between moves. A round includes the other se
 
 ## Tavern games
 
+**Clock paused** appears beside **Resign** when the town clock stops. Time of day holds automatically while every connected human is in an active match. A solo game against the house or a patron counts. Friends can play at different tables. A pending invitation or an idle player keeps the clock moving. When a game ends or another player joins, the host's chosen clock speed takes effect again. An F7 freeze stays in effect until you change it.
+
+To check this on a shared world, start a match just before 02:00. Have a friend stay out of the game and watch the time, then join a match. The time should hold once everyone is playing. Moves, NPC turns and the two-minute turn limit continue. Resign to see the clock resume.
+
 ![The game picker with six illustrated choices](preview/b312-games.png)
 
 1. Choose **F7 → Evening**, then **F7 → Game table** in the Superflat tour. Right-click a chair at the board to sit. Right-click that board or use `/ages games`. Standing beside it, sitting at the bar or using another board's chair won't work.
@@ -148,17 +152,28 @@ At a game board use **Call server** between moves. A round includes the other se
 
 ## Optional local music
 
-Each player hears a local playlist from **Craft The Ages**. The server sends only a volume level. Adjust **Tavern music** under **F7 → Town design** and **Jukebox/Note Blocks** in Minecraft's sound settings. Music fades outside the tavern and stops at closing. Without the pack, you still hear the room ambience.
+Before joining a world, open **Mods → Craft the Ages → Configure**, or **Options → Craft the Ages** without Mod Menu. Select **Alehouse**, **Games Hall** or **Other taverns** to preview the mix. Click the same button again to stop. The first two styles can each have their own music. All other styles and any style missing its own playlist use the shared music.
 
-Already have the music on one computer? [Sync packs over LAN](multiplayer-update.md#optional-packs-on-your-home-network) to copy and enable the pack on the other one. Build 1.8 recognizes the old `Craft the Ages Tavern` folder.
+Adjust the sliders here or under **F7 → Town design** in a world. Each computer saves its own settings.
 
-To prepare your own local pack, use a recording you have permission to use and install FFmpeg. Run this command in PowerShell from the repository, with your recording's path.
+- **Tavern music** keeps your previous volume and uses Minecraft's **Jukebox/Note Blocks** channel. Music fades outside and stops at closing.
+- **Tavern ambience** controls room effects, hearth sounds and the added crowd recording. It starts at 35% for playtesting and uses **Ambient/Environment**. The slider leaves other Minecraft sounds alone.
+
+Alehouses and Games Halls mix the crowd recording with their own music. Merchant's Houses, Stone Taprooms and Garden Taverns use the original recording, which already includes ambience. That recorded ambience follows the music slider. The shared playlist plays without the extra crowd layer, including when it replaces a missing style playlist.
+
+### Prepare a private sound pack
+
+If one computer already has the updated pack, [sync it over LAN](multiplayer-update.md#optional-packs-on-your-home-network). To make a pack, install FFmpeg and run this PowerShell command from the repository with recordings you have permission to use.
 
 ```powershell
-.\tools\New-TavernPack.ps1 -Recording 'D:\Music\tavern.flac'
+.\tools\New-TavernPack.ps1 -Recording 'D:\Music\shared.flac' `
+    -Alehouse 'D:\Music\alehouse.flac' -GamesHall 'D:\Music\games-hall.flac' `
+    -Ambience 'D:\Music\crowd.flac' -Output 'build\Craft The Ages'
 ```
 
-Copy the resulting `build/Craft The Ages` folder into your instance's `resourcepacks` directory. For a manual install, enable it in **Options → Resource Packs** and rejoin the world. The converter keeps your source intact and needs a fresh output directory. It writes streamed Ogg Vorbis segments, a sound event index, a playlist and pack metadata. No recording is distributed with the project.
+To extend a pack, replace `-Recording 'D:\Music\shared.flac'` with `-ExistingPack 'D:\Packs\Craft The Ages'`. Supply only the optional tracks you want to add. Choose a fresh output folder outside the source pack. The converter preserves your originals and creates streamed Ogg Vorbis files and playlists.
+
+Back up any existing pack outside `resourcepacks`, then copy the new `Craft The Ages` folder into `resourcepacks`. Enable it under **Options → Resource Packs** on the sharing PC. No recordings are published with the mod.
 
 ## Checks for this build
 
@@ -176,8 +191,9 @@ With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and r
 | `design` | Settlement sizes, shop access, catalog, posted names, game payouts and world reload |
 | `furniture` | F7 clock, passenger positions, occupied seats, dismounts, planter and banner views, saved signs |
 | `games` | Chair checks, invitations, resignation, mouse selection, stakes and a move in each game |
+| `tavernClock` | Hold time just before closing, make a move, resume after resignation and check invitations, player counts and F7 settings |
 | `dining` | Inn and tavern service, quiet rooms, cancellation, bills and a round during chess |
-| `updates` | Title screen, transfer menus, clock migration, reset and settings persistence |
+| `updates` | Configuration and transfer menus, clock migration, reset and settings persistence |
 | `service` | Take a stool, order and drink all three mugs in Survival, check the bill, stock and dismount |
 | `taverns` | Closing and reopening, roof over the stairs, upper floors, beds, lights, dining seats, game tables and service routes in all 15 workshop layouts facing four directions |
 | `taprooms` | Ground floors only. Check board alignment, seat access, C2 and C3 tables, open bars and grand chandeliers across all four directions. For the corresponding plan and save compatibility checks, run `.\gradlew.bat -PtownPreview checkTownPlans --args=taprooms`. |

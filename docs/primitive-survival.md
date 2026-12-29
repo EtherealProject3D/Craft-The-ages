@@ -41,7 +41,7 @@ Cobblestone tools currently reuse the primitive layouts with stone tool material
 
 ## Configuration
 
-In the town preview, open **Craft the Ages → Mod settings** on the title screen and save the daylight and night lengths separately, from 1 to 240 real minutes each. The host controls the clock. For a dedicated server or the other settings, edit `config/crafttheages.properties` in the instance after the first launch and restart. [Clock migration and multiplayer](multiplayer-update.md#world-clock) covers existing profiles.
+In the town preview, open [Craft the Ages settings](multiplayer-update.md#open-the-settings) and choose **Clock & settings**. Save the daylight and night lengths separately, from 1 to 240 real minutes each. The host controls the clock. For a dedicated server or the other settings, edit `config/crafttheages.properties` in the instance after the first launch and restart. [Clock migration and multiplayer](multiplayer-update.md#world-clock) covers existing profiles.
 
 | Key | Default | Meaning |
 | --- | ---: | --- |
