@@ -1,0 +1,314 @@
+[
+  {
+    "title": "Hospitality",
+    "tip": "Note the plot ID and layout. Watch the staff serve guests in a working town.",
+    "tests": [
+      {
+        "name": "Tavern",
+        "steps": "Compare all 15 layouts. Try the bar and game chairs. Walk the server's route between dining tables."
+      },
+      {
+        "name": "Inn",
+        "steps": "Walk from reception past the dining room. Check the upstairs wall gap, stair landing and guest room doors."
+      }
+    ]
+  },
+  {
+    "title": "Civic & watch",
+    "tip": "Follow a visitor from the street. Look for blocked desks, doors and aisles.",
+    "tests": [
+      {
+        "name": "Town hall",
+        "steps": "Check the tight gap between the town clerk's desk and shelves. The sign may say Guild Hall."
+      },
+      {
+        "name": "Courthouse",
+        "steps": "Walk the center aisle to the magistrate's bench. Check the view from the public seats."
+      },
+      {
+        "name": "Guardhouse",
+        "steps": "Walk from the watch desk to each jail cell. Check that the open doors leave a clear path."
+      },
+      {
+        "name": "Barracks",
+        "steps": "Check the watch captain's quarters upstairs and the route to each of the extra cells."
+      },
+      {
+        "name": "Bounty office",
+        "steps": "Approach from the street. Check that the clerk and ledger are easy to see across the counter."
+      },
+      {
+        "name": "Treasury",
+        "steps": "Find the teller's counter from the entrance. Check how the storage area is separated from visitors."
+      },
+      {
+        "name": "Library",
+        "steps": "Walk between the bookshelves. Check whether there is enough space and light to read after dusk."
+      },
+      {
+        "name": "Chapel",
+        "steps": "Check the aisle between seats. Climb the bell tower ladder and step onto the upper floor."
+      }
+    ]
+  },
+  {
+    "title": "Retail shops",
+    "tip": "Compare the view from the street with the view from behind the counter.",
+    "tests": [
+      {
+        "name": "Bakery",
+        "steps": "Inspect the pastry case from both sides. Check that the baker has room to reach the oven."
+      },
+      {
+        "name": "Butcher shop",
+        "steps": "Walk behind the counter to the smoker. Check whether the stock or firewood blocks the work aisle."
+      },
+      {
+        "name": "Greengrocer",
+        "steps": "Follow the produce displays from the entrance to the counter. Check the narrowest turn."
+      },
+      {
+        "name": "Florist",
+        "steps": "Walk around the flower boxes. If there is a glasshouse, check the passage into it."
+      },
+      {
+        "name": "General store",
+        "steps": "Compare narrow and wide shops. Check shelf spacing and the path past a customer at the counter."
+      },
+      {
+        "name": "Apothecary",
+        "steps": "Inspect the herbs and bottles from the aisle. Check that the shopkeeper can move behind the counter."
+      },
+      {
+        "name": "Bookshop",
+        "steps": "Check the view of the books from the doorway and the space between the lectern and counter."
+      },
+      {
+        "name": "Jeweler",
+        "steps": "Look at the counter and chests from the customer's side. Can you tell what the shop sells?"
+      }
+    ]
+  },
+  {
+    "title": "Trades & storage",
+    "tip": "Trace the path between the work area, stock and customers.",
+    "tests": [
+      {
+        "name": "Blacksmith's forge",
+        "steps": "Compare the compact smithy and side forge. Check access to the anvil and furnace in both."
+      },
+      {
+        "name": "Carpenter's workshop",
+        "steps": "Check the space around the workbench. Follow the path out to the work shed where present."
+      },
+      {
+        "name": "Weaver's workshop",
+        "steps": "Check access to the loom and cloth shelves. Try the side room door if the workshop has one."
+      },
+      {
+        "name": "Tailor shop",
+        "steps": "Check the path between the cloth shelves and counter. Look for tight turns at the private stairs."
+      },
+      {
+        "name": "Tannery",
+        "steps": "Walk between the soaking vats and drying racks. Check the outdoor work area for obstructions."
+      },
+      {
+        "name": "Brewery",
+        "steps": "Check the casks and bottle shelves. Walk from the serving counter to the stock at the back."
+      },
+      {
+        "name": "Merchant warehouse",
+        "steps": "Follow a delivery from the entrance to the receiving counter and through the storage aisles."
+      }
+    ]
+  },
+  {
+    "title": "Farms & mills",
+    "tip": "Inspect the land and water around each building as well as the interior.",
+    "tests": [
+      {
+        "name": "Farmhouse",
+        "steps": "Walk through the wheat to the farmer's cottage. Check that the path meets the doorstep cleanly."
+      },
+      {
+        "name": "Smallholder's farmstead",
+        "steps": "Follow the lane to the smaller house. Check both garden plots and the space beside the door."
+      },
+      {
+        "name": "Livestock barn",
+        "steps": "Walk the herder's aisle. Check the cattle and sheep pens for gaps and blocked corners."
+      },
+      {
+        "name": "Stables",
+        "steps": "Approach on horseback. Check headroom under the roof and access to the stalls and water."
+      },
+      {
+        "name": "Chicken coop",
+        "steps": "Inspect the enclosure for gaps. Check that the keeper can reach the door without crossing the pen."
+      },
+      {
+        "name": "Granary",
+        "steps": "Follow the center path between the hay stacks. Check the clearance at the entrance."
+      },
+      {
+        "name": "Fishing hut",
+        "steps": "Walk along the wooden landing to the door. Check the water channels on both sides."
+      },
+      {
+        "name": "Windmill",
+        "steps": "Watch the sails turn from the side. Check the axle at the wall and the path to the grindstone."
+      },
+      {
+        "name": "Watermill",
+        "steps": "Watch the wheel through a full turn. Check the paddles against the wall and water channel."
+      },
+      {
+        "name": "Sawmill",
+        "steps": "Check that the log stacks leave a clear path from the entrance to the cutting area."
+      }
+    ]
+  },
+  {
+    "title": "Homes",
+    "tip": "Compare private entrances and living space in the center and on the outskirts.",
+    "tests": [
+      {
+        "name": "Townhouse",
+        "steps": "Compare a row of townhouses with homes on the outskirts. Look for overlapping roofs and balconies."
+      },
+      {
+        "name": "Merchant manor",
+        "steps": "Walk from the entrance hall to each upstairs room. Watch how household members pass on the stairs."
+      }
+    ]
+  },
+  {
+    "title": "Rooms & wings",
+    "tip": "Include the main building's name in your notes so the right layout can be found.",
+    "tests": [
+      {
+        "name": "Living quarters and staff rooms",
+        "steps": "Follow the rear door and private stairs to the upper rooms. Check the office wing for tight spaces."
+      },
+      {
+        "name": "Study",
+        "steps": "Inspect the doorway where the study joins the main building. Look for missing wall or floor blocks."
+      },
+      {
+        "name": "Glasshouse",
+        "steps": "Check the windows and plants from both sides. Walk through the connection to the shop or farm."
+      },
+      {
+        "name": "Work shed",
+        "steps": "Approach the shed from the yard and the main building. Check the roof joint and entrances."
+      }
+    ]
+  },
+  {
+    "title": "Public spaces",
+    "tip": "Follow a busy route through town. Note the nearest landmark and the direction you faced.",
+    "tests": [
+      {
+        "name": "Covered well",
+        "steps": "Walk around the well from all four streets. Check the roof, hanging lamps and clearance at the corners."
+      },
+      {
+        "name": "Market stalls",
+        "steps": "Find all four rental spaces under the red and blue canopies. Check the stall numbers and displays."
+      },
+      {
+        "name": "Town notice board",
+        "steps": "Read the signs and open the map. Check whether someone standing at the board blocks the path."
+      },
+      {
+        "name": "Sentencing platform",
+        "steps": "Compare the gallows and headsman's block in different towns. Check the steps and view from the square."
+      },
+      {
+        "name": "Cemetery",
+        "steps": "Walk through the gate and between the markers. Check the paths along the boundary."
+      },
+      {
+        "name": "Open timber gateway",
+        "steps": "Take a wagon under the arch from both directions. Check the posts, lamps and road edges."
+      },
+      {
+        "name": "Homestead plot",
+        "steps": "Find the deed marker on an empty plot. Check the boundary and the approach from the neighborhood."
+      },
+      {
+        "name": "Gardens and greens",
+        "steps": "Walk the orchard and garden paths. Check seats near fountains and headroom under pergolas."
+      },
+      {
+        "name": "High street and courtyards",
+        "steps": "Follow a side passage between shop rows to the rear stairs. Check carts and wash yards for blocked paths."
+      },
+      {
+        "name": "Road crossings",
+        "steps": "Cross bridges and boardwalks both ways. Check the steps and retaining walls where the slope changes."
+      }
+    ]
+  },
+  {
+    "title": "Public works",
+    "tip": "Review these small pavilions after the town has funded and built each project.",
+    "tests": [
+      {
+        "name": "Granary pavilion",
+        "steps": "Compare the hay storage and roof of the funded pavilion with the town's full granary."
+      },
+      {
+        "name": "Foundry pavilion",
+        "steps": "Check the work area under the tiled roof and the footing around the project site."
+      },
+      {
+        "name": "Guildhall pavilion",
+        "steps": "Inspect the bookshelves and brick roof. Can you distinguish this pavilion from the town clerk's hall?"
+      },
+      {
+        "name": "Wharf pavilion",
+        "steps": "Inspect the barrels and timber roof. Check how the project fits the surrounding ground and paths."
+      }
+    ]
+  },
+  {
+    "title": "Beyond town",
+    "tip": "Record coordinates for remote sites. Check each shelter against the surrounding terrain.",
+    "tests": [
+      {
+        "name": "Wayside lodge",
+        "steps": "Enter the wide lodge from the outdoor campfire. Check the doorstep and the seating inside."
+      },
+      {
+        "name": "Wayside shelter with smoker",
+        "steps": "Find the brick roof and campfire. Check the doorway and the space around the smoker."
+      },
+      {
+        "name": "Wayside shelter with bookshelf",
+        "steps": "Inspect the birch framing around the windows. Walk from the entrance to the bookshelf."
+      },
+      {
+        "name": "Farm remnant",
+        "steps": "Check the abandoned fields and the ground where the old farm meets the shelter entrance."
+      },
+      {
+        "name": "Stone ruin",
+        "steps": "Inspect the broken walls and open roof. Look for floating stone and exposed foundation edges."
+      },
+      {
+        "name": "Mine entrance",
+        "steps": "Descend the steps between the timber supports. Check headroom and the return route."
+      },
+      {
+        "name": "Wayside tent",
+        "steps": "Walk from the campfire into the green tent. Check headroom over the sleeping area."
+      },
+      {
+        "name": "Outlaw camp",
+        "steps": "Inspect the guarded canvas shelter. Watch how the guards move between the tent and campfire."
+      }
+    ]
+  }
+]

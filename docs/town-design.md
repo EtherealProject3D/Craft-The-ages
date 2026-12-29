@@ -1,6 +1,19 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.3** · `0.4.0-beta.3.1-build.1.3` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.4** · `0.4.0-beta.3.1-build.1.4` · Minecraft Java 26.3 · Fabric
+
+## Building design checklist
+
+Open **F7 → Buildings** in a workshop, an existing town or a multiplayer world. You can take notes without commands or building an exhibit. If F7 resumes a playtest, return to the main F7 page first. The [design list](ideas.md#town-building-checklist) covers 37 town buildings and 26 other structures and sites.
+
+1. Choose **Hospitality → Tavern**. Click the notes box and type the plot ID and what needs attention. For example, “B3 · Widen the aisle between the bar and the game chairs.” Choose **Add XYZ** to append your current block coordinates.
+2. Use **Done** or Escape to get back to the world. **F7 → Buildings → Resume** returns to your last entry. Each building type has space for 4,096 characters. Keep notes for different layouts together under the type.
+3. Choose **Mark reviewed** or tick the box beside a name. **Reopen** or clear the box to put it back on the list. Both actions keep your notes. **List → Groups** shows progress by category.
+4. Choose **Save report** on the groups page to export a dated `buildings-*.txt` file with all your checks and notes.
+
+![The ten building groups and their review counts](preview/b314-building-groups.png)
+
+Progress saves automatically in `crafttheages-playtests/building-checklist.properties` in this profile. It follows you between saves on that profile. Each computer has its own copy. The existing **Checks** tour and its reports stay separate for each world.
 
 ## Take a walk through Elderford
 
@@ -133,6 +146,7 @@ With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and r
 
 | Route | Coverage |
 | --- | --- |
+| `buildings` | F7 building groups, review status, notes, world reload, paging and text export |
 | `design` | Settlement sizes, shop access, catalog, posted names, game payouts and world reload |
 | `furniture` | F7 clock, passenger positions, occupied seats, dismounts, planter and banner views, saved signs |
 | `games` | Chair checks, invitations, resignation, mouse selection, stakes and a move in each game |

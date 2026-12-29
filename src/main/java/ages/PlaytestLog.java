@@ -29,8 +29,19 @@ final class PlaytestLog {
     static final String version=FabricLoader.getInstance().getModContainer("crafttheages").orElseThrow()
         .getMetadata().getVersion().getFriendlyString();
 
+    private static final int BUILDINGS=6;
+    // One building review spans multiple workshop saves and generated towns.
+    static PlaytestLog buildings(Path root){return new PlaytestLog(root,"buildings",BUILDINGS);}
+
     private static List<Chapter> readChapters(int session){
-        try(var in=PlaytestLog.class.getResourceAsStream(session==5?"/ages-design-playtest.json":session==4?"/ages-terrain-playtest.json":session==3?"/ages-town-playtest.json":"/ages-playtest.json");
+        String resource=switch(session){
+            case BUILDINGS -> "/ages-building-checklist.json";
+            case 5 -> "/ages-design-playtest.json";
+            case 4 -> "/ages-terrain-playtest.json";
+            case 3 -> "/ages-town-playtest.json";
+            default -> "/ages-playtest.json";
+        };
+        try(var in=PlaytestLog.class.getResourceAsStream(resource);
             var reader=new InputStreamReader(Objects.requireNonNull(in),StandardCharsets.UTF_8)){
             return List.of(new Gson().fromJson(reader,Chapter[].class));
         }catch(IOException e){throw new UncheckedIOException(e);}
@@ -48,7 +59,8 @@ final class PlaytestLog {
         checks=chapters.stream().flatMap(c->c.tests.stream()).toList();
         // Keep world paths and server addresses out of filenames and reports.
         var id=UUID.nameUUIDFromBytes(world.getBytes(StandardCharsets.UTF_8));
-        file=root.resolve("crafttheages-playtests").resolve("session"+session+"-"+id+".properties");
+        file=root.resolve("crafttheages-playtests").resolve(session==BUILDINGS
+            ?"building-checklist.properties":"session"+session+"-"+id+".properties");
         if(Files.exists(file)){
             try(var in=Files.newBufferedReader(file)){values.load(in);}
             catch(IOException|IllegalArgumentException e){
@@ -168,6 +180,7 @@ final class PlaytestLog {
         return n;
     }
     String summary(){
+        if(session==BUILDINGS)return count(Result.Pass)+" of "+checks.size()+" reviewed";
         return (session==3?"Your marks · ":"")+count(Result.Pass)+" passed   "+count(Result.Fail)+" failed   "+count(Result.Skip)+" skipped   "+count(Result.Untested)+(session==3?" unmarked":" left");
     }
     void save(){
@@ -186,7 +199,8 @@ final class PlaytestLog {
     }
     void export(){
         save();
-        var text=new StringBuilder("Craft the Ages · Session "+session+" · ").append(version).append("\n\n")
+        String title=session==BUILDINGS?"Building checklist":"Session "+session;
+        var text=new StringBuilder("Craft the Ages · "+title+" · ").append(version).append("\n\n")
             .append(get("world")).append("\n\n").append(summary()).append("\n");
         if(session==3)text.append("Automated results for this release · ").append(automaticCount(Result.Pass))
             .append(" passed, ").append(automaticCount(Result.Fail)).append(" failed, ")
@@ -196,7 +210,8 @@ final class PlaytestLog {
         for(var chapter:chapters){
             text.append("\n").append(chapter.title).append("\n");
             for(var test:chapter.tests){
-                text.append("\n[").append(result(i)).append("] ").append(i+1).append(". ")
+                String mark=session==BUILDINGS?(passed(i)?"x":" "):result(i).name();
+                text.append("\n[").append(mark).append("] ").append(i+1).append(". ")
                     .append(test.name).append("\n").append(test.steps).append("\n");
                 if(test.route!=null)text.append("Automated [").append(automated(i)).append("] · ").append(test.route).append("\n");
                 if(test.evaluation!=null)text.append("Player evaluation · ").append(test.evaluation).append("\n");
@@ -208,7 +223,7 @@ final class PlaytestLog {
         try{
             Files.createDirectories(file.getParent());
             String stamp=LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS"));
-            String name="session"+session+"-"+stamp+".txt";
+            String name=(session==BUILDINGS?"buildings":"session"+session)+"-"+stamp+".txt";
             Files.writeString(file.resolveSibling(name),text,StandardOpenOption.CREATE_NEW);
             message="Saved "+name;
             error=false;

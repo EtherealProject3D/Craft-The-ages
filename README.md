@@ -7,7 +7,9 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1.3 · A seat at the table](docs/town-design.md#three-taverns-in-elderford)** · `0.4.0-beta.3.1-build.1.3`
+**[Beta 3.1 Build 1.4 · Building design checklist](docs/town-design.md#building-design-checklist)** · `0.4.0-beta.3.1-build.1.4`
+
+Open **F7 → Buildings → Hospitality → Tavern** to jot down a layout change while you stand in the room. **Add XYZ** records the spot. Tick the box when you've reviewed the building. Your notes and progress follow you from workshop to town in the same Minecraft profile. **Resume** opens your last entry.
 
 Look for the hanging copper mug on Elderford’s high street. Pull up a stool at The Tipsy Wagon and order a foamy ale, amber cider or red wine. The keeper serves all three in copper tankards. The Rusty Anvil has a second server and room for a crowd. At The Golden Griffin, the games are only a few steps from the bar.
 
@@ -17,7 +19,7 @@ Look for the hanging copper mug on Elderford’s high street. Pull up a stool at
 
 **Stay for supper.** At a dining table a server comes to take your order. At a game table use **Call server** to order between moves. At the bar speak to the keeper. Eating and drinking sounds are muted inside inns and taverns. To sell supplies, [ask a specialist for a quote](docs/commerce.md#selling-supplies).
 
-**Updating a second computer?** [Install Build 1.3 once](docs/multiplayer-update.md), then use **Craft the Ages** on the title screen for updates, optional LAN pack transfers and the world clock. The new default gives you 20 minutes of day and 20 minutes of night. Restart both games. Existing Build 1.2 towns keep their buildings and furniture.
+**Updating a second computer?** From Build 1.3 onward use **Craft the Ages → Check for updates** on the title screen. See the [multiplayer guide](docs/multiplayer-update.md) for earlier versions and optional LAN pack transfers. Restart both games. The checklist works in existing worlds.
 
 ### [Homesteads, seasons and freight](docs/living-world.md)
 
@@ -73,8 +75,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3.1 Build 1.3 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 3.1 Build 1.3** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3.1 Build 1.4 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3.1 Build 1.4** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Looking over the roofs of Elderford and its open lanes](docs/preview/b311-view.png)
 
@@ -218,13 +220,14 @@ The work is grouped into four main builds, followed by focused fixes and balance
 3. **Civilization and Commerce** — five settlement sizes and 36 resident roles are available in the [settlements preview](docs/settlements.md). The [commerce preview](docs/commerce.md) adds 27 trading roles, daily work, shared stock, rooms, deeds and player stalls. The [town watch](docs/law.md) adds local law, custody and bounty contracts.
 4. **The Living World** — [Beta 1](docs/beta-1.md) combines wildlife and settlement growth with travel, workshops, shared land access and local justice. Beta 2 adds [terrain-aware settlement placement](docs/terrain.md), [living forests and cabin building](docs/forestry.md), and town-specific banishment. Beta 3 connects [resident relationships](docs/town-life.md) and [shop ownership](docs/business.md) with [seasonal farming and wagon trade](docs/living-world.md).
 
-Mechanical industry is a potential later expansion.
+**Building Design is the first priority.** We're starting with taverns and refining one building type at a time. The [category backlog](docs/ideas.md) tracks all nine categories. Mechanical industry is a potential later expansion.
 
-| Phase | Focus |
+| Category | Focus |
 | --- | --- |
+| **Building Design** | [Building workshops](docs/ideas.md#building-design), interiors, custom assets, settlement layouts and neighborhood transitions |
 | **From Sticks to Steel** | First-night survival, the journal, metallurgy, equipment, advancements, and recycling |
 | **The Living Wilderness** | Wildlife, travelers, and configurable encounter frequency |
-| **Merchants and Markets** | Settlement generation, shops, currency, and trade |
+| **Merchants and Markets** | Shop operations, currency, trade, lodging, table service and tavern games |
 | **A Place to Call Home** | Land ownership, professions, and player-run businesses |
 | **Law and Order** | Local reputation, property rules, courts, jail, and bounties |
 | **The Living World** | Deeper NPC routines, relationships, and growing settlements |

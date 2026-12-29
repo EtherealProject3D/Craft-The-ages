@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.3.1-build.1.3 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.3.1-build.1.4 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -164,8 +164,10 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 
 Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. Restart checks close the world and open the saved copy again. Use ordinary terrain without ReTerraForged. Set `CTA_TOWN_TEST` to `full` for the complete district and household tours, `justice` for the current town laws, or `forest` for the orchard and chopping block.
 
+For a targeted change, choose only the affected routes and keep existing passing results for unchanged behavior. The full example below applies when all five town routes need testing.
+
 ```powershell
-$version = '0.4.0-beta.3.1-build.1.3'
+$version = '0.4.0-beta.3.1-build.1.4'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {
@@ -185,11 +187,11 @@ $results = @{
     Wild = "$logs/wild.log"
     Checklist = "$logs/checklist.log"
 }
-.\tools\Record-PlaytestResults.ps1 @results -VerifyOnly
+.\tools\Record-PlaytestResults.ps1 @results
 ```
 
-For a new version, change the build and test version together. After all five suites pass, run the recording command without `-VerifyOnly` to update the versioned evidence in `src/preview/resources/ages-verification.json`. It records outcomes only. Keep the logs local. Build with `.\gradlew.bat -PtownPreview build`, verify the packaged JAR in an isolated profile and use `-VerifyOnly` against its logs before publishing. A failed or incomplete run blocks the recording step.
+The recording command requires all five routes to pass on the specified version. It stores only the outcomes in `src/preview/resources/ages-verification.json`. Keep logs local. For a partial run leave the record alone. F7 shows pending checks when the version differs. Use `-VerifyOnly` to compare existing release logs with the packaged results. Build with `.\gradlew.bat -PtownPreview build` and verify the packaged JAR by its hash.
 
-The tested Beta 3.1 Build 1.3 preview JAR has SHA-256 `3cc7451b9853616856501a119d8fd70f77987925c68efeb7dbe58abd75168ff5`. Build output can differ across environments.
+The tested Beta 3.1 Build 1.4 preview JAR has SHA-256 `9b794dfc85bed0ba381265e3037b56e69b424fabc358272c046a911a05c6cf8b`. Build output can differ across environments.
 
 All vanilla structures remain disabled in this preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

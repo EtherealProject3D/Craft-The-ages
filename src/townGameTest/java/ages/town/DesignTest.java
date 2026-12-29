@@ -23,7 +23,7 @@ public final class DesignTest implements FabricClientGameTest {
     private void capture(ClientGameTestContext c,TestServerContext test,String where){
         visit(test,where);c.waitTicks(36);c.takeScreenshot("design-"+where);
     }
-    static TestSingleplayerContext create(ClientGameTestContext c){
+    public static TestSingleplayerContext create(ClientGameTestContext c){
         c.runOnClient(mc->net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.openFresh(mc,()->{}));
         c.waitTicks(25);
         c.waitFor(mc->mc.gui.screen() instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen,1200);

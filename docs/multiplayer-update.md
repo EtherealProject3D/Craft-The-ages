@@ -1,12 +1,12 @@
 # Keeping two computers in sync
 
-**Craft the Ages · Beta 3.1 Build 1.3 · Fabric 26.3**
+**Craft the Ages · Beta 3.1 Build 1.4 · Fabric 26.3**
 
 ## First install on the other computer
 
-Build 1.3 is the first version with the updater. If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.3 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.3/craft-the-ages-0.4.0-beta.3.1-build.1.3.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. If both profiles already have the same optional packs, this is all you need to transfer.
+Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.4 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.4/craft-the-ages-0.4.0-beta.3.1-build.1.4.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. If both profiles already have the same optional packs, this is all you need to transfer.
 
-Start the same Fabric profile on both computers. Choose **Craft the Ages** in the upper left of the Minecraft title screen. Compare the installed build numbers before you join. A host on Build 1.3 checks the guest's build at login and explains a mismatch. Older hosts lack this check. Existing Build 1.2 towns work without regeneration. Keep backups of important worlds when switching beta versions.
+Start the same Fabric profile on both computers. Choose **Craft the Ages** in the upper left of the Minecraft title screen. Compare the installed build numbers before you join. A host on Build 1.3 or later checks the guest's build at login and explains a mismatch. Older hosts lack this check. Existing Build 1.2 towns work without regeneration. Keep backups of important worlds when switching beta versions.
 
 ![The Craft the Ages updates and settings menu](preview/b313-updates.png)
 
@@ -53,6 +53,6 @@ On first launch, the old unmarked 20 + 10 default becomes 20 + 20. Its original 
 
 ## Release checks for maintainers
 
-Run the [town verification routes](commerce.md#automated-playtest) and the `games`, `dining`, `service` and `updates` client routes against the candidate. Check two matching clients and one mismatched client before publishing. Build with `-PtownPreview`, record the tested SHA-256 and push the reviewed commit to main.
+Choose only the [playtests](town-design.md#automated-routes) affected by the change. Reuse passing results until a specific change calls for a retest. For example, use matching and mismatched clients when changing the login check. Build with `-PtownPreview`, record the tested SHA-256 and push the reviewed commit to main.
 
 Use `tools/Publish-CraftTheAges.ps1 -Version <version> -TestedHash <hash> -Changes "<short notes>"` from a clean checkout. Add `-CheckOnly` for a read-only repository check. The tool uploads the tested JAR and `crafttheages-26.3.properties` to a draft, checks both GitHub asset digests and publishes the tag as the latest build on the project's beta channel. Verify the public downloads against the tested hash. Update the pinned Fabric API version and digest together when changing dependencies.

@@ -1,0 +1,206 @@
+# Craft the Ages ideas
+
+Work through the nine categories in the [development roadmap](../README.md#development-roadmap) one at a time. This list starts from Beta 3.1 Build 1.3. **Playtest** entries cover existing features and earlier reports that need another look. **Ideas** are options to discuss before building.
+
+## Building Design
+
+**First priority · Tavern Workshop 01.** The workshop has 15 taverns across five styles and three sizes. Start with any one of them. Keep track of which edits should apply to a single layout, a style or every tavern.
+
+### How to review each building type
+
+1. Generate the variants side by side in a Creative workshop and keep a clean copy.
+2. Edit the layouts in game, save and quit. Describe any larger changes that would be easier to make in code.
+3. Compare the edited save with the clean copy. Update the generator, including doorways, workstations, seats and NPC routes.
+4. Walk through the revised buildings in a working town. Check entrances, stairs, headroom, furniture, signs and lighting. Watch staff and visitors at busy times and check for flicker with and without shaders.
+
+### Town building checklist
+
+In Build 1.4, open [F7 → Buildings](town-design.md#building-design-checklist) to mark these entries and save your own notes. Choose **Hospitality → Tavern** for Workshop 01.
+
+The current generator has **37 main building types** across all settlement sizes. Count each use once, including when two trades share a floor plan. Names, sizes, orientations, roof styles and repeat locations are variants. Check a type off when its layouts have been reviewed in a working town.
+
+#### Hospitality · 2
+
+- [ ] **Tavern** — review all 15 layouts for bar access, dining aisles, game chairs and server routes.
+- [ ] **Inn** — inspect the upstairs wall gap, guest room doors, stair landings, reception and dining room.
+
+#### Civic buildings and the watch · 8
+
+- [ ] **Town hall** — check the cramped town clerk's desk, bookshelves and visitor access. Some signs say Guild Hall.
+- [ ] **Courthouse** — check the magistrate's bench, public seating and center aisle.
+- [ ] **Guardhouse** — check the watch desk, jail entrances and cell doors.
+- [ ] **Barracks** — check the watch captain's quarters and the additional cells.
+- [ ] **Bounty office** — check the clerk's counter, ledger and approach from the street.
+- [ ] **Treasury** — check the teller's counter and secure storage.
+- [ ] **Library** — check reading space and access between shelves.
+- [ ] **Chapel** — check seating and bell tower access.
+
+#### Retail shops · 8
+
+- [ ] **Bakery** — check the oven, pastry display and room behind the counter.
+- [ ] **Butcher shop** — check the smoker, counter and work aisle.
+- [ ] **Greengrocer** — check produce displays and the route to the counter.
+- [ ] **Florist** — check flower displays and access to any attached glasshouse.
+- [ ] **General store** — compare shelf layouts in narrow and wide storefronts.
+- [ ] **Apothecary** — check herb displays and the service aisle.
+- [ ] **Bookshop** — check the book displays, lectern and counter.
+- [ ] **Jeweler** — check whether the counter and chests make the trade easy to recognize.
+
+#### Workshops and storage · 7
+
+- [ ] **Blacksmith's forge** — compare the compact smithy with the side forge.
+- [ ] **Carpenter's workshop** — check the workbench and access to the work shed.
+- [ ] **Weaver's workshop** — check loom access and the side room where present.
+- [ ] **Tailor shop** — check the cloth shelves, counter and private stairs.
+- [ ] **Tannery** — check vats, drying racks and outdoor work space.
+- [ ] **Brewery** — check casks, serving counter and stock access.
+- [ ] **Merchant warehouse** — check storage aisles and the receiving counter.
+
+#### Farms, fisheries and mills · 10
+
+- [ ] **Farmhouse** — walk through the wheat to the farmer's cottage.
+- [ ] **Smallholder's farmstead** — check the smaller house, garden plots and approach.
+- [ ] **Livestock barn** — check the herder's aisle and cattle and sheep pens.
+- [ ] **Stables** — check horse stalls, water and approach clearance.
+- [ ] **Chicken coop** — check the enclosure and keeper's access.
+- [ ] **Granary** — check hay storage and the central path.
+- [ ] **Fishing hut** — check the landing and water channels.
+- [ ] **Windmill** — check the sails, axle and access to the grindstone.
+- [ ] **Watermill** — check wheel clearance and the water channel.
+- [ ] **Sawmill** — check the log stacks, cutting area and entry.
+
+#### Homes · 2
+
+- [ ] **Townhouse** — compare residential rows, outskirts, roof shapes and balconies.
+- [ ] **Merchant manor** — check the entrance hall, upstairs rooms and household routes.
+
+The [town builder](../src/preview/java/ages/town/Mason.java) assigns 14 [core uses](../src/preview/java/ages/town/Plan.java), 22 occupied [district uses](../src/preview/java/ages/town/District.java) and a separate tavern use. The extra inn repeats the inn design. Cottage layouts are covered with their host building.
+
+### Other structures and sites
+
+Track these separately from the 37 main types. Some attach to another building, some require a funded project and others generate outside town.
+
+#### Rooms and extensions
+
+- [ ] **Living quarters and staff rooms** — check upper floors, rear doors, private stairs and office wings.
+- [ ] **Study** — check where it joins the main building.
+- [ ] **Glasshouse** — check windows, plants and the connection to the shop or farm.
+- [ ] **Work shed** — check access from the main building and yard.
+
+#### Public spaces and outskirts
+
+- [ ] **Covered well** — check the roof, lamps and routes across the square.
+- [ ] **Market stalls** — check the four rental spaces under the red and blue canopies.
+- [ ] **Town notice board** — check signs, map access and standing room.
+- [ ] **Sentencing platform** — compare the gallows and headsman's block.
+- [ ] **Cemetery** — check the entrance, paths and markers.
+- [ ] **Open timber gateway** — check approach roads and wagon clearance.
+- [ ] **Homestead plot** — check the empty plot, deed marker and neighborhood access.
+- [ ] **Gardens and greens** — check pergolas, fountains, orchards, benches and paths.
+- [ ] **High street and courtyards** — check paired shop rows, side passages, rear stairs, wash yards and carts.
+- [ ] **Road crossings** — check bridges, boardwalks, stairs and retaining walls.
+
+#### Funded public works
+
+- [ ] **Granary pavilion** — compare with the full granary.
+- [ ] **Foundry pavilion** — check the work area and project site.
+- [ ] **Guildhall pavilion** — distinguish it from the clerk's hall.
+- [ ] **Wharf pavilion** — check how it fits its surroundings.
+
+#### Beyond town
+
+- [ ] **Wayside lodge** — wide shelter with an outdoor campfire.
+- [ ] **Wayside shelter with smoker** — brick roof and campfire.
+- [ ] **Wayside shelter with bookshelf** — birch framing.
+- [ ] **Farm remnant** — shelter with abandoned fields.
+- [ ] **Stone ruin** — broken walls and open roof.
+- [ ] **Mine entrance** — check the descent and timber supports.
+- [ ] **Wayside tent** — green canvas campsite.
+- [ ] **Outlaw camp** — separate guarded canvas shelter.
+
+These are descriptive names for the [wayside variants](../src/preview/java/ages/town/Wayside.java) and [outlaw camp](../src/preview/java/ages/town/OutlawCamp.java). The [public works](../src/preview/java/ages/town/Works.java) share a pavilion design. Enclosing walls, stone gatehouses and corner watchtowers belong to [older city layouts](../src/preview/java/ages/town/Ramparts.java). The stockade remains a [proposal](#town-square-and-sentencing).
+
+### How the buildings fit together
+
+- [ ] Walk the market square, streets, alleys and courtyards. Check that joined shops have usable entrances and clear service paths.
+- [ ] Follow residential lanes into the outskirts. Check how homes, gardens and homestead plots meet the surrounding land.
+- [ ] Recheck foundations, paths and trees on sloped terrain after changing building footprints.
+
+### Future option · Hybrid construction
+
+Keep using the current Minecraft town generator for the building workshops. A finer grid with individually placed beams, wall panels and floors alongside diggable terrain is an idea to revisit later. If we explore it, try a separate prototype first so the existing town layouts and workshop edits stay usable.
+
+## From Sticks to Steel
+
+- [ ] **Playtest** a first day in several biomes. Can a new player follow the journal from gathering sticks to a working smithy? Check the hint to use a stick on gravel for loose stones.
+- [ ] **Playtest** ore access, especially exposed iron and coal at the bronze tier and nickel in fresh terrain. Compare mild steel repairs and tool steel recycling once diamonds are available.
+- [ ] **Decide** how late-game progression should work in the town build. Strongholds are disabled, so there is no normal Survival route to the End.
+
+## The Living Wilderness
+
+- [ ] **Playtest** [wildlife](wilderness.md) populations over several seasons, herd recovery after hunting and encounters with travelers and outlaws when two players are nearby.
+- [ ] **Playtest** [forest growth](forestry.md), felling and decay at normal speed. Recheck tree edges around buildings and roads for branches inside rooms and abruptly cut crowns.
+
+## Merchants and Markets
+
+- [ ] **Playtest** [specialist sales](commerce.md#selling-supplies), coin exchange, stock and budgets over several days. Recheck job delivery hours, smith stock and finding a rented stall.
+- [ ] **Playtest** [inn rentals](commerce.md). Check who can enter and sleep in a rented room before and after dawn.
+- [ ] **Playtest** [tavern service and games](town-design.md#tavern-games) with two players. Check invitations, refusal, seating, resignation, stakes, refunds, closing time and ordering during a game.
+
+## A Place to Call Home
+
+- [ ] **Playtest** plot sizes, boundaries, guest and helper permissions, revoked access and save recovery with two players on town plots and wilderness farms.
+- [ ] **Playtest** [running a business](business.md#two-players) over several days. Check wages, supply shortages, profitability, simultaneous purchases, lease expiry and asset recovery.
+- [ ] **Playtest** [farm life](living-world.md) through a winter. Check harvests, livestock care, food preservation and whether the farm remains viable through the season.
+
+## Law and Order
+
+The [town watch guide](law.md) covers the current charges, fines, jail terms, warrants, bounties and banishment rules. The following proposals build on those rules.
+
+### Justice and Crime
+
+#### Town square and sentencing
+
+- [ ] Place a public stockade in the town center. A first-time offender facing a one-night sentence spends half an in-game day in the stocks instead. This includes petty theft, trespass or property damage, and simple assault. Repeat offenders serve the usual sentence. Simple assault still carries one night and murder retains capital punishment.
+- [ ] Let people buy rotten cabbages and throw them at someone in the stocks. Possible details include a nearby vendor, harmless splatter, reactions from the crowd and a sign showing the offense and time remaining.
+
+#### Thievery
+
+- [ ] Expand theft beyond the existing bread and livestock cases. Give players a deliberate way to steal and let witnesses alert the watch. When a thief is caught, apply the same first-offense rule to eligible thefts.
+- [ ] Explore pickpocketing, stealing displayed goods, burglary, selling stolen goods to a fence and NPC thieves pursued by guards.
+
+#### Bounties
+
+- [ ] Make fugitives harder to find by giving them places to hide or routes beyond the market well.
+- [ ] Consider moving bounty contracts to the local watch and posting wanted notices outside the jail.
+
+#### Community service
+
+- [ ] Let players work off strikes in the town where they earned them. A clerk could offer unpaid jobs such as sweeping the market, repairing fences or delivering firewood. Show progress and remaining local strikes in the journal.
+
+#### Decisions for playtesting
+
+- Does serving time in the stocks add a strike? If service brings the count back to zero, does the town still remember a prior offense?
+- How much work removes a strike? One proposal is three small jobs, two medium jobs or one large job, with a limit of one strike per in-game day.
+- The third strike currently triggers banishment. Can a banished player take jobs outside town, and would reducing the strike count lift the ban?
+
+## The Living World
+
+- [ ] **Refine NPC behavior.** Watch residents and travelers move between homes, shops and taverns. Check crowded doors, chairs, shift changes, evening gatherings and the population at different hours.
+- [ ] **Playtest** [relationships](town-life.md) across two players. Check that friendships, witnessed crimes, grudges and apologies stay personal after reconnecting.
+- [ ] **Playtest** town growth as public projects finish, new plots open and residents fill vacancies.
+- [ ] **Ideas** for later discussion include family trees and rivalries that develop between residents.
+
+## Roads and Kingdoms
+
+- [ ] **Inspect** [road connections](terrain.md) across ravines, forests and steep ground. Check merchant detours, bridges and gates with a loaded wagon.
+- [ ] **Playtest** a full [freight trip](living-world.md#wagons-and-escorts) with two clients. Cross chunk boundaries, reconnect en route and verify cargo and payment at the destination.
+- [ ] **Decide** how regional development should work beyond current trade. One option is to expand short escort jobs into full town-to-town caravans.
+
+## The Age of Industry
+
+- [ ] **Possible expansion.** Decide whether windmills and watermills should power machinery. Their moving parts are currently visual. Choose the first manufacturing process before defining machines or recipes.
+
+---
+
+**Across categories**, use two computers to check [updating, LAN pack transfers and clock settings](multiplayer-update.md), then reconnect to the same world. Recheck visuals and performance with the usual resource packs, shaders and distant terrain.

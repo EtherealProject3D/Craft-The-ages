@@ -21,6 +21,7 @@ final class PlaytestScreen extends Screen {
     private record Reference(String title,Card[] cards,String[] lines){}
     private static final int GOLD=0xffffcc75, IVORY=0xfff7f2df, MUTED=0xffb6d0c8, GREEN=0xff83e0ac, RED=0xffff9180;
     private static final List<Reference> recipes=readRecipes();
+    private static final String buildLabel=version.replaceFirst("^.*-beta\\.", "Beta ").replace("-build.", " Build ");
     private final PlaytestLog log;
     private Page page=Page.HOME,returnPage=Page.HOME;
     private int index,chapter,recipe,delay,x,y,w,automaticPage;
@@ -221,8 +222,13 @@ final class PlaytestScreen extends Screen {
     private void betaButton(){
         button("Beta tests",w-176,-2,86,()->{chapter=chapters.size()-1;show(Page.LIST);});
     }
+    private void buildingsButton(int left){
+        button("Buildings",left,-2,72,()->minecraft.gui.setScreen(new BuildingChecklistScreen(this)))
+            .setTooltip(Tooltip.create(Component.literal("Building design checklist and notes across worlds")));
+    }
     private void playerPage(){
         betaButton();
+        buildingsButton(w-252);
         var tasks=evaluations().stream().filter(log::visible).toList();
         button(log.showPassed()?"Hide passed":"Show passed",w-86,-2,86,this::togglePassed);
         for(int i=0;i<tasks.size();i++){
@@ -243,6 +249,7 @@ final class PlaytestScreen extends Screen {
         cell("Done",4,5,196,this::onClose);
     }
     private void designPage(){
+        buildingsButton(w-72);
         String[] labels={"Block hall","Hamlet","Village","Market","Borough","City","Aerial","Gateway","High street",
             "Courtyard","Bakery","Forge","Inn","Tavern","Game table","Homesteads"};
         String[] commands={"blocks","hamlet","village","market","borough","city","view","gate","street",
@@ -304,6 +311,7 @@ final class PlaytestScreen extends Screen {
             case AUTOMATED -> automaticPage();
             case HOME -> {
                 if(log.session==3)betaButton();
+                if(log.session==4)buildingsButton(w-72);
                 if(log.session==4)cell("Survival",2,3,112,()->minecraft.gui.setScreen(new PlaytestScreen(2)));
                 if(log.session==3)button("Player view",w-84,-2,84,()->show(Page.PLAYER));
                 for(int i=0;i<chapters.size()-(log.session==3?1:0);i++){
@@ -411,7 +419,7 @@ final class PlaytestScreen extends Screen {
     }
     private void drawPlayer(GuiGraphicsExtractor g){
         int count=(int)evaluations().stream().filter(log::visible).count();
-        text(g,"EVALUATE   /   "+count,0,3,GOLD);
+        text(g,w<340?"F7":"EVALUATE   /   "+count,0,3,GOLD);
         int failures=log.automaticCount(Result.Fail);
         String summary="Automated   "+log.automaticCount(Result.Pass)+" passed   "+failures+" failed   "+
             log.automaticCount(Result.Untested)+" pending";
@@ -439,14 +447,14 @@ final class PlaytestScreen extends Screen {
         g.outline(x-9,y-7,w+18,232,0xff92744f);
         switch(page){
             case DESIGN -> {
-                text(g,"TOWN DESIGN    /    BETA 3.1   ·   BUILD 1.1",0,3,GOLD);
-                wrap(g,log.message.isEmpty()?"Use a fresh Superflat world with commands in Creative. First visits build permanent exhibits. Street and interior stops visit the city.":log.message,17);
+                text(g,"TOWN DESIGN   /   "+buildLabel,0,3,GOLD);
+                wrap(g,log.message.isEmpty()?"Buildings opens your checklist. Tour stops build permanent exhibits in Creative Superflat with commands.":log.message,20);
             }
             case PLAYER -> drawPlayer(g);
             case AUTOMATED -> drawAutomation(g);
             case HOME -> {
-                text(g,log.session==4?"FIELD TESTS   /   BETA 3.1":log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
-                if(log.session!=3)text(g,version,w-font.width(version),3,MUTED);
+                text(g,log.session==4?"FIELD TESTS   /   "+buildLabel:log.session==3?"TOWN TESTS":"CRAFT THE AGES   /   SESSION "+log.session,0,3,GOLD);
+                if(log.session!=3&&log.session!=4)text(g,version,w-font.width(version),3,MUTED);
                 int earlier=log.priorCount();
 
                 text(g,log.session==4?log.count(Result.Pass)+" passed   "+earlier+" prior   "+indices(log::failed).size()+" retest   "+indices(log::needsReview).size()+" left":
