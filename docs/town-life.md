@@ -1,6 +1,6 @@
-# Beta 3.1 Build 1.9 · Town life
+# Beta 3.1 Build 1.10 · Town life
 
-**Craft the Ages 0.4.0-beta.3.1-build.1.9 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1.10 · Minecraft Java 26.3 · Fabric**
 
 In newly generated [Beta 3.1 towns](town-design.md), look for posted business hours, staggered breaks, privately entered homes and taverns open from 16:00 to 02:00. Friends can visit private quarters. Local walkers and travelers arrive throughout the day around loaded streets. Crowds thin out at night. These extra visitors have limited schedules and disappear when their visit ends. Larger taverns employ an extra server. The older tour addresses and fixed meal times apply to earlier surveys.
 

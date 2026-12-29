@@ -353,7 +353,7 @@ public final class PlanCheck {
         var variants=new HashSet<Plan.Point>();
         for(int seed=0;seed<5;seed++){
             var current=new Plan(flat,seed,-64,Plan.CURRENT,size);
-            for(int layout:new int[]{16,17,Plan.CURRENT}){
+            for(int layout:new int[]{16,17,18,Plan.CURRENT}){
                 var p=new Plan(flat,seed,-64,layout,size);
                 if(!p.taverns.equals(current.taverns))throw new AssertionError("Moved tavern footprint "+seed);
                 for(var lot:p.taverns){
@@ -361,6 +361,15 @@ public final class PlanCheck {
                     variants.add(new Plan.Point(lot.depth(),theme));
                     int[] rows=lot.depth()==14?(layout>=18&&theme==2?new int[]{3,4,6}:new int[]{3,6,9}):
                         layout>=17&&lot.depth()==11&&theme==0?new int[]{3,5}:new int[]{3,6};
+                    if(layout>=19){
+                        if(theme==3)rows=switch(lot.depth()){
+                            case 8 -> new int[]{3,4,6};
+                            case 11 -> new int[]{3,4,6,7};
+                            default -> new int[]{3,4,6,7,9};
+                        };
+                        if(theme==4&&lot.depth()==11)rows=new int[]{3,6,7};
+                        if(theme==4&&lot.depth()==14)rows=new int[]{3,4,6,7,9};
+                    }
                     if(!Arrays.equals(p.boards(lot),rows))throw new AssertionError("Game rows "+layout+" "+lot);
                     for(int v:rows){
                         boolean booth=layout<18&&v==6&&lot.depth()>8&&(theme==1||theme==4);
@@ -370,7 +379,7 @@ public final class PlanCheck {
             }
         }
         if(variants.size()!=15)throw new AssertionError("Missing tavern layouts "+variants);
-        System.out.println("Verified 15 tavern plans and saved board locations from layouts 16 and 17");
+        System.out.println("Verified 15 tavern plans and saved board locations from layouts 16, 17 and 18");
     }
     public static void main(String[] args) {
         taprooms();

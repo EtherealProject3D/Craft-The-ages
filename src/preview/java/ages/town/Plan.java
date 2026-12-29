@@ -29,7 +29,8 @@ final class Plan {
     District district;
     static final int TAVERN_REVISION=17;
     static final int TAPROOM_REVISION=18;
-    static final int CURRENT=TAPROOM_REVISION;
+    static final int WORKSHOP_REVISION=19;
+    static final int CURRENT=WORKSHOP_REVISION;
     // Stable floorplans across chunk seams. Each size on the exhibition tour
     // opens on a different theme and no venue repeats within a settlement.
     int pub(Lot lot){
@@ -42,6 +43,14 @@ final class Plan {
     int[] boards(Lot l){
         if(longTrestle(l))return new int[]{3,5};
         if(grandStone(l))return new int[]{3,4,6};
+        if(layout>=WORKSHOP_REVISION){
+            int theme=pub(l);
+            if(theme==3||theme==4&&l.depth()>8){
+                if(l.depth()==14)return new int[]{3,4,6,7,9};
+                if(theme==4)return new int[]{3,6,7};
+                return l.depth()==11?new int[]{3,4,6,7}:new int[]{3,4,6};
+            }
+        }
         return l.depth()>=14?new int[]{3,6,9}:new int[]{3,6};
     }
     int board(Lot l,int v){

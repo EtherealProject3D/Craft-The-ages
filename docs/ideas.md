@@ -4,7 +4,7 @@ Work through the ten categories in the [development roadmap](../README.md#develo
 
 ## Building Design
 
-**First priority · Tavern Workshop 01.** All 15 plots across five styles and three sizes have had a design review. The next generator pass needs to account for the new game tables and seats, revised serving areas, stone hearths and covered garden patios. Verify those changes in working towns before closing out taverns.
+**First priority · Tavern Workshop 01.** All 15 plots across five styles and three sizes have had a design review. Build 1.10 applies the revised table assignments, serving areas, stone hearths and covered garden patios to new towns. See the [workshop guide](town-design.md#tavern-workshop-01) for the changes and tour stops.
 
 ### How to review each building type
 
@@ -21,7 +21,7 @@ The current generator has **37 main building types** across all settlement sizes
 
 #### Hospitality · 2
 
-- [ ] **Tavern** — review all 15 layouts for bar access, dining aisles, game chairs and server routes.
+- [x] **Tavern** — all 15 layouts reviewed and workshop changes integrated.
 - [ ] **Inn** — inspect the upstairs wall gap, guest room doors, stair landings, reception and dining room.
 
 #### Civic buildings and the watch · 8

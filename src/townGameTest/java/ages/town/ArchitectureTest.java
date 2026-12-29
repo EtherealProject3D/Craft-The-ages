@@ -25,7 +25,7 @@ final class ArchitectureTest {
         var s=w.getBlockState(at);
         require(s.getBlock() instanceof DoorBlock&&w.getBlockState(at.above()).is(s.getBlock()),at,"two-block door");
     }
-    private static void prop(ServerLevel w,BlockPos at,String id){
+    static void prop(ServerLevel w,BlockPos at,String id){
         var s=w.getBlockState(at);
         require(Decor.id(s).equals(id),at,id+" found "+s);
     }
@@ -164,12 +164,26 @@ final class ArchitectureTest {
             }
             if(role==TAVERN){
                 require(themes.add(t.plan.pub(l)),pos,"duplicate tavern layout");
+                boolean workshop=t.plan.layout>=Plan.WORKSHOP_REVISION;
                 if(u==6){
                     bed(w,t.at(l,-2,5,1));
                     reachable(w,t,l,t.at(l,3,1,7));
-                    for(int i=0;i<=3;i++)reachable(w,t,l,t.at(l,i,1,9));
+                    for(int i=0;i<=3;i++){
+                        var tile=t.at(l,i,1,9);
+                        if(workshop&&t.plan.pub(l)==4&&i==2)prop(w,tile,"bar_counter");
+                        else reachable(w,t,l,tile);
+                    }
                     for(int s:new int[]{-1,1}){
                         boolean rotated=s<0&&t.plan.grandStone(l);
+                        if(rotated&&workshop){
+                            for(int a=-5;a<=-2;a++){
+                                int row=a==-5||a==-2?13:12;
+                                var seat=t.at(l,a,1,row);
+                                require(Seat.intact(w,seat),seat,"hearth table seat");
+                                reachable(w,t,l,t.at(l,a,1,row-1));
+                            }
+                            continue;
+                        }
                         for(int v:new int[]{rotated?12:11,13}){
                             var chair=t.at(l,rotated?-2:s*3,1,v);
                             require(Seat.intact(w,chair),chair,"supper seat");
@@ -194,7 +208,7 @@ final class ArchitectureTest {
                 if(t.plan.longTrestle(l)){
                     // The long table now occupies the old aisle. Check both ends.
                     for(int v:new int[]{6,9})reachable(w,t,l,t.at(l,-3,1,v));
-                }else if(d>8){
+                }else if(d>8&&Arrays.binarySearch(t.plan.boards(l),7)<0){
                     // C2 joins its last two boards, with walkway along the side.
                     boolean joined=t.plan.layout>=Plan.TAPROOM_REVISION&&d==14&&t.plan.pub(l)==1;
                     reachable(w,t,l,t.at(l,joined?-4:-3,1,7));

@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.9** · `0.4.0-beta.3.1-build.1.9` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.10** · `0.4.0-beta.3.1-build.1.10` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 
@@ -19,7 +19,15 @@ Open **F7 → Buildings** in a workshop, an existing town or a multiplayer world
 | Standard · 11 × 12 | B1 | B2 | B3 | B4 | B5 |
 | Grand · 13 × 15 | C1 | C2 | C3 | C4 | C5 |
 
-Build 1.7 applies the second round of workshop edits to new construction. In all 15 layouts, game boards face across the table and the two players sit opposite each other. Existing workshops and towns keep their buildings. To see the new layouts in a working city, start a fresh Creative Superflat tour and visit **F7 → Town design → Tavern**, **Tavern 2** and **Tavern 3**.
+Build 1.10 brings the final workshop edits into new construction. The 15 layouts have 43 game boards in total, each with two assigned seats. Existing towns keep the buildings, board positions and seats from their original survey. A fresh Creative Superflat tour is the quickest way to see the changes.
+
+| Style | Game boards in A / B / C | Changes in new towns |
+| --- | --- | --- |
+| Alehouse | 2 / 2 / 3 | The three previous plans stay in use. |
+| Merchant's House | 2 / 2 / 3 | B2 opens up the supper area. B2 and C2 move the serving tray to the end of the bar. |
+| Stone Taproom | 2 / 2 / 3 | A3 and B3 use spruce tables under the mugs. B3 has a side counter. B3 and C3 hang a kettle banner over the door. C3 restores both hearth supports. |
+| Games Hall | 3 / 4 / 5 | Paired boards share nearby aisles. B4 replaces the spectator row with a dining pair and adds a serving station. B4 and C4 move the bar tray to the end. |
+| Garden Tavern | 2 / 3 / 5 | A5 has a single tray on the front counter. B5 and C5 serve two and three patio tables respectively under green awnings with a continuous roof. |
 
 - **Compact** — Take the outside stairs and follow the blue runner around the partition to the bed. A1 has a plaster partition and A2 has timber framing and a larger rug. Check the continuous roof over the stairs and the two lights above the game tables.
 - **Standard** — Look across the open taproom from the shorter gallery. In B1, the two game tables leave an aisle before the long supper table. Four guests can sit in facing pairs and order together.
@@ -27,7 +35,12 @@ Build 1.7 applies the second round of workshop edits to new construction. In all
 
 The Stone Taprooms keep their end pillars with a clear view of the bar. In B3 and C3, timber braces support the longer span. In C3, the three game boards sit near the entrance. The six-seat table and two smaller tables seat 14 diners in addition to the game chairs and bar stools.
 
-To try the new C3 aisle, visit **Tavern 2** at 19:00. Take the middle bench on the hearth side of the six-seat table. Wait for a server, then stand up and walk behind the bench. The smaller table runs lengthwise along the wall and the sides of the fireplace are recessed to leave the corner seat accessible.
+At 19:00, use **F7 → Town design** to try these stops in a new Superflat tour.
+
+- **Tavern 2 · C3** — Take the end seat beside the fireplace. The rear table now runs along the back wall. Stand up to step into the aisle in front of the seat.
+- **Tavern 3 · A5** — Check the tray on the front counter and the clear floor next to the entrance.
+- **Market · B4** — Find the Games Hall and sit at its fourth board. Start a practice game from the wall-side chair.
+- **Borough · C5** — Find the Garden Tavern and follow the center aisle to the patio. Sit at the middle table for service. From the garden, check the roof above both end posts.
 
 The larger rooms use chandeliers from Macaw’s Lights and Lamps and sconces from Wall Lanterns when available. Craft the Ages supplies replacement lights otherwise. Your F7 notes and checkmarks carry over.
 
@@ -197,6 +210,7 @@ With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and r
 | `service` | Take a stool, order and drink all three mugs in Survival, check the bill, stock and dismount |
 | `taverns` | Closing and reopening, roof over the stairs, upper floors, beds, lights, dining seats, game tables and service routes in all 15 workshop layouts facing four directions |
 | `taprooms` | Ground floors only. Check board alignment, seat access, C2 and C3 tables, open bars and grand chandeliers across all four directions. For the corresponding plan and save compatibility checks, run `.\gradlew.bat -PtownPreview checkTownPlans --args=taprooms`. |
+| `workshop` | Check the 11 revised Workshop 01 taverns in four orientations, including patio supports, seating, serving routes and a player leaving the seat beside the C3 hearth. |
 | `shift` | Staff, crowds and reopened service, plus seating and routes in 60 layouts across three sizes, five interiors and four directions |
 | `journal` | Open Survival from the town checklist, save notes and use the metallurgy workshop |
 

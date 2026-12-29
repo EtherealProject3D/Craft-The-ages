@@ -1,22 +1,22 @@
 # Keeping two computers in sync
 
-**Craft the Ages · Beta 3.1 Build 1.9 · Fabric 26.3**
+**Craft the Ages · Beta 3.1 Build 1.10 · Fabric 26.3**
 
 ## Open the settings
 
-Build 1.9 removes the separate title-screen button. With Mod Menu 21.0.3, choose **Mods → Craft the Ages → Configure**. Without Mod Menu, choose **Options → Craft the Ages**. The home page has both tavern volume sliders, **Clock & settings**, **Updates** and **Sync packs over LAN**. Leave your world before previewing audio, installing or restoring an update, or syncing packs.
+Since Build 1.9 the settings are in the mod list. With Mod Menu 21.0.3, choose **Mods → Craft the Ages → Configure**. Without Mod Menu, choose **Options → Craft the Ages**. The home page has both tavern volume sliders, **Clock & settings**, **Updates** and **Sync packs over LAN**. Leave your world before previewing audio, installing or restoring an update, or syncing packs.
 
 If the other computer still has Build 1.3–1.8, [update it using the old title-screen button](#later-updates) first.
 
 ## First install on the other computer
 
-Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.9 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.9/craft-the-ages-0.4.0-beta.3.1-build.1.9.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. If both profiles already have the same optional packs, this is all you need to transfer.
+Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.10 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.10/craft-the-ages-0.4.0-beta.3.1-build.1.10.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. If both profiles already have the same optional packs, this is all you need to transfer.
 
 Start the same Fabric profile on both computers. Compare the installed build numbers before you join. A host on Build 1.3 or later checks the guest's build at login and explains a mismatch. Existing Build 1.2 towns work without regeneration. Keep backups of important worlds when switching beta versions.
 
 ## Later updates
 
-1. Return to the title screen. On Builds 1.3–1.8 choose **Craft the Ages → Check for updates**. On Build 1.9 [open the settings](#open-the-settings) and choose **Updates → Check for updates**.
+1. Return to the title screen. On Builds 1.3–1.8 choose **Craft the Ages → Check for updates**. On Build 1.9 or later [open the settings](#open-the-settings) and choose **Updates → Check for updates**.
 2. Choose **What's new** for release notes, then **Download update** to review the verified files. You can cancel before installation.
 3. Choose **Install and quit Minecraft**. Wait a few seconds, then relaunch that profile in Modrinth. Open **Updates** in the new settings to check the version and result. Repeat on each PC.
 
@@ -26,7 +26,7 @@ Automatic checks contact the project's public GitHub release channel once per la
 
 ## Optional packs on your home network
 
-[Update both computers](#later-updates) to Build 1.9, then [open the settings](#open-the-settings) on each one. Use a trusted private network and files you have permission to share. Sync the updated sound pack even if you previously transferred the shared tavern music.
+[Update both computers](#later-updates) to Build 1.10, then [open the settings](#open-the-settings) on each one. Use a trusted private network and files you have permission to share. If both PCs already have the Build 1.9 sound pack, you can skip this transfer.
 
 Since Build 1.8, the mod renames `resourcepacks/Craft the Ages Tavern` to `resourcepacks/Craft The Ages` on launch and keeps an enabled pack selected. If both folders exist, the rename leaves both intact and LAN sync prefers the new folder.
 

@@ -46,9 +46,13 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
             for(var l:p.taverns){
                 var exit=at(l,cx,cz,0,1);
                 boolean grandStone=p.grandStone(l);
+                boolean workshop=p.layout>=Plan.WORKSHOP_REVISION;
+                int theme=p.pub(l);
                 for(int v:p.stools(l))
                     result.add(new Seat(at(l,cx,cz,1,v),at(l,cx,cz,0,v),exit,true));
-                for(int v:p.boards(l)){
+                var boards=p.boards(l);
+                for(int i=0;i<boards.length;i++){
+                    int v=boards[i];
                     result.add(new Seat(at(l,cx,cz,-2,v),at(l,cx,cz,-1,v),exit,true,true));
                     // A booth has an end chair. Standard tables have a second
                     // seat by the wall, reached past the side of the table.
@@ -57,7 +61,9 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
                     else if(grandStone)
                         result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-5,v),exit,true,true));
                     else{
-                        int side=p.pub(l)==2&&v==6?1:-1;
+                        // At paired boards the second chair must use the far aisle.
+                        // The stone taproom also has firewood just before row 6.
+                        int side=(i>0&&boards[i-1]==v-1||theme==2&&v==6)?1:-1;
                         result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-4,v+side),exit,true,true));
                     }
                 }
@@ -69,14 +75,23 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
                     result.add(new Seat(at(l,cx,cz,4*side,v),at(l,cx,cz,5*side,v),exit,true));
                 }
                 if(grandStone){
-                    // Row 11 runs behind the entire six-seat bench. Approach the
-                    // smaller table from its sides so this aisle stays empty.
+                    // Row 11 runs behind the entire six-seat bench.
                     for(int u=-4;u<=-2;u++)for(int side:new int[]{-1,1})
                         result.add(new Seat(at(l,cx,cz,u,9+side),at(l,cx,cz,u,9+2*side),exit,true));
-                    for(int v:new int[]{12,13})for(int side:new int[]{-1,1})
+                    if(workshop){
+                        // The wall table has two end seats and two facing the wall.
+                        // Each diner has an adjacent aisle clear of the hearth.
+                        for(int u=-5;u<=-2;u++){
+                            int v=u==-5||u==-2?13:12;
+                            result.add(new Seat(at(l,cx,cz,u,v),at(l,cx,cz,u,v-1),exit,true));
+                        }
+                    }else for(int v:new int[]{12,13})for(int side:new int[]{-1,1})
                         result.add(new Seat(at(l,cx,cz,-3+side,v),at(l,cx,cz,-3+2*side,v),exit,true));
                 }
-                if(l.depth()==11)switch(p.pub(l)){
+                if(workshop&&l.depth()==14&&theme==4)
+                    for(int u:new int[]{-1,1})
+                        result.add(new Seat(at(l,cx,cz,u,12),at(l,cx,cz,u,11),exit,true));
+                if(l.depth()==11)switch(theme){
                     case 0 -> {
                         if(p.longTrestle(l)){
                             for(int v:new int[]{7,8}){
@@ -92,10 +107,17 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
                         result.add(new Seat(at(l,cx,cz,-4,8),at(l,cx,cz,-4,9),exit,true));
                         result.add(new Seat(at(l,cx,cz,-2,8),at(l,cx,cz,-1,8),exit,true));
                     }
-                    case 3 -> {for(int v=8;v<=10;v++)
-                        result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-3,v),exit,true));}
-                    case 4 -> {for(int u:new int[]{-2,2})
-                        result.add(new Seat(at(l,cx,cz,u,10),at(l,cx,cz,u,9),exit,true));}
+                    case 3 -> {
+                        if(workshop){
+                            result.add(new Seat(at(l,cx,cz,-4,9),at(l,cx,cz,-4,8),exit,true));
+                            result.add(new Seat(at(l,cx,cz,-2,9),at(l,cx,cz,-1,9),exit,true));
+                        }else for(int v=8;v<=10;v++)
+                            result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-3,v),exit,true));
+                    }
+                    case 4 -> {
+                        for(int u:workshop?new int[]{-4,-2,-1,1}:new int[]{-2,2})
+                            result.add(new Seat(at(l,cx,cz,u,10),at(l,cx,cz,u,9),exit,true));
+                    }
                 }
             }
         }else if(!p.lots.isEmpty()){
