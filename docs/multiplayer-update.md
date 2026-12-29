@@ -1,6 +1,6 @@
 # Keeping two computers in sync
 
-**Craft the Ages · Beta 3.1 Build 1.11 · Fabric 26.3**
+**Craft the Ages · Beta 3.1 Build 1.12 · Fabric 26.3**
 
 ## Open the settings
 
@@ -10,7 +10,7 @@ If the other computer still has Build 1.3–1.8, [update it using the old title-
 
 ## First install on the other computer
 
-Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.11 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.11/craft-the-ages-0.4.0-beta.3.1-build.1.11.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. [Join a sharing LAN host](#optional-packs-on-your-home-network) to download the supported packs.
+Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.12 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.12/craft-the-ages-0.4.0-beta.3.1-build.1.12.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. [Join a sharing LAN host](#optional-packs-on-your-home-network) to download the supported packs.
 
 Start the same Fabric profile on both computers. Compare the installed build numbers before you join. A host on Build 1.3 or later checks the guest's build at login and explains a mismatch. Existing Build 1.2 towns work without regeneration. Keep backups of important worlds when switching beta versions.
 
@@ -26,11 +26,13 @@ Automatic checks contact the project's public GitHub release channel once per la
 
 ## Optional packs on your home network
 
-[Update both computers](#later-updates) to Build 1.11. Use a trusted private network and files you have permission to share. Existing worlds work.
+[Update both computers](#later-updates) to Build 1.12. Use a trusted private network and files you have permission to share. Existing worlds work.
+
+The Build 1.12 music adjustment travels with the private sound pack. A guest with the complete Build 1.11 pack receives 19 changed files (about 148 MB) from a host with the updated pack. Both players keep their volume settings. The JAR alone fixes the autosave crash, even without the sound pack.
 
 1. **Host with the packs** — [open settings](#open-the-settings) and choose **Sync packs over LAN → Share with guests in my LAN worlds**. Turn it on once. This preference starts off. While enabled, any player who joins a world you open to LAN from your private network can receive the listed packs.
 2. **Second computer** — restart with the updated JAR and join that world. **Download when joining LAN** starts on. Leave it on for automatic updates. The transfer runs over the game connection and needs no pairing code or extra port. Dedicated servers do not offer this transfer.
-3. Watch for the download message, then the verified file count. You can play while the files transfer. A first download of all 80 files is about 393 MB. The guest enables **Craft The Ages** and reloads resources in the same session. It keeps existing graphics preferences. Choose **Faithful** or **S03 Prototype** in **Options → Resource Packs** and **Complementary Unbound** in Iris if desired.
+3. Watch for the download message, then the verified file count. You can play while the files transfer. A first download of all 80 files is about 398 MB. The guest enables **Craft The Ages** and reloads resources in the same session. It keeps existing graphics preferences. Choose **Faithful** or **S03 Prototype** in **Options → Resource Packs** and **Complementary Unbound** in Iris if desired.
 
 Both computers check the list, sizes and SHA-256 hashes bundled with the JAR. Only missing or changed files transfer. Each folder pack must be complete on the host. The guest stages the files before installing them and backs up any files it replaces. Extra files stay put. If the connection drops during download, rejoin to retry. To restore earlier files, switch off automatic downloads first, then [restore the last update](#recovering-an-update).
 
@@ -72,7 +74,7 @@ The profile holds snapshots in `Craft the Ages Backups/update-*` and the latest 
 
 [Open the settings](#open-the-settings) and choose **Clock & settings**. Set daylight and night separately and select **Save clock**. The computer hosting the world controls both lengths. Each slider covers 1–240 real minutes. The default is **20 minutes each**, or 40 minutes per cycle at normal server speed. Sleeping or changing time can still skip part of a cycle.
 
-If everyone online is playing a [tavern game](town-design.md#tavern-games), time of day pauses automatically. Opponents can be human or computer-controlled. An idle player anywhere on the server keeps time moving. The pause leaves the host's clock settings and the turn timers alone.
+If everyone online is playing a [tavern game](town-design.md#tavern-games), time of day pauses automatically. Opponents can be human or computer-controlled. An idle player anywhere on the server keeps time moving. The pause leaves the host's clock settings and the turn timers alone. To check autosaving, play checkers while the clock is paused, let the host save, then make another legal move. After resigning, check that time advances again unless another pause is active.
 
 On first launch, the old unmarked 20 + 10 default becomes 20 + 20. Its original file is saved as `config/crafttheages.properties.before-40-minute-clock`. Other custom lengths are preserved. To keep 20 + 10 deliberately, set that combination again and save it. Dedicated servers use `dayMinutes` and `nightMinutes` in `config/crafttheages.properties`.
 

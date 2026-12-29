@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.11** · `0.4.0-beta.3.1-build.1.11` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.12** · `0.4.0-beta.3.1-build.1.12` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 
@@ -146,7 +146,7 @@ At a game board use **Call server** between moves. A round includes the other se
 
 ## Tavern games
 
-**Clock paused** appears beside **Resign** when the town clock stops. Time of day holds automatically while every connected human is in an active match. A solo game against the house or a patron counts. Friends can play at different tables. A pending invitation or an idle player keeps the clock moving. When a game ends or another player joins, the host's chosen clock speed takes effect again. An F7 freeze stays in effect until you change it.
+**Clock paused** appears beside **Resign** when the town clock stops. Time of day holds automatically while every connected human is in an active match. A solo game against the house or a patron counts. Friends can play at different tables. A pending invitation or an idle player keeps the clock moving. When a game ends or another player joins, the host's chosen clock speed takes effect again. An F7 freeze stays in effect until you change it or close the world. You can save during either pause. Reopening the world preserves any separate vanilla pause.
 
 To check this on a shared world, start a match just before 02:00. Have a friend stay out of the game and watch the time, then join a match. The time should hold once everyone is playing. Moves, NPC turns and the two-minute turn limit continue. Resign to see the clock resume.
 
@@ -186,6 +186,8 @@ If one computer already has the release pack, [enable sharing on the host](multi
 
 To extend a pack, replace `-Recording 'D:\Music\shared.flac'` with `-ExistingPack 'D:\Packs\Craft The Ages'`. Supply only the optional tracks you want to add. Choose a fresh output folder outside the source pack. The converter preserves your originals and creates streamed Ogg Vorbis files and playlists.
 
+For the Build 1.12 recordings, add `-AmbienceGainDb 14 -StyleMusicVolume 0.4` when creating the pack. The first setting raises the newly encoded crowd track by 14 dB. The second reduces Alehouse and Games Hall music by about 8 dB through their sound events. Both settings are optional. Measure your own recordings before boosting them to avoid clipping.
+
 Back up any existing pack outside `resourcepacks`, then copy the new `Craft The Ages` folder into `resourcepacks`. Enable it under **Options → Resource Packs** on the sharing PC. No recordings are published with the mod.
 
 ## Checks for this build
@@ -204,7 +206,7 @@ With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and r
 | `design` | Settlement sizes, shop access, catalog, posted names, game payouts and world reload |
 | `furniture` | F7 clock, passenger positions, occupied seats, dismounts, planter and banner views, saved signs |
 | `games` | Chair checks, invitations, resignation, mouse selection, stakes and a move in each game |
-| `tavernClock` | Hold time just before closing, make a move, resume after resignation and check invitations, player counts and F7 settings |
+| `tavernClock` | Save between checkers moves near closing, resume after resignation, check invitations and player counts, save with F7 frozen and reopen the world |
 | `dining` | Inn and tavern service, quiet rooms, cancellation, bills and a round during chess |
 | `updates` | Configuration and transfer menus, clock migration, reset and settings persistence |
 | `service` | Take a stool, order and drink all three mugs in Survival, check the bill, stock and dismount |

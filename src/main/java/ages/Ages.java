@@ -18,6 +18,20 @@ import net.minecraft.world.level.material.PushReaction;
 
 public final class Ages implements ModInitializer {
     public interface GameAnimal {String species();}
+    public interface SessionClock {
+        boolean crafttheages$setHeld(boolean held);
+    }
+    public static void updateClock(net.minecraft.server.level.ServerLevel level){
+        var clock=level.registryAccess().get(WorldClocks.OVERWORLD).orElseThrow();
+        var manager=level.clockManager();
+        var instance=manager.getInstance(clock);
+        int speed=clockSpeed.applyAsInt(level);
+        boolean changed=instance instanceof SessionClock session&&session.crafttheages$setHeld(speed==0);
+        // The saved clock codec requires a strictly positive rate, even during a pause.
+        float rate=CONFIG.rate(level.getOverworldClockTime())*Math.max(1,speed);
+        // Also send the effective clock state on pause/resume at an unchanged rate.
+        if(changed||instance.rate()!=rate)manager.setRate(clock,rate);
+    }
     static final Map<String,Item> ITEMS = new LinkedHashMap<>();
     static boolean dedicatedTabs;
     public static java.util.function.ToIntFunction<net.minecraft.server.level.ServerLevel> clockSpeed=w->1;
@@ -86,10 +100,7 @@ public final class Ages implements ModInitializer {
             var level=server.overworld();
             if (server.getTickCount()%10==0)
                 server.getPlayerList().getPlayers().forEach(Journal::observe);
-            var clock=level.registryAccess().get(WorldClocks.OVERWORLD).orElseThrow();
-            var manager=level.clockManager();
-            float rate=CONFIG.rate(level.getOverworldClockTime())*clockSpeed.applyAsInt(level);
-            if (manager.getInstance(clock).rate()!=rate) manager.setRate(clock,rate);
+            updateClock(level);
         });
     }
 }

@@ -289,7 +289,7 @@ final class GameScreen extends Screen {
                 if(data.get(6).isEmpty())tabletop(g,choices,lines);else board(g,choices,lines);
                 var level=minecraft.level;
                 boolean paused=level!=null&&level.clockManager().getInstance(
-                    level.registryAccess().get(net.minecraft.world.clock.WorldClocks.OVERWORLD).orElseThrow()).rate()==0;
+                    level.registryAccess().get(net.minecraft.world.clock.WorldClocks.OVERWORLD).orElseThrow()).isPaused();
                 int label=paused?font.width("Clock paused")+10:0;
                 text(g,data.get(4),9,201,w-120-label,INK);
                 if(paused)text(g,"Clock paused",w-110-label,201,label,TEAL);

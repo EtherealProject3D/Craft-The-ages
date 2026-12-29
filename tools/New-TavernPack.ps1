@@ -3,6 +3,8 @@
 param([Parameter(Mandatory,ParameterSetName='New')][string]$Recording,
       [Parameter(Mandatory,ParameterSetName='Extend')][string]$ExistingPack,
       [string]$Alehouse, [string]$GamesHall, [string]$Ambience,
+      [ValidateRange(-24,24)][int]$AmbienceGainDb = 0,
+      [ValidateRange(0.01,1.0)][double]$StyleMusicVolume = 1.0,
       [string]$Output = "$PSScriptRoot\..\build\Craft The Ages")
 $ErrorActionPreference = "Stop"
 $Output = [IO.Path]::GetFullPath($Output)
@@ -23,7 +25,10 @@ function Add-TavernRecording([string]$Source, [string]$Group) {
     $index = Join-Path $assets "tavern$suffix.json"
     if ((Test-Path -LiteralPath $index) -or (Test-Path -LiteralPath $folder)) { throw "Playlist already present at $folder" }
     New-Item -Path $folder -ItemType Directory -Force | Out-Null
-    & ffmpeg -nostdin -loglevel error -i $inputFile -map 0:a:0 -vn -map_metadata -1 -ac 2 -ar 44100 -c:a libvorbis -q:a 4 -f segment -segment_time 600 -reset_timestamps 1 (Join-Path $folder '%03d.ogg')
+    # Minecraft caps playback at unity. Apply measured crowd gain before encoding.
+    $filters = @()
+    if ($Group -eq 'ambient' -and $AmbienceGainDb -ne 0) { $filters = @('-af', "volume=${AmbienceGainDb}dB") }
+    & ffmpeg -nostdin -loglevel error -i $inputFile -map 0:a:0 -vn -map_metadata -1 @filters -ac 2 -ar 44100 -c:a libvorbis -q:a 4 -f segment -segment_time 600 -reset_timestamps 1 (Join-Path $folder '%03d.ogg')
     if ($LASTEXITCODE) { throw "Encoding failed for $inputFile" }
     $playlist = @()
     foreach ($file in (Get-ChildItem -LiteralPath $folder -Filter '*.ogg' | Sort-Object Name)) {
@@ -50,4 +55,15 @@ if ($ExistingPack) {
 Add-TavernRecording $GamesHall 'games_hall'
 Add-TavernRecording $Alehouse 'alehouse'
 Add-TavernRecording $Ambience 'ambient'
+if ($PSBoundParameters.ContainsKey('StyleMusicVolume')) {
+    # Attenuate only the standalone music events. Keep the shared mix intact.
+    foreach ($key in $events.Keys) {
+        if ($key -match '^tavern\.(alehouse|games_hall)\.[0-9]+$') {
+            foreach ($sound in $events[$key].sounds) {
+                if ($sound -is [System.Collections.IDictionary]) { $sound['volume'] = $StyleMusicVolume }
+                else { Add-Member -InputObject $sound -MemberType NoteProperty -Name volume -Value $StyleMusicVolume -Force }
+            }
+        }
+    }
+}
 Write-TavernJson (Join-Path $assets 'sounds.json') $events

@@ -40,8 +40,9 @@ final class DesignClock {
             }
             case "speed" -> {
                 if(value!=0&&value!=1&&value!=2&&value!=5&&value!=10)return 0;
-                w.setAttached(SPEED,value);
-                w.clockManager().setRate(clock,speed(w)*ages.Ages.CONFIG.rate(now));
+                var overworld=w.getServer().overworld();
+                overworld.setAttached(SPEED,value);
+                ages.Ages.updateClock(overworld);
             }
             default -> {return 0;}
         }

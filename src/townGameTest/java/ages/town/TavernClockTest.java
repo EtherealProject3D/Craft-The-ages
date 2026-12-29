@@ -4,12 +4,14 @@ import ages.Ages;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.phys.Vec3;
 
 /** Match time advances even when the tavern stays open past its normal closing tick. */
@@ -21,6 +23,7 @@ public final class TavernClockTest implements FabricClientGameTest {
         check(Council.run(p,input)==1,input);
     }
     @Override public void runTest(ClientGameTestContext c){
+        TestWorldSave save;
         try(var world=DesignTest.create(c)){
             c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,900);
             var server=world.getServer();
@@ -34,7 +37,7 @@ public final class TavernClockTest implements FabricClientGameTest {
                 var town=Town.find(w,p.blockPosition());
                 check(Seat.sit(w,town.at(town.plan.taverns.getFirst(),-2,1,3),p,true),"sit at board");
                 command(p,"clock speed 2");
-                command(p,"games npc chess 0");
+                command(p,"games npc checkers 0");
                 check(!Games.allPlaying(List.of())&&!Games.allPlaying(List.of(p,SocialTest.guest(w))),
                     "an empty server or an idle arrival must not hold time");
             });
@@ -53,7 +56,18 @@ public final class TavernClockTest implements FabricClientGameTest {
                 var w=s.overworld();var p=w.players().getFirst();
                 check(w.getGameTime()>ticks[1]&&w.getOverworldClockTime()==ticks[0]&&Games.playing(p),
                     "the board must stay playable one tick before closing while server ticks continue");
-                command(p,"games move "+p.getAttached(Games.PANEL).get(3)+" e2e4");
+                command(p,"games move "+p.getAttached(Games.PANEL).get(3)+" g3h4");
+                var key=w.registryAccess().get(WorldClocks.OVERWORLD).orElseThrow();
+                var clock=w.clockManager().getInstance(key);
+                check(clock.isPaused()&&clock.packState().rate()>0&&!clock.packState().paused(),
+                    "temporary hold must not be written to the save");
+                // Exercise the exact saveEverything path and flags used by MinecraftServer.autoSave.
+                check(s.saveEverything(true,false,false),"mid-match save skipped");
+                var panel=p.getAttached(Games.PANEL);
+                command(p,"games move "+panel.get(3)+" "+panel.get(8).split(" ")[0]);
+                check(Games.playing(p)&&clock.isPaused()&&w.getOverworldClockTime()==ticks[0],
+                    "checkers must continue after a save");
+                System.out.println("TAVERN CLOCK checkers saved during play, then accepted another move");
                 command(p,"games resign "+p.getAttached(Games.PANEL).get(3));
             });
             c.waitTicks(24);
@@ -65,8 +79,27 @@ public final class TavernClockTest implements FabricClientGameTest {
                 ticks[0]=w.getOverworldClockTime();
             });
             c.waitTicks(16);
-            server.runOnServer(s->check(s.overworld().getOverworldClockTime()==ticks[0],"manual freeze lost"));
+            server.runOnServer(s->{
+                var w=s.overworld();
+                check(w.getOverworldClockTime()==ticks[0],"manual freeze lost");
+                var key=w.registryAccess().get(WorldClocks.OVERWORLD).orElseThrow();
+                var manager=w.clockManager();
+                manager.setPaused(key,true);
+                command(w.players().getFirst(),"clock speed 1");
+                check(manager.getInstance(key).packState().paused(),"cleared vanilla time pause");
+                manager.setPaused(key,false);
+                command(w.players().getFirst(),"clock speed 0");
+                check(s.saveEverything(true,true,true),"save while F7 is frozen");
+            });
+            save=world.getWorldSave();
             System.out.println("TAVERN CLOCK closing, moves, roster, invitation, resignation and F7 settings passed");
+        }
+        try(var reopened=save.open()){
+            c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,900);
+            long time=c.computeOnClient(mc->mc.level.getOverworldClockTime());
+            c.waitTicks(24);
+            reopened.getServer().runOnServer(s->check(s.overworld().getOverworldClockTime()>time,"stuck clock after reload"));
+            System.out.println("TAVERN CLOCK saved during F7 freeze and resumed on reload");
         }
     }
 
