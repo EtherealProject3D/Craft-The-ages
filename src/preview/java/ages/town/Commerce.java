@@ -30,11 +30,16 @@ public final class Commerce {
         PlayerBlockBreakEvents.BEFORE.register((level,user,pos,state,entity)->
             !(user instanceof ServerPlayer p)||!restricted(p,pos,true));
         UseBlockCallback.EVENT.register((user,level,hand,hit)->{
-            if(!(user instanceof ServerPlayer p)||p.isSpectator())return InteractionResult.PASS;
+            if(user.isSpectator())return InteractionResult.PASS;
             var pos=hit.getBlockPos();
             var state=level.getBlockState(pos);
+            boolean sit=Seat.customSeat(state)&&!user.isShiftKeyDown();
+            // A mount repositions the player. Claim the main-hand action on the
+            // client too, so a second use packet can't race the position ack.
+            if(!(user instanceof ServerPlayer p))
+                return sit&&hand==InteractionHand.MAIN_HAND?InteractionResult.SUCCESS:InteractionResult.PASS;
             var town=nearby(p,pos);
-            if(Seat.customSeat(state)&&!p.isShiftKeyDown()){
+            if(sit){
                 if(hand!=InteractionHand.MAIN_HAND||p.isPassenger()||Law.held(p))return InteractionResult.FAIL;
                 if(town!=null&&Hours.locked(p,town,pos,state)||restricted(p,pos,false))return InteractionResult.FAIL;
                 if(!Seat.sit(p.level(),pos,p,false))message(p,"This seat is occupied or blocked.");

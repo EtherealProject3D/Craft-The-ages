@@ -121,7 +121,8 @@ final class Hours {
         return false;
     }
     private static String closed(Site site,boolean home){
-        return home?"Private home. Visits are for friends of this household.":site.role.title+" closed · "+label(site.role);
+        String name=site.role==TAVERN?"Tavern":site.role.title;
+        return home?"Private home. Visits are for friends of this household.":name+" closed · "+label(site.role);
     }
     static boolean locked(ServerPlayer p,Town t,BlockPos pos,BlockState state){
         if(t.plan.layout<15||!Law.eligible(p)||Law.held(p))return false;

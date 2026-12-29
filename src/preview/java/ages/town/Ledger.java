@@ -51,9 +51,10 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
         if(stock(from)<need||stock(to)+made>to.capacity())return;
         change(from,-need);change(to,made);
     }
-    static net.minecraft.world.item.Item serve(ServerLevel w,Town t,int guest){
+    static net.minecraft.world.item.Item serve(ServerLevel w,Town t,int guest,boolean tavern){
         var book=read(w,t);
-        var menu=List.of("bread","cooked_beef","honey_bottle","baked_potato","cooked_cod");
+        var menu=tavern?List.of("bread","cheese","ale","smoked_meat","cider","wine")
+            :List.of("bread","cooked_beef","honey_bottle","baked_potato","cooked_cod");
         for(int i=0;i<menu.size();i++){
             var dish=Market.goods.get(menu.get(Math.floorMod(guest+book.day+i,menu.size())));
             if(book.stock(dish)<1)continue;

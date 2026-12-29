@@ -140,7 +140,7 @@ final class Games {
         if(guest==null){
             var npc=w.getEntitiesOfClass(Resident.class,new AABB(o.pos).inflate(12,5,12),
                 r->r.trade()==Resident.Trade.TAVERN);
-            if(npc.isEmpty()){tell(host,"Wait for the publican, or invite a player.");return 0;}
+            if(npc.isEmpty()){tell(host,"Wait for the tavern keeper, or invite a player.");return 0;}
             name=npc.getFirst().getName().getString();
         }else name=guest.getScoreboardName();
         claim(host);claim(guest);

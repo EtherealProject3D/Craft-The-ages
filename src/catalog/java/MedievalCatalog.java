@@ -406,11 +406,44 @@ public final class MedievalCatalog {
             b(wood,x,0,z,x+size,height,z+size);
     }
     static void tankard(double x,double y,double z,double k){
+        tankard(x,y,z,k,"honeycomb_block");
+    }
+    static void tankard(double x,double y,double z,double k,String liquid){
         b(C,x-2*k,y,z-2*k,x+2*k,y+5*k,z+2*k);
         for(int offset:new int[]{0,5})b("cut_copper",x-2.3*k,y+offset*k,z-2.3*k,x+2.3*k,y+(offset+.65)*k,z+2.3*k);
         for(int offset:new int[]{1,4})b(C,x+2*k,y+offset*k,z-.5*k,x+4*k,y+(offset+.7)*k,z+.5*k);
         b(C,x+3.3*k,y+k,z-.5*k,x+4*k,y+4.65*k,z+.5*k);
-        b("honeycomb_block",x-1.75*k,y+5.65*k,z-1.75*k,x+1.75*k,y+5.7*k,z+1.75*k);
+        b(liquid,x-1.75*k,y+5.65*k,z-1.75*k,x+1.75*k,y+5.7*k,z+1.75*k);
+    }
+    // Use the bar's actual tankard mesh for servings. Center the grip vertically
+    // and tip the inventory view down far enough to show what is in each mug.
+    static void serving(String id,String liquid){
+        textures.clear();mesh.clear();
+        extent=new double[]{48,48,48,-16,-16,-16};
+        tankard(7,4.5,8,1.25,liquid);
+        if(id.equals("ale")){
+            b(T,4.7,11.62,5.7,9.3,12.15,10.3);
+            b(T,5.25,12.15,6.5,8,12.55,9.75);
+            b(T,7.5,11.6,5,8.8,12.1,6);
+            b(T,7.6,10.3,5,8.45,11.6,5.35);
+        }else{
+            String shine=id.equals("wine")?"red_wool":"yellow_wool";
+            b(shine,5.25,11.625,6.3,5.8,11.7,7.9);
+            b(shine,5.8,11.625,6.3,6.5,11.7,6.8);
+        }
+        textures.put("particle","minecraft:block/copper_block");
+        String display="""
+            "display":{
+              "gui":{"rotation":[32,205,0],"scale":[1.33,1.33,1.33]},
+              "firstperson_righthand":{"rotation":[14,-25,0],"translation":[0.35,3.9,-1.1],"scale":[0.79,0.79,0.79]},
+              "firstperson_lefthand":{"rotation":[14,155,0],"translation":[0.35,3.9,-1.1],"scale":[0.79,0.79,0.79]},
+              "thirdperson_righthand":{"rotation":[75,90,0],"translation":[0,3.3,0.6],"scale":[0.84,0.84,0.84]},
+              "thirdperson_lefthand":{"rotation":[75,-90,0],"translation":[0,3.3,0.6],"scale":[0.84,0.84,0.84]},
+              "ground":{"translation":[0,2,0],"scale":[0.55,0.55,0.55]}
+            }
+            """;
+        write(ROOT+"models/item/"+id+".json","{\"parent\":\"minecraft:block/block\","+display+
+            ",\"textures\":"+dictionary(textures)+",\"elements\":["+String.join(",",mesh.elements(id))+"]}");
     }
     static void cask(){
         b(W,3,4,2,13,14,16);b(O,2,6,2,14,12,16);b(O,5,3,2,11,15,16);
@@ -832,6 +865,9 @@ public final class MedievalCatalog {
         banner("wheat_banner","wheat",V,false);
         guildSigns();
         finish();
+        serving("ale",T);
+        serving("cider","honeycomb_block");
+        serving("wine","nether_wart_block");
         write("ages-decor.tsv",rows.toString().stripTrailing());
         write("assets/ages_catalog/lang/en_us.json",dictionary(locale));
         System.out.println("Craft the Ages: "+unique.size()+" block models, "+parts+" elements");

@@ -1,8 +1,10 @@
 package ages.town;
 
 import java.util.*;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -82,7 +84,7 @@ final class GameScreen extends Screen {
                 text(g,Games.titles.get(i),a+41,b+10,cell-44,CREAM);
                 text(g,family[i],a+41,b+24,cell-44,GOLD);
             }
-            text(g,"Practice for free or play for coins.",10,199,w-20,INK);
+            text(g,"Click a game for rules and stakes. Practice is free.",10,199,w-20,INK);
             return;
         }
         text(g,Games.titles.get(choice),10,30,w-20,RUST);
@@ -92,7 +94,8 @@ final class GameScreen extends Screen {
             int j=0,cell=(w-16)/4;
             for(int cost:new int[]{0,1,2,5}){
                 String cmd=(row==0?"npc ":"invite ")+Games.keys.get(choice)+" "+cost+" "+data.get(2);
-                button(g,cost==0?"Free":cost+" nickel",9+j++*cell,98+row*43,cell-3,21,TEAL,()->send(cmd));
+                String label=cost==0?(row==0?"Play free":"Invite free"):cost+" nickel";
+                button(g,label,9+j++*cell,98+row*43,cell-3,21,cost==0?0xff206447:TEAL,()->send(cmd));
             }
         }
         paragraph(g,"Stake per player. Leaving or idling for two minutes forfeits the game.",10,169,w-20,RUST);
@@ -168,14 +171,18 @@ final class GameScreen extends Screen {
             boolean to=moves.stream().anyMatch(m->m.equals(id)||m.equals("take"+id)||!selected.isEmpty()&&m.startsWith(selected+id));
             var hit=new Hit(a+x,b+y,side,side,()->square(id,moves));
             hits.add(hit);
+            // Keep the links between neighboring Morris points visible while
+            // retaining the full click target, even on a small display.
+            int inset=mill?2:0,size=side-2*inset;
+            a+=inset;b+=inset;
             int fill=to?0xff82bf83:((i/n+i%n)%2==0?0xff996744:0xffd3a771);
-            box(g,a,b,side,side,selected.startsWith(id)||hit.has(mx,my)?GOLD:fill);
-            if(from||to)box(g,a+1,b+side-3,side-2,2,TEAL);
+            box(g,a,b,size,size,selected.startsWith(id)||hit.has(mx,my)?GOLD:fill);
+            if(from||to)box(g,a+1,b+size-3,size-2,2,TEAL);
             char piece=pieces.charAt(i);
             if(piece!='.'){
                 boolean white=mill?piece=='X':Character.isUpperCase(piece);
-                if(data.get(2).equals("chess"))piece(g,a,b,side,piece,white);
-                else token(g,a+2,b+2,side-4,white,Character.toUpperCase(piece)=='K');
+                if(data.get(2).equals("chess"))piece(g,a,b,size,piece,white);
+                else token(g,a+2,b+2,size-4,white,Character.toUpperCase(piece)=='K');
             }
         }
         for(int i=0;i<n;i++){
@@ -258,8 +265,12 @@ final class GameScreen extends Screen {
         }
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){
-        if(event.button()!=0)return false;
-        for(var hit:hits)if(hit.has(event.x(),event.y())){hit.click.run();return true;}
+        if(event.button()!=InputConstants.MOUSE_BUTTON_LEFT)return false;
+        for(var hit:hits)if(hit.has(event.x(),event.y())){
+            AbstractWidget.playButtonClickSound(minecraft.getSoundManager());
+            hit.click.run();
+            return true;
+        }
         return true;
     }
 }

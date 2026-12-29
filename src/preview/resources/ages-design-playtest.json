@@ -35,12 +35,12 @@
       },
       {
         "name": "Tavern",
-        "steps": "Choose Evening. Visit Tavern, Tavern 2 and Tavern 3. Compare the three names, bar lengths, table counts and servers. Sit on stools, armchairs and benches. Sneak to get up.",
+        "steps": "Choose Evening. Visit all three taverns. Check the names and hours. Right-click an empty stool, order a copper mug from the keeper, then sneak to stand. Try drinking in Survival.",
         "stops": []
       },
       {
         "name": "Table games",
-        "steps": "Right-click a game board after 16:00. Play free against the house. Invite another player, check the displayed stake before joining, then confirm payouts.",
+        "steps": "Choose Evening and visit Game table. Right-click the board, left-click a game and choose Play free. Make a move. Try Invite free with another player, then check stakes and payouts.",
         "stops": []
       },
       {

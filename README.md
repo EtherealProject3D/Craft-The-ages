@@ -7,15 +7,15 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1.1 · Town design](docs/town-design.md)** · `0.4.0-beta.3.1-build.1.1`
+**[Beta 3.1 Build 1.2 · Tavern night](docs/town-design.md#three-taverns-in-elderford)** · `0.4.0-beta.3.1-build.1.2`
 
-Follow the hanging trade signs along Elderford’s high street. At dusk, pull up a stool at The Tipsy Wagon, take a booth in The Rusty Anvil or slip into The Golden Griffin for a game of dice. Each tavern has its own floor plan. Beyond the shops, open lanes wind past the last cottages to the homesteads.
+Look for the hanging copper mug on Elderford’s high street. Pull up a stool at The Tipsy Wagon and order a foamy ale, amber cider or red wine. The keeper serves all three in copper tankards. The Rusty Anvil has a second server and room for a crowd. At The Golden Griffin, the games are only a few steps from the bar.
 
 ![The high street in the Superflat city exhibit](docs/preview/b311-street.png)
 
-**Try the new town in minutes.** Restart Minecraft, create a fresh **Creative → Superflat** world with commands enabled and press **F7 → High street**. Choose **Evening**, then open F7 again to visit **Tavern**, **Tavern 2** or **Tavern 3**. Right-click a board to choose a game. Try **Time controls** to watch a change of shift. The [tour guide](docs/town-design.md) covers the five settlement sizes, 117 building pieces, local music and multiplayer checks.
+**Play a round.** In a Creative Superflat world with commands enabled, choose **F7 → Evening**, then **F7 → Game table**. Right-click the board, left-click a game and choose **Play free** to face the house. The [tour guide](docs/town-design.md) covers all six games, buying drinks and visiting the three taverns.
 
-New terrain uses the updated settlement planner where the site permits. Already generated towns keep their buildings. Each player needs their own optional music pack. This build continues to use nickel and gold.
+**Upgrading from Build 1.1?** This build fixes clicks on game tiles and the false height warning when sitting down. Restart Minecraft to use the new controls, mugs and clearer hours plaques in existing towns. Visit newly generated taverns or start a fresh Superflat tour to see the revised counters, seating and aisles. Each player needs their own optional music pack.
 
 ### [Homesteads, seasons and freight](docs/living-world.md)
 
@@ -71,8 +71,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3.1 Build 1.1 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 3.1 Build 1.1** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3.1 Build 1.2 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3.1 Build 1.2** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Looking over the roofs of Elderford and its open lanes](docs/preview/b311-view.png)
 

@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 
 /** The text lives in the chunk. No marker entities or per-tick lookups. */
 public final class Signboard extends BlockEntity {
+    static final String TAVERN_HOURS="Tavern Hours";
     static BlockEntityType<Signboard> TYPE;
     String first="",second="";
     static void register(){
@@ -34,6 +35,9 @@ public final class Signboard extends BlockEntity {
     }
     @Override protected void loadAdditional(ValueInput in){
         super.loadAdditional(in);first=in.getStringOr("Name","");second=in.getStringOr("Detail","");
+        // Recognize the old generated hours plaque without renaming a shop or a waypost.
+        if(first.equals("Publican")&&second.equals(Hours.label(Resident.Trade.TAVERN))
+                &&Decor.id(getBlockState()).equals("guild_plaque"))first=TAVERN_HOURS;
     }
     @Override public net.minecraft.nbt.CompoundTag getUpdateTag(HolderLookup.Provider lookup){return saveCustomOnly(lookup);}
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){return ClientboundBlockEntityDataPacket.create(this);}

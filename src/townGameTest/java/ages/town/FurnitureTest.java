@@ -170,6 +170,9 @@ public final class FurnitureTest implements FabricClientGameTest {
             check(t!=null&&t.plan.taverns.size()==3,"three taverns");
             for(var lot:t.plan.taverns){
                 var expected=Establishments.name(t.plan,lot,Resident.Trade.TAVERN);
+                var hours=t.at(lot,-1,2,-1);
+                check(w.getBlockEntity(hours) instanceof Signboard board
+                    &&board.first.equals("Tavern Hours")&&board.second.equals("16:00 - 02:00"),"posted hours "+hours);
                 int found=0;
                 for(int u=-lot.span();u<=lot.span();u++){
                     var pos=t.at(lot,u,4,-2);
@@ -192,6 +195,8 @@ public final class FurnitureTest implements FabricClientGameTest {
                 var w=s.overworld();var p=w.players().getFirst();
                 var t=Town.find(w,item.pos);
                 var lot=t.plan.taverns.get(index);
+                var hours=t.at(lot,-1,2,-1);
+                check(w.getBlockEntity(hours) instanceof Signboard plaque&&plaque.first.equals("Tavern Hours"),"hours "+hours);
                 var eye=t.at(lot,-1,3,-3);
                 double dx=item.pos.getX()-eye.getX(),dz=item.pos.getZ()-eye.getZ();
                 p.getAbilities().flying=true;p.onUpdateAbilities();
@@ -216,6 +221,13 @@ public final class FurnitureTest implements FabricClientGameTest {
             angles(c,test);
             shops=labels(test);
             inspect(c,test,shops,false);
+            // Recreate a Build 1.1 plaque and check it reads correctly when the world reopens.
+            test.runOnServer(s->{
+                var w=s.overworld();
+                var t=Town.find(w,shops.getFirst().pos);
+                var hours=t.at(t.plan.taverns.getFirst(),-1,2,-1);
+                ((Signboard)w.getBlockEntity(hours)).write("Publican","16:00 - 02:00");
+            });
             save=world.getWorldSave();
         }
         try(var world=save.open()){

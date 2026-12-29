@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.storage.*;
@@ -63,12 +64,14 @@ public class Resident extends PathfinderMob {
         TRACKER("Bounty hunter","Rowan","Hugh",Items.PAPER,"I have a commission."),
         FUGITIVE("Fugitive","Hal","Gideon",Items.PAPER,"I should be going."),
         PEDDLER("Peddler","Perry","Morgan",Items.BREAD,"Fresh bread."),
-        TAVERN("Publican","Rowan","Iris",Items.HONEY_BOTTLE,"Pull up a stool. Last orders at two."),
+        TAVERN("Tavern keeper","Rowan","Iris",()->ages.Ages.item("ale"),"Pull up a stool. Last orders at two."),
         MUSICIAN("Minstrel","Alys","Thomas",Items.FEATHER,"There is a tune for every road into town.");
 
         final String title,first,second,greeting;
-        final Item sample;
-        Trade(String title,String first,String second,Item sample,String greeting){
+        // Professions can load before farm items have been registered.
+        private final ItemLike sample;
+        Item sample(){return sample.asItem();}
+        Trade(String title,String first,String second,ItemLike sample,String greeting){
             this.title=title;this.first=first;this.second=second;this.sample=sample;this.greeting=greeting;
         }
     }
@@ -216,6 +219,10 @@ public class Resident extends PathfinderMob {
 
     // The second server works the far half of the long counter in a large taproom.
     boolean server(){return trade()==Trade.TAVERN&&work!=null&&square!=null&&work.distSqr(square)>64;}
+    private String surname(){
+        String[] families={"Field","Hale","Briar","Marsh","Oak","Vale","Brooke","Wood","Moss","Stone","Reed","Hill"};
+        return families[Math.floorMod(home.getX()*31+home.getZ(),families.length)];
+    }
     void moveIn(Trade trade,long seed,BlockPos home,BlockPos bed,BlockPos work,BlockPos station,BlockPos square,BlockPos aisle){
         getEntityData().set(TRADE,trade.ordinal());
         this.home=home;this.bed=bed;this.work=work;this.station=station;this.square=square;this.aisle=aisle;
@@ -231,8 +238,7 @@ public class Resident extends PathfinderMob {
         if(trade.ordinal()>=Plan.BUILDINGS){
             addTag("crafttheages_outer");
             addTag("crafttheages_"+trade.name().toLowerCase(java.util.Locale.ROOT));
-            String[] families={"Field","Hale","Briar","Marsh","Oak","Vale","Brooke","Wood","Moss","Stone","Reed","Hill"};
-            name+=" "+families[Math.floorMod(home.getX()*31+home.getZ(),families.length)];
+            name+=" "+surname();
         }
         setCustomName(Component.literal(name+" · "+(server()?"Tavern server":trade.title)));
         snapTo(home,0,0);
@@ -270,12 +276,21 @@ public class Resident extends PathfinderMob {
         seatExit=in.read("SeatExit",BlockPos.CODEC).orElse(null);
         stepOff=in.read("StepOff",BlockPos.CODEC).orElse(null);
         aisle=in.read("Aisle",BlockPos.CODEC).orElse(null);
+        if(trade()==Trade.TAVERN&&home!=null){
+            // Upgrade only the old generated label, preserving player renames.
+            String first=Math.floorMod(home.getX()*31+home.getZ(),2)==0?trade().first:trade().second;
+            String title=first+" "+surname()+" · ";
+            if(!server()&&Component.literal(title+"Publican").equals(getCustomName()))
+                setCustomName(Component.literal(title+trade().title));
+            if(!dining&&getMainHandItem().is(Items.HONEY_BOTTLE))
+                setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(trade().sample()));
+        }
     }
 
     private void sample(boolean onDuty){
         if(onDuty){
-            if(getMainHandItem().isEmpty())setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(trade().sample));
-        }else if(getMainHandItem().is(trade().sample))setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+            if(getMainHandItem().isEmpty())setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(trade().sample()));
+        }else if(getMainHandItem().is(trade().sample()))setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
     }
 
     private void beginTrip(BlockPos target){
@@ -490,8 +505,10 @@ public class Resident extends PathfinderMob {
         if(Math.floorMod(now,24000)<(routine==null?11800:routine.supper())||day<=lastSupper||!getMainHandItem().isEmpty())return;
         lastSupper=day;
         var town=Town.find(level,blockPosition());
-        if(town==null||routine!=null&&!Hours.kitchen(level)&&town.innRoom(blockPosition())>=0)return;
-        var meal=Ledger.serve(level,town,trade().ordinal());
+        if(town==null)return;
+        boolean inn=town.innRoom(blockPosition())>=0;
+        if(routine!=null&&!Hours.kitchen(level)&&inn)return;
+        var meal=Ledger.serve(level,town,trade().ordinal(),!inn);
         if(meal==null)return;
         dining=true;
         finishBy=tickCount+60;
@@ -641,7 +658,7 @@ public class Resident extends PathfinderMob {
             return distanceToSqr(Vec3.atBottomCenterOf(work))<=4&&!w.getBlockState(station).isAir();
         }
         if(trade()==Trade.INNKEEPER&&time>=10000&&time<12500)return true;
-        return time>=500&&time<10000&&getMainHandItem().is(trade().sample)
+        return time>=500&&time<10000&&getMainHandItem().is(trade().sample())
             &&distanceToSqr(Vec3.atBottomCenterOf(work))<=4&&!level().getBlockState(station).isAir();
     }
 

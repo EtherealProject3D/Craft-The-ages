@@ -8,12 +8,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class FarmGoods {
     public static final List<String> CROPS=List.of("barley","oats","rye","flax","cabbage","onion","grapes","hops");
+    public static final List<String> DRINKS=List.of("ale","wine","cider");
     public static final Map<Block,String> STATIONS=new IdentityHashMap<>();
     public static final Map<String,Plant> FIELDS=new LinkedHashMap<>();
     public static final Set<Item> FRESH=new HashSet<>();
@@ -53,8 +55,13 @@ public final class FarmGoods {
             Ages.add(s,p->p.stacksTo(s.endsWith("can")||s.endsWith("guide")?1:64));
         for(String s:"cheese butter porridge apple_juice grape_juice vegetable_stew".split(" "))
             food(s,s.endsWith("stew")?9:s.equals("porridge")?6:4,true);
-        for(String s:"jerky smoked_meat dried_fish ale wine cider".split(" "))
+        for(String s:"jerky smoked_meat dried_fish".split(" "))
             food(s,s.contains("meat")?8:s.equals("jerky")?6:4,false);
+        // Keep the existing trade and brewing IDs. A serving includes the use
+        // of the house mug, so drinking never grants a copper furnishing.
+        var drink=new net.minecraft.world.food.FoodProperties.Builder()
+            .nutrition(4).saturationModifier(.55f).alwaysEdible().build();
+        for(String name:DRINKS)Ages.add(name,p->p.food(drink,Consumables.DEFAULT_DRINK));
     }
     private FarmGoods(){}
 }

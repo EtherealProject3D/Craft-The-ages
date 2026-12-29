@@ -265,13 +265,7 @@ final class TradeTest {
             click(p,45,0);
         });
         shot(c,"smithTrade");
-        c.runOnClient(mc->{
-            var screen=mc.gui.screen();
-            check(screen!=null,"trade screen");
-            screen.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(
-                (screen.width-Math.min(406,screen.width-10))/2+15,(screen.height-226)/2+55,
-                new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
-        });
+        TestMouse.trade(c,15,55);
         c.waitTicks(10);
         server.runOnServer(s->{
             var p=s.overworld().players().getFirst();

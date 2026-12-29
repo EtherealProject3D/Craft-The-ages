@@ -41,10 +41,10 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
                     result.add(new Seat(at(l,cx,cz,u,v),at(l,cx,cz,u-side,v),at(l,cx,cz,0,1),true));
             }
             for(var l:p.taverns){
+                var exit=at(l,cx,cz,0,1);
                 for(int v:p.stools(l))
-                    result.add(new Seat(at(l,cx,cz,1,v),at(l,cx,cz,0,v),at(l,cx,cz,0,1),true));
+                    result.add(new Seat(at(l,cx,cz,1,v),at(l,cx,cz,0,v),exit,true));
                 for(int v:p.boards(l)){
-                    var exit=at(l,cx,cz,0,1);
                     result.add(new Seat(at(l,cx,cz,-2,v),at(l,cx,cz,-1,v),exit,true));
                     if(p.layout<16)continue;
                     // A booth has an end chair. Standard tables have a second
@@ -56,8 +56,26 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
                         result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-4,v+side),exit,true));
                     }
                 }
-                if(l.depth()>=14)for(int side:new int[]{-1,1})for(int v:new int[]{11,13})
-                    result.add(new Seat(at(l,cx,cz,3*side,v),at(l,cx,cz,2*side,v),at(l,cx,cz,0,1),true));
+                if(p.layout<16)continue;
+                // Diners use the aisle on their own side of each supper table.
+                if(l.depth()==14)for(int side:new int[]{-1,1})for(int v:new int[]{11,13}){
+                    result.add(new Seat(at(l,cx,cz,3*side,v),at(l,cx,cz,2*side,v),exit,true));
+                    result.add(new Seat(at(l,cx,cz,4*side,v),at(l,cx,cz,5*side,v),exit,true));
+                }
+                if(l.depth()==11)switch(p.pub(l)){
+                    case 0 -> {for(int u=-4;u<=-2;u++)
+                        result.add(new Seat(at(l,cx,cz,u,9),at(l,cx,cz,u,8),exit,true));}
+                    case 1 -> {for(int v:new int[]{8,10})
+                        result.add(new Seat(at(l,cx,cz,-3,v),at(l,cx,cz,-2,v),exit,true));}
+                    case 2 -> {
+                        result.add(new Seat(at(l,cx,cz,-4,8),at(l,cx,cz,-4,9),exit,true));
+                        result.add(new Seat(at(l,cx,cz,-2,8),at(l,cx,cz,-1,8),exit,true));
+                    }
+                    case 3 -> {for(int v=8;v<=10;v++)
+                        result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-3,v),exit,true));}
+                    case 4 -> {for(int u:new int[]{-2,2})
+                        result.add(new Seat(at(l,cx,cz,u,10),at(l,cx,cz,u,9),exit,true));}
+                }
             }
         }else if(!p.lots.isEmpty()){
             var inn=p.lots.getFirst();

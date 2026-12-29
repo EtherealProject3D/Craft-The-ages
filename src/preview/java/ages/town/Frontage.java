@@ -163,7 +163,7 @@ class Frontage {
         door(0,1,0,back,SPRUCE_DOOR);
         if(stone)decor(0,3,0,"stone_arch",front);
         else beam(0,3,0,right);
-        sign(-1,2,-1,front,watch?"Town watch":job.title,Hours.label(job));
+        sign(-1,2,-1,front,tavern?Signboard.TAVERN_HOURS:watch?"Town watch":job.title,Hours.label(job));
         decor(1,2,-1,"wall_lantern",front);
         boolean canopy=switch(job){
             case GROCER,FLORIST,BAKER,STORE,WEAVER,TAILOR,APOTHECARY,BUTCHER,JEWELER -> true;

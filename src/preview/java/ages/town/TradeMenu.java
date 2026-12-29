@@ -99,7 +99,7 @@ final class TradeMenu extends ChestMenu {
         var m=Bonds.read(npc,player,town);
         icon(1,Items.WRITABLE_BOOK,npc.getName().getString(),INFO,
             npc.temper().label+" · "+npc.family(town)+" household",m.standing(),spoken,String.valueOf(m.score()));
-        icon(10,npc.trade().sample,"Work",INFO,"Ask about work and deliveries.");
+        icon(10,npc.trade().sample(),"Work",INFO,"Ask about work and deliveries.");
         icon(11,Items.MAP,"Town news",INFO,"Ask about local changes.");
         icon(12,Items.CLOCK,"The day",INFO,"Talk about the weather or time.");
         icon(13,Items.STRAW_BED,"Home",INFO,"Ask about household and friends.");
@@ -289,9 +289,9 @@ final class TradeMenu extends ChestMenu {
                 boolean house=role==Resident.Trade.TOWNHOUSE||role==Resident.Trade.MANOR;
                 String title=role==Resident.Trade.TAVERN?"Tavern":role==Resident.Trade.INNKEEPER?"Inn":role.title;
                 if(town.plan.layout>=16&&!house)title=Establishments.name(town.plan,site.lot(),role)+" · "+Establishments.kind(role);
-                pins.add(new Pin(title+" · "+(house?"Private home":Hours.label(role)),role.sample,site.exit(town)));
+                pins.add(new Pin(title+" · "+(house?"Private home":Hours.label(role)),role.sample(),site.exit(town)));
             }
-        }else town.shops.forEach((role,pos)->pins.add(new Pin(role.title,role.sample,pos)));
+        }else town.shops.forEach((role,pos)->pins.add(new Pin(role.title,role.sample(),pos)));
         for(int i=0;i<town.stalls.size();i++)pins.add(new Pin("Stall "+(i+1),Items.BARREL,town.stalls.get(i)));
         for(int i=0;i<town.openPlots(view);i++)pins.add(new Pin("Homestead "+(i+1),Items.OAK_SIGN,town.plots.get(i).sign()));
         icon(1,Items.FILLED_MAP,"Directory",INFO,town.chart());

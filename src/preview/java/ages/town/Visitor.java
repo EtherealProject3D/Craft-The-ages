@@ -335,7 +335,10 @@ final class Visitor extends Resident {
                 basket=getMainHandItem().copy();
                 restUntil=tickCount+180+getRandom().nextInt(320);
                 if(seat.tavern()){
-                    setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(stop%2==0?Items.HONEY_BOTTLE:Items.BREAD));
+                    var drinks=ages.FarmGoods.DRINKS;
+                    var drink=town.innRoom(seat.pos())>=0?Items.HONEY_BOTTLE
+                        :ages.Ages.item(drinks.get(Math.floorMod(identity+stop,drinks.size())));
+                    setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(stop%2==0?drink:Items.BREAD));
                     startUsingItem(InteractionHand.MAIN_HAND);
                     errand="Come, have a seat with us.";
                 }

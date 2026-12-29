@@ -1,12 +1,74 @@
 package ages.town;
 
+import ages.Decor;
 import java.util.*;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.*;
+import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** Exercise the closing and opening routes with the actual installed furniture. */
 public final class TavernTest implements FabricClientGameTest {
+    // A separate row per size and orientation, outside the real settlement.
+    // Use the production mason so collision shapes include any furniture mods.
+    private static void floorplans(ServerLevel w){
+        int y=w.getMinY()+3;
+        int[] ground=new int[Plan.SIZE*Plan.SIZE];
+        Arrays.fill(ground,y);
+        var plan=new Plan(ground,2,y-3,Plan.CURRENT,District.Size.HAMLET);
+        plan.taverns.clear();
+        int z=100;
+        for(var face:Direction.Plane.HORIZONTAL)for(int d:new int[]{8,11,14}){
+            int dx=face.getStepX(),dz=face.getStepZ();
+            var themes=new HashSet<Integer>();
+            for(int i=-2;i<=2;i++){
+                var lot=new Plan.Lot(i*24-dx*(d/2),z-dz*(d/2),dx,dz,d==14?6:5,d,y,i+2,3,0);
+                plan.taverns.add(lot);
+                themes.add(plan.pub(lot));
+            }
+            if(themes.size()!=5)throw new AssertionError("Missing tavern style "+d+" "+face);
+            z+=24;
+        }
+        new Mason(w,new BoundingBox(-60,y,88,60,y+20,z-12),0,0).build(plan);
+        var town=new Town(plan,0,0);
+        int seats=0;
+        for(var lot:plan.taverns){
+            var exit=town.at(lot,0,1,1);
+            var placed=new HashSet<BlockPos>();
+            for(int u=1-lot.span();u<lot.span();u++)for(int v=1;v<lot.depth();v++){
+                var pos=town.at(lot,u,1,v);
+                if(Seat.intact(w,pos))placed.add(pos);
+                var top=Decor.id(w.getBlockState(pos.above()));
+                if((top.equals("serving_tray")||top.equals("dice_tray")||top.equals("copper_tankard"))
+                        &&(w.getBlockState(pos).isAir()||Decor.id(w.getBlockState(pos)).equals("bar_corner")))
+                    throw new AssertionError("Unsupported "+top+" at "+pos);
+                if((u==0||u==-1)&&v<lot.depth()-1)ArchitectureTest.reachable(w,town,lot,pos);
+            }
+            for(var seat:town.seats())if(exit.equals(seat.exit())){
+                if(!placed.remove(seat.pos())||seat.pos().distSqr(seat.approach())!=1)
+                    throw new AssertionError("Missing, duplicated or remote seat "+seat);
+                ArchitectureTest.reachable(w,town,lot,seat.approach());
+                seats++;
+            }
+            if(!placed.isEmpty())throw new AssertionError("Unusable seats "+placed);
+            for(int v:plan.stools(lot)){
+                var rail=town.at(lot,2,1,v);
+                if(!Decor.id(w.getBlockState(rail)).equals("bar_counter")||!w.getBlockState(rail.above()).isAir())
+                    throw new AssertionError("Blocked serving window "+rail);
+            }
+            for(int v:plan.boards(lot)){
+                int u=plan.board(lot,v);
+                var table=town.at(lot,u,1,v);
+                if(!Decor.id(w.getBlockState(table)).equals("games_table"))
+                    throw new AssertionError("Missing game table "+table);
+                ArchitectureTest.reachable(w,town,lot,town.at(lot,u,1,v==6?7:v-1));
+            }
+            for(int v=1;v<=(lot.depth()==14?9:5);v++)ArchitectureTest.reachable(w,town,lot,town.at(lot,3,1,v));
+        }
+        System.out.println("TAVERN "+plan.taverns.size()+" taprooms, "+seats+" accessible seats, game tables and service routes OK");
+    }
+
     private static List<Resident> staff(ServerLevel w){
         var result=new ArrayList<Resident>();
         for(var e:w.getAllEntities())if(e instanceof Resident r&&r.getType()==TownPreview.RESIDENT
@@ -74,6 +136,7 @@ public final class TavernTest implements FabricClientGameTest {
             c.waitTicks(320);
             test.runOnServer(s->eveningCrowd(s.overworld()));
             c.takeScreenshot("tavern-reopened");
+            test.runOnServer(s->floorplans(s.overworld()));
         }
     }
 }

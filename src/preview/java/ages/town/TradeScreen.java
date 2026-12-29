@@ -1,6 +1,7 @@
 package ages.town;
 
 import java.util.*;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -269,7 +270,7 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
         }
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean twice){
-        if(e.button()>1)return true;
+        if(e.button()!=InputConstants.MOUSE_BUTTON_LEFT)return true;
         for(var cell:cells)if(cell.hit(e.x(),e.y())){
             int slot=cell.slot;
             if(slot<0){

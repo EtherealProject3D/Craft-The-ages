@@ -58,21 +58,24 @@ final class Taproom {
             if(theme==4)garden();
             else hearth();
             if(w==6){
-                for(int s:new int[]{-1,1})supper(3*s,12);
-                if(theme!=4){
-                    for(int u:new int[]{-5,5})deco(u,1,12,theme==2?"firewood_stack":"tree_planter",front);
+                for(int s:new int[]{-1,1}){
+                    supper(3*s,12);
+                    // Leave a circuit around both tables, including the back seats.
+                    deco(5*s,1,9,theme==2?"firewood_stack":"tree_planter",front);
                 }
             }else if(theme!=4){
                 if(theme==0){
-                    // One long communal trestle with bench seating.
+                    // The full bench faces the trestle from the open aisle.
                     for(int u=-4;u<=-2;u++){
-                        table(u,9);
-                        deco(u,1,10,"street_bench",front);
+                        table(u,10);
+                        deco(u,1,9,"street_bench",back);
                     }
-                    deco(-3,2,9,"serving_tray",front);
+                    deco(-3,2,10,"serving_tray",front);
+                    deco(-4,2,10,"copper_tankard",front);
                 }else if(theme==1){
                     supper(-3,9);
-                    deco(-4,1,7,"room_divider",front);
+                    // Leave the open end of the games booth at (-4,7) free.
+                    deco(-4,1,9,"room_divider",right);
                 }else if(theme==2){
                     for(int u=-4;u<=-2;u++){
                         deco(u,1,10,"tapped_cask",front);
@@ -94,12 +97,24 @@ final class Taproom {
     }
 
     private void bar(){
-        int end=d<=8?5:8;
+        boolean frontPass=theme==3||theme==4;
+        boolean rearPass=theme==2||d<=8&&(theme==1||theme==3);
+        int end=d<=8?(rearPass||theme==4?6:5):8;
         int wall=w-1;
         for(int v=2;v<=end;v++){
-            deco(2,1,v,v==2||v==end&&theme==1?"bar_corner":"bar_counter",left);
-            if(v==4||v==7)deco(2,2,v,"copper_tankard",left);
-            if(v==6)deco(2,2,v,"serving_tray",left);
+            // Keep every stool opposite a serving window, even at the short bar.
+            boolean pier=theme==2&&(v==2||v==6||v==end);
+            boolean post=theme==4&&(v==2||v==end);
+            if(pier){
+                deco(2,1,v,"stone_plinth",left);
+                deco(2,2,v,"stone_plinth",left);
+            }else{
+                if(v==end&&rearPass)deco(2,1,v,"bar_corner",front);
+                else deco(2,1,v,v==2&&frontPass?"bar_corner":"bar_counter",left);
+                if(post)m.set(2,2,v,OAK_FENCE);
+                else if(v==4||v==8)deco(2,2,v,"copper_tankard",left);
+                else if(v==6&&!rearPass)deco(2,2,v,"serving_tray",left);
+            }
             if(v%3==2)deco(wall,1,v,"tapped_cask",left);
             else m.set(wall,1,v,BARREL);
             deco(wall,2,v,v==2||v==end?banner:"bottle_shelf",left);
@@ -107,33 +122,27 @@ final class Taproom {
             if(w==6&&v%3==2)deco(4,1,v,"tapped_cask",left);
         }
         for(int v:m.plan.stools(house.lot))deco(1,1,v,"bar_stool",right);
-        if((theme==1||theme==3)&&d<=8){
-            // A return on the merchant bar or a short drinks pass into the hall.
-            deco(1,1,end+1,"bar_corner",front);
-            deco(1,2,end+1,"serving_tray",front);
+        // Straight ends give the whole tray a solid surface. Only the elbow
+        // should have a cutout, with its copper rail turning towards the stools.
+        if(frontPass){
+            deco(1,1,2,"bar_counter",back);
+            deco(1,2,2,theme==3?"dice_tray":"copper_tankard",back);
         }
-        if(d>8){
-            for(int v=4;v<=8;v+=2){
-                if(theme==1)deco(1,1,v,"room_divider",front);
-                if(theme==2&&w>5&&v%3!=2)m.set(4,1,v,BARREL);
-            }
+        if(rearPass){
+            deco(1,1,end,"bar_counter",front);
+            deco(1,2,end,"serving_tray",front);
         }
         // The stone taproom serves through a colonnade. Its counter turns
         // toward the hearth, leaving a through-route on the far side.
         if(theme==2){
+            if(w==6)for(int v:new int[]{4,6})m.set(4,1,v,BARREL);
             for(int v=2;v<=end;v++){
-                if(v==2||v==end||v==6){
-                    deco(2,2,v,"stone_plinth",left);
-                    m.set(2,3,v,CHISELED_STONE_BRICKS);
-                }else if(v%2==1)deco(2,3,v,"stone_arch",left);
+                if(v==2||v==end||v==6)m.set(2,3,v,CHISELED_STONE_BRICKS);
+                else if(v%2==1)deco(2,3,v,"stone_arch",left);
                 else m.set(2,3,v,STONE_BRICKS);
             }
             // Tie the tall part of the free-standing bar into the gallery.
             for(int v=2;v<=end;v++)house.beam(2,4,v,front);
-            int turn=d<=8?end+1:end;
-            deco(1,1,turn,"bar_corner",front);
-            deco(1,2,turn,"serving_tray",front);
-            if(d<=8)deco(2,1,turn,"bar_counter",front);
         }else if(theme==4){
             // A vine-covered bar under an oak pergola, with a short pass
             // fronting the entrance and a pair of planters at the far end.
@@ -142,12 +151,6 @@ final class Taproom {
                     .defaultBlockState().setValue(PERSISTENT,true));
                 if(v>5)house.beam(2,4,v,front);
             }
-            deco(1,1,2,"bar_corner",front);
-            deco(1,2,2,"copper_tankard",front);
-            for(int v:new int[]{2,end})m.set(2,2,v,OAK_FENCE);
-        }else if(theme==3){
-            deco(1,1,2,"bar_corner",front);
-            deco(1,2,2,"dice_tray",front);
         }
         light(3,3,2);
         light(3,3,5);
@@ -180,7 +183,7 @@ final class Taproom {
         deco(-3,1,1,"bar_counter",back);
         deco(-3,2,1,"dice_tray",back);
         deco(-2,2,1,banner,back);
-        deco(1-w,2,2,"wall_lantern",right);
+        deco(1-w,3,2,"wall_lantern",right);
         if(theme==2||theme==4)light(-2,3,3);
         else deco(-2,3,3,"iron_chandelier",front);
     }
@@ -271,8 +274,8 @@ final class Taproom {
             if(u%3==0)light(u,3,d-3);
         }
         for(int side:new int[]{-1,1}){
-            deco(side*(w-1),1,d-1,"tree_planter",front);
             if(w==5){
+                deco(side*(w-1),1,d-1,"tree_planter",front);
                 table(side*3,d-1);
                 deco(side*3,2,d-1,"copper_tankard",front);
                 seat(side*2,d-1,side>0?right:left);

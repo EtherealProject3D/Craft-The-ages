@@ -40,7 +40,7 @@ final class ArchitectureTest {
 
     // A simple floor flood catches misplaced counters, blocking stock and
     // isolated staff even if the owning resident is currently off duty.
-    private static void reachable(ServerLevel w,Town t,Plan.Lot lot,BlockPos target){
+    static void reachable(ServerLevel w,Town t,Plan.Lot lot,BlockPos target){
         Set<BlockPos> seen=new HashSet<>();
         var pending=new ArrayDeque<BlockPos>();
         pending.add(t.at(lot,0,1,1));

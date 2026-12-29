@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.1** · `0.4.0-beta.3.1-build.1.1` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.2** · `0.4.0-beta.3.1-build.1.2` · Minecraft Java 26.3 · Fabric
 
 ## Take a walk through Elderford
 
@@ -40,7 +40,7 @@ In the block hall, six aisles of twelve labeled pieces cover framing, awnings an
 
 ![The inn with a blue and gold runner leading to its fireplace](preview/b31-inn.png)
 
-The models reference the active pack's wood, stone and cloth materials. Original motifs and small props use dedicated art. Macaw's compatible blocks are selected when available, with vanilla alternatives for seats and roofing. Screenshots here show an actual Fabric run with standard textures.
+The models reference the active pack's wood, stone and cloth materials. Original motifs and small props use dedicated art. Macaw's compatible blocks are selected when available, with vanilla alternatives for seats and roofing. The screenshots come from Fabric playtests. The two tavern interiors below use Complementary Unbound shaders.
 
 The same planner runs on new terrain. It reserves attached rows as a group, including the court and side passages. On steep land it can use detached shops, omit a venue or choose a smaller settlement. The city retains its gatehouses and opens into residential lanes. Storefronts can vary in width and depth, even within a single trade. General stores can occupy 7 × 8, 7 × 9, 9 × 10 or 9 × 11 blocks. Saved settlement surveys retain their original layout. For terrain tests, make a separate ordinary or [Medieval Realms](terrain.md) world and use `/locate structure crafttheages:market_town`. The coordinates above apply only to the flat tour.
 
@@ -74,17 +74,27 @@ Each town chooses names and interiors from its survey. Names stay with their bui
 | Tavern 2 | The Rusty Anvil | 13 × 15 | Look for the extra server, dining tables and three game boards. |
 | Tavern 3 | The Golden Griffin | 11 × 9 | Take one of two bar stools in a compact room with two game boards. |
 
-![Inside The Rusty Anvil with its long bar and game tables](preview/b311-anvil.png)
+![Inside The Rusty Anvil with its long bar and game tables](preview/b312-anvil.png)
 
-![The small bar and planted windows at The Golden Griffin](preview/b311-griffin.png)
+![The small bar and planted windows at The Golden Griffin](preview/b312-griffin.png)
 
-Right-click an empty bar stool, bench or armchair with an empty hand. Sneak to stand. A resident or another player can occupy a seat. People choose different places to visit during the day and try alternate routes around busy entrances. The extra walkers and travelers appear near loaded streets. Give a newly loaded town time to fill up.
+The projecting sign shows the house name and a mug. The small plaque by the door reads **Tavern Hours** above **16:00 – 02:00**. Earlier plaques used “Publican,” the old term for the tavern keeper. The new wording appears when that plaque loads.
+
+Right-click a vacant stool with an empty hand. Face the keeper through the opening above the counter and right-click to trade. Select ale, cider or wine at the top left. A minus sign shows what you pay in nickel. A plus sign shows what the keeper pays you for supplies like glass or honey bottles.
+
+![The tavern menu with three copper mugs and the price of each drink](preview/b312-drinks.png)
+
+In Survival, look away from the keeper and hold **Use** to drink. You can drink at full hunger. Sneak to stand. Try the other seats as customers arrive in the evening. Freshly generated taverns give diners a clear path to the tables and put trays on solid counters. Existing buildings keep their furniture.
 
 ## Tavern games
 
-![The game picker with six illustrated choices](preview/b311-games.png)
+![The game picker with six illustrated choices](preview/b312-games.png)
 
-During opening hours, right-click the board on a game table. You can also use `/ages games` beside the table. Choose Liar's Dice, Hazard, Thirty-One, Checkers, Nine Men's Morris or Chess. Click **Free** or the stake you want in the **Play the house** or **Invite a nearby player** row. Use the on-screen moves to play.
+1. Choose **F7 → Evening**, then **F7 → Game table** in the Superflat tour. In any town, stand by a tavern board during opening hours and right-click it. You can also use `/ages games` beside the table.
+2. Left-click a tile to see the rules for Liar's Dice, Hazard, Thirty-One, Checkers, Nine Men's Morris or Chess. **Back to games** returns to the six choices.
+3. Choose **Play free** against the house or **Invite free** for a friend. Select a nickel amount in the same row for a wager. Use the on-screen moves to play.
+
+![The rules for Liar's Dice and the choice of a free game or a wager](preview/b312-stakes.png)
 
 * Practice free or stake **1, 2 or 5 nickel** per side. The house opponent plays automatically. Each table has a limited house purse that starts at 24 nickel.
 * Invite a nearby player for 30 seconds. Both players must be at the table when the invitation is accepted. Both pay the displayed stake then. A winner takes the pot. A draw returns both stakes.
@@ -116,8 +126,9 @@ With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and r
 | --- | --- |
 | `design` | Settlement sizes, shop access, catalog, posted names, game payouts and world reload |
 | `furniture` | F7 clock, passenger positions, occupied seats, dismounts, planter and banner views, saved signs |
-| `games` | Select and play each of the six games using the client interface |
-| `shift` | Evening arrivals, seating, staff returning home and reopening |
+| `games` | Mouse selection, stakes, a move in each game and a Thirty-One showdown at GUI scale 3 |
+| `service` | Take a stool, order and drink all three mugs in Survival, check the bill, stock and dismount |
+| `shift` | Staff, crowds and reopened service, plus seating and routes in 60 layouts across three sizes, five interiors and four directions |
 | `journal` | Open Survival from the town checklist, save notes and use the metallurgy workshop |
 
 The [commerce guide](commerce.md#automated-playtest) covers the other town routes and the checks recorded in F7. Personal notes and screenshots stay local.
