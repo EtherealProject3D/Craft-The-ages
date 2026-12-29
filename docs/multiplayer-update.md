@@ -1,10 +1,10 @@
 # Keeping two computers in sync
 
-**Craft the Ages · Beta 3.1 Build 1.7 · Fabric 26.3**
+**Craft the Ages · Beta 3.1 Build 1.8 · Fabric 26.3**
 
 ## First install on the other computer
 
-Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.7 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.7/craft-the-ages-0.4.0-beta.3.1-build.1.7.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. If both profiles already have the same optional packs, this is all you need to transfer.
+Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.8 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.8/craft-the-ages-0.4.0-beta.3.1-build.1.8.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. If both profiles already have the same optional packs, this is all you need to transfer.
 
 Start the same Fabric profile on both computers. Choose **Craft the Ages** in the upper left of the Minecraft title screen. Compare the installed build numbers before you join. A host on Build 1.3 or later checks the guest's build at login and explains a mismatch. Older hosts lack this check. Existing Build 1.2 towns work without regeneration. Keep backups of important worlds when switching beta versions.
 
@@ -22,20 +22,33 @@ Automatic checks contact the project's public GitHub release channel once per la
 
 ## Optional packs on your home network
 
-Use this on a trusted private network for files you can share between your computers. You can do it before opening a world.
+[Update both computers](#later-updates) to Build 1.8 before syncing. Use a trusted private network and files you have permission to share. You can sync from the title screen without opening a world.
+
+On launch, Build 1.8 renames `resourcepacks/Craft the Ages Tavern` to `resourcepacks/Craft The Ages` and keeps an enabled pack selected. If both folders exist, the rename leaves both intact and LAN sync prefers the new folder.
 
 1. On the computer with the packs, open **Craft the Ages → Sync packs over LAN → Share my packs for 10 minutes**. Leave the page open. It displays a local IPv4 address and a one-use pairing code.
 2. On the other PC choose **Sync packs over LAN → Receive from the other computer**. Enter the address and code exactly, then **Compare and download**. If the connection fails, check that the computers can reach each other on the same private network. The host uses TCP port 39436. Don't forward it on the router.
-3. Install and quit on the receiving PC if any files changed. After relaunch check **Options → Resource Packs** and the Iris shader menu. The transfer preserves your local settings. Enable the packs and shader you want. For music volume use the F7 town slider and Minecraft's jukebox volume.
+3. If files changed, choose **Install and quit Minecraft** on the receiving PC. Wait a few seconds, then relaunch the profile in Modrinth. Minecraft enables **Craft The Ages** automatically. If all files already match, the receiving game enables the pack immediately, even if it was switched off.
 
-Only missing or changed files from these locations can transfer. Extra files on the receiver stay put.
+Only **Craft The Ages** is selected automatically. Choose other packs and shaders yourself under **Options → Resource Packs** and in Iris. Only missing or changed files from these locations transfer. Extra files on the receiver stay put.
 
 | Profile folder | Supported files |
 | --- | --- |
-| `resourcepacks` | `Faithful 64x - Release 15.zip`, `S03 Prototype` and `Craft the Ages Tavern` |
+| `resourcepacks` | `Faithful 64x - Release 15.zip`, `S03 Prototype` and `Craft The Ages` |
 | `shaderpacks` | `ComplementaryUnbound_r5.10.1.zip` |
 
 The host stops sharing after a completed transfer, when you leave the page, or after ten minutes waiting. Packs and music stay off the public release channel. LAN sharing excludes mods, saves, accounts, controls and configuration.
+
+### Two-player tavern music check
+
+1. Sync from a computer with a [tavern playlist](town-design.md#optional-local-music). On the receiver, open **Options → Resource Packs**. Confirm **Craft The Ages** is already under **Selected** and your other selections are unchanged.
+2. Join the same world and stand together in an open tavern at 19:00. Music plays between **16:00 and 02:00**. Each computer plays its own copy, so you may hear different parts of the playlist.
+3. Lower **F7 → Town design → Tavern music** on one PC. The other player should still hear the music.
+
+If one PC is quiet, check **F7 → Town design** there.
+
+- **No local pack** means Minecraft hasn't found a playlist. Check that the sharing PC has the music in **Craft The Ages**, then sync again and rejoin.
+- **Jukebox channel** means the playlist was found. Raise **Tavern music**, **Master Volume** and **Jukebox/Note Blocks** above zero. Minecraft's **Music** slider can stay off.
 
 ## Recovering an update
 

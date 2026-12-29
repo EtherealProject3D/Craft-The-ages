@@ -15,7 +15,8 @@ public final class ProfileUpdate {
     static final String BACKUPS="Craft the Ages Backups";
     static final String AREA="crafttheages-updates";
     static final String CTA="mods/craft-the-ages-", API="mods/fabric-api-";
-    static final String TAVERN="resourcepacks/Craft the Ages Tavern/", STONE="resourcepacks/S03 Prototype/";
+    static final String SHARED="resourcepacks/Craft The Ages/", TAVERN="resourcepacks/Craft the Ages Tavern/";
+    static final String STONE="resourcepacks/S03 Prototype/";
     static final String FAITHFUL="resourcepacks/Faithful 64x - Release 15.zip";
     static final String SHADER="shaderpacks/ComplementaryUnbound_r5.10.1.zip";
     private static final Pattern PACK=Pattern.compile(
@@ -24,12 +25,23 @@ public final class ProfileUpdate {
     static String jar(String version){return CTA+version+".jar";}
     static boolean pack(String path){
         if(path.equals(FAITHFUL)||path.equals(SHADER))return true;
-        for(String prefix:List.of(TAVERN,STONE))
+        for(String prefix:List.of(SHARED,TAVERN,STONE))
             if(path.startsWith(prefix)&&PACK.matcher(path.substring(prefix.length())).matches())return true;
         return false;
     }
     static boolean allowed(String path){
         return pack(path)||path.matches("mods/(?:craft-the-ages-|fabric-api-)[0-9][A-Za-z0-9.+_-]{1,88}\\.jar");
+    }
+    // A local rename keeps user additions, even files that aren't shared over LAN.
+    static boolean migratePack(Path root)throws IOException{
+        if(Files.exists(root.resolve(SHARED),LinkOption.NOFOLLOW_LINKS)
+                ||!Files.isRegularFile(root.resolve(TAVERN+"pack.mcmeta"),LinkOption.NOFOLLOW_LINKS))return false;
+        Path old=checked(root,TAVERN+"pack.mcmeta").getParent();
+        Files.move(old,checked(root,SHARED+"pack.mcmeta").getParent());
+        return true;
+    }
+    static String currentName(String name){
+        return name.startsWith(TAVERN)?SHARED+name.substring(TAVERN.length()):name;
     }
     static Path checked(Path root,String name)throws IOException{
         if(!allowed(name))throw new IOException("Unsupported file in update");
@@ -71,6 +83,7 @@ public final class ProfileUpdate {
     }
     final Path root,job;
     final List<Change> changes=new ArrayList<>();
+    boolean enablePack;
     private long total;
     ProfileUpdate(Path root)throws IOException{
         this.root=root.toRealPath();
@@ -131,6 +144,9 @@ public final class ProfileUpdate {
     // Backups are kept as exact files outside mods. The inverse plan is only
     // usable while the installed files still match this particular transaction.
     static void apply(Path root,Path job,List<Change> changes)throws IOException{
+        apply(root,job,changes,false);
+    }
+    static void apply(Path root,Path job,List<Change> changes,boolean enablePack)throws IOException{
         verify(root,job,changes);
         Path backup=Files.createTempDirectory(dir(root,BACKUPS),"update-");
         int done=0;
@@ -152,6 +168,8 @@ public final class ProfileUpdate {
                 if(!hash(to).equals(c.after))throw new IOException("Could not verify install");
             }
             write(backup,changes.stream().map(Change::reverse).toList());
+            // Only the successful transaction named by "previous" can request activation.
+            if(enablePack)Files.createFile(backup.resolve("enable-pack"));
             Path area=dir(root,AREA);
             Files.writeString(area.resolve("previous"),backup.getFileName().toString());
         }catch(IOException e){
@@ -165,12 +183,26 @@ public final class ProfileUpdate {
             throw e;
         }
     }
-    static ProfileUpdate restore(Path root)throws IOException{
+    private static Path previousBackup(Path root)throws IOException{
         String previous=Files.readString(root.resolve(AREA+"/previous"));
         if(!previous.matches("update-[0-9]+"))throw new IOException("Unknown backup");
-        var backup=dir(dir(root,BACKUPS),previous);
+        Path backup=root.resolve(BACKUPS).resolve(previous);
+        if(Files.isSymbolicLink(backup.getParent())||!Files.isDirectory(backup,LinkOption.NOFOLLOW_LINKS))
+            throw new IOException("Backup unavailable");
+        return backup;
+    }
+    static Path pendingPack(Path root)throws IOException{
+        if(!Files.isRegularFile(root.resolve(AREA+"/previous"),LinkOption.NOFOLLOW_LINKS))return null;
+        Path marker=previousBackup(root).resolve("enable-pack");
+        return Files.isRegularFile(marker,LinkOption.NOFOLLOW_LINKS)?marker:null;
+    }
+    static ProfileUpdate restore(Path root)throws IOException{
+        var backup=previousBackup(root);
         var update=new ProfileUpdate(root);
-        update.changes.addAll(read(backup.resolve("files")));
+        boolean migrated=!Files.exists(root.resolve(TAVERN))&&Files.isRegularFile(root.resolve(SHARED+"pack.mcmeta"));
+        for(var c:read(backup.resolve("files"))){
+            update.changes.add(migrated?new Change(currentName(c.oldFile),currentName(c.newFile),c.before,c.after):c);
+        }
         for(int i=0;i<update.changes.size();i++){
             if(!update.changes.get(i).after.equals("-"))Files.copy(backup.resolve(""+i),update.job.resolve(""+i));
         }
@@ -197,7 +229,7 @@ public final class ProfileUpdate {
         Path bin=Path.of(System.getProperty("java.home"),"bin");
         Path java=Files.exists(bin.resolve("javaw.exe"))?bin.resolve("javaw.exe"):bin.resolve("java");
         var process=new ProcessBuilder(java.toString(),"-cp",code.toString(),ProfileUpdate.class.getName(),
-            ""+ProcessHandle.current().pid(),digest).directory(job.toFile()).redirectErrorStream(true)
+            ""+ProcessHandle.current().pid(),digest,Boolean.toString(enablePack)).directory(job.toFile()).redirectErrorStream(true)
             .redirectOutput(job.resolve("apply.log").toFile()).start();
         try{
             for(int i=0;i<100&&process.isAlive();i++){
@@ -219,7 +251,7 @@ public final class ProfileUpdate {
             parent.onExit().get(180,TimeUnit.SECONDS);
             Path plan=job.resolve("files");
             if(!hash(plan).equals(args[1]))throw new IOException("Invalid update plan");
-            apply(root,job,read(plan));
+            apply(root,job,read(plan),Boolean.parseBoolean(args[2]));
             Files.writeString(result,"Update verified. Your backup is ready.");
         }catch(Exception ex){
             Files.writeString(result,"Update failed. Check the backup and apply.log.");

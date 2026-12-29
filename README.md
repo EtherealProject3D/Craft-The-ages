@@ -7,9 +7,11 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1.7 · Tavern games and seating](docs/town-design.md#tavern-workshop-01)** · `0.4.0-beta.3.1-build.1.7`
+**[Beta 3.1 Build 1.8 · Automatic resource pack setup over LAN](docs/multiplayer-update.md#optional-packs-on-your-home-network)** · `0.4.0-beta.3.1-build.1.8`
 
-All 15 tavern designs now line up each board with two facing players. The Stone Taprooms have open counters. In the grand Stone Taproom, three games share one end of the room and a six-seat table has a clear aisle on each side. Try **F7 → Town design → Tavern 2** on a fresh Creative Superflat tour or visit a newly generated settlement. Existing towns keep their original tables and chair assignments.
+Update both computers, then choose **Craft the Ages → Sync packs over LAN** on the title screen. The receiving game automatically enables **Craft The Ages**, the new name for the tavern resource pack. Your music stays on your home network. Existing worlds work without regeneration.
+
+All 15 [tavern designs](docs/town-design.md#tavern-workshop-01) line up each board with two facing players. The Stone Taprooms have open counters. In the grand Stone Taproom, three games share one end of the room and a six-seat table has a clear aisle on each side. Try **F7 → Town design → Tavern 2** on a fresh Creative Superflat tour or visit a newly generated settlement. Existing towns keep their original tables and chair assignments.
 
 Open **F7 → Buildings → Hospitality → Tavern** to see all 15 workshop plots. Click a plot ID to write notes or tick the box beside it to mark that layout reviewed. **Shared notes** keeps your earlier Tavern notes. **Resume** takes you back to your last entry, even if you switch worlds in the same Minecraft profile.
 
@@ -79,8 +81,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3.1 Build 1.7 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 3.1 Build 1.7** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3.1 Build 1.8 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3.1 Build 1.8** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Looking over the roofs of Elderford and its open lanes](docs/preview/b311-view.png)
 
@@ -224,7 +226,7 @@ The work is grouped into four main builds, followed by focused fixes and balance
 3. **Civilization and Commerce** — five settlement sizes and 36 resident roles are available in the [settlements preview](docs/settlements.md). The [commerce preview](docs/commerce.md) adds 27 trading roles, daily work, shared stock, rooms, deeds and player stalls. The [town watch](docs/law.md) adds local law, custody and bounty contracts.
 4. **The Living World** — [Beta 1](docs/beta-1.md) combines wildlife and settlement growth with travel, workshops, shared land access and local justice. Beta 2 adds [terrain-aware settlement placement](docs/terrain.md), [living forests and cabin building](docs/forestry.md), and town-specific banishment. Beta 3 connects [resident relationships](docs/town-life.md) and [shop ownership](docs/business.md) with [seasonal farming and wagon trade](docs/living-world.md).
 
-**Building Design is the first priority.** We're starting with taverns and refining one building type at a time. The [category backlog](docs/ideas.md) tracks all nine categories. Mechanical industry is a potential later expansion.
+**Building Design is the first priority.** We're starting with taverns and refining one building type at a time. The [category backlog](docs/ideas.md) tracks all ten categories. Mechanical industry is a potential later expansion.
 
 | Category | Focus |
 | --- | --- |
@@ -237,6 +239,7 @@ The work is grouped into four main builds, followed by focused fixes and balance
 | **The Living World** | Deeper NPC routines, relationships, and growing settlements |
 | **Roads and Kingdoms** | Intertown commerce, travel, and regional development |
 | **The Age of Industry** | Mechanical power and advanced manufacturing |
+| **Sounds and Music** | [Town and city soundscapes](docs/ideas.md#sounds-and-music), separate music and ambience controls, tavern playlists and fireplaces |
 
 ### First playtest questions
 

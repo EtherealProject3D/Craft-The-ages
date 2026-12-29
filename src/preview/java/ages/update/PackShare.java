@@ -74,7 +74,9 @@ final class PackShare implements AutoCloseable {
     }
     private List<String> packs()throws IOException{
         var list=new ArrayList<String>();
-        for(String folder:List.of(STONE,TAVERN)){
+        // Share one copy. A profile that still has the old folder may be the host.
+        String shared=Files.isRegularFile(checked(root,SHARED+"pack.mcmeta"))?SHARED:TAVERN;
+        for(String folder:List.of(STONE,shared)){
             Path path=checked(root,folder+"pack.mcmeta").getParent();
             if(Files.isRegularFile(path.resolve("pack.mcmeta")))try(var files=Files.walk(path)){
                 for(var file:files.filter(f->Files.isRegularFile(f,LinkOption.NOFOLLOW_LINKS)).toList()){
@@ -133,10 +135,13 @@ final class PackShare implements AutoCloseable {
             byte[] challenge=new byte[32];in.readFully(challenge);frame(out,key,challenge);
             int count=in.readInt();
             if(count<1||count>512)throw new IOException("Invalid pack list");
+            Set<String> received=new HashSet<>();
             for(int i=0;i<count;i++){
                 var parts=new String(receive(in,key,512),java.nio.charset.StandardCharsets.UTF_8).split("\n");
-                if(parts.length!=2||!pack(parts[0]))throw new IOException("Unexpected pack name");
-                String file=parts[0];
+                if(parts.length!=2||!pack(parts[0])||!parts[1].matches("[a-f0-9]{64}"))throw new IOException("Unexpected pack entry");
+                String file=currentName(parts[0]);
+                if(!received.add(file))throw new IOException("Duplicate pack file");
+                if(file.equals(SHARED+"pack.mcmeta"))job.enablePack=true;
                 boolean changed=!hash(checked(root,file)).equals(parts[1]);
                 out.writeBoolean(changed);out.flush();
                 if(changed)job.stage(file,file,parts[1],new ByteArrayInputStream(receive(in,key,64*1024*1024)));

@@ -5,6 +5,7 @@ import ages.Settings;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.concurrent.*;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.screen.v1.*;
 import net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking;
 import net.fabricmc.loader.api.FabricLoader;
@@ -33,6 +34,7 @@ public final class UpdateScreen extends Screen {
     private boolean busy,available;
     private String action;
     public static void register(){
+        ClientLifecycleEvents.CLIENT_STARTED.register(PackSelection::started);
         ClientLoginNetworking.registerGlobalReceiver(VersionCheck.CHANNEL,
             (mc,listener,in,callbacks)->CompletableFuture.completedFuture(VersionCheck.packet()));
         ScreenEvents.AFTER_INIT.register((mc,screen,width,height)->{
@@ -146,7 +148,10 @@ public final class UpdateScreen extends Screen {
                 if(result.changes.isEmpty())result.discard();
                 minecraft.execute(()->{
                     busy=false;
-                    if(result.changes.isEmpty()){message="All files already match.";rebuildWidgets();return;}
+                    if(result.changes.isEmpty()){
+                        message=result.enablePack?PackSelection.enableNow(minecraft):"All files already match.";
+                        rebuildWidgets();return;
+                    }
                     staged=result;action=title;page(Page.READY);
                 });
             }catch(Exception e){
@@ -198,7 +203,7 @@ public final class UpdateScreen extends Screen {
             case NOTES -> {
                 var latest=release;
                 text(g,37,latest==null?"Taverns and trade":latest.version(),GOLD);
-                String notes=latest==null?"Take a seat to order food, invite a guest or play a tavern game. Offer your goods to local specialists. Change the clock in Mod settings.":latest.notes();
+                String notes=latest==null?"Sync packs over LAN to enable Craft The Ages automatically on the receiving computer. Your other resource packs and shader settings stay as you chose them.":latest.notes();
                 int row=56;
                 for(var line:font.split(Component.literal(notes),w)){
                     if(row>170)break;
@@ -207,9 +212,9 @@ public final class UpdateScreen extends Screen {
             }
             case LAN -> {
                 text(g,36,"Share only on a trusted home network.",GOLD);
-                text(g,54,"Faithful 64x, S03 Prototype, tavern music",PAPER);
-                text(g,68,"and Complementary Unbound are included.",PAPER);
-                text(g,87,"Only changed files transfer. Keep packs private.",GREEN);
+                text(g,54,"Craft The Ages, Faithful 64x, S03 Prototype",PAPER);
+                text(g,68,"and Complementary Unbound can transfer.",PAPER);
+                text(g,87,"Only Craft The Ages turns on automatically.",GREEN);
             }
             case HOST -> {
                 text(g,40,"Enter these on the receiving computer",GOLD);
@@ -220,7 +225,7 @@ public final class UpdateScreen extends Screen {
             }
             case JOIN -> {
                 text(g,40,"Use the address and code from Share my packs.",PAPER);
-                text(g,160,"Check Resource Packs and Iris after restart.",GOLD);
+                text(g,160,"Syncing Craft The Ages also enables it.",GOLD);
             }
             case READY -> {
                 text(g,36,action,GOLD);
@@ -229,6 +234,7 @@ public final class UpdateScreen extends Screen {
                 text(g,87,"Wait a few seconds, then restart in Modrinth.",PAPER);
                 var mod=staged.changes.stream().filter(c->c.newFile().startsWith(ProfileUpdate.CTA)).findFirst();
                 if(mod.isPresent())text(g,110,mod.get().newFile().substring(5),GREEN);
+                if(staged.enablePack)text(g,110,"Craft The Ages will turn on at startup.",GREEN);
             }
         }
         text(g,182,message,GOLD);

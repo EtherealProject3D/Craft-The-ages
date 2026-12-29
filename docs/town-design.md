@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.7** · `0.4.0-beta.3.1-build.1.7` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.8** · `0.4.0-beta.3.1-build.1.8` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 
@@ -148,7 +148,9 @@ At a game board use **Call server** between moves. A round includes the other se
 
 ## Optional local music
 
-The client reads a playlist from an enabled resource pack. A server sends only a volume level. Each player supplies their own local audio and can use the **F7 → Town design** slider and Minecraft's jukebox volume control. The sound fades outside the tavern and stops at closing. New taverns use background music and local sounds. There is no stage performer. Without the pack, you still hear the room ambience.
+Each player hears a local playlist from **Craft The Ages**. The server sends only a volume level. Adjust **Tavern music** under **F7 → Town design** and **Jukebox/Note Blocks** in Minecraft's sound settings. Music fades outside the tavern and stops at closing. Without the pack, you still hear the room ambience.
+
+Already have the music on one computer? [Sync packs over LAN](multiplayer-update.md#optional-packs-on-your-home-network) to copy and enable the pack on the other one. Build 1.8 recognizes the old `Craft the Ages Tavern` folder.
 
 To prepare your own local pack, use a recording you have permission to use and install FFmpeg. Run this command in PowerShell from the repository, with your recording's path.
 
@@ -156,7 +158,7 @@ To prepare your own local pack, use a recording you have permission to use and i
 .\tools\New-TavernPack.ps1 -Recording 'D:\Music\tavern.flac'
 ```
 
-Copy the resulting `build/Craft the Ages Tavern` folder into your instance's `resourcepacks` directory. Enable it in Resource Packs and rejoin the world. The converter keeps your source intact and needs a fresh output directory. It writes streamed Ogg Vorbis segments, a sound event index, a playlist and pack metadata. No recording is distributed with the project.
+Copy the resulting `build/Craft The Ages` folder into your instance's `resourcepacks` directory. For a manual install, enable it in **Options → Resource Packs** and rejoin the world. The converter keeps your source intact and needs a fresh output directory. It writes streamed Ogg Vorbis segments, a sound event index, a playlist and pack metadata. No recording is distributed with the project.
 
 ## Checks for this build
 

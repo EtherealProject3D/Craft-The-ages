@@ -1,6 +1,6 @@
 # Craft the Ages ideas
 
-Work through the nine categories in the [development roadmap](../README.md#development-roadmap) one at a time. This list starts from Beta 3.1 Build 1.3. **Playtest** entries cover existing features and earlier reports that need another look. **Ideas** are options to discuss before building.
+Work through the ten categories in the [development roadmap](../README.md#development-roadmap) one at a time. This list starts from Beta 3.1 Build 1.3. **Playtest** entries cover existing features and earlier reports that need another look. **Ideas** are options to discuss before building.
 
 ## Building Design
 
@@ -200,6 +200,23 @@ The [town watch guide](law.md) covers the current charges, fines, jail terms, wa
 ## The Age of Industry
 
 - [ ] **Possible expansion.** Decide whether windmills and watermills should power machinery. Their moving parts are currently visual. Choose the first manufacturing process before defining machines or recipes.
+
+## Sounds and Music
+
+**Planned for later.** Make town and city soundscapes a highlight of the mod. A player walking from the market into a tavern should hear the street recede, pick up the room chatter and music, then hear the fire more clearly as they sit by the hearth.
+
+- [ ] **Sound library.** Review the creator's `sounds` folder once it's ready. Use its organization to identify music, ambient loops and individual sound effects.
+- [ ] **Town and city ambience.** Give markets, residential streets and interiors distinct sounds. Compare a busy afternoon with a quiet night in both a town and a city.
+- [ ] **Independent controls.** Let each player adjust music and ambience separately. Muting music should leave the crowd and fire audible. Muting ambience should leave the music playing.
+- [ ] **Tavern playlists.** Give each [style](town-design.md#tavern-workshop-01) its own music across all three sizes. Use the [shared playlist](town-design.md#optional-local-music) until a style has its own tracks.
+  - [ ] Alehouse · A1, B1, C1
+  - [ ] Merchant's House · A2, B2, C2
+  - [ ] Stone Taproom · A3, B3, C3
+  - [ ] Games Hall · A4, B4, C4
+  - [ ] Garden Tavern · A5, B5, C5
+- [ ] **Fireplaces.** Refine the existing crackle in larger taverns. Anchor it to the actual hearth and let it fade with distance. Check that rooms without a fireplace stay free of fire sounds.
+- [ ] **Playtest the mix.** With two players, walk from the street to the bar, sit near the fireplace and return outside. Listen for abrupt changes, doubled effects or chatter that drowns out the music. Check that each player's volume settings stay independent.
+- [x] **Shared resource pack.** Build 1.8 renames `Craft the Ages Tavern` to `Craft The Ages`. [LAN sync](multiplayer-update.md#optional-packs-on-your-home-network) enables it automatically on the receiving computer. Block definitions and default visuals stay in the mod.
 
 ---
 

@@ -1,7 +1,7 @@
 # Convert a local recording into small, independently streamable resources.
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Recording,
-      [string]$Output = "$PSScriptRoot\..\build\Craft the Ages Tavern")
+      [string]$Output = "$PSScriptRoot\..\build\Craft The Ages")
 $ErrorActionPreference = "Stop"
 $source = (Resolve-Path -LiteralPath $Recording).Path
 if (Test-Path -LiteralPath $Output) { throw "Choose a fresh output folder." }
@@ -21,7 +21,7 @@ if (!$playlist.Count) { throw 'No audio' }
 function Write-TavernJson([string]$Path, $Value) {
     [IO.File]::WriteAllText([IO.Path]::GetFullPath($Path), (ConvertTo-Json -InputObject $Value -Depth 8), [Text.UTF8Encoding]::new($false))
 }
-Write-TavernJson (Join-Path $Output 'pack.mcmeta') @{pack=@{description="Craft the Ages | Music at the tavern";min_format=@(97,1);max_format=@(97,1)}}
+Write-TavernJson (Join-Path $Output 'pack.mcmeta') @{pack=@{description="Craft The Ages | Music, sounds and visuals";min_format=@(97,1);max_format=@(97,1)}}
 Write-TavernJson (Join-Path $assets 'sounds.json') $events
 Write-TavernJson (Join-Path $assets 'tavern.json') $playlist
 Write-Output "Prepared $($playlist.Count) streams at $Output"

@@ -4,7 +4,6 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.zip.*;
-import java.net.InetAddress;
 import static ages.update.ProfileUpdate.*;
 
 /** Exercise a real temporary profile and loopback transfer without a GitHub request. */
@@ -27,8 +26,7 @@ public final class UpdateCheck {
         try{attempt.run();throw new AssertionError("Expected update refusal");}catch(IOException expected){}
     }
     private static void test(Path tmp)throws Exception{
-        Path host=dir(tmp,"host"),peer=dir(tmp,"peer");
-        var address=InetAddress.getLoopbackAddress();
+        Path peer=dir(tmp,"peer");
         String old=jar("1.2.0"),next=jar("1.3.0");
         dir(peer,"mods");
         byte[] original=zip("fabric.mod.json","old"),upgrade=zip("fabric.mod.json","next");
@@ -62,22 +60,7 @@ public final class UpdateCheck {
         blocked(()->apply(interrupted));
         check(active(peer,CTA).equals(old)&&Arrays.equals(original,Files.readAllBytes(peer.resolve(old))));
         Files.delete(peer.resolve("shaderpacks"));
-        Files.createDirectories(host.resolve(TAVERN+"assets/crafttheages"));
-        Files.writeString(host.resolve(TAVERN+"pack.mcmeta"),"{}");
-        Files.writeString(host.resolve(TAVERN+"assets/crafttheages/tavern.json"),"[]");
-        Files.writeString(host.resolve(TAVERN+"private.txt"),"must stay on host");
-        Files.write(dir(host,"shaderpacks").resolve("ComplementaryUnbound_r5.10.1.zip"),zip("shaders/test","ok"));
-        try(var share=new PackShare(host,address,0)){
-            blocked(()->PackShare.receivePacks(peer,address,share.port(),"A".repeat(22)));
-            var packs=PackShare.receivePacks(peer,address,share.port(),share.code);
-            check(packs.changes.size()==3);
-            apply(packs);
-        }
-        try(var share=new PackShare(host,address,0)){
-            check(PackShare.receivePacks(peer,address,share.port(),share.code).changes.isEmpty());
-        }
-        check(!Files.exists(peer.resolve(TAVERN+"private.txt"))&&hash(peer.resolve(SHADER)).equals(hash(host.resolve(SHADER))));
-        apply(restore(peer));
+        PackSyncCheck.test(tmp,peer);
         check(!Files.exists(peer.resolve(SHADER))&&Files.readString(peer.resolve("saves/keep")).equals("world")
             &&Files.readString(peer.resolve("config/keep")).equals("settings"));
     }
