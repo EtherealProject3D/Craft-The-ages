@@ -14,14 +14,14 @@ final class ArchitectureTest {
     private static void require(boolean pass,BlockPos at,String why){
         if(!pass)throw new AssertionError("ARCHITECTURE "+why+" at "+at);
     }
-    private static void bed(ServerLevel w,BlockPos at){
+    static void bed(ServerLevel w,BlockPos at){
         var s=w.getBlockState(at);
         require(s.getBlock() instanceof AbstractBedBlock&&s.getValue(AbstractBedBlock.PART)==BedPart.FOOT,at,"bed foot");
         var end=at.relative(s.getValue(BlockStateProperties.HORIZONTAL_FACING));
         var head=w.getBlockState(end);
         require(head.is(s.getBlock())&&head.getValue(AbstractBedBlock.PART)==BedPart.HEAD,end,"bed head");
     }
-    private static void door(ServerLevel w,BlockPos at){
+    static void door(ServerLevel w,BlockPos at){
         var s=w.getBlockState(at);
         require(s.getBlock() instanceof DoorBlock&&w.getBlockState(at.above()).is(s.getBlock()),at,"two-block door");
     }
@@ -29,7 +29,7 @@ final class ArchitectureTest {
         var s=w.getBlockState(at);
         require(Decor.id(s).equals(id),at,id+" found "+s);
     }
-    private static void tread(ServerLevel w,BlockPos at){
+    static void tread(ServerLevel w,BlockPos at){
         var s=w.getBlockState(at);
         require(s.is(Blocks.OAK_STAIRS)||s.is(Blocks.SPRUCE_STAIRS)||s.is(Blocks.STONE_BRICK_STAIRS),at,"stair tread");
         for(int i=1;i<=3;i++){
@@ -41,20 +41,26 @@ final class ArchitectureTest {
     // A simple floor flood catches misplaced counters, blocking stock and
     // isolated staff even if the owning resident is currently off duty.
     static void reachable(ServerLevel w,Town t,Plan.Lot lot,BlockPos target){
+        reachable(w,t,lot,t.at(lot,0,1,1),target);
+    }
+    static void reachable(ServerLevel w,Town t,Plan.Lot lot,BlockPos start,BlockPos target){
+        boolean upstairs=start.getY()>lot.y()+1;
         Set<BlockPos> seen=new HashSet<>();
         var pending=new ArrayDeque<BlockPos>();
-        pending.add(t.at(lot,0,1,1));
+        pending.add(start);
         while(!pending.isEmpty()){
             var q=pending.removeFirst();
             if(!seen.add(q)||Math.abs(Hours.u(t,lot,q))>=lot.span()||
-                Hours.v(t,lot,q)<1||Hours.v(t,lot,q)>=lot.depth())continue;
+                Hours.v(t,lot,q)<(upstairs?0:1)||Hours.v(t,lot,q)>=lot.depth())continue;
+            // Never cross the open air above a taproom while checking the loft.
+            if(upstairs&&!w.getBlockState(q.below()).isFaceSturdy(w,q.below(),Direction.UP))continue;
             var shape=w.getBlockState(q).getCollisionShape(w,q);
             if(!shape.isEmpty()&&shape.max(Direction.Axis.Y)>.25)continue;
             if(!w.getBlockState(q.above()).getCollisionShape(w,q.above()).isEmpty())continue;
             if(q.equals(target))return;
             for(var face:Direction.Plane.HORIZONTAL)pending.add(q.relative(face));
         }
-        throw new AssertionError("ARCHITECTURE counter inaccessible at "+target+" "+lot);
+        throw new AssertionError("ARCHITECTURE no route from "+start+" to "+target+" "+lot);
     }
 
     static void check(ServerLevel w,Town t){
@@ -182,7 +188,10 @@ final class ArchitectureTest {
                     reachable(w,t,l,t.at(l,0,1,v));
                 }
                 reachable(w,t,l,t.at(l,3,1,3));
-                if(d>8)reachable(w,t,l,t.at(l,-3,1,7));
+                if(t.plan.longTrestle(l)){
+                    // The long table now occupies the old aisle. Check both ends.
+                    for(int v:new int[]{6,9})reachable(w,t,l,t.at(l,-3,1,v));
+                }else if(d>8)reachable(w,t,l,t.at(l,-3,1,7));
             }else if(watch)reachable(w,t,l,t.at(l,-1,1,2));
             else{
                 prop(w,t.at(l,-1,1,d-3),"sales_counter");

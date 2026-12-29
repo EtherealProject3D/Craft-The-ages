@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.3.1-build.1.5 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.3.1-build.1.6 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -167,7 +167,7 @@ Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test
 For a targeted change, choose only the affected routes and keep existing passing results for unchanged behavior. The full example below applies when all five town routes need testing.
 
 ```powershell
-$version = '0.4.0-beta.3.1-build.1.5'
+$version = '0.4.0-beta.3.1-build.1.6'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {
@@ -192,6 +192,6 @@ $results = @{
 
 The recording command requires all five routes to pass on the specified version. It stores only the outcomes in `src/preview/resources/ages-verification.json`. Keep logs local. For a partial run leave the record alone. F7 shows pending checks when the version differs. Use `-VerifyOnly` to compare existing release logs with the packaged results. Build with `.\gradlew.bat -PtownPreview build` and verify the packaged JAR by its hash.
 
-The tested Beta 3.1 Build 1.5 preview JAR has SHA-256 `0e213ab50dc101f442a1aaf8d5b7b7fba668e0db6e1af06e4113f4e47ec183bc`. Build output can differ across environments.
+The tested Beta 3.1 Build 1.6 preview JAR has SHA-256 `b1ef9540ecb736b29f9a0126a1b969f580bb138de882b048350954a83eeadac4`. Build output can differ across environments.
 
 All vanilla structures remain disabled in this preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

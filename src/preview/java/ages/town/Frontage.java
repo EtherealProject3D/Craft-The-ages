@@ -24,6 +24,7 @@ class Frontage {
     private final Block shingle;
     private final int style;
     private final boolean crosswise;
+    final boolean workshopTavern;
 
     Frontage(Mason m,Plan.Lot lot,Resident.Trade job){
         this.m=m;this.lot=lot;this.job=job;
@@ -32,6 +33,7 @@ class Frontage {
         right=m.direction(1,0);left=right.getOpposite();
         style=lot.style();joined=lot.joined();watch=job==GUARD||job==BARRACKS;
         inn=job==INNKEEPER;tavern=job==TAVERN;
+        workshopTavern=tavern&&m.plan.layout>=Plan.TAVERN_REVISION;
         theme=tavern?m.plan.pub(lot):-1;
         stone=watch||job==TREASURY||theme==2;
         eave=inn||tavern||style%5==1?9:8;
@@ -111,7 +113,9 @@ class Frontage {
                 }else if(frame){
                     m.set(u,h,v,stone||h==1?STONE_BRICKS:wood);
                 }else if(h==1||stone||h<4&&job==SMITH){
-                    decor(u,h,v,(u*17+v+h)%4==0?"stone_plinth":"fieldstone",face);
+                    // Workshop walls have a flush stone skirt. Reserve projecting
+                    // plinths for the actual piers of the bar and the hearth.
+                    decor(u,h,v,!workshopTavern&&(u*17+v+h)%4==0?"stone_plinth":"fieldstone",face);
                 }else{
                     boolean accent=h==5||h==eave-1;
                     String panel=accent&&bay%3==2?"braced_panel":h==5&&bay%3==0?"crossed_panel":
@@ -127,6 +131,7 @@ class Frontage {
             }
         }
         windows();
+        if(workshopTavern&&!joined)tavernBays();
         roofline();
         doorway();
     }
@@ -157,6 +162,39 @@ class Frontage {
             glass(0,6,-1,front);
             glass(0,7,-1,front);
         }else decor(0,6,-1,"crossed_panel",front);
+    }
+
+    // The keeper's landing is at bay 5. Frame its doorway independently of
+    // the inside beams so the opposite wall can keep both panes of glass.
+    private void tavernBays(){
+        int stair=s*w;
+        Direction outside=m.direction(s,0);
+        if(d<=8){
+            for(int h=3;h<=7;h++)m.set(stair,h,6,stone?STONE_BRICKS:wood);
+            if(theme==1){
+                for(int h=4;h<=7;h++)m.set(-stair,h,6,wood);
+            }else if(theme==0){
+                beam(stair,7,6,right);
+                m.set(-stair,4,6,wood);
+                m.set(stair,1,d-1,STONE_BRICKS);
+                decor(-stair,5,5,"crossed_panel",outside.getOpposite());
+                decor(-stair,8,5,"lime_plaster",outside.getOpposite());
+                for(int h:new int[]{5,8})decor(-stair,h,6,"braced_panel",outside);
+            }
+        }else{
+            // Shift the upper casement behind the newel. A single low light
+            // remains below it over the casks on the serving side.
+            if(stone)m.set(stair,3,6,STONE_BRICKS);
+            else decor(stair,3,6,theme==1?"ochre_panel":"lime_plaster",outside);
+            for(int h=5;h<=7;h++)m.set(stair,h,6,stone?STONE_BRICKS:wood);
+            for(int h=6;h<=7;h++)glass(stair,h,7,outside);
+            if(theme==0){
+                m.set(-stair,4,7,wood);
+                for(int h:new int[]{3,6,7})decor(-stair,h,7,"lime_plaster",outside);
+                decor(-stair,5,7,"braced_panel",outside);
+                decor(stair,5,7,"lime_plaster",outside.getOpposite());
+            }
+        }
     }
 
     private void doorway(){
@@ -268,7 +306,9 @@ class Frontage {
             for(int h=y;h<eave+5;h++)m.set(u,h,v,h==eave+4?STONE_BRICKS:BRICKS);
             m.set(u,eave+5,v,BRICK_WALL);
             if(tavern||inn){
-                for(int h=y+1;h<eave+5;h++)m.set(u+1,h,v,h==eave+4?STONE_BRICKS:BRICKS);
+                // Both pots meet the same course on a transverse pitch.
+                for(int h=workshopTavern&&crosswise?y:y+1;h<eave+5;h++)
+                    m.set(u+1,h,v,h==eave+4?STONE_BRICKS:BRICKS);
                 m.set(u+1,eave+5,v,BRICK_WALL);
             }
         }
@@ -290,9 +330,30 @@ class Frontage {
                 if(j==0)glass(u,h,v,face);
                 else m.set(u,h,v,wood);
             }
-            if(j==0)beam(u,top,v,face);
-            else tile(u,top,v,du==0?(j<0?right:left):(j<0?back:front));
+            if(j==0){
+                // Remove the old slope behind the dormer glazing.
+                if(workshopTavern&&inset==1)m.set(u,top-1,v,AIR);
+                beam(u,top,v,face);
+            }else{
+                var pitch=du==0?(j<0?right:left):(j<0?back:front);
+                if(workshopTavern&&top==eave+1+inset){
+                    // Both roof systems use the stair property. Set the valley
+                    // explicitly since its neighbours may be in another chunk.
+                    var up=face.getOpposite();
+                    var state=Mason.palette("mcwroofs:"+roof+"_steep_roof",shingle,up);
+                    if(state.hasProperty(STAIRS_SHAPE))state=state.setValue(STAIRS_SHAPE,
+                        pitch==up.getClockWise()?StairsShape.INNER_RIGHT:StairsShape.INNER_LEFT);
+                    m.set(u,top,v,state);
+                }else tile(u,top,v,pitch);
+            }
         }
+    }
+
+    // The shell is already roofed. Clearing to the full foundation height
+    // here would punch six holes in the eaves directly over the stairs.
+    private void stairBase(int u,int v,Block surface){
+        if(workshopTavern)m.foundation(lot.X(u,v),lot.y(),lot.Z(u,v),surface,eave-1);
+        else floor(u,v,surface);
     }
 
     // Rear court entries are enclosed by a continuous timber party wall.
@@ -305,14 +366,14 @@ class Frontage {
                 if(v==d-6)m.set(u,h,v,SPRUCE_PLANKS);
             }
             door(u,1,d,front,SPRUCE_DOOR);
-            floor(u,d+1,STONE_BRICKS);
+            stairBase(u,d+1,STONE_BRICKS);
             decor(u-1,2,d+1,"wall_lantern",back);
             stairFlight(u,d-1);
             for(int v=d-4;v<=d-1;v++)m.set(u-1,5,v,DARK_OAK_FENCE);
         }else{
             int u=side*(w+1);
             for(int v=0;v<=5;v++){
-                floor(u,v,v==0?STONE_BRICKS:COBBLESTONE);
+                stairBase(u,v,v==0?STONE_BRICKS:COBBLESTONE);
                 for(int h=1;h<v;h++){
                     if(v==5)m.set(u,h,v,h==1?STONE_BRICKS:wood);
                     else m.set(u,h,v,h<=2?STONE_BRICKS:SPRUCE_PLANKS);

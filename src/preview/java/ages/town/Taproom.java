@@ -64,7 +64,18 @@ final class Taproom {
                     deco(5*s,1,9,theme==2?"firewood_stack":"tree_planter",front);
                 }
             }else if(theme!=4){
-                if(theme==0){
+                if(m.plan.longTrestle(house.lot)){
+                    for(int v=7;v<=8;v++){
+                        var top=Mason.palette("mcwfurnitures:spruce_table",SPRUCE_PLANKS,front);
+                        var joint=net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(v==7?back:front);
+                        if(top.hasProperty(joint))top=top.setValue(joint,true);
+                        m.set(-3,1,v,top);
+                        deco(-4,1,v,"street_bench",right);
+                        deco(-2,1,v,"street_bench",left);
+                    }
+                    deco(-4,1,10,"tree_planter",right);
+                    deco(-2,1,10,"firewood_stack",front);
+                }else if(theme==0){
                     // The full bench faces the trestle from the open aisle.
                     for(int u=-4;u<=-2;u++){
                         table(u,10);
@@ -112,7 +123,7 @@ final class Taproom {
                 if(v==end&&rearPass)deco(2,1,v,"bar_corner",front);
                 else deco(2,1,v,v==2&&frontPass?"bar_corner":"bar_counter",left);
                 if(post)m.set(2,2,v,OAK_FENCE);
-                else if(v==4||v==8)deco(2,2,v,"copper_tankard",left);
+                else if(v==4||v==8&&!house.workshopTavern)deco(2,2,v,"copper_tankard",left);
                 else if(v==6&&!rearPass)deco(2,2,v,"serving_tray",left);
             }
             if(v%3==2)deco(wall,1,v,"tapped_cask",left);
@@ -152,14 +163,22 @@ final class Taproom {
                 if(v>5)house.beam(2,4,v,front);
             }
         }
-        light(3,3,2);
-        light(3,3,5);
+        if(house.workshopTavern&&d>8){
+            for(int v=2;v<=8;v++)house.beam(4,3,v,front);
+            for(int v:new int[]{2,5,8})house.wallLight(3,3,v,left);
+            for(int v:new int[]{3,7})deco(3,3,v,"kettle_banner",left);
+            for(int v:new int[]{4,6})deco(3,3,v,"knee_brace",left);
+        }else{
+            light(3,3,2);
+            light(3,3,5);
+            if(house.workshopTavern&&theme!=4)deco(wall,1,7,"tapped_cask",left);
+        }
     }
 
     private void games(){
         for(int v:m.plan.boards(house.lot)){
             int u=m.plan.board(house.lot,v);
-            deco(u,1,v,"games_table",front);
+            deco(u,1,v,"games_table",v==5?right:front);
             if(u==-4){
                 table(-3,v);
                 deco(-3,2,v,"copper_tankard",front);
@@ -184,8 +203,17 @@ final class Taproom {
         deco(-3,2,1,"dice_tray",back);
         deco(-2,2,1,banner,back);
         deco(1-w,3,2,"wall_lantern",right);
-        if(theme==2||theme==4)light(-2,3,3);
+        if(house.workshopTavern){
+            if(d==8){
+                deco(-3,3,3,"iron_chandelier",right);
+                deco(-3,3,6,"iron_chandelier",theme==0?front:right);
+            }else chandelier(-3,3,3,"iron_small_chandelier");
+        }else if(theme==2||theme==4)light(-2,3,3);
         else deco(-2,3,3,"iron_chandelier",front);
+    }
+
+    private void chandelier(int u,int h,int v,String model){
+        m.set(u,h,v,Mason.palette("mcwlights:"+model,ages.Decor.state("iron_chandelier",front).getBlock(),front));
     }
 
     private void seat(int u,int v,Direction facing){
@@ -214,23 +242,46 @@ final class Taproom {
         }
     }
     private void timbers(){
-        for(int u:new int[]{-3,-1,1,3})deco(u,5,6,u<0?banner:"kettle_banner",back);
-        // Clear span over the public floor, braces against full-height posts.
-        int line=d<=8?6:7;
-        for(int u=-w;u<=w;u++)house.beam(u,7,line,right);
-        for(int s:new int[]{-1,1}){
-            for(int h=3;h<=6;h++)m.set(s*w,h,line,house.wood);
-            deco(s*(w-1),6,line,"knee_brace",s<0?right:left);
+        if(house.workshopTavern){
+            if(d>8){
+                deco(0,3,1,"kettle_banner",back);
+                deco(1-w,3,4,"knee_brace",right);
+                for(int v:new int[]{5,7})deco(1-w,3,v,"kettle_banner",right);
+                house.wallLight(1-w,4,8,right);
+                for(int h=5;h<house.eave;h++)m.set(0,h,7,IRON_CHAIN);
+                chandelier(0,4,7,"iron_chandelier");
+            }else{
+                deco(1-w,3,4,"kettle_banner",right);
+                if(theme==0){
+                    deco(w-1,3,1,"kettle_banner",left);
+                    deco(w-1,3,7,"kettle_banner",left);
+                    deco(0,3,7,"kettle_banner",front);
+                }else{
+                    deco(0,3,1,"kettle_banner",back);
+                    for(int v:new int[]{3,4})deco(3,3,v,"kettle_banner",left);
+                    deco(-1,3,7,"kettle_banner",front);
+                    deco(1,3,7,"wall_lantern",front);
+                }
+            }
+        }else{
+            for(int u:new int[]{-3,-1,1,3})deco(u,5,6,u<0?banner:"kettle_banner",back);
+            int line=d<=8?6:7;
+            for(int u=-w;u<=w;u++)house.beam(u,7,line,right);
+            for(int s:new int[]{-1,1}){
+                for(int h=3;h<=6;h++)m.set(s*w,h,line,house.wood);
+                deco(s*(w-1),6,line,"knee_brace",s<0?right:left);
+            }
+            deco(0,6,line,"iron_chandelier",front);
         }
-        deco(0,6,line,"iron_chandelier",front);
         if(d==14){
-            for(int u=-w;u<=w;u++)house.beam(u,7,10,right);
+            int extent=house.workshopTavern?w-1:w;
+            for(int u=-extent;u<=extent;u++)house.beam(u,7,10,right);
             for(int s:new int[]{-1,1})deco(s*3,6,10,"iron_chandelier",front);
         }
         if(d<=8){
             for(int s:new int[]{-1,1}){
                 deco(2*s,3,d-1,banner,front);
-                deco(s,2,d-1,"wall_lantern",front);
+                if(!house.workshopTavern)deco(s,2,d-1,"wall_lantern",front);
             }
             if(theme==4){
                 for(int s:new int[]{-1,1})deco(s*(w-1),1,d-1,"tree_planter",front);
@@ -246,12 +297,13 @@ final class Taproom {
         // In the double-height room the flue rises to the ceiling.
         int v=d-1;
         for(int h=1;h<house.eave;h++)for(int u=-1;u<=1;u++){
-            if(h==3)house.beam(u,h,v,right);
+            if(house.workshopTavern&&h<=3)deco(u,h,v,h==2?"stone_plinth":"fieldstone",front);
+            else if(h==3)house.beam(u,h,v,right);
             else if(h<4||u==0)deco(u,h,v,(u+h)%3==0?"stone_plinth":"fieldstone",front);
         }
         deco(0,1,v,"hearth",front);
         m.set(0,2,v,AIR);
-        deco(0,4,v-1,banner,front);
+        deco(0,4,v-1,house.workshopTavern?"kettle_banner":banner,front);
         for(int side:new int[]{-1,1}){
             deco(side,4,v,"reading_lamp",front);
             deco(3*side,5,v,banner,front);

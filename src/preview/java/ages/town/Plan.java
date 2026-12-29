@@ -27,14 +27,20 @@ final class Plan {
     final District.Size size;
     final int radius;
     District district;
-    static final int CURRENT=16;
+    static final int TAVERN_REVISION=17;
+    static final int CURRENT=TAVERN_REVISION;
     // Stable floorplans across chunk seams. Each size on the exhibition tour
     // opens on a different theme and no venue repeats within a settlement.
     int pub(Lot lot){
         int index=taverns.indexOf(lot);
         return index<0||layout<16?-1:Math.floorMod(seed+size.ordinal()-2+2*index,5);
     }
-    int[] boards(Lot l){return l.depth()>=14?new int[]{3,6,9}:new int[]{3,6};}
+    // B1 turns its supper table lengthwise. Leave an aisle between it and the games.
+    boolean longTrestle(Lot l){return layout>=TAVERN_REVISION&&l.depth()==11&&pub(l)==0;}
+    int[] boards(Lot l){
+        if(longTrestle(l))return new int[]{3,5};
+        return l.depth()>=14?new int[]{3,6,9}:new int[]{3,6};
+    }
     int board(Lot l,int v){
         // Below the balcony some games are played from facing booths.
         return v==6&&l.depth()>=11&&(pub(l)==1||pub(l)==4)?-4:-3;

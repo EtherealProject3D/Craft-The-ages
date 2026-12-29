@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.properties.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.*;
@@ -37,7 +38,8 @@ final class Modern extends Frontage {
         var site=new Modern(m,p,lot,TAVERN);
         site.buildShell();
         site.privateEntrance(site.s);
-        site.home();
+        if(site.workshopTavern)site.tavernHome();
+        else site.home();
         if(p.layout>=16){
             new Taproom(site).furnish();
             site.resident(TAVERN,1-site.w,m.at(3,3),m.at(2,3));
@@ -59,6 +61,105 @@ final class Modern extends Frontage {
         var bed=upstairs(bedU,1);
         var home=upstairs(bedU,3);
         m.inhabit(p,trade,work,home,bed,work,station,m.at(0,-2),null);
+    }
+
+    // Workshop beds face the front window. Keep the foot at the NPC's saved
+    // sleep target and leave the two rows behind it clear for waking and walking.
+    private void tavernBed(int u,Block block){
+        var state=block.defaultBlockState().setValue(HORIZONTAL_FACING,front);
+        m.set(u,5,0,state.setValue(AbstractBedBlock.PART,BedPart.HEAD));
+        m.set(u,5,1,state.setValue(AbstractBedBlock.PART,BedPart.FOOT));
+    }
+    void wallLight(int u,int h,int v,Direction face){
+        var light=Mason.palette("walllanterns:wall_lantern",ages.Decor.state("wall_lantern",face).getBlock(),face);
+        m.set(u,h,v,light.hasProperty(WATERLOGGED)?light.setValue(WATERLOGGED,false):light);
+    }
+    private void tavernHome(){
+        tavernBed(1-w,BED.red());
+        decor(2-w,5,0,"bedside_table",back);
+        decor(2-w,6,0,"reading_lamp",d==8&&theme==0?right:back);
+        m.set(3-w,5,0,BOOKSHELF);
+        if(d==8)m.set(3-w,6,0,POTTED_FERN);
+        if(w==6)tavernBed(-2,BED.brown());
+        decor(w-1,5,1,"washstand",left);
+        decor(w-1,5,2,"luggage_chest",left);
+        decor(2,5,1,"room_divider",left);
+        decor(1,5,1,"armchair",back);
+        for(int v=0;v<=3;v++)decor(0,5,v,"blue_runner",front);
+        if(d==8)compactLoft();
+        else gallery();
+    }
+
+    private void compactLoft(){
+        // A1/A2 extend the boards to the back wall. The passage at bay 5
+        // runs behind the partition, all the way from the stairs to the bed.
+        for(int u=1-w;u<w;u++)for(int v=5;v<d;v++)m.set(u,4,v,SPRUCE_PLANKS);
+        for(int v=0;v<d;v++)beam(-1,8,v,front);
+        boolean framed=theme!=0;
+        for(int h=5;h<=7;h++){
+            for(int v=0;v<4;v++){
+                if(framed&&v==1)m.set(-1,h,v,wood);
+                else if(framed&&v==2)decor(-1,h,v,"crossed_panel",right);
+                else decor(-1,h,v,theme==1?"ochre_panel":stone?"fieldstone":"lime_plaster",right);
+            }
+            m.set(-1,h,4,wood);
+        }
+        for(int u=1-w;u<w;u++){
+            if(u==-1)continue;
+            Direction rug=back;
+            if(u==0||theme==1&&(u<-2||u==1))rug=right;
+            if(u==w-1||theme==0&&u==w-2)rug=left;
+            decor(u,5,4,"blue_runner",rug);
+            if(framed||u>=0)beam(u,8,4,right);
+            if(!framed&&u>=0)beam(u,eave,4,right);
+        }
+        m.set(-1,8,4,wood);
+        if(framed){
+            decor(1-w,7,4,"knee_brace",right);
+            decor(-2,7,4,"knee_brace",left);
+        }
+        decor(0,7,4,"knee_brace",right);
+        decor(w-1,7,4,"knee_brace",left);
+        decor(-1,7,5,"knee_brace",back);
+        decor(-1,7,d-1,"knee_brace",front);
+        if(theme==1)for(int u=1-w;u<=-1;u++)for(int v=5;v<d;v++)decor(u,5,v,"blue_runner",right);
+        lamp(-3,8,theme==0?0:2);
+        lamp(2,8,2);
+        lamp(-3,8,6);
+        if(theme==0){lamp(1,8,6);lamp(3,8,6);}
+        else lamp(2,8,6);
+    }
+
+    private void gallery(){
+        // B1: the screened gallery stops one bay sooner. The short return
+        // around the landing protects the door without fencing in its approach.
+        for(int v=0;v<=1;v++)decor(-1,5,v,"room_divider",right);
+        for(int u=1-w;u<w;u++){
+            beam(u,4,4,right);
+            beam(u,8,4,right);
+            if(u<2){
+                m.set(u,4,5,AIR);
+                decor(u,5,4,"room_divider",front);
+            }
+        }
+        // Give the railing its full shape even across chunk boundaries.
+        var rail=SPRUCE_FENCE.defaultBlockState();
+        var turn=rail.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(back),true);
+        m.set(2,5,4,turn);
+        m.set(2,5,5,turn.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(front),true));
+        var across=rail.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(right),true);
+        for(int u=2;u<w;u++){
+            beam(u,4,5,u==2?front:right);
+            beam(u,4,6,u==2?front:right);
+            m.set(u,5,6,across.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(u==2?front:left),true));
+        }
+        lamp(0,8,3);
+        for(int side:new int[]{-1,1}){
+            int u=side*(w-1);
+            decor(u,7,4,"knee_brace",side<0?right:left);
+            wallLight(side*(w-2),8,0,back);
+            lamp(u,8,3);
+        }
     }
 
     private void home(){

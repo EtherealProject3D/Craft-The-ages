@@ -65,8 +65,15 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
                     result.add(new Seat(at(l,cx,cz,4*side,v),at(l,cx,cz,5*side,v),exit,true));
                 }
                 if(l.depth()==11)switch(p.pub(l)){
-                    case 0 -> {for(int u=-4;u<=-2;u++)
-                        result.add(new Seat(at(l,cx,cz,u,9),at(l,cx,cz,u,8),exit,true));}
+                    case 0 -> {
+                        if(p.longTrestle(l)){
+                            for(int v:new int[]{7,8}){
+                                result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-4,v==7?6:9),exit,true));
+                                result.add(new Seat(at(l,cx,cz,-2,v),at(l,cx,cz,-1,v),exit,true));
+                            }
+                        }else for(int u=-4;u<=-2;u++)
+                            result.add(new Seat(at(l,cx,cz,u,9),at(l,cx,cz,u,8),exit,true));
+                    }
                     case 1 -> {for(int v:new int[]{8,10})
                         result.add(new Seat(at(l,cx,cz,-3,v),at(l,cx,cz,-2,v),exit,true));}
                     case 2 -> {
