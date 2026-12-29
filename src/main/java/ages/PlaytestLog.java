@@ -129,7 +129,10 @@ final class PlaytestLog {
         }
     }
     String key(int i){return checks.get(i).name;}
+    boolean isTavern(int i){return session==BUILDINGS&&TavernPlot.TYPE.equals(key(i));}
     Result result(int i){
+        // Older checklists had a single Tavern mark. Only explicit plot checks count now.
+        if(isTavern(i))return TavernPlot.ALL.stream().allMatch(plot->plot.reviewed(this))?Result.Pass:Result.Untested;
         try{return Result.valueOf(get("result."+key(i)));}
         catch(IllegalArgumentException e){return Result.Untested;}
     }
@@ -216,8 +219,10 @@ final class PlaytestLog {
                 if(test.route!=null)text.append("Automated [").append(automated(i)).append("] · ").append(test.route).append("\n");
                 if(test.evaluation!=null)text.append("Player evaluation · ").append(test.evaluation).append("\n");
                 if(prior(i))text.append("Passed in a previous world.\n");
-                var note=get("note."+key(i++));
+                var note=get("note."+key(i));
                 if(!note.isBlank())text.append(note).append("\n");
+                if(isTavern(i))TavernPlot.appendReport(this,text);
+                i++;
             }
         }
         try{

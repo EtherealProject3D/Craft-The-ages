@@ -15,7 +15,7 @@ Work through the nine categories in the [development roadmap](../README.md#devel
 
 ### Town building checklist
 
-In Build 1.4, open [F7 → Buildings](town-design.md#building-design-checklist) to mark these entries and save your own notes. Choose **Hospitality → Tavern** for Workshop 01.
+Open [F7 → Buildings](town-design.md#building-design-checklist) to mark these entries and save your own notes. In Build 1.5, **Hospitality → Tavern** gives each [Workshop 01 plot](town-design.md#tavern-workshop-01) its own checkbox and notes. Use **Shared notes** for changes that apply to several layouts.
 
 The current generator has **37 main building types** across all settlement sizes. Count each use once, including when two trades share a floor plan. Names, sizes, orientations, roof styles and repeat locations are variants. Check a type off when its layouts have been reviewed in a working town.
 

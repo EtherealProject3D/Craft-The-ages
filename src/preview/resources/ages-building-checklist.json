@@ -1,11 +1,11 @@
 [
   {
     "title": "Hospitality",
-    "tip": "Note the plot ID and layout. Watch the staff serve guests in a working town.",
+    "tip": "Open Tavern for the 15 workshop plots. Select Inn to review its rooms and service.",
     "tests": [
       {
         "name": "Tavern",
-        "steps": "Compare all 15 layouts. Try the bar and game chairs. Walk the server's route between dining tables."
+        "steps": "Try the bar and game chairs. Walk the server's route between dining tables."
       },
       {
         "name": "Inn",

@@ -12,7 +12,7 @@ final class BuildingChecklistScreen extends Screen {
     private static final int GOLD=0xffffcc75, IVORY=0xfff7f2df, MUTED=0xffb6d0c8,
         GREEN=0xff83e0ac, RED=0xffff9180;
     private static final int MAIN_GROUPS=6, ROWS=5;
-    private enum Page { GROUPS, LIST, NOTES }
+    private enum Page { GROUPS, LIST, TAVERNS, NOTES }
 
     private final Screen parent;
     private final PlaytestLog log;
@@ -20,6 +20,7 @@ final class BuildingChecklistScreen extends Screen {
     private final int[] start;
     private Page page=Page.GROUPS;
     private int x,y,w,group,offset,index,saveDelay;
+    private TavernPlot plot;
 
     BuildingChecklistScreen(Screen parent){
         super(Component.literal("Building design checklist"));
@@ -54,11 +55,24 @@ final class BuildingChecklistScreen extends Screen {
     }
     private void select(int item){
         index=item;
+        plot=null;
         group=0;
         while(item>=start[group+1])group++;
         offset=(item-start[group])/ROWS*ROWS;
         log.put("lastName",log.key(item));
+        show(log.isTavern(index)?Page.TAVERNS:Page.NOTES);
+    }
+    private void plotNotes(TavernPlot target){
+        plot=target;
+        log.put("lastPlot",plot==null?"shared":plot.id());
         show(Page.NOTES);
+    }
+    private void resume(){
+        select(index);
+        if(!log.isTavern(index))return;
+        String id=log.get("lastPlot");
+        var saved=TavernPlot.find(id);
+        if(saved!=null||id.equals("shared"))plotNotes(saved);
     }
     private void toggle(int item){
         log.mark(item,log.passed(item)?PlaytestLog.Result.Untested:PlaytestLog.Result.Pass);
@@ -72,6 +86,7 @@ final class BuildingChecklistScreen extends Screen {
         switch(page){
             case GROUPS -> groups();
             case LIST -> list();
+            case TAVERNS -> taverns();
             case NOTES -> notes();
         }
         cell("Done",3,4,196,this::onClose);
@@ -88,9 +103,12 @@ final class BuildingChecklistScreen extends Screen {
             }).setTooltip(Tooltip.create(Component.literal(chapter.tip())));
         }
         cell("Back",0,4,196,()->minecraft.gui.setScreen(parent));
-        var resume=cell("Resume",1,4,196,()->select(index));
+        var resume=cell("Resume",1,4,196,this::resume);
         resume.active=!log.get("lastName").isEmpty();
-        if(resume.active)resume.setTooltip(Tooltip.create(Component.literal(log.key(index))));
+        if(resume.active){
+            var saved=log.isTavern(index)?TavernPlot.find(log.get("lastPlot")):null;
+            resume.setTooltip(Tooltip.create(Component.literal(saved==null?log.key(index):saved.label())));
+        }
         cell("Save report",2,4,196,log::export)
             .setTooltip(Tooltip.create(Component.literal("Export all checks and notes to crafttheages-playtests.")));
     }
@@ -98,6 +116,10 @@ final class BuildingChecklistScreen extends Screen {
         int first=start[group]+offset,end=start[group+1];
         for(int i=first;i<Math.min(first+ROWS,end);i++){
             int item=i,top=47+(i-first)*22;
+            if(log.isTavern(i)){
+                button("Tavern   ·   "+TavernPlot.progress(log)+" plots reviewed",0,top,w,()->select(item));
+                continue;
+            }
             var check=button(log.passed(i)?"[x]":"[ ]",0,top,29,()->{
                 toggle(item);
                 rebuildWidgets();
@@ -112,28 +134,67 @@ final class BuildingChecklistScreen extends Screen {
         cell("Previous",1,4,196,()->{offset-=ROWS;rebuildWidgets();}).active=offset>0;
         cell("Next",2,4,196,()->{offset+=ROWS;rebuildWidgets();}).active=first+ROWS<end;
     }
-    private String markLabel(){return log.passed(index)?"Reopen":"Mark reviewed";}
+    // Styles run down the left side so all three sizes fit on the smallest GUI.
+    private int columnWidth(){return (w-96)/3;}
+    private int column(int size){return w-(3-size)*columnWidth();}
+    private void taverns(){
+        int styles=TavernPlot.STYLES.size();
+        for(int i=0;i<TavernPlot.ALL.size();i++){
+            var entry=TavernPlot.ALL.get(i);
+            int left=column(i/styles),top=42+i%styles*23;
+            boolean checked=entry.reviewed(log);
+            var check=button(checked?"[x]":"[ ]",left,top,24,()->{
+                entry.toggle(log);
+                log.put("lastPlot",entry.id());
+                flush();
+                rebuildWidgets();
+            });
+            if(checked)check.setMessage(Component.literal("[x]").withColor(GREEN & 0xffffff));
+            check.setTooltip(Tooltip.create(Component.literal((checked?"Reopen ":"Mark reviewed · ")+entry.label())));
+            var name=button(entry.id(),left+26,top,columnWidth()-30,()->plotNotes(entry));
+            String note=log.get("note."+entry.key());
+            if(!note.isBlank())name.setMessage(Component.literal(entry.id()).withColor(GOLD & 0xffffff));
+            name.setTooltip(Tooltip.create(Component.literal(entry.label()+" · "+entry.footprint()+
+                (note.isBlank()?"":"\n"+note.substring(0,Math.min(160,note.length()))))));
+        }
+        cell("Hospitality",0,4,196,()->show(Page.LIST));
+        cell("Groups",1,4,196,()->show(Page.GROUPS));
+        cell("Shared notes",2,4,196,()->plotNotes(null));
+    }
+    private boolean reviewed(){return plot==null?log.passed(index):plot.reviewed(log);}
+    private String noteTitle(){
+        if(plot!=null)return plot.label()+" · "+plot.footprint();
+        return log.isTavern(index)?"Tavern · Shared notes":log.key(index);
+    }
     private void notes(){
-        String key="note."+log.key(index);
+        String key="note."+(plot==null?log.key(index):plot.key());
+        boolean shared=plot==null&&log.isTavern(index);
         var box=addRenderableWidget(MultiLineEditBox.builder().setX(x).setY(y+88)
-            .setPlaceholder(Component.literal("Plot ID, changes to make, or anything to recheck…"))
-            .build(font,w,90,Component.literal("Notes for "+log.key(index))));
+            .setPlaceholder(Component.literal(shared?"Changes that apply across taverns…":"Changes to make or anything to recheck…"))
+            .build(font,w,90,Component.literal("Notes for "+noteTitle())));
         box.setCharacterLimit(4096);
         box.setValue(log.get(key));
         box.setValueListener(value->{log.put(key,value);saveDelay=12;});
-        button("Add XYZ",w-166,65,64,()->{
+        button("Add XYZ",w-(shared?64:166),65,64,()->{
             if(minecraft.player==null)return;
             String current=box.getValue();
             String coords=(current.isEmpty()||current.endsWith("\n")?"":"\n")+minecraft.player.blockPosition().toShortString()+"  ";
             if(current.length()+coords.length()<=4096)box.setValue(current+coords);
         }).setTooltip(Tooltip.create(Component.literal("Append your current block coordinates to this note.")));
-        button(markLabel(),w-98,65,98,()->{
-            toggle(index);
+        if(!shared)button(reviewed()?"Reopen":"Mark reviewed",w-98,65,98,()->{
+            if(plot==null)toggle(index);
+            else {plot.toggle(log);flush();}
             rebuildWidgets();
         });
-        cell("List",0,4,196,()->show(Page.LIST));
-        cell("Previous",1,4,196,()->select(index-1)).active=index>0;
-        cell("Next",2,4,196,()->select(index+1)).active=index+1<log.checks.size();
+        cell("List",0,4,196,()->show(log.isTavern(index)?Page.TAVERNS:Page.LIST));
+        if(plot!=null){
+            int n=TavernPlot.ALL.indexOf(plot);
+            cell("Previous",1,4,196,()->plotNotes(TavernPlot.ALL.get(n-1))).active=n>0;
+            cell("Next",2,4,196,()->plotNotes(TavernPlot.ALL.get(n+1))).active=n+1<TavernPlot.ALL.size();
+        }else if(!shared){
+            cell("Previous",1,4,196,()->select(index-1)).active=index>0;
+            cell("Next",2,4,196,()->select(index+1)).active=index+1<log.checks.size();
+        }
     }
     @Override public void tick(){if(saveDelay>0&&--saveDelay==0)log.save();}
     @Override public void removed(){flush();super.removed();}
@@ -165,10 +226,24 @@ final class BuildingChecklistScreen extends Screen {
                 text(g,"Tick a box or select a name to write notes.",0,162,MUTED);
                 if(size>ROWS)right(g,(offset/ROWS+1)+" / "+((size+ROWS-1)/ROWS),162,IVORY);
             }
+            case TAVERNS -> {
+                text(g,"TAVERN WORKSHOP 01",0,2,GOLD);
+                right(g,TavernPlot.progress(log)+" reviewed",2,GREEN);
+                text(g,"Style",0,23,MUTED);
+                for(int i=0;i<3;i++){
+                    String size=TavernPlot.ALL.get(i*TavernPlot.STYLES.size()).size();
+                    text(g,size,column(i)+(columnWidth()-4-font.width(size))/2,23,IVORY);
+                }
+                for(int i=0;i<TavernPlot.STYLES.size();i++)
+                    text(g,TavernPlot.STYLES.get(i),0,48+i*23,IVORY);
+                text(g,"Select a plot for notes. Gold IDs have notes.",0,162,MUTED);
+            }
             case NOTES -> {
-                text(g,log.chapters.get(group).title()+"   /   "+(index+1)+" of "+log.checks.size(),0,2,GOLD);
-                right(g,log.passed(index)?"Reviewed":"To review",2,log.passed(index)?GREEN:MUTED);
-                text(g,log.key(index),0,19,IVORY);
+                String heading=log.isTavern(index)?"TAVERN WORKSHOP 01":log.chapters.get(group).title()+"   /   "+(index+1)+" of "+log.checks.size();
+                text(g,heading,0,2,GOLD);
+                if(plot==null&&log.isTavern(index))right(g,TavernPlot.progress(log)+" reviewed",2,GREEN);
+                else right(g,reviewed()?"Reviewed":"To review",2,reviewed()?GREEN:MUTED);
+                text(g,noteTitle(),0,19,IVORY);
                 g.textWithWordWrap(font,Component.literal(log.checks.get(index).steps()),x,y+33,w,MUTED,false);
                 text(g,"My notes",0,71,GOLD);
             }

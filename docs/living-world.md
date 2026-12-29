@@ -1,6 +1,6 @@
-# Beta 3.1 Build 1.4 · Farms, wilderness and freight
+# Beta 3.1 Build 1.5 · Farms, wilderness and freight
 
-**Craft the Ages 0.4.0-beta.3.1-build.1.4 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1.5 · Minecraft Java 26.3 · Fabric**
 
 Beta 3 combines the [town life](town-life.md) and [business](business.md) previews with three ways to spend a season. Build a farm away from town, prepare for a winter in the woods or earn money on the road. You can grow crops, keep animals and make every food here without visiting a shop.
 

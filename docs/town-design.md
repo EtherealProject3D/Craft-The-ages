@@ -1,15 +1,27 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.4** · `0.4.0-beta.3.1-build.1.4` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.5** · `0.4.0-beta.3.1-build.1.5` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 
 Open **F7 → Buildings** in a workshop, an existing town or a multiplayer world. You can take notes without commands or building an exhibit. If F7 resumes a playtest, return to the main F7 page first. The [design list](ideas.md#town-building-checklist) covers 37 town buildings and 26 other structures and sites.
 
-1. Choose **Hospitality → Tavern**. Click the notes box and type the plot ID and what needs attention. For example, “B3 · Widen the aisle between the bar and the game chairs.” Choose **Add XYZ** to append your current block coordinates.
-2. Use **Done** or Escape to get back to the world. **F7 → Buildings → Resume** returns to your last entry. Each building type has space for 4,096 characters. Keep notes for different layouts together under the type.
-3. Choose **Mark reviewed** or tick the box beside a name. **Reopen** or clear the box to put it back on the list. Both actions keep your notes. **List → Groups** shows progress by category.
-4. Choose **Save report** on the groups page to export a dated `buildings-*.txt` file with all your checks and notes.
+1. Choose **Hospitality → Tavern**. Find the plot ID on the plaque outside the tavern, then click it on the grid. For example, choose **B3** for the standard Stone Taproom.
+2. Write a note such as “Widen the aisle between the bar and the game chairs.” Each plot has room for 4,096 characters. **Add XYZ** appends your current block coordinates. **List** returns to the grid.
+3. Choose **Mark reviewed** or tick the box beside the ID. **Reopen** or clear the box to revisit a plot. Both actions keep your notes.
+4. Use **Done** or Escape to return to the world. **F7 → Buildings → Resume** reopens your last entry. On the groups page, **Save report** exports a dated `buildings-*.txt` file with the checks and notes for each plot.
+
+### Tavern Workshop 01
+
+| Size and original footprint | Alehouse | Merchant's House | Stone Taproom | Games Hall | Garden Tavern |
+| --- | --- | --- | --- | --- | --- |
+| Compact · 11 × 9 | A1 | A2 | A3 | A4 | A5 |
+| Standard · 11 × 12 | B1 | B2 | B3 | B4 | B5 |
+| Grand · 13 × 15 | C1 | C2 | C3 | C4 | C5 |
+
+**Shared notes** holds your earlier Tavern notes and ideas for multiple layouts. Gold IDs have notes. The grid tracks 15 plots separately. An older check on Tavern doesn't mark individual plots. Once you check all 15, Tavern counts as one reviewed entry in the 63-item building checklist.
+
+In A2, look at the bar beside the serving tray. The oak top and copper footrail should meet at the inside corner. The updated corner model also fits existing shops. Leave the blocks in place.
 
 ![The ten building groups and their review counts](preview/b314-building-groups.png)
 
@@ -146,7 +158,7 @@ With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and r
 
 | Route | Coverage |
 | --- | --- |
-| `buildings` | F7 building groups, review status, notes, world reload, paging and text export |
+| `buildings` | F7 checklist, notes and reports. Set `$env:CTA_WORKSHOP_TEST='1'` to focus on the tavern grid using a disposable copy of Workshop 01 at `build/clienttest/saves/FreshVisit`. |
 | `design` | Settlement sizes, shop access, catalog, posted names, game payouts and world reload |
 | `furniture` | F7 clock, passenger positions, occupied seats, dismounts, planter and banner views, saved signs |
 | `games` | Chair checks, invitations, resignation, mouse selection, stakes and a move in each game |
@@ -155,6 +167,8 @@ With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and r
 | `service` | Take a stool, order and drink all three mugs in Survival, check the bill, stock and dismount |
 | `shift` | Staff, crowds and reopened service, plus seating and routes in 60 layouts across three sizes, five interiors and four directions |
 | `journal` | Open Survival from the town checklist, save notes and use the metallurgy workshop |
+
+For the workshop check, confirm that marking one plot leaves the others unchanged. Reopen its note with **Resume**, check **Shared notes** and compare the plot entries in the saved report. Clear the workshop flag with `Remove-Item Env:CTA_WORKSHOP_TEST` when finished.
 
 The [commerce guide](commerce.md#automated-playtest) covers the other town routes and the checks recorded in F7. Personal notes and screenshots stay local.
 

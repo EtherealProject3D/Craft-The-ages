@@ -59,7 +59,7 @@ public final class Decor {
                 case "armchair"->Shapes.or(box(1,0,1,15,8,15),box(1,8,11,15,17,15),box(1,8,1,4,11,11),box(12,8,1,15,11,11));
                 case "street_bench"->Shapes.or(box(0,0,3,16,8,12),box(0,8,11,16,15,14));
                 case "sales_counter"->box(0,0,1,16,16,16);
-                case "bar_corner","corner_counter"->Shapes.or(box(0,0,6,16,16,16),box(6,0,0,16,16,6));
+                case "bar_corner","corner_counter"->Shapes.or(box(0,0,1,16,16,16),box(1,0,0,16,16,1));
                 case "knee_brace","oak_bracket"->Shapes.or(box(5,0,12,11,16,16),box(5,12,0,11,16,12),box(5,6,6,11,12,12));
                 default->box(b[0],b[1],b[2],b[3],b[4],b[5]);
             };

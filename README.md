@@ -7,9 +7,11 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1.4 · Building design checklist](docs/town-design.md#building-design-checklist)** · `0.4.0-beta.3.1-build.1.4`
+**[Beta 3.1 Build 1.5 · Tavern workshop checklist](docs/town-design.md#building-design-checklist)** · `0.4.0-beta.3.1-build.1.5`
 
-Open **F7 → Buildings → Hospitality → Tavern** to jot down a layout change while you stand in the room. **Add XYZ** records the spot. Tick the box when you've reviewed the building. Your notes and progress follow you from workshop to town in the same Minecraft profile. **Resume** opens your last entry.
+Open **F7 → Buildings → Hospitality → Tavern** to see all 15 workshop plots. Click a plot ID to write notes or tick the box beside it to mark that layout reviewed. **Shared notes** keeps your earlier Tavern notes. **Resume** takes you back to your last entry, even if you switch worlds in the same Minecraft profile.
+
+The inside corners of tavern bars and shop counters now line up with the straight sections. Existing counters pick up the new shape when you restart Minecraft.
 
 Look for the hanging copper mug on Elderford’s high street. Pull up a stool at The Tipsy Wagon and order a foamy ale, amber cider or red wine. The keeper serves all three in copper tankards. The Rusty Anvil has a second server and room for a crowd. At The Golden Griffin, the games are only a few steps from the bar.
 
@@ -75,8 +77,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3.1 Build 1.4 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 3.1 Build 1.4** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3.1 Build 1.5 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3.1 Build 1.5** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Looking over the roofs of Elderford and its open lanes](docs/preview/b311-view.png)
 

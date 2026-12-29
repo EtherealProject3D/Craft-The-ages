@@ -379,21 +379,29 @@ public final class MedievalCatalog {
         finish();
     }
 
+    // A north-facing elbow meets straight runs on its west and north edges.
+    // Turn each layer at its own setback so both joints have the same profile.
+    static void counterLayer(String material,double y,double top,double inset,boolean corner){
+        b(material,0,y,inset,16,top,16);
+        if(corner)b(material,inset,y,0,16,top,inset);
+    }
     static void counter(String id,String wood,String inlay,String trim,boolean corner){
         start(id);
-        b(D,0,0,corner?7:3,16,2,16);b(wood,0,2,corner?8:4,16,14,16);
-        b(inlay,2,3,corner?7:3,14,13,corner?8:4);
-        for(int x:new int[]{0,14})b(wood,x,2,corner?6.5:2.5,x+2,14,corner?8:4);
-        for(int y:new int[]{3,12})b(trim,2,y,corner?6.8:2.8,14,y+.65,corner?7:3);
-        b(FLOOR,0,14,corner?6:2,16,15,16);b(O,0,15,corner?6:1,16,16,16);
-        if(corner){
-            b(wood,8,0,0,16,14,8);b(inlay,7,3,1,8,13,7);b(wood,6.5,2,0,8,14,1);
-            b(FLOOR,6,14,0,16,15,6);b(O,6,15,0,16,16,6);
+        counterLayer(D,0,2,3,corner);
+        // At an inside corner the two end posts meet without an inset panel.
+        double post=2.5;
+        counterLayer(wood,2,14,corner?post:4,corner);
+        if(!corner){
+            b(inlay,2,3,3,14,13,4);
+            for(int x:new int[]{0,14})b(wood,x,2,post,x+2,14,4);
+            for(int y:new int[]{3,12})b(trim,2,y,2.8,14,y+.65,3);
         }
+        counterLayer(FLOOR,14,15,2,corner);
+        counterLayer(O,15,16,1,corner);
         if(id.startsWith("bar_")){
-            b(C,0,2,corner?5:0,16,3,corner?6:1);
-            for(int x:new int[]{2,13})b(K,x,1.5,corner?6:1,x+1,2.5,corner?8:4);
-            if(corner)b(C,5,2,0,6,3,5);
+            // The adjoining rails already have brackets next to the bend.
+            b(C,0,2,0,corner?1:16,3,1);
+            if(!corner)for(int x:new int[]{2,13})b(K,x,1.5,1,x+1,2.5,4);
         }
         if(id.equals("sales_counter"))for(int x=0;x<4;x++)for(int z=0;z<5;z++){
             String mat=(x+z)%2==0?V:T;

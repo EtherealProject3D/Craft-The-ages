@@ -17,31 +17,70 @@ public final class BuildingChecklistTest implements FabricClientGameTest {
     private static void check(boolean ok,String message){
         if(!ok)throw new AssertionError("BUILDINGS "+message);
     }
-    private static void workshop(ClientGameTestContext c,Path root){
+    private static void workshop(ClientGameTestContext c,Path root,Path dir)throws IOException{
         var copy=c.computeOnClient(mc->mc.getLevelSource().getBaseDir().resolve("FreshVisit"));
         check(Files.isRegularFile(copy.resolve("level.dat")),"missing workshop test copy");
+        var seed=PlaytestLog.buildings(root);
+        String shared="Check the doors in every style";
+        seed.put("note.Tavern",shared);
+        var reviewed=Set.of("A4","B2","C1");
+        for(String id:reviewed)seed.put("result.Tavern."+id,"Pass");
+        seed.save();
         try(var world=new net.fabricmc.fabric.impl.client.gametest.world.TestWorldSaveImpl(c,copy).open()){
             open(c);
             click(c,"Hospitality");
-            click(c,"[ ]");
-            check(PlaytestLog.buildings(root).passed(0),"workshop checkbox");
             click(c,"Tavern");
+            c.takeScreenshot("workshop-variations");
+            click(c,"Shared notes");
+            check(editorText(c).equals(shared),"existing tavern notes");
+            click(c,"List");
+            click(c,"B3");
+            check(editorText(c).isEmpty(),"plot inherited shared notes");
+            click(c,"");
+            c.getInput().typeChars(NOTE);
             String position=c.computeOnClient(mc->mc.player.blockPosition().toShortString());
             click(c,"Add XYZ");
-            check(editorText(c).strip().equals(position),"workshop coordinates");
+            String note=NOTE+"\n"+position;
+            check(editorText(c).strip().equals(note),"plot coordinates");
+            click(c,"Previous");
+            check(editorText(c).isEmpty(),"plot note leaked into B2");
+            click(c,"Next");
+            click(c,"Mark reviewed");
             c.getInput().pressKey(InputConstants.KEY_ESCAPE);
             c.waitFor(mc->mc.gui.screen()==null,100);
             open(c);
             click(c,"Resume");
-            check(editorText(c).strip().equals(position),"resume after Escape");
+            check(editorText(c).strip().equals(note),"resume plot after Escape");
             c.takeScreenshot("workshop-resume");
             click(c,"List");
-            click(c,"[x]");
+            check(!PlaytestLog.buildings(root).passed(0),"partial grid completed Tavern");
+            for(String row:List.of("A","B","C"))for(int i=1;i<=5;i++){
+                String id=row+i;
+                if(!reviewed.contains(id)&&!id.equals("B3"))click(c,id,true);
+            }
+            check(PlaytestLog.buildings(root).passed(0),"all 15 plots should complete Tavern");
+            click(c,"B3",true);
             var log=PlaytestLog.buildings(root);
-            check(!log.passed(0)&&log.get("note.Tavern").strip().equals(position),"untick retains coordinates");
+            check(!log.passed(0)&&log.get("note.Tavern.B3").strip().equals(note)
+                &&log.get("note.Tavern").equals(shared),"untick reopens Tavern and retains both notes");
+            click(c,"Groups");
+            String report=export(c,dir);
+            check(report.contains(shared)&&report.contains(note)&&report.contains("[ ] 1. Tavern"),
+                "report includes shared and plot notes");
+            for(String row:List.of("A","B","C"))for(int i=1;i<=5;i++){
+                String id=row+i;
+                check(report.contains((id.equals("B3")?"[ ] ":"[x] ")+id),"plot report "+id);
+            }
             click(c,"Done");
+            c.waitFor(mc->mc.gui.screen()==null,100);
+            world.getServer().runOnServer(s->{
+                var w=s.overworld();
+                w.players().getFirst().teleportTo(w,-38.7,-60,5.2,Set.of(),-45,34,false);
+            });
+            c.waitTicks(35);
+            c.takeScreenshot("a2-bar-corner");
         }
-        System.out.println("BUILDINGS workshop, checkbox, Add XYZ, Escape and Resume passed");
+        System.out.println("BUILDINGS 15 tavern plots, shared notes, coordinates, Resume, completion and report passed");
     }
     private static void open(ClientGameTestContext c){
         c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,1200);
@@ -58,6 +97,9 @@ public final class BuildingChecklistTest implements FabricClientGameTest {
             .map(MultiLineEditBox.class::cast).findFirst().orElseThrow();
     }
     private static void click(ClientGameTestContext c,String label){
+        click(c,label,false);
+    }
+    private static void click(ClientGameTestContext c,String label,boolean checkbox){
         var target=c.computeOnClient(mc->{
             var s=mc.gui.screen();
             var widgets=s.children().stream().filter(AbstractWidget.class::isInstance)
@@ -77,7 +119,12 @@ public final class BuildingChecklistTest implements FabricClientGameTest {
                 &&b.getMessage().getString().contains(label)).findFirst()
                 .orElseThrow(()->new AssertionError("Missing "+label+" on "+
                     widgets.stream().map(b->b.getMessage().getString()).toList()));
-            return new int[]{s.height,w.getX()+w.getWidth()/2,w.getY()+w.getHeight()/2};
+            var targetWidget=checkbox?widgets.stream().filter(b->b instanceof Button&&b.active
+                &&b.getY()==w.getY()&&b.getRight()<=w.getX())
+                .max(Comparator.comparingInt(AbstractWidget::getRight))
+                .orElseThrow(()->new AssertionError("Missing checkbox for "+label)):w;
+            return new int[]{s.height,targetWidget.getX()+targetWidget.getWidth()/2,
+                targetWidget.getY()+targetWidget.getHeight()/2};
         });
         TestMouse.panel(c,Integer.MAX_VALUE,0,target[0],target[1],target[2]);
         c.waitTicks(4);
@@ -86,6 +133,14 @@ public final class BuildingChecklistTest implements FabricClientGameTest {
         var files=new HashSet<Path>();
         try(var paths=Files.newDirectoryStream(dir,"buildings-*.txt")){paths.forEach(files::add);}
         return files;
+    }
+    private static String export(ClientGameTestContext c,Path dir)throws IOException{
+        var before=reports(dir);
+        click(c,"Save report");
+        var after=reports(dir);
+        after.removeAll(before);
+        check(after.size()==1,"one new report");
+        return Files.readString(after.iterator().next());
     }
     private static void review(ClientGameTestContext c,Path root,Path dir)throws IOException{
         var log=PlaytestLog.buildings(root);
@@ -98,6 +153,7 @@ public final class BuildingChecklistTest implements FabricClientGameTest {
             c.takeScreenshot("building-groups");
             click(c,"Hospitality");
             click(c,"Tavern");
+            click(c,"B3");
             click(c,"");
             c.getInput().typeChars(NOTE);
             c.waitTicks(16);
@@ -105,7 +161,7 @@ public final class BuildingChecklistTest implements FabricClientGameTest {
             click(c,"Mark reviewed");
             c.takeScreenshot("building-note");
             click(c,"Next");
-            check(editorText(c).isEmpty(),"note leaked to inn");
+            check(editorText(c).isEmpty(),"note leaked to B4");
             click(c,"Previous");
             check(editorText(c).equals(NOTE),"note lost on navigation");
             click(c,"Done");
@@ -113,15 +169,18 @@ public final class BuildingChecklistTest implements FabricClientGameTest {
             save=world.getWorldSave();
         }
         var saved=PlaytestLog.buildings(root);
-        check(saved.passed(0)&&saved.get("note.Tavern").equals(NOTE)&&!saved.passed(1),"saved review");
+        check(saved.get("result.Tavern.B3").equals("Pass")&&saved.get("note.Tavern.B3").equals(NOTE)
+            &&!saved.passed(0)&&!saved.passed(1),"saved plot review");
         try(var world=save.open()){
             open(c);
             click(c,"Hospitality");
             c.takeScreenshot("building-list");
             click(c,"Tavern");
+            click(c,"B3");
             check(editorText(c).equals(NOTE),"note after world reload");
             click(c,"Reopen");
-            check(!PlaytestLog.buildings(root).passed(0)&&editorText(c).equals(NOTE),"reopen retains note");
+            check(!PlaytestLog.buildings(root).get("result.Tavern.B3").equals("Pass")
+                &&editorText(c).equals(NOTE),"reopen retains note");
             click(c,"Mark reviewed");
             click(c,"List");
             click(c,"Groups");
@@ -132,13 +191,8 @@ public final class BuildingChecklistTest implements FabricClientGameTest {
             click(c,"Mark reviewed");
             click(c,"List");
             click(c,"Groups");
-            var before=reports(dir);
-            click(c,"Save report");
-            var after=reports(dir);
-            after.removeAll(before);
-            check(after.size()==1,"one new report");
-            String text=Files.readString(after.iterator().next());
-            check(text.contains(NOTE)&&text.contains("[x] 1. Tavern")&&text.contains("[ ] 2. Inn")
+            String text=export(c,dir);
+            check(text.contains(NOTE)&&text.contains("[ ] 1. Tavern")&&text.contains("[x] B3")&&text.contains("[ ] 2. Inn")
                 &&text.contains("[x] 63. Outlaw camp")&&PlaytestLog.buildings(root).passed(62),
                 "export and last check");
             click(c,"Back");
@@ -159,7 +213,7 @@ public final class BuildingChecklistTest implements FabricClientGameTest {
             Path backup=dir.resolve("before-test-"+UUID.randomUUID()+".properties");
             if(Files.exists(file))Files.move(file,backup);
             try{
-                if("1".equals(System.getenv("CTA_WORKSHOP_TEST")))workshop(c,root);
+                if("1".equals(System.getenv("CTA_WORKSHOP_TEST")))workshop(c,root,dir);
                 else review(c,root,dir);
             }
             finally{
