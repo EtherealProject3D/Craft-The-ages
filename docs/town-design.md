@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.10** · `0.4.0-beta.3.1-build.1.10` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.11** · `0.4.0-beta.3.1-build.1.11` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 
@@ -176,7 +176,7 @@ Alehouses and Games Halls mix the crowd recording with their own music. Merchant
 
 ### Prepare a private sound pack
 
-If one computer already has the updated pack, [sync it over LAN](multiplayer-update.md#optional-packs-on-your-home-network). To make a pack, install FFmpeg and run this PowerShell command from the repository with recordings you have permission to use.
+If one computer already has the release pack, [enable sharing on the host](multiplayer-update.md#optional-packs-on-your-home-network) and join its LAN world. The guest downloads the pack and enables it during play. For your own recordings use [manual pairing](multiplayer-update.md#manual-transfer-for-custom-packs). To make a pack, install FFmpeg and run this PowerShell command from the repository with recordings you have permission to use.
 
 ```powershell
 .\tools\New-TavernPack.ps1 -Recording 'D:\Music\shared.flac' `

@@ -216,7 +216,7 @@ The [town watch guide](law.md) covers the current charges, fines, jail terms, wa
   - [ ] Garden Tavern · A5, B5, C5
 - [ ] **Fireplaces.** Replace the existing crackle with a separate recording when available. Keep it anchored to the actual hearth and let it fade with distance. Check that rooms without a fireplace stay free of fire sounds.
 - [ ] **Playtest the mix.** With two players, walk from the street to the bar, sit near the fireplace and return outside. Listen for abrupt changes, doubled effects or chatter that drowns out the music. Check that each player's volume settings stay independent.
-- [x] **Shared resource pack.** Build 1.8 renames `Craft the Ages Tavern` to `Craft The Ages`. [LAN sync](multiplayer-update.md#optional-packs-on-your-home-network) enables it automatically on the receiving computer. Block definitions and default visuals stay in the mod.
+- [x] **Shared resource pack.** Build 1.8 renames `Craft the Ages Tavern` to `Craft The Ages`. [LAN sync](multiplayer-update.md#optional-packs-on-your-home-network) enables it automatically on the receiving computer. With Build 1.11, joining a sharing LAN host downloads missing or changed release assets and reloads the sound pack in the same session. Block definitions and default visuals stay in the mod.
 
 ---
 

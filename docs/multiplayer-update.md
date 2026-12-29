@@ -1,16 +1,16 @@
 # Keeping two computers in sync
 
-**Craft the Ages · Beta 3.1 Build 1.10 · Fabric 26.3**
+**Craft the Ages · Beta 3.1 Build 1.11 · Fabric 26.3**
 
 ## Open the settings
 
-Since Build 1.9 the settings are in the mod list. With Mod Menu 21.0.3, choose **Mods → Craft the Ages → Configure**. Without Mod Menu, choose **Options → Craft the Ages**. The home page has both tavern volume sliders, **Clock & settings**, **Updates** and **Sync packs over LAN**. Leave your world before previewing audio, installing or restoring an update, or syncing packs.
+Since Build 1.9 the settings are in the mod list. With Mod Menu 21.0.3, choose **Mods → Craft the Ages → Configure**. Without Mod Menu, choose **Options → Craft the Ages**. The home page has both tavern volume sliders, **Clock & settings**, **Updates** and **Sync packs over LAN**. Leave your world before previewing audio, installing or restoring an update, or changing LAN preferences.
 
 If the other computer still has Build 1.3–1.8, [update it using the old title-screen button](#later-updates) first.
 
 ## First install on the other computer
 
-Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.10 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.10/craft-the-ages-0.4.0-beta.3.1-build.1.10.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. If both profiles already have the same optional packs, this is all you need to transfer.
+Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.11 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.11/craft-the-ages-0.4.0-beta.3.1-build.1.11.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. [Join a sharing LAN host](#optional-packs-on-your-home-network) to download the supported packs.
 
 Start the same Fabric profile on both computers. Compare the installed build numbers before you join. A host on Build 1.3 or later checks the guest's build at login and explains a mismatch. Existing Build 1.2 towns work without regeneration. Keep backups of important worlds when switching beta versions.
 
@@ -26,7 +26,17 @@ Automatic checks contact the project's public GitHub release channel once per la
 
 ## Optional packs on your home network
 
-[Update both computers](#later-updates) to Build 1.10, then [open the settings](#open-the-settings) on each one. Use a trusted private network and files you have permission to share. If both PCs already have the Build 1.9 sound pack, you can skip this transfer.
+[Update both computers](#later-updates) to Build 1.11. Use a trusted private network and files you have permission to share. Existing worlds work.
+
+1. **Host with the packs** — [open settings](#open-the-settings) and choose **Sync packs over LAN → Share with guests in my LAN worlds**. Turn it on once. This preference starts off. While enabled, any player who joins a world you open to LAN from your private network can receive the listed packs.
+2. **Second computer** — restart with the updated JAR and join that world. **Download when joining LAN** starts on. Leave it on for automatic updates. The transfer runs over the game connection and needs no pairing code or extra port. Dedicated servers do not offer this transfer.
+3. Watch for the download message, then the verified file count. You can play while the files transfer. A first download of all 80 files is about 393 MB. The guest enables **Craft The Ages** and reloads resources in the same session. It keeps existing graphics preferences. Choose **Faithful** or **S03 Prototype** in **Options → Resource Packs** and **Complementary Unbound** in Iris if desired.
+
+Both computers check the list, sizes and SHA-256 hashes bundled with the JAR. Only missing or changed files transfer. Each folder pack must be complete on the host. The guest stages the files before installing them and backs up any files it replaces. Extra files stay put. If the connection drops during download, rejoin to retry. To restore earlier files, switch off automatic downloads first, then [restore the last update](#recovering-an-update).
+
+### Manual transfer for custom packs
+
+Use pairing if the host has a custom recording or a pack revision outside the release list. The manual transfer accepts supported files from the paired host. Turn off **Download when joining LAN** if you want to keep a custom version of a listed file.
 
 Since Build 1.8, the mod renames `resourcepacks/Craft the Ages Tavern` to `resourcepacks/Craft The Ages` on launch and keeps an enabled pack selected. If both folders exist, the rename leaves both intact and LAN sync prefers the new folder.
 
@@ -41,12 +51,12 @@ Only **Craft The Ages** is selected automatically. Choose other packs and shader
 | `resourcepacks` | `Faithful 64x - Release 15.zip`, `S03 Prototype` and `Craft The Ages` |
 | `shaderpacks` | `ComplementaryUnbound_r5.10.1.zip` |
 
-The host stops sharing after a completed transfer, when you leave the page, or after ten minutes waiting. Packs and music stay off the public release channel. LAN sharing excludes mods, saves, accounts, controls and configuration.
+Manual sharing stops after a completed transfer, when you leave the page, or after ten minutes waiting. Packs and music stay off the public release channel. Both methods exclude mods, saves, accounts, controls and configuration.
 
 ### Two-player tavern music check
 
-1. After syncing, [preview the mix](town-design.md#optional-local-music) on both computers. Compare **Alehouse**, **Games Hall** and **Other taverns**. Missing style playlists use the shared music.
-2. Join the same world and stand together in an Alehouse or Games Hall at 19:00. Music plays between **16:00 and 02:00**. Each computer plays its own copy, so you may hear different parts of the playlist.
+1. Join the host from a test profile with the matching JAR and no packs. Wait for the download and reload. Check that **Craft The Ages** is selected and the other packs remain optional.
+2. Without restarting, stand together in an Alehouse or Games Hall at 19:00. Music plays between **16:00 and 02:00**. Each computer plays its own copy, so you may hear different parts of the playlist.
 3. Under **F7 → Town design**, mute **Tavern music** on one PC and **Tavern ambience** on the other. The first player should hear only the tavern crowd and room effects, the second only music. Restore both sliders.
 4. Compare a Merchant's House, Stone Taproom or Garden Tavern. The original recording contains its own ambience and plays without the extra crowd track.
 
@@ -67,6 +77,8 @@ If everyone online is playing a [tavern game](town-design.md#tavern-games), time
 On first launch, the old unmarked 20 + 10 default becomes 20 + 20. Its original file is saved as `config/crafttheages.properties.before-40-minute-clock`. Other custom lengths are preserved. To keep 20 + 10 deliberately, set that combination again and save it. Dedicated servers use `dayMinutes` and `nightMinutes` in `config/crafttheages.properties`.
 
 ## Release checks for maintainers
+
+The automatic transfer catalog is `src/preview/resources/ages/lan-assets.tsv`. When a pack changes, update its approved relative paths, sizes and SHA-256 values before building. Keep all actual packs and recordings private. To check incremental downloads, compile `src/previewTest/java/ages/update/LanAssetCheck.java` against the release JAR and run `ages.update.LanAssetCheck` with the current and previous pack fixture roots as its two arguments. The check uses a temporary guest profile and covers invalid offers, interruption, restore and matching files.
 
 Choose only the [playtests](town-design.md#automated-routes) affected by the change. Reuse passing results until a specific change calls for a retest. For example, use matching and mismatched clients when changing the login check. Build with `-PtownPreview`, record the tested SHA-256 and push the reviewed commit to main.
 

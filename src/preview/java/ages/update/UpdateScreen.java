@@ -37,6 +37,7 @@ public final class UpdateScreen extends Screen {
     private boolean busy,available;
     private String action;
     public static void register(){
+        LanAssetClient.register();
         ClientLifecycleEvents.CLIENT_STARTED.register(PackSelection::started);
         ClientLoginNetworking.registerGlobalReceiver(VersionCheck.CHANNEL,
             (mc,listener,in,callbacks)->CompletableFuture.completedFuture(VersionCheck.packet()));
@@ -107,6 +108,13 @@ public final class UpdateScreen extends Screen {
             rebuildWidgets();
         }catch(IOException e){message="Could not save update preference.";}
     }
+    private void toggle(Path flag){
+        try{
+            if(!Files.deleteIfExists(flag))Files.createFile(flag);
+            message="";
+            rebuildWidgets();
+        }catch(IOException e){message="Could not save LAN preference.";}
+    }
     protected void init(){
         w=Math.min(344,width-36);x=(width-w)/2;y=(height-222)/2;
         available=newer;
@@ -141,11 +149,15 @@ public final class UpdateScreen extends Screen {
                 button(0,153,w,"Save clock",this::save);
             }
             case LAN -> {
-                button(0,113,w,"Share my packs for 10 minutes",()->{
+                button(0,61,w,"Share with guests in my LAN worlds    "+(Files.isRegularFile(LanAssets.SHARE)?"On":"Off"),
+                    ()->toggle(LanAssets.SHARE));
+                button(0,83,w,"Download when joining LAN    "+(Files.exists(LanAssets.MANUAL)?"Off":"On"),
+                    ()->toggle(LanAssets.MANUAL));
+                button(0,129,w,"Share my packs for 10 minutes",()->{
                     try{share=PackShare.open(ROOT);page(Page.HOST);}
                     catch(IOException e){message="Could not start sharing. Check your LAN.";}
                 });
-                button(0,138,w,"Receive from the other computer",()->page(Page.JOIN));
+                button(0,151,w,"Receive from the other computer",()->page(Page.JOIN));
             }
             case JOIN -> {
                 ip=addRenderableWidget(new EditBox(font,x,y+65,w,19,Component.literal("LAN address")));
@@ -240,13 +252,13 @@ public final class UpdateScreen extends Screen {
                 }
             }
             case LAN -> {
-                text(g,36,"Share only on a trusted home network.",GOLD);
-                text(g,54,"Craft The Ages, Faithful 64x, S03 Prototype",PAPER);
-                text(g,68,"and Complementary Unbound can transfer.",PAPER);
-                text(g,87,"Only Craft The Ages turns on automatically.",GREEN);
+                text(g,31,"Share only on a trusted home network.",GOLD);
+                text(g,44,"Only Craft The Ages turns on automatically.",PAPER);
+                text(g,112,"Manual transfer with a pairing code",GREEN);
             }
             case HOST -> {
                 text(g,40,"Enter these on the receiving computer",GOLD);
+                text(g,54,"Craft The Ages, Faithful, S03 and Complementary",PAPER);
                 text(g,66,"Host address     "+share.address(),PAPER);
                 text(g,87,"Pairing code     "+share.code,GREEN);
                 text(g,117,share.status,PAPER);

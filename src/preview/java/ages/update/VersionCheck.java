@@ -18,6 +18,7 @@ public final class VersionCheck {
         catch(io.netty.handler.codec.DecoderException|IndexOutOfBoundsException invalid){return false;}
     }
     public static void register(){
+        LanAssets.register();
         ServerLoginConnectionEvents.QUERY_START.register((listener,server,sender,sync)->sender.sendPacket(CHANNEL,packet()));
         ServerLoginNetworking.registerGlobalReceiver(CHANNEL,(server,listener,understood,in,sync,sender)->{
             if(!accepts(understood,in))

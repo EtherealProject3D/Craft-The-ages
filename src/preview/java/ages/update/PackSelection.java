@@ -3,6 +3,7 @@ package ages.update;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -67,6 +68,25 @@ public final class PackSelection {
         repo.setSelected(ids);
         mc.options.updateResourcePacks(repo);
         return "Files match. Enabling Craft The Ages.";
+    }
+    /** A LAN update can change the contents of a pack that's already selected. */
+    static CompletableFuture<Void> activate(Minecraft mc,LanAssetInstall.Result result)throws IOException{
+        var repo=mc.getResourcePackRepository();
+        boolean select=result.shared()&&!repo.getSelectedIds().contains(ID);
+        if(result.changed()==0&&!select)return CompletableFuture.completedFuture(null);
+        repo.reload();
+        if(result.shared()&&!compatible(repo))throw new IOException("Craft The Ages pack unavailable");
+        if(select){
+            var ids=new ArrayList<>(repo.getSelectedIds());
+            select(ids);
+            repo.setSelected(ids);
+            select(mc.options.resourcePacks);
+            mc.options.incompatibleResourcePacks.removeIf(OLD::equals);
+            mc.options.save();
+        }
+        if(select||result.sharedChanged()||result.stoneChanged()&&repo.getSelectedIds().contains("file/S03 Prototype"))
+            return mc.reloadResourcePacks();
+        return CompletableFuture.completedFuture(null);
     }
     private PackSelection(){}
 }
