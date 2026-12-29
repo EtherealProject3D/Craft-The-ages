@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.12** · `0.4.0-beta.3.1-build.1.12` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.13** · `0.4.0-beta.3.1-build.1.13` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 
@@ -184,11 +184,15 @@ If one computer already has the release pack, [enable sharing on the host](multi
     -Ambience 'D:\Music\crowd.flac' -Output 'build\Craft The Ages'
 ```
 
-To extend a pack, replace `-Recording 'D:\Music\shared.flac'` with `-ExistingPack 'D:\Packs\Craft The Ages'`. Supply only the optional tracks you want to add. Choose a fresh output folder outside the source pack. The converter preserves your originals and creates streamed Ogg Vorbis files and playlists.
+The builder measures each full recording in stereo before splitting it into Ogg Vorbis streams. It targets **−20 LUFS integrated** for music, including the shared mix, and **−22 LUFS integrated** for the separate crowd. One gain per recording preserves quiet and loud passages. The builder checks the decoded streams and reduces gain if needed to stay below **−2 dB true peak**. A warning means the result missed the loudness target by more than 0.5 LU.
 
-For the Build 1.12 recordings, add `-AmbienceGainDb 14 -StyleMusicVolume 0.4` when creating the pack. The first setting raises the newly encoded crowd track by 14 dB. The second reduces Alehouse and Games Hall music by about 8 dB through their sound events. Both settings are optional. Measure your own recordings before boosting them to avoid clipping.
+To update an older mix, use the original recordings and the command above. Omit the old `-AmbienceGainDb` and `-StyleMusicVolume` arguments. The builder leaves the originals alone.
+
+To extend a pack, replace `-Recording 'D:\Music\shared.flac'` with `-ExistingPack 'D:\Packs\Craft The Ages'`. Supply only the optional tracks you want to add. The builder normalizes new recordings and preserves copied tracks and their existing volume settings. Choose a fresh output folder outside the source pack.
 
 Back up any existing pack outside `resourcepacks`, then copy the new `Craft The Ages` folder into `resourcepacks`. Enable it under **Options → Resource Packs** on the sharing PC. No recordings are published with the mod.
+
+To compare levels, keep your sliders fixed and preview **Alehouse**, **Games Hall** and **Other taverns** in turn. In a world, listen near the center of each open tavern so the doorway fade has less effect. Lower **Tavern ambience** to isolate the first two music tracks. Crowd sounds in the shared recording stay with the music.
 
 ## Checks for this build
 

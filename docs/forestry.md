@@ -1,6 +1,6 @@
 # Beta 2 · Living trees and woodcutting
 
-**Craft the Ages 0.4.0-beta.3.1-build.1.12 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1.13 · Minecraft Java 26.3 · Fabric**
 
 ## Walk the woodland
 
