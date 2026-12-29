@@ -2,6 +2,7 @@ package ages.town;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.PipeBlock;
 import static net.minecraft.world.level.block.Blocks.*;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.*;
 
@@ -12,12 +13,15 @@ final class Taproom {
     private final Mason m;
     private final Direction front,back,left,right;
     private final int theme,w,d;
+    private final boolean revised,grandStone;
     private final Block carpet;
     private final String banner;
     Taproom(Modern house){
         this.house=house;
         m=house.m;
         w=house.w;d=house.d;theme=house.theme;
+        revised=m.plan.layout>=Plan.TAPROOM_REVISION;
+        grandStone=m.plan.grandStone(house.lot);
         front=house.front;back=house.back;left=house.left;right=house.right;
         carpet=switch(theme){
             case 1->CARPET.blue();
@@ -57,7 +61,9 @@ final class Taproom {
         if(d>8){
             if(theme==4)garden();
             else hearth();
-            if(w==6){
+            if(grandStone){
+                stoneDining();
+            }else if(w==6){
                 for(int s:new int[]{-1,1}){
                     supper(3*s,12);
                     // Leave a circuit around both tables, including the back seats.
@@ -65,14 +71,7 @@ final class Taproom {
                 }
             }else if(theme!=4){
                 if(m.plan.longTrestle(house.lot)){
-                    for(int v=7;v<=8;v++){
-                        var top=Mason.palette("mcwfurnitures:spruce_table",SPRUCE_PLANKS,front);
-                        var joint=net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(v==7?back:front);
-                        if(top.hasProperty(joint))top=top.setValue(joint,true);
-                        m.set(-3,1,v,top);
-                        deco(-4,1,v,"street_bench",right);
-                        deco(-2,1,v,"street_bench",left);
-                    }
+                    longTable(7);
                     deco(-4,1,10,"tree_planter",right);
                     deco(-2,1,10,"firewood_stack",front);
                 }else if(theme==0){
@@ -85,7 +84,7 @@ final class Taproom {
                     deco(-4,2,10,"copper_tankard",front);
                 }else if(theme==1){
                     supper(-3,9);
-                    // Leave the open end of the games booth at (-4,7) free.
+                    // Keep the aisle between the game chairs and dining table clear.
                     deco(-4,1,9,"room_divider",right);
                 }else if(theme==2){
                     for(int u=-4;u<=-2;u++){
@@ -107,6 +106,32 @@ final class Taproom {
         }
     }
 
+    private void stoneDining(){
+        // C3 moves the wood off the game aisle and seats three on either side.
+        deco(-4,1,-1,"firewood_stack",front);
+        deco(4,1,9,"firewood_stack",back);
+        deco(5,1,9,"firewood_stack",front);
+        table(-4,9,right);
+        table(-3,9,left,right);
+        table(-2,9,left);
+        for(int u=-4;u<=-2;u++){
+            seat(u,8,back);
+            seat(u,10,front);
+        }
+        // Turn the rear table against the wall, freeing row 11 for the server.
+        longTable(12);
+        deco(-3,2,13,"copper_tankard",front);
+        supper(3,12);
+    }
+
+    private void longTable(int start){
+        for(int v=start;v<=start+1;v++){
+            table(-3,v,v==start?back:front);
+            deco(-4,1,v,"street_bench",right);
+            deco(-2,1,v,"street_bench",left);
+        }
+    }
+
     private void bar(){
         boolean frontPass=theme==3||theme==4;
         boolean rearPass=theme==2||d<=8&&(theme==1||theme==3);
@@ -114,7 +139,7 @@ final class Taproom {
         int wall=w-1;
         for(int v=2;v<=end;v++){
             // Keep every stool opposite a serving window, even at the short bar.
-            boolean pier=theme==2&&(v==2||v==6||v==end);
+            boolean pier=theme==2&&(v==2||v==end||!revised&&v==6);
             boolean post=theme==4&&(v==2||v==end);
             if(pier){
                 deco(2,1,v,"stone_plinth",left);
@@ -143,13 +168,14 @@ final class Taproom {
             deco(1,1,end,"bar_counter",front);
             deco(1,2,end,"serving_tray",front);
         }
-        // The stone taproom serves through a colonnade. Its counter turns
-        // toward the hearth, leaving a through-route on the far side.
+        // Keep the stone end piers. The taller rooms brace the open span in wood.
         if(theme==2){
             if(w==6)for(int v:new int[]{4,6})m.set(4,1,v,BARREL);
             for(int v=2;v<=end;v++){
-                if(v==2||v==end||v==6)m.set(2,3,v,CHISELED_STONE_BRICKS);
-                else if(v%2==1)deco(2,3,v,"stone_arch",left);
+                if(v==2||v==end||!revised&&v==6)m.set(2,3,v,CHISELED_STONE_BRICKS);
+                else if(revised){
+                    if(d>8&&(v==3||v==end-1))deco(2,3,v,"knee_brace",v==3?back:front);
+                }else if(v%2==1)deco(2,3,v,"stone_arch",left);
                 else m.set(2,3,v,STONE_BRICKS);
             }
             // Tie the tall part of the free-standing bar into the gallery.
@@ -178,7 +204,7 @@ final class Taproom {
     private void games(){
         for(int v:m.plan.boards(house.lot)){
             int u=m.plan.board(house.lot,v);
-            deco(u,1,v,"games_table",v==5?right:front);
+            deco(u,1,v,"games_table",revised||v==5?right:front);
             if(u==-4){
                 table(-3,v);
                 deco(-3,2,v,"copper_tankard",front);
@@ -188,10 +214,15 @@ final class Taproom {
         }
         if(theme==1){
             for(int u=-4;u<=-2;u++)deco(u,1,4,"room_divider",front);
+            if(revised&&d==14){
+                // Continue the surface between the last two merchant boards.
+                table(-3,7,back);
+                table(-3,8,front);
+            }
         }else if(theme==4){
             deco(1-w,1,4,"tree_planter",right);
             deco(1-w,1,1,"tree_planter",right);
-        }else if(theme==2){
+        }else if(theme==2&&!grandStone){
             m.set(1-w,1,4,BARREL);
             deco(1-w,2,4,"copper_tankard",right);
             deco(1-w,1,5,"firewood_stack",right);
@@ -225,12 +256,17 @@ final class Taproom {
             else m.set(u,1,v,chair);
         }
     }
-    private void table(int u,int v){
-        m.set(u,1,v,Mason.palette("mcwfurnitures:spruce_table",SPRUCE_PLANKS,front));
+    private void table(int u,int v,Direction... joins){
+        var top=Mason.palette("mcwfurnitures:spruce_table",SPRUCE_PLANKS,front);
+        for(var direction:joins){
+            var joint=PipeBlock.PROPERTY_BY_DIRECTION.get(direction);
+            if(top.hasProperty(joint))top=top.setValue(joint,true);
+        }
+        m.set(u,1,v,top);
     }
     private void supper(int u,int v){
         table(u,v);
-        deco(u,2,v,"serving_tray",front);
+        if(!revised||w<6)deco(u,2,v,"serving_tray",front);
         seat(u,v-1,back);
         seat(u,v+1,front);
         if(w==6){
@@ -275,12 +311,17 @@ final class Taproom {
         }
         if(d==14){
             int extent=house.workshopTavern?w-1:w;
-            for(int u=-extent;u<=extent;u++)house.beam(u,7,10,right);
-            for(int s:new int[]{-1,1})deco(s*3,6,10,"iron_chandelier",front);
+            for(int u=-extent;u<=extent;u++)house.beam(u,revised?8:7,10,right);
+            for(int u:new int[]{-3,3}){
+                if(revised){
+                    for(int h=6;h<=7;h++)m.set(u,h,10,IRON_CHAIN);
+                    chandelier(u,5,10,"iron_chandelier");
+                }else deco(u,6,10,"iron_chandelier",front);
+            }
         }
         if(d<=8){
             for(int s:new int[]{-1,1}){
-                deco(2*s,3,d-1,banner,front);
+                if(!(revised&&theme==2&&s<0))deco(2*s,3,d-1,banner,front);
                 if(!house.workshopTavern)deco(s,2,d-1,"wall_lantern",front);
             }
             if(theme==4){
@@ -297,6 +338,9 @@ final class Taproom {
         // In the double-height room the flue rises to the ceiling.
         int v=d-1;
         for(int h=1;h<house.eave;h++)for(int u=-1;u<=1;u++){
+            // C3 uses the masonry of the back wall for the side piers. Leave
+            // two blocks of headroom at the corner seat under the mantel.
+            if(grandStone&&h<3&&u!=0)continue;
             if(house.workshopTavern&&h<=3)deco(u,h,v,h==2?"stone_plinth":"fieldstone",front);
             else if(h==3)house.beam(u,h,v,right);
             else if(h<4||u==0)deco(u,h,v,(u+h)%3==0?"stone_plinth":"fieldstone",front);

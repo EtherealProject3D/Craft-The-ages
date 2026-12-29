@@ -168,10 +168,13 @@ final class ArchitectureTest {
                     bed(w,t.at(l,-2,5,1));
                     reachable(w,t,l,t.at(l,3,1,7));
                     for(int i=0;i<=3;i++)reachable(w,t,l,t.at(l,i,1,9));
-                    for(int s:new int[]{-1,1})for(int v:new int[]{11,13}){
-                        var chair=t.at(l,s*3,1,v);
-                        require(Seat.intact(w,chair),chair,"supper seat");
-                        reachable(w,t,l,t.at(l,s*2,1,v));
+                    for(int s:new int[]{-1,1}){
+                        boolean rotated=s<0&&t.plan.grandStone(l);
+                        for(int v:new int[]{rotated?12:11,13}){
+                            var chair=t.at(l,rotated?-2:s*3,1,v);
+                            require(Seat.intact(w,chair),chair,"supper seat");
+                            reachable(w,t,l,t.at(l,rotated?-1:s*2,1,v));
+                        }
                     }
                 }
                 for(int i=1-u;i<u;i++)for(int v=1;v<d;v++){
@@ -191,7 +194,11 @@ final class ArchitectureTest {
                 if(t.plan.longTrestle(l)){
                     // The long table now occupies the old aisle. Check both ends.
                     for(int v:new int[]{6,9})reachable(w,t,l,t.at(l,-3,1,v));
-                }else if(d>8)reachable(w,t,l,t.at(l,-3,1,7));
+                }else if(d>8){
+                    // C2 joins its last two boards, with walkway along the side.
+                    boolean joined=t.plan.layout>=Plan.TAPROOM_REVISION&&d==14&&t.plan.pub(l)==1;
+                    reachable(w,t,l,t.at(l,joined?-4:-3,1,7));
+                }
             }else if(watch)reachable(w,t,l,t.at(l,-1,1,2));
             else{
                 prop(w,t.at(l,-1,1,d-3),"sales_counter");

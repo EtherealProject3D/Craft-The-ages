@@ -45,6 +45,7 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
             }
             for(var l:p.taverns){
                 var exit=at(l,cx,cz,0,1);
+                boolean grandStone=p.grandStone(l);
                 for(int v:p.stools(l))
                     result.add(new Seat(at(l,cx,cz,1,v),at(l,cx,cz,0,v),exit,true));
                 for(int v:p.boards(l)){
@@ -53,6 +54,8 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
                     // seat by the wall, reached past the side of the table.
                     if(p.board(l,v)==-4)
                         result.add(new Seat(at(l,cx,cz,-4,v-1),at(l,cx,cz,-3,v-1),exit,true,true));
+                    else if(grandStone)
+                        result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-5,v),exit,true,true));
                     else{
                         int side=p.pub(l)==2&&v==6?1:-1;
                         result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-4,v+side),exit,true,true));
@@ -61,8 +64,17 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
                 if(p.layout<16)continue;
                 // Diners use the aisle on their own side of each supper table.
                 if(l.depth()==14)for(int side:new int[]{-1,1})for(int v:new int[]{11,13}){
+                    if(grandStone&&side<0)continue;
                     result.add(new Seat(at(l,cx,cz,3*side,v),at(l,cx,cz,2*side,v),exit,true));
                     result.add(new Seat(at(l,cx,cz,4*side,v),at(l,cx,cz,5*side,v),exit,true));
+                }
+                if(grandStone){
+                    // Row 11 runs behind the entire six-seat bench. Approach the
+                    // smaller table from its sides so this aisle stays empty.
+                    for(int u=-4;u<=-2;u++)for(int side:new int[]{-1,1})
+                        result.add(new Seat(at(l,cx,cz,u,9+side),at(l,cx,cz,u,9+2*side),exit,true));
+                    for(int v:new int[]{12,13})for(int side:new int[]{-1,1})
+                        result.add(new Seat(at(l,cx,cz,-3+side,v),at(l,cx,cz,-3+2*side,v),exit,true));
                 }
                 if(l.depth()==11)switch(p.pub(l)){
                     case 0 -> {

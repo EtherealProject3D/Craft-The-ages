@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.6** · `0.4.0-beta.3.1-build.1.6` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.7** · `0.4.0-beta.3.1-build.1.7` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 
@@ -19,11 +19,15 @@ Open **F7 → Buildings** in a workshop, an existing town or a multiplayer world
 | Standard · 11 × 12 | B1 | B2 | B3 | B4 | B5 |
 | Grand · 13 × 15 | C1 | C2 | C3 | C4 | C5 |
 
-Build 1.6 uses A1, A2 and B1 as references for new construction. The other twelve layouts adapt those ideas to their own footprints. Existing workshops and towns keep their buildings. To see the new layouts in a working city, start a fresh Creative Superflat tour and visit **F7 → Town design → Tavern**, **Tavern 2** and **Tavern 3**.
+Build 1.7 applies the second round of workshop edits to new construction. In all 15 layouts, game boards face across the table and the two players sit opposite each other. Existing workshops and towns keep their buildings. To see the new layouts in a working city, start a fresh Creative Superflat tour and visit **F7 → Town design → Tavern**, **Tavern 2** and **Tavern 3**.
 
 - **Compact** — Take the outside stairs and follow the blue runner around the partition to the bed. A1 has a plaster partition and A2 has timber framing and a larger rug. Check the continuous roof over the stairs and the two lights above the game tables.
 - **Standard** — Look across the open taproom from the shorter gallery. In B1, the two game tables leave an aisle before the long supper table. Four guests can sit in facing pairs and order together.
-- **Grand** — Check both staff beds and the landing railing. The taller room has a chain-hung chandelier, three game tables and extra dining space. The Stone Taproom keeps its arches and the Garden Tavern opens onto a patio.
+- **Grand** — Look for the higher rear beam, two chandeliers on chains and clear serving space at the dining tables. In C2 the last two boards share a continuous spruce tabletop. C5 opens onto the garden patio.
+
+The Stone Taprooms keep their end pillars with a clear view of the bar. In B3 and C3, timber braces support the longer span. In C3, the three game boards sit near the entrance. The six-seat table and two smaller tables seat 14 diners in addition to the game chairs and bar stools.
+
+To try the new C3 aisle, visit **Tavern 2** at 19:00. Take the middle bench on the hearth side of the six-seat table. Wait for a server, then stand up and walk behind the bench. The smaller table runs lengthwise along the wall and the sides of the fireplace are recessed to leave the corner seat accessible.
 
 The larger rooms use chandeliers from Macaw’s Lights and Lamps and sconces from Wall Lanterns when available. Craft the Ages supplies replacement lights otherwise. Your F7 notes and checkmarks carry over.
 
@@ -174,6 +178,7 @@ With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and r
 | `updates` | Title screen, transfer menus, clock migration, reset and settings persistence |
 | `service` | Take a stool, order and drink all three mugs in Survival, check the bill, stock and dismount |
 | `taverns` | Closing and reopening, roof over the stairs, upper floors, beds, lights, dining seats, game tables and service routes in all 15 workshop layouts facing four directions |
+| `taprooms` | Ground floors only. Check board alignment, seat access, C2 and C3 tables, open bars and grand chandeliers across all four directions. For the corresponding plan and save compatibility checks, run `.\gradlew.bat -PtownPreview checkTownPlans --args=taprooms`. |
 | `shift` | Staff, crowds and reopened service, plus seating and routes in 60 layouts across three sizes, five interiors and four directions |
 | `journal` | Open Survival from the town checklist, save notes and use the metallurgy workshop |
 

@@ -80,7 +80,8 @@ public final class DesignTest implements FabricClientGameTest {
                 check(Seat.sit(w,t.at(l,-2,1,3),p,true),"host seat");
                 var table=GameTable.at(p,null);
                 check(table!=null,"host at board");
-                check(Council.run(p,"games npc chess 0 "+t.at(l,t.plan.board(l,6),1,6).asLong())==0,"wrong table");
+                int otherRow=t.plan.boards(l)[1];
+                check(Council.run(p,"games npc chess 0 "+t.at(l,t.plan.board(l,otherRow),1,otherRow).asLong())==0,"wrong table");
                 p.getInventory().clearContent();
                 check(Council.run(p,"games npc chess 1")==0,"unfunded");
                 p.getInventory().setItem(0,new ItemStack(Purse.NICKEL,6));

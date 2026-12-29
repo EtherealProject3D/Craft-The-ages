@@ -1,10 +1,10 @@
 # Keeping two computers in sync
 
-**Craft the Ages · Beta 3.1 Build 1.6 · Fabric 26.3**
+**Craft the Ages · Beta 3.1 Build 1.7 · Fabric 26.3**
 
 ## First install on the other computer
 
-Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.6 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.6/craft-the-ages-0.4.0-beta.3.1-build.1.6.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. If both profiles already have the same optional packs, this is all you need to transfer.
+Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.7 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.7/craft-the-ages-0.4.0-beta.3.1-build.1.7.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. If both profiles already have the same optional packs, this is all you need to transfer.
 
 Start the same Fabric profile on both computers. Choose **Craft the Ages** in the upper left of the Minecraft title screen. Compare the installed build numbers before you join. A host on Build 1.3 or later checks the guest's build at login and explains a mismatch. Older hosts lack this check. Existing Build 1.2 towns work without regeneration. Keep backups of important worlds when switching beta versions.
 

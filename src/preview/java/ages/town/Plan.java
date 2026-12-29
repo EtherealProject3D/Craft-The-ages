@@ -28,7 +28,8 @@ final class Plan {
     final int radius;
     District district;
     static final int TAVERN_REVISION=17;
-    static final int CURRENT=TAVERN_REVISION;
+    static final int TAPROOM_REVISION=18;
+    static final int CURRENT=TAPROOM_REVISION;
     // Stable floorplans across chunk seams. Each size on the exhibition tour
     // opens on a different theme and no venue repeats within a settlement.
     int pub(Lot lot){
@@ -37,13 +38,15 @@ final class Plan {
     }
     // B1 turns its supper table lengthwise. Leave an aisle between it and the games.
     boolean longTrestle(Lot l){return layout>=TAVERN_REVISION&&l.depth()==11&&pub(l)==0;}
+    boolean grandStone(Lot l){return layout>=TAPROOM_REVISION&&l.depth()==14&&pub(l)==2;}
     int[] boards(Lot l){
         if(longTrestle(l))return new int[]{3,5};
+        if(grandStone(l))return new int[]{3,4,6};
         return l.depth()>=14?new int[]{3,6,9}:new int[]{3,6};
     }
     int board(Lot l,int v){
-        // Below the balcony some games are played from facing booths.
-        return v==6&&l.depth()>=11&&(pub(l)==1||pub(l)==4)?-4:-3;
+        // Earlier merchant and garden taverns retain their offset booth.
+        return layout<TAPROOM_REVISION&&v==6&&l.depth()>=11&&(pub(l)==1||pub(l)==4)?-4:-3;
     }
     int[] stools(Lot l){return l.depth()<=8?new int[]{3,5}:new int[]{3,5,7};}
     static final int INNER_WALL=53;

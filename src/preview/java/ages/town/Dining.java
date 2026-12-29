@@ -96,9 +96,10 @@ public final class Dining {
             if(!seat.exit().equals(other.seat.exit())||seat.game()||other.seat.game()||site.role()!=TAVERN)return false;
             // A long trestle occupies two or three joined table blocks.
             var l=site.lot();
-            if(town.plan.longTrestle(l)&&Hours.u(town,l,table)==-3&&Hours.u(town,l,other.table)==-3){
+            if(Hours.u(town,l,table)==-3&&Hours.u(town,l,other.table)==-3){
                 int a=Hours.v(town,l,table),b=Hours.v(town,l,other.table);
-                return Math.min(a,b)==7&&Math.max(a,b)==8;
+                int first=Math.min(a,b);
+                return Math.abs(a-b)==1&&(first==7&&town.plan.longTrestle(l)||first==12&&town.plan.grandStone(l));
             }
             return Hours.v(town,l,table)==Hours.v(town,l,other.table)
                 &&Math.abs(Hours.u(town,l,table)-Hours.u(town,l,other.table))<=2;

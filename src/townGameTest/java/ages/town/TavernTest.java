@@ -71,9 +71,55 @@ public final class TavernTest implements FabricClientGameTest {
         for(int v:new int[]{6,9})ArchitectureTest.reachable(w,town,lot,town.at(lot,-3,1,v));
     }
 
+    private static void bench(ServerLevel w,Town town,Plan.Lot lot,int u,int v,int tableU,int tableV,int aisleU,int aisleV){
+        var chair=town.at(lot,u,1,v);
+        var top=town.at(lot,tableU,1,tableV);
+        var approach=town.at(lot,aisleU,1,aisleV);
+        var state=w.getBlockState(chair);
+        var table=Mason.palette("mcwfurnitures:spruce_table",Blocks.SPRUCE_PLANKS,Direction.NORTH).getBlock();
+        if(!Decor.id(state).equals("street_bench")||!w.getBlockState(top).is(table)
+                ||!chair.relative(state.getValue(BlockStateProperties.HORIZONTAL_FACING)).equals(top)
+                ||town.seats().stream().noneMatch(s->s.pos().equals(chair)&&!s.game()&&s.approach().equals(approach)))
+            throw new AssertionError("C3 bench "+chair+" must face "+top+" and exit to "+approach);
+    }
+
+    private static void taproom(ServerLevel w,Town town,Plan.Lot lot){
+        int theme=town.plan.pub(lot),depth=lot.depth();
+        if(theme==2){
+            int end=depth==8?6:8;
+            for(int v=3;v<end;v++){
+                var top=w.getBlockState(town.at(lot,2,3,v));
+                boolean brace=end==8&&(v==3||v==7);
+                if(!Decor.id(w.getBlockState(town.at(lot,2,1,v))).equals("bar_counter")
+                        ||(brace?!Decor.id(top).equals("knee_brace"):!top.isAir()))
+                    throw new AssertionError("Obstructed stone counter at bay "+v+" "+lot);
+            }
+        }
+        if(depth!=14)return;
+        for(int u:new int[]{-3,3}){
+            var lamp=town.at(lot,u,5,10);
+            if(w.getBlockState(lamp).isAir()||!w.getBlockState(lamp.above()).is(Blocks.IRON_CHAIN)
+                    ||!w.getBlockState(lamp.above(2)).is(Blocks.IRON_CHAIN)||w.getBlockState(lamp.above(3)).isAir())
+                throw new AssertionError("Missing suspended chandelier or beam "+lamp);
+        }
+        if(theme==1){
+            var table=Mason.palette("mcwfurnitures:spruce_table",Blocks.SPRUCE_PLANKS,Direction.NORTH).getBlock();
+            for(int v:new int[]{7,8})if(!w.getBlockState(town.at(lot,-3,1,v)).is(table))
+                throw new AssertionError("C2 gap between boards "+lot);
+        }else if(theme==2){
+            // The rear table turns lengthwise so the middle diner can step into bay 11.
+            for(int u=-4;u<=-2;u++)for(int side:new int[]{-1,1})
+                bench(w,town,lot,u,9+side,u,9,u,9+side*2);
+            for(int v:new int[]{12,13})for(int side:new int[]{-1,1})
+                bench(w,town,lot,-3+side,v,-3,v,-3+side*2,v);
+            for(int u:new int[]{3,4})for(int v:new int[]{11,13})
+                bench(w,town,lot,u,v,u,12,u==3?2:5,v);
+        }
+    }
+
     // A separate row per size and orientation, outside the real settlement.
     // Use the production mason so collision shapes include any furniture mods.
-    private static void floorplans(ServerLevel w){
+    private static void floorplans(ServerLevel w,boolean groundOnly){
         int y=w.getMinY()+3;
         int[] ground=new int[Plan.SIZE*Plan.SIZE];
         Arrays.fill(ground,y);
@@ -98,8 +144,11 @@ public final class TavernTest implements FabricClientGameTest {
         var town=new Town(plan,0,0);
         int seats=0;
         for(var lot:plan.taverns){
-            loft(w,town,lot);
-            if(lot.depth()==11&&plan.pub(lot)==0)standardAlehouse(w,town,lot);
+            if(!groundOnly){
+                loft(w,town,lot);
+                if(lot.depth()==11&&plan.pub(lot)==0)standardAlehouse(w,town,lot);
+            }
+            taproom(w,town,lot);
             var exit=town.at(lot,0,1,1);
             var placed=new HashSet<BlockPos>();
             var gameSeats=new HashSet<BlockPos>();
@@ -125,20 +174,29 @@ public final class TavernTest implements FabricClientGameTest {
                 if(!Decor.id(w.getBlockState(rail)).equals("bar_counter")||!w.getBlockState(rail.above()).isAir())
                     throw new AssertionError("Blocked serving window "+rail);
             }
-            for(int v:plan.boards(lot)){
-                int u=plan.board(lot,v);
-                var table=town.at(lot,u,1,v);
-                if(!Decor.id(w.getBlockState(table)).equals("games_table"))
-                    throw new AssertionError("Missing game table "+table);
-                if(!gameSeats.remove(town.at(lot,-2,1,v))||!gameSeats.remove(town.at(lot,-4,1,u==-4?v-1:v)))
-                    throw new AssertionError("Game chair pair does not match table "+table);
-                ArchitectureTest.reachable(w,town,lot,town.at(lot,u,1,v==6?7:v-1));
+            int[] rows=plan.boards(lot);
+            if(rows.length!=(lot.depth()==14?3:2)||lot.depth()==14&&plan.pub(lot)==2&&!Arrays.equals(rows,new int[]{3,4,6}))
+                throw new AssertionError("Unexpected game table rows "+Arrays.toString(rows)+" "+lot);
+            for(int v:rows){
+                var table=town.at(lot,-3,1,v);
+                var board=w.getBlockState(table);
+                if(plan.board(lot,v)!=-3||!Decor.id(board).equals("games_table")||
+                    !table.relative(board.getValue(BlockStateProperties.HORIZONTAL_FACING)).equals(town.at(lot,-2,1,v)))
+                    throw new AssertionError("Missing or misaligned game board "+table);
+                // Check the seat approaches above. The ends of joined boards can be occupied.
+                for(int u:new int[]{-4,-2}){
+                    var chair=town.at(lot,u,1,v);
+                    if(!gameSeats.remove(chair)||!chair.relative(w.getBlockState(chair)
+                            .getValue(BlockStateProperties.HORIZONTAL_FACING)).equals(table))
+                        throw new AssertionError("Game chair does not face board "+chair);
+                }
             }
             if(!gameSeats.isEmpty())throw new AssertionError("Unassigned game chairs "+gameSeats);
             for(int v=1;v<=(lot.depth()==14?9:5);v++)ArchitectureTest.reachable(w,town,lot,town.at(lot,3,1,v));
         }
         System.out.println("TAVERN "+plan.taverns.size()+" taprooms, "+seats+" accessible seats, game tables and service routes OK");
-        System.out.println("TAVERN 15 workshops in four orientations, lofts, stairs, beds and B1 dining OK");
+        System.out.println("TAVERN 15 workshops in four orientations, boards, stone counters, grand lighting and C3 dining OK");
+        if(!groundOnly)System.out.println("TAVERN lofts, stairs, beds and B1 dining OK");
     }
 
     private static List<Resident> staff(ServerLevel w){
@@ -191,6 +249,10 @@ public final class TavernTest implements FabricClientGameTest {
         try(var world=DesignTest.create(c)){
             c.waitFor(mc->mc.player!=null&&mc.level!=null&&mc.gui.screen()==null,900);
             var test=world.getServer();
+            if("taprooms".equals(System.getenv("CTA_TOWN_TEST"))){
+                test.runOnServer(s->floorplans(s.overworld(),true));
+                return;
+            }
             test.runCommand("gamemode creative @a");
             test.runCommand("time set 12300");
             test.runOnServer(s->{
@@ -211,7 +273,7 @@ public final class TavernTest implements FabricClientGameTest {
                 test.runOnServer(s->eveningCrowd(s.overworld()));
             }
             c.takeScreenshot("tavern-reopened");
-            test.runOnServer(s->floorplans(s.overworld()));
+            test.runOnServer(s->floorplans(s.overworld(),false));
         }
     }
 }
