@@ -32,6 +32,10 @@ final class TradeTest {
     }
     static ItemStack icon(ServerPlayer p,int slot){return p.containerMenu.getSlot(slot).getItem();}
     static void shop(ServerPlayer p,String role){
+        meet(p,role);
+        if(icon(p,1).is(Items.NAME_TAG))click(p,2,0);
+    }
+    static void meet(ServerPlayer p,String role){
         p.closeContainer();
         for(var e:p.level().getAllEntities())if(e instanceof Mob m&&m.getName().getString().endsWith(" "+role)){
             p.teleportTo(m.getX(),m.getY()+1,m.getZ());
@@ -81,6 +85,9 @@ final class TradeTest {
     }
     private static int number(String text){return Integer.parseInt(text.replaceAll("[^0-9]",""));}
     private static int quote(ServerPlayer p,int slot){return number(label(p,slot));}
+    private static int bid(ServerPlayer p,int slot){
+        return Integer.parseInt(icon(p,slot).get(net.minecraft.core.component.DataComponents.LORE).lines().get(2).getString());
+    }
     static void council(ServerPlayer p,String input){
         p.level().getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack(),"ages "+input);
     }
@@ -155,23 +162,25 @@ final class TradeTest {
     }
     private static void budget(ServerPlayer p){
         var inv=p.getInventory();
-        int before=balance(p),budget=number(detail(p,6));
-        var flour=icon(p,13).getItem();
-        var stock=detail(p,13).split("/");
-        int room=number(stock[1])-number(stock[0]);
+        int before=balance(p),budget=number(detail(p,1));
+        var flour=icon(p,11).getItem();
+        var stock=icon(p,11).get(net.minecraft.core.component.DataComponents.LORE).lines().get(1).getString().split("/");
+        int room=number(stock[2])-number(stock[1]);
         inv.setItem(3,new ItemStack(flour,64));
-        click(p,5,0);
-        for(int i=0;i<room/5;i++){
-            int unit=quote(p,13);
-            click(p,13,0);
-            before+=5*unit;
-            budget-=5*unit;
-            check(balance(p)==before&&number(detail(p,6))==budget,"merchant till "+i);
+        for(int i=0;i<room;i+=5){
+            int unit=bid(p,11),amount=Math.min(5,room-i);
+            click(p,11,0);
+            for(int j=1;j<amount;j++)click(p,12,0);
+            click(p,31,0);
+            before+=amount*unit;
+            budget-=amount*unit;
+            check(balance(p)==before&&number(detail(p,1))==budget,"merchant till "+i);
         }
-        click(p,13,0);
-        check(room>=10&&balance(p)==before&&count(p,flour)==64-room/5*5
-            &&number(detail(p,6))==budget&&label(p,49).contains("stock is full"),"full stock refusal");
-        click(p,5,0);
+        click(p,11,0);
+        check(room>=10&&balance(p)==before&&count(p,flour)==64-room
+            &&number(detail(p,1))==budget&&label(p,49).contains("stock is full"),"full stock refusal");
+        click(p,47,0);
+        click(p,2,0);
         System.out.println("COMMERCE batch bids, budget and storage limits OK");
     }
     static void afterRestart(ClientGameTestContext c,TestServerContext server,int coins){
@@ -216,23 +225,48 @@ final class TradeTest {
             use(p,stall);
             check(icon(p,13).getHoverName().getString().contains("Rent stall 1"),"stall interaction");
             click(p,47,0);
-            shop(p,"Baker");
-            check(icon(p,12).is(Items.WHEAT),"wheat offer");
-            p.containerMenu.clicked(12,0,ContainerInput.QUICK_MOVE,p);
+            meet(p,"Baker");
+            check(icon(p,1).is(Items.NAME_TAG)&&!icon(p,6).isEmpty(),"merchant greeting");
+        });
+        shot(c,"counter-welcome");
+        TestMouse.trade(c,240,122);
+        shot(c,"merchant-bids");
+        TestMouse.trade(c,25,69);
+        shot(c,"merchant-quote");
+        TestMouse.trade(c,24,207);
+        c.waitTicks(8);
+        server.runOnServer(s->{
+            var p=s.overworld().players().getFirst();
+            var inv=p.getInventory();
+            check(icon(p,1).is(Items.BUNDLE)&&icon(p,10).is(Items.WHEAT)&&label(p,49).contains("No goods"),"declined quote");
+            p.containerMenu.clicked(10,0,ContainerInput.QUICK_MOVE,p);
             check(count(p,Items.WHEAT)==10&&balance(p)==0,"shift-click");
             var altered=new ItemStack(Items.WHEAT,6);
             altered.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,Component.literal("Seed stock"));
             inv.setItem(0,altered);
-            click(p,12,0);
+            click(p,10,0);
             check(count(p,Items.WHEAT)==6&&balance(p)==0,"renamed stack declined");
             inv.setItem(0,new ItemStack(Items.WHEAT,6));
-            int earnings=quote(p,12);
-            click(p,12,0);
+            int earnings=bid(p,10);
+            click(p,10,0);
+            check(icon(p,1).is(Items.PAPER)&&balance(p)==0,"offer without exchange");
+            var here=p.position();
+            p.teleportTo(here.x,here.y()+3,here.z);
+            click(p,31,0);
+            check(balance(p)==0&&count(p,Items.WHEAT)==6&&label(p,49).contains("counter"),"no sale from upstairs");
+            p.teleportTo(here.x,here.y,here.z);
+            inv.setItem(0,altered);
+            click(p,31,0);
+            check(icon(p,1).is(Items.BUNDLE)&&balance(p)==0&&count(p,Items.WHEAT)==6,"stale inventory declined");
+            inv.setItem(0,new ItemStack(Items.WHEAT,6));
+            click(p,10,0);
+            click(p,31,0);
+            click(p,31,0);
             check(count(p,Items.WHEAT)==5&&balance(p)==earnings,"single sale");
-            click(p,5,0);
-            earnings+=5*quote(p,12);
-            click(p,12,0);
-            click(p,5,0);
+            earnings+=5*bid(p,10);
+            click(p,10,0);
+            click(p,14,0);
+            click(p,31,0);
             check(count(p,Items.WHEAT)==0&&balance(p)==earnings,"bulk harvest");
             budget(p);
             for(int i=0;i<36;i++)inv.setItem(i,new ItemStack(Items.DIRT,64));
@@ -248,13 +282,13 @@ final class TradeTest {
             shop(p,"Blacksmith");
             check(icon(p,10).is(Items.COPPER_INGOT),"smith");
             inv.setItem(8,new ItemStack(coin(true),30));
-            var pick=icon(p,20).getItem();
+            var pick=icon(p,13).getItem();
             check(BuiltInRegistries.ITEM.getKey(pick).getPath().equals("copper_pickaxe"),"first tool");
-            int cost=quote(p,20),cash=balance(p);
-            click(p,20,0);
+            int cost=quote(p,13),cash=balance(p);
+            click(p,13,0);
             check(count(p,pick)==1&&balance(p)==cash-cost,"single tool from limited stock");
             click(p,5,0);
-            click(p,20,0);
+            click(p,13,0);
             check(count(p,pick)==1&&balance(p)==cash-cost,"oversize purchase blocked");
             click(p,5,0);
             int before=balance(p);
@@ -274,6 +308,7 @@ final class TradeTest {
             click(p,12,0);
             check(count(p,Items.IRON_INGOT)==1,"unlocked iron");
             shop(p,"Innkeeper");
+            check(icon(p,6).isEmpty(),"inn serves customers only");
             int before=balance(p);
             click(p,38,0);
             click(p,38,0);

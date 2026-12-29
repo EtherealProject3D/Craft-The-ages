@@ -57,9 +57,9 @@ final class Market {
         }
         for(var crop:ages.FarmGoods.CROPS)add(crop,4,48,0);
         for(String product:List.of("linen","jerky","smoked_meat","dried_fish","cheese","butter","ale","cider","wine"))add(product,8,32,0);
-        shop(INNKEEPER,"bread cooked_beef cooked_porkchop baked_potato honey_bottle cooked_cod","bread apple beef cod glass_bottle ale cider wine cheese butter smoked_meat");
+        shop(INNKEEPER,"bread cooked_beef cooked_porkchop baked_potato ale cooked_cod cider wine","bread apple beef cod glass_bottle ale cider wine cheese butter smoked_meat");
         shop(TAVERN,"ale cider wine bread cheese smoked_meat","barley hops grapes glass_bottle honey_bottle");
-        shop(BAKER,"bread baked_potato","wheat flour egg potato charcoal");
+        shop(BAKER,"bread baked_potato","wheat flour egg potato charcoal honey_bottle butter");
         shop(GROCER,"carrot potato beetroot apple sweet_berries","wheat carrot potato apple sweet_berries cabbage onion grapes");
         shop(FLORIST,"poppy cornflower dandelion red_dye","poppy cornflower dandelion");
         shop(WEAVER,"wool_blanket string","string wool_blanket red_dye flax linen");
@@ -72,17 +72,17 @@ final class Market {
         shop(GRANARY,"wheat wheat_seeds","wheat potato beetroot");
         shop(COOP,"egg chicken feather","wheat_seeds");
         shop(FISHERY,"cod salmon cooked_cod","cod salmon ink_sac dried_fish");
-        shop(BREWERY,"honey_bottle glass_bottle","glass_bottle honey_bottle sweet_berries barley hops grapes");
+        shop(BREWERY,"ale cider wine honey_bottle glass_bottle","glass_bottle honey_bottle sweet_berries barley hops grapes apple");
         shop(CARPENTER,"chest barrel ladder oak_planks spruce_planks","oak_log spruce_log birch_log");
         shop(SAWMILL,"oak_planks spruce_planks stick","oak_log spruce_log birch_log");
         shop(TANNERY,"leather","cow_hide pig_hide rabbit_hide wild_hide");
-        shop(TAILOR,"wool_blanket leather","leather string red_dye");
+        shop(TAILOR,"wool_blanket leather","leather string red_dye linen wool_blanket");
         shop(BOOKSHOP,"book paper","paper leather ink_sac sugar_cane");
         shop(LIBRARY,"book paper","book paper");
         shop(APOTHECARY,"honey_bottle glass_bottle","poppy dandelion honey_bottle");
         shop(JEWELER,"compass clock emerald","gold_ingot emerald");
         shop(STORE,"torch lantern flint charcoal bread barrel","stick flint clay_ball brick");
-        shop(WAREHOUSE,"brick coal oak_log spruce_log","coal clay_ball oak_log spruce_log brick");
+        shop(WAREHOUSE,"brick coal oak_log spruce_log","coal clay_ball oak_log spruce_log brick birch_log oak_planks spruce_planks charcoal paper string leather flint wheat barley linen feather tin_ingot copper_ingot");
         shop(FARMSTEAD,"wheat egg apple","wheat_seeds carrot");
         shop(SMITH,"copper_ingot bronze_ingot iron_ingot","coal charcoal copper_ingot tin_ingot iron_ingot");
         int tier=0;
@@ -98,6 +98,11 @@ final class Market {
     }
     static List<Line> offers(Town town,Resident.Trade trade){
         return offers(town,trade,0);
+    }
+    // The inn and tavern procure supplies through stalls and posted contracts.
+    // Keep those bids out of the public counter, even when the owner is there.
+    static boolean buysAtCounter(Resident.Trade role){
+        return role!=INNKEEPER&&role!=TAVERN;
     }
     static List<Line> offers(Town town,Resident.Trade trade,int bonus){
         int max=switch(town.plan.size){

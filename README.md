@@ -7,15 +7,17 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1.2 · Tavern night](docs/town-design.md#three-taverns-in-elderford)** · `0.4.0-beta.3.1-build.1.2`
+**[Beta 3.1 Build 1.3 · A seat at the table](docs/town-design.md#three-taverns-in-elderford)** · `0.4.0-beta.3.1-build.1.3`
 
 Look for the hanging copper mug on Elderford’s high street. Pull up a stool at The Tipsy Wagon and order a foamy ale, amber cider or red wine. The keeper serves all three in copper tankards. The Rusty Anvil has a second server and room for a crowd. At The Golden Griffin, the games are only a few steps from the bar.
 
 ![The high street in the Superflat city exhibit](docs/preview/b311-street.png)
 
-**Play a round.** In a Creative Superflat world with commands enabled, choose **F7 → Evening**, then **F7 → Game table**. Right-click the board, left-click a game and choose **Play free** to face the house. The [tour guide](docs/town-design.md) covers all six games, buying drinks and visiting the three taverns.
+**Play a round.** In a Creative Superflat world with commands enabled, choose **F7 → Evening**, then **F7 → Game table**. Right-click one of the board’s two chairs to sit. Right-click the board, pick a game and choose **Play free** against the house or **Invite free** to challenge a friend or patron. Your friend can decline in chat or sit opposite to accept.
 
-**Upgrading from Build 1.1?** This build fixes clicks on game tiles and the false height warning when sitting down. Restart Minecraft to use the new controls, mugs and clearer hours plaques in existing towns. Visit newly generated taverns or start a fresh Superflat tour to see the revised counters, seating and aisles. Each player needs their own optional music pack.
+**Stay for supper.** At a dining table a server comes to take your order. At a game table use **Call server** to order between moves. At the bar speak to the keeper. Eating and drinking sounds are muted inside inns and taverns. To sell supplies, [ask a specialist for a quote](docs/commerce.md#selling-supplies).
+
+**Updating a second computer?** [Install Build 1.3 once](docs/multiplayer-update.md), then use **Craft the Ages** on the title screen for updates, optional LAN pack transfers and the world clock. The new default gives you 20 minutes of day and 20 minutes of night. Restart both games. Existing Build 1.2 towns keep their buildings and furniture.
 
 ### [Homesteads, seasons and freight](docs/living-world.md)
 
@@ -71,8 +73,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3.1 Build 1.2 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
-- **Build Beta 3.1 Build 1.2** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3.1 Build 1.3 JAR on the server and clients. Restart Minecraft and use fresh terrain for the new surveys. Earlier [multiplayer tour](docs/beta-1.md) addresses may have moved in newly generated worlds. Use the map and the land register to find current addresses.
+- **Build Beta 3.1 Build 1.3** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Looking over the roofs of Elderford and its open lanes](docs/preview/b311-view.png)
 
@@ -84,7 +86,7 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 ## The first night
 
-Craft the Ages gives players more time in the early game and more to do with it. The default is **20 minutes of daylight and 10 minutes of night**, with configurable lengths. Your first decisions are where to camp, how to get a fire going, and whether to spend your remaining daylight on shelter or supplies.
+Craft the Ages gives players more time in the early game and more to do with it. The default is **20 minutes of daylight and 20 minutes of night**, with configurable lengths. Your first decisions are where to camp, how to get a fire going, and whether to spend your remaining daylight on shelter or supplies.
 
 1. **Gather sticks and stones.** Break leaves by hand for sticks. Dig gravel with a stick to collect loose stones. If gravel proves too scarce in early playtests, we'll try loose stones scattered across the ground.
 2. **Make a stone shovel.** Put a loose stone above a stick. Dig gravel with the shovel for flint. Place one flint beside the top of two stacked sticks to make a hatchet. Wooden gear and stone axe recipes are disabled.
@@ -189,7 +191,7 @@ Residents have 36 roles with distinct clothing, beds and daily routines. Right-c
 ### A working economy
 
 - **Earn coins through trade.** Sell goods to businesses, complete contracts, or take a job. Players cannot mint currency. Ten nickel coins equal one gold coin.
-- **Supply a business.** A farmer sells wheat to a miller, a baker buys flour, and the tavern buys bread. Local stock and purchasing budgets give merchants a reason to seek regular suppliers.
+- **Supply a business.** A farmer sells wheat to a miller, a baker buys flour, and a brewer buys barley. Local stock and purchasing budgets give merchants a reason to seek regular suppliers.
 - **Settle down.** Buy a residential plot and build a home. Rent a stall to sell goods to neighbors and local businesses. Charter your own workshop at the guild and pay for production shifts.
 - **Keep traveling.** Rent a bed, check the notice board by the well, and compare prices in neighboring towns. Each market has its own supply and local prices.
 

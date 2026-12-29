@@ -55,6 +55,7 @@ final class Council {
         String action=args[0],arg=args.length>1?args[1]:"";
         if(w!=w.getServer().overworld()){tell(p,"Return to the Overworld first.");return 0;}
         if(action.equals("games"))return Games.run(p,args);
+        if(action.equals("dine"))return Dining.command(p,args);
         if(action.equals("clock"))return DesignClock.run(p,args);
         if(action.equals("design"))return Design.visit(p,arg);
         if(action.equals("farm"))return Farm.command(p,args);

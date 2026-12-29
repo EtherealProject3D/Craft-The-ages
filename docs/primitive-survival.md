@@ -41,12 +41,12 @@ Cobblestone tools currently reuse the primitive layouts with stone tool material
 
 ## Configuration
 
-Edit `config/crafttheages.properties` in the instance after the first launch. Restart to apply changes. The server controls these settings in multiplayer.
+In the town preview, open **Craft the Ages → Mod settings** on the title screen and save the daylight and night lengths separately, from 1 to 240 real minutes each. The host controls the clock. For a dedicated server or the other settings, edit `config/crafttheages.properties` in the instance after the first launch and restart. [Clock migration and multiplayer](multiplayer-update.md#world-clock) covers existing profiles.
 
 | Key | Default | Meaning |
 | --- | ---: | --- |
 | dayMinutes | 20 | Real minutes for the first half of the Overworld clock |
-| nightMinutes | 10 | Real minutes for the second half |
+| nightMinutes | 20 | Real minutes for the second half |
 | overworldMonsterPercent | 25 | Percentage of natural monster spawn passes allowed, not a population cap. Spawners, raids and special events are separate |
 | pitSeconds | 90 | Loaded seconds per charcoal pit |
 | requireShelter | true | Apply warmth or shelter checks to straw beds |

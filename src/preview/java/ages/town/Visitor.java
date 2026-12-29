@@ -148,6 +148,12 @@ final class Visitor extends Resident {
     }
 
     @Override boolean claims(BlockPos pos){return seat!=null&&seat.pos().equals(pos)&&tickCount<leaveAt;}
+    @Override void prepareForGame(ServerLevel level){
+        super.prepareForGame(level);
+        if(seat!=null&&restUntil!=0)leaveChair(level);
+        target=null;
+        seat=null;
+    }
 
     private boolean rest(ServerLevel w,boolean indoor){
         if(tickCount<retrySeat)return false;
@@ -289,6 +295,7 @@ final class Visitor extends Resident {
 
     @Override public void rideTick(){
         super.rideTick();
+        if(level() instanceof ServerLevel&&Games.playing(this))return;
         if(!(level() instanceof ServerLevel w)||seat==null)return;
         var mount=getVehicle();
         if(mount!=null&&tickCount<restUntil&&Seat.intact(w,seat.pos())
@@ -336,8 +343,7 @@ final class Visitor extends Resident {
                 restUntil=tickCount+180+getRandom().nextInt(320);
                 if(seat.tavern()){
                     var drinks=ages.FarmGoods.DRINKS;
-                    var drink=town.innRoom(seat.pos())>=0?Items.HONEY_BOTTLE
-                        :ages.Ages.item(drinks.get(Math.floorMod(identity+stop,drinks.size())));
+                    var drink=ages.Ages.item(drinks.get(Math.floorMod(identity+stop,drinks.size())));
                     setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(stop%2==0?drink:Items.BREAD));
                     startUsingItem(InteractionHand.MAIN_HAND);
                     errand="Come, have a seat with us.";
@@ -355,6 +361,7 @@ final class Visitor extends Resident {
 
     @Override protected void customServerAiStep(ServerLevel w){
         super.customServerAiStep(w);
+        if(Games.playing(this)||Dining.attend(w,this))return;
         if(isPassenger()||traffic.yieldDoor(w,this)||tickCount%10!=0)return;
         int time=Math.floorMod(w.getOverworldClockTime(),24000);
         if(town!=null&&town.plan.layout>=16&&!carrier){
@@ -374,6 +381,10 @@ final class Visitor extends Resident {
         if(tickCount%20==0)converse(w);
     }
     @Override protected InteractionResult mobInteract(Player p,InteractionHand hand){
+        if(entityTags().contains(Dining.STAFF)){
+            if(hand==InteractionHand.MAIN_HAND&&p instanceof ServerPlayer user)Dining.call(user);
+            return InteractionResult.SUCCESS;
+        }
         if(hand==InteractionHand.MAIN_HAND&&!level().isClientSide()){
             getLookControl().setLookAt(p,60,45);
             if(carrier&&p instanceof ServerPlayer player){

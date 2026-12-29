@@ -119,6 +119,7 @@ public final class BusinessTest implements FabricClientGameTest {
         int price=e.ask();
         guest.getInventory().setItem(0,new ItemStack(Purse.GOLD,10));
         visit(guest,r);
+        click(guest,2);
         click(guest,10);
         check(count(guest,Items.BREAD)==1&&balance(guest)==100-price&&account(w).cash()==price&&account(w).num("finished")==4,"sale");
         int before=balance(p);

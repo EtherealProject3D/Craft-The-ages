@@ -79,6 +79,7 @@ public final class SocialTest implements FabricClientGameTest {
         click(p,3);
         check(Bonds.read(r,p,t).score()==1,"repeat greeting");
         click(p,47);
+        click(p,2);
         int buy=-1;
         for(int i=10;i<=34;i++){
             var item=p.containerMenu.getSlot(i).getItem();
@@ -111,6 +112,7 @@ public final class SocialTest implements FabricClientGameTest {
         var other=locals(w).stream().filter(a->a.distanceToSqr(r)>16*16).findFirst().orElseThrow();
         approach(p,r);
         click(p,47);
+        click(p,2);
         click(p,43);
         click(p,43);
         check(Law.local(p,t)!=null,"theft warrant");

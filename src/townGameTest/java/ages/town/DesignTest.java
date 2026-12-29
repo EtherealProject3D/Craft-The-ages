@@ -75,20 +75,44 @@ public final class DesignTest implements FabricClientGameTest {
             test.runCommand("time set 12700");capture(c,test,"games");
             test.runOnServer(s->{
                 var w=s.overworld();var p=w.players().getFirst();
+                check(Council.run(p,"games npc chess 0")==0,"standing host");
+                var t=Town.find(w,p.blockPosition());var l=t.plan.taverns.getFirst();
+                check(Seat.sit(w,t.at(l,-2,1,3),p,true),"host seat");
+                var table=GameTable.at(p,null);
+                check(table!=null,"host at board");
+                check(Council.run(p,"games npc chess 0 "+t.at(l,t.plan.board(l,6),1,6).asLong())==0,"wrong table");
                 p.getInventory().clearContent();
                 check(Council.run(p,"games npc chess 1")==0,"unfunded");
                 p.getInventory().setItem(0,new ItemStack(Purse.NICKEL,6));
                 var guest=SocialTest.guest(w);
-                guest.setPos(p.getX(),p.getY(),p.getZ());
+                guest.connection=new net.minecraft.server.network.ServerGamePacketListenerImpl(s,
+                    new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND),guest,
+                    net.minecraft.server.network.CommonListenerCookie.createInitial(guest.getGameProfile(),false));
+                guest.snapTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(t.at(l,-3,1,2)),0,0);
+                w.addNewPlayer(guest);
                 guest.getInventory().setItem(0,new ItemStack(Purse.NICKEL,2));
-                check(Council.run(p,"games invite chess 2")==1,"invite");
+                var prompt="games invite chess 2 "+table.pos().asLong();
+                var invite=prompt+" "+guest.getStringUUID();
+                check(Council.run(p,prompt)==1&&p.getAttached(Games.PANEL).contains(guest.getStringUUID()),"roster");
+                check(Council.run(p,invite)==1,"invite");
+                var refused=Games.invitation(p,guest);
+                check(refused!=null&&Council.run(guest,"games decline "+refused)==1&&new Purse(p).balance()==6,"decline");
+                check(Council.run(p,invite)==1,"invite again");
                 var key=Games.invitation(p,guest);
-                check(key!=null&&Council.run(guest,"games join "+key)==1,"join");
+                check(key!=null&&Council.run(guest,"games join "+key)==0,"standing guest");
+                check(Seat.sit(w,table.other().pos(),guest,true)&&guest.getAttached(Games.PANEL).get(7).equals("ready"),"opposite chair");
+                check(Council.run(guest,"games join "+key)==1,"join");
                 check(new Purse(p).balance()==4&&new Purse(guest).balance()==0,"escrow");
                 check(Council.run(guest,"games move "+key+".0 e2e4")==0,"out of turn");
                 check(Council.run(p,"games move "+key+".0 e2e4")==1,"pawn");
                 check(Council.run(guest,"games resign "+key+".1")==1,"resign");
                 check(Council.run(guest,"games join "+key)==0&&new Purse(p).balance()==8,"one payout");
+                check(Council.run(p,"games invite chess 0 "+table.pos().asLong()+" "+guest.getStringUUID())==1,"rematch");
+                var replay=Games.invitation(p,guest);
+                check(replay!=null&&Council.run(guest,"games join "+replay)==1,"rematch after lost stake");
+                check(Council.run(guest,"games resign "+replay+".0")==1,"finish rematch");
+                guest.stopRiding();
+                w.removePlayerImmediately(guest,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
                 System.out.println("DESIGN two inventories, consent, matched pot, out-of-turn and stale replay checks passed");
                 check(Council.run(p,"games npc chess 1")==1&&new Purse(p).balance()==7,"stake");
                 check(Council.run(p,"games move stale a2a3")==0,"stale action");
@@ -97,6 +121,7 @@ public final class DesignTest implements FabricClientGameTest {
             test.runOnServer(s->{
                 var p=s.overworld().players().getFirst();
                 check(new Purse(p).balance()==8&&Taverns.music(p)==0&&Council.run(p,"games npc chess 1")==0,"closing refunds");
+                p.stopRiding();
                 System.out.println("DESIGN table charge, stale move, refund, quiet hours passed");
             });
             // Close the result screen before the next visual stop.

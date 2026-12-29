@@ -344,6 +344,7 @@ public final class PlanCheck {
         System.out.println("Verified "+samples+" Superflat layouts, "+terraces+" retail rows, five tavern designs and outlying homes");
     }
     public static void main(String[] args) {
+        ages.update.UpdateCheck.run();
         newTowns();
         RulesCheck.run();
         landing();

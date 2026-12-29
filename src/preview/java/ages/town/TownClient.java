@@ -28,6 +28,8 @@ public final class TownClient implements ClientModInitializer {
         TavernMusic.register();
         SignboardRenderer.register();
         GameScreen.register();
+        DiningScreen.register();
+        ages.update.UpdateScreen.register();
         ages.TavernVolume.clock=parent->net.minecraft.client.Minecraft.getInstance().gui.setScreen(new ClockScreen(parent));
         SentencePose.register();
         ages.forest.ForestClient.register();

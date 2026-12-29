@@ -59,9 +59,11 @@ final class WildTest {
         var item=Ages.item(name);
         p.getInventory().setItem(7,new ItemStack(item));
         shop(p,role);
+        click(p,6,0);
         int before=balance(p);
         for(int i=10;i<36;i++)if(icon(p,i).is(item)){
             click(p,i,0);
+            click(p,31,0);
             check(count(p,item)==0&&balance(p)>before,"sale "+name);
             return;
         }

@@ -33,12 +33,16 @@ public final class Commerce {
             if(user.isSpectator())return InteractionResult.PASS;
             var pos=hit.getBlockPos();
             var state=level.getBlockState(pos);
-            boolean sit=Seat.customSeat(state)&&!user.isShiftKeyDown();
+            boolean stair=state.is(Blocks.SPRUCE_STAIRS);
+            boolean sit=(Seat.customSeat(state)||Seat.modChair(state)||stair&&user.getItemInHand(hand).isEmpty())&&!user.isShiftKeyDown();
             // A mount repositions the player. Claim the main-hand action on the
             // client too, so a second use packet can't race the position ack.
             if(!(user instanceof ServerPlayer p))
                 return sit&&hand==InteractionHand.MAIN_HAND?InteractionResult.SUCCESS:InteractionResult.PASS;
             var town=nearby(p,pos);
+            if(!user.isShiftKeyDown()&&stair)sit=true;
+            if(sit&&!Seat.customSeat(state)&&(town==null||town.seats().stream().noneMatch(s->s.pos().equals(pos))))
+                sit=false;
             if(sit){
                 if(hand!=InteractionHand.MAIN_HAND||p.isPassenger()||Law.held(p))return InteractionResult.FAIL;
                 if(town!=null&&Hours.locked(p,town,pos,state)||restricted(p,pos,false))return InteractionResult.FAIL;

@@ -1,6 +1,6 @@
 # The town watch
 
-**Craft the Ages · 0.4.0-beta.3.1-build.1.2 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.3.1-build.1.3 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -56,7 +56,7 @@ New guardhouses have separate cells. When a second player is sentenced, the watc
 
 Each town keeps only your most serious outstanding charge. Serving it clears that town's case. Warrants elsewhere and delivery standing stay separate. Warrants, sentences and accepted hunts are saved with the world or player.
 
-The guardhouse cell holds you until the required number of dawns has passed. Smaller settlements without a usable cell keep you near the market square. You can eat. Building, breaking blocks and interacting with the town are restricted. Leaving custody returns you to the holding area. The first two releases put you at the issuing market. With the default clock a full day and night takes 30 minutes. A fallback timer limits the sentence if the clock stops.
+The guardhouse cell holds you until the required number of dawns has passed. Smaller settlements without a usable cell keep you near the market square. You can eat. Building, breaking blocks and interacting with the town are restricted. Leaving custody returns you to the holding area. The first two releases put you at the issuing market. With the default clock a full day and night takes 40 minutes. A fallback timer limits the sentence if the clock stops.
 
 For testing, run `/time add 24000` once per night and wait a second between commands. This also advances every shop, stall and room rental in the world.
 

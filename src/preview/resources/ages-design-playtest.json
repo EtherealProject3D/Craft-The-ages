@@ -35,12 +35,12 @@
       },
       {
         "name": "Tavern",
-        "steps": "Choose Evening. Visit all three taverns. Check the names and hours. Right-click an empty stool, order a copper mug from the keeper, then sneak to stand. Try drinking in Survival.",
+        "steps": "Choose Evening. Order at the bar through the keeper, then sit at a table and wait for a server. Check the mug, charge and quiet eating. Repeat at the inn during dinner.",
         "stops": []
       },
       {
         "name": "Table games",
-        "steps": "Choose Evening and visit Game table. Right-click the board, left-click a game and choose Play free. Make a move. Try Invite free with another player, then check stakes and payouts.",
+        "steps": "Choose Evening and visit Game table. Sit in a chair at the board, right-click the board and choose Play free. Try resigning. Invite a patron or ask a friend to sit opposite and accept.",
         "stops": []
       },
       {

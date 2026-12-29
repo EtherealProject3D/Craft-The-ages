@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class Resident extends PathfinderMob {
     enum Trade {
-        INNKEEPER("Innkeeper","Marta","Edith",Items.GLASS_BOTTLE,"There's room at the long table. Come in and warm up."),
+        INNKEEPER("Innkeeper","Marta","Edith",()->ages.Ages.item("cider"),"There's room at the long table. Come in and warm up."),
         SMITH("Blacksmith","Aldric","Bram",Items.IRON_INGOT,"The forge is hot. I'll be here until the evening bell."),
         GROCER("Greengrocer","Hugh","Piers",Items.APPLE,"The apples came in this morning. Look for the red stall."),
         WEAVER("Weaver","Elin","Tilda",Items.STRING,"I'm finishing a bolt of cloth in the side room."),
@@ -276,6 +276,8 @@ public class Resident extends PathfinderMob {
         seatExit=in.read("SeatExit",BlockPos.CODEC).orElse(null);
         stepOff=in.read("StepOff",BlockPos.CODEC).orElse(null);
         aisle=in.read("Aisle",BlockPos.CODEC).orElse(null);
+        if(trade()==Trade.INNKEEPER&&!dining&&getMainHandItem().is(Items.GLASS_BOTTLE))
+            setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(trade().sample()));
         if(trade()==Trade.TAVERN&&home!=null){
             // Upgrade only the old generated label, preserving player renames.
             String first=Math.floorMod(home.getX()*31+home.getZ(),2)==0?trade().first:trade().second;
@@ -451,6 +453,14 @@ public class Resident extends PathfinderMob {
         return shelf;
     }
     boolean claims(BlockPos pos){return claim!=null&&claim.pos().equals(pos)&&tickCount<arriveBy;}
+    void prepareForGame(ServerLevel level){
+        if(stepOff!=null||dining)leaveSeat(level);
+        claim=null;
+        destination=null;
+        seatExit=null;
+        turns.clear();
+        getNavigation().stop();
+    }
 
     private void findSeat(ServerLevel level){
         triedSeat=true;
@@ -524,6 +534,7 @@ public class Resident extends PathfinderMob {
 
     @Override public void rideTick(){
         super.rideTick();
+        if(level() instanceof ServerLevel&&Games.playing(this))return;
         var mount=getVehicle();
         if(this instanceof Visitor||!(level() instanceof ServerLevel level)||mount==null||!mount.entityTags().contains(Seat.TAG))return;
         triedSeat=true;
@@ -554,6 +565,7 @@ public class Resident extends PathfinderMob {
 
     @Override protected void customServerAiStep(ServerLevel level){
         super.customServerAiStep(level);
+        if(Games.playing(this))return;
         if(home==null||isPassenger())return;
         if(stepOff!=null)leaveSeat(level);
         if(traffic.yieldDoor(level,this))return;

@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.3.1-build.1.2 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.3.1-build.1.3 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -36,19 +36,32 @@ Choose **Law** at the notice board to check your local record or accept a hunt. 
 
 ## At the counter
 
-![The innkeeper's menu with meals, produce and two guest rooms](preview/innTrade.png)
+![The baker greets a supplier and lists today's needs](preview/b313-baker.png)
 
 | Control | Result |
 | --- | --- |
-| Right-click a merchant | Trade while they are working, from tick 500 until 10,000. Allow time to walk to the workplace. |
+| Right-click a merchant | Visit during the posted shift. Allow time for the merchant to walk to work. |
 | Talk | Open [six conversation topics](town-life.md) from a shop or sneak and interact with an awake resident. |
 | Green price with a minus | Buy from the shop. The coins leave your purse. |
-| Orange price with a plus | Sell to the shop. You receive coins. |
+| Browse wares | View the products you can buy. |
+| Offer goods | Ask a specialist what they need and request a quote. |
 | Qty 1 or Qty 5 | Switch the amount, then click a product. Both mouse buttons use the displayed quantity. Each visit starts at one. |
 | Hover | Check town stock, the merchant budget, discovery requirements and other details. |
 | Prev or Next | Browse the smith's catalog or the directory. |
 
 Keep a spare slot for purchases and change. Shops refuse altered goods such as renamed stacks. A full backpack, empty till or insufficient stock cancels the entire transaction. When someone else changes the town ledger, review the refreshed prices before clicking again. The menu closes if you walk away or the merchant goes off duty.
+
+### Selling supplies
+
+Bring wheat or flour to a baker, logs to a carpenter, wild hides to a tanner or hops and bottles to a brewer. If you're carrying a mixed load, a warehouse storekeeper takes a broader range and generally pays less. Inns and taverns sell meals, drinks or lodging. Their posted jobs and player stalls still provide ways to supply them.
+
+1. Stand inside the shop near the counter while the merchant is working. Check **Buying today** and the remaining budget. You can't supply the business from upstairs or the street.
+2. Choose **Offer goods**. Pick a wanted item or a highlighted inventory stack. Check the unit price, maximum quantity and total. Use **+1**, **+5** or **Max** to adjust the amount.
+3. Choose **Accept offer** to exchange goods for coins, or **Decline** to keep everything. If someone else has filled the order or spent the budget, check the updated quote.
+
+![A baker offers a price for wheat before any goods change hands](preview/b313-quote.png)
+
+Each profession in town shares its buying budget. Try again after dawn if it's spent. Regular suppliers can get better rates with a relationship score of three or ten local deliveries. A full stockroom can stop buying even if there's money left.
 
 ### What can I buy?
 
@@ -70,9 +83,9 @@ Higher markets also carry lower tiers. A purchased item does not grant a manufac
 
 Board orders and paid jobs count toward your local standing. Three deliveries earn **Neighbor**. Ten earn **Supplier** and two extra nickel per board order. Standing is separate in each town. Warrants are tracked separately in [the town watch](law.md).
 
-Shopkeepers share a local stockroom. A sale to one shop can replenish another. Businesses have a daily budget by profession, from 60 nickel in a hamlet to 140 in a city. Purchases add to that budget. Local prices vary with both location and supply. The server applies daily changes on demand when someone next uses a town service.
+Shopkeepers share a local stockroom. A sale to one shop can replenish another. Businesses have a daily budget by profession, from 60 nickel in a hamlet to 140 in a city. Sales add coins to the till. The daily buying limit resets at dawn. Local prices vary with both location and supply. The server applies daily changes on demand when someone next uses a town service.
 
-Daytime travelers and shoppers walk between storefronts and the well. Each can take one common item per town day, adding its price to the shop budget. They leave at least four in stock. These visitors wear a selection of the existing resident outfits.
+Daytime travelers and shoppers walk between storefronts and the well. Each can take one common item per town day, adding its price to the till. They leave at least four in stock. These visitors wear a selection of the existing resident outfits.
 
 The first interaction after dawn settles outstanding days, up to seven days of catch-up. Basic supplies move gradually toward half capacity. Locally produced goods need actual batches or deliveries to refill shortages. Production depends on which professions are present. Examples include the miller turning wheat into flour, the baker using flour and charcoal for bread and the tanner turning cow hides into leather. Flour is a trade good in this preview. Players can sell [raw game and wild hides](wilderness.md) to butchers and tanners respectively.
 
@@ -152,7 +165,7 @@ Use the Overworld on seed `777777` with structures enabled. Start in Spectator b
 Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test world. Restart checks close the world and open the saved copy again. Use ordinary terrain without ReTerraForged. Set `CTA_TOWN_TEST` to `full` for the complete district and household tours, `justice` for the current town laws, or `forest` for the orchard and chopping block.
 
 ```powershell
-$version = '0.4.0-beta.3.1-build.1.2'
+$version = '0.4.0-beta.3.1-build.1.3'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {
@@ -177,6 +190,6 @@ $results = @{
 
 For a new version, change the build and test version together. After all five suites pass, run the recording command without `-VerifyOnly` to update the versioned evidence in `src/preview/resources/ages-verification.json`. It records outcomes only. Keep the logs local. Build with `.\gradlew.bat -PtownPreview build`, verify the packaged JAR in an isolated profile and use `-VerifyOnly` against its logs before publishing. A failed or incomplete run blocks the recording step.
 
-The tested Beta 3.1 Build 1.2 preview JAR has SHA-256 `779dfdaefab5f416e9b218e78247a47ed24cec40e77c5a61bbd21fa2b950b7ac`. Build output can differ across environments.
+The tested Beta 3.1 Build 1.3 preview JAR has SHA-256 `3cc7451b9853616856501a119d8fd70f77987925c68efeb7dbe58abd75168ff5`. Build output can differ across environments.
 
 All vanilla structures remain disabled in this preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

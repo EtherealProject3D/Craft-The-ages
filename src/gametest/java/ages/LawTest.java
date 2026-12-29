@@ -11,9 +11,32 @@ import net.minecraft.world.level.block.AbstractBedBlock;
 import static ages.TradeTest.*;
 
 final class LawTest {
-    private static Mob find(ServerPlayer p,String name){
+    private static Mob loaded(ServerPlayer p,String name){
         for(var e:p.level().getAllEntities())if(e instanceof Mob m&&m.isAlive()&&m.getName().getString().contains(name))return m;
+        return null;
+    }
+    private static Mob find(ServerPlayer p,String name){
+        var m=loaded(p,name);
+        if(m!=null)return m;
         throw new AssertionError("LAW Missing "+name);
+    }
+    // On the third conviction and later, banishment moves the player beyond a
+    // random town edge. Returning to the board loads the block immediately,
+    // but the residents in other chunks may take several ticks to be tracked.
+    private static void afterBanishment(ClientGameTestContext c,TestServerContext server,String name,
+            java.util.function.BiConsumer<ServerPlayer,Mob> interact){
+        for(int i=0;i<40;i++){
+            if(server.computeOnServer(s->{
+                var p=s.overworld().players().getFirst();
+                var m=loaded(p,name);
+                if(m==null)return false;
+                interact.accept(p,m);
+                return true;
+            }))return;
+            if(i==0)System.out.println("LAW waiting for "+name+" to load after banishment");
+            c.waitTicks(5);
+        }
+        throw new AssertionError("LAW Missing "+name+" after returning to the board");
     }
     private static String label(ServerPlayer p,int i){return icon(p,i).getHoverName().getString();}
     private static void watch(ServerPlayer p,String status){
@@ -170,7 +193,8 @@ final class LawTest {
             watch(p,"No local warrant");
             System.out.println("LAW enforced custody and 1/2 dawn releases OK");
             p.closeContainer();
-            var r=find(p,"Town guard");
+        });
+        afterBanishment(c,server,"Town guard",(p,r)->{
             r.hurtServer(p.level(),p.damageSources().playerAttack(p),1);
             watch(p,"Assault on the watch");
             p.closeContainer();
@@ -188,7 +212,9 @@ final class LawTest {
             watch(p,"No local warrant");
             System.out.println("LAW guard arrest and three nights OK");
             p.closeContainer();
-            find(p,"Baker").hurtServer(p.level(),p.damageSources().playerAttack(p),1);
+        });
+        afterBanishment(c,server,"Baker",(p,r)->{
+            r.hurtServer(p.level(),p.damageSources().playerAttack(p),1);
             watch(p,"Assault");
             p.closeContainer();
         });
@@ -233,7 +259,9 @@ final class LawTest {
             watch(p,"No local warrant");
             System.out.println("LAW traveling hunter arrest OK");
             p.closeContainer();
-            find(p,"Town guard").hurtServer(p.level(),p.damageSources().playerAttack(p),100);
+        });
+        afterBanishment(c,server,"Town guard",(p,r)->{
+            r.hurtServer(p.level(),p.damageSources().playerAttack(p),100);
             watch(p,"Murder");
             var guest=customer(p);
             use(guest,new BlockPos(-6860,68,75));
@@ -244,7 +272,7 @@ final class LawTest {
             UseEntityCallback.EVENT.invoker().interact(guest,p.level(),InteractionHand.MAIN_HAND,p,null);
             check(balance(guest)==0&&p.containerMenu!=p.inventoryMenu,"LAW no partial payout or arrest");
             click(p,11,0);
-            var spawn=s.overworld().getRespawnData().pos();
+            var spawn=p.level().getRespawnData().pos();
             check(p.blockPosition().closerThan(spawn,8),"LAW return to "+spawn+" got "+p.position());
             check(balance(p)==8,"LAW preserve coins after sentence");
             System.out.println("LAW capital sentence OK");

@@ -11,7 +11,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.*;
 
 // Only the seats in the town plan are public. A nearby staircase is never a bench.
-record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
+record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean game){
+    Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
+        this(pos,approach,exit,tavern,false);
+    }
     private static final Identifier CHAIR=Identifier.parse("mcwfurnitures:chair");
     static final String TAG="crafttheages_seat";
 
@@ -45,15 +48,14 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
                 for(int v:p.stools(l))
                     result.add(new Seat(at(l,cx,cz,1,v),at(l,cx,cz,0,v),exit,true));
                 for(int v:p.boards(l)){
-                    result.add(new Seat(at(l,cx,cz,-2,v),at(l,cx,cz,-1,v),exit,true));
-                    if(p.layout<16)continue;
+                    result.add(new Seat(at(l,cx,cz,-2,v),at(l,cx,cz,-1,v),exit,true,true));
                     // A booth has an end chair. Standard tables have a second
                     // seat by the wall, reached past the side of the table.
                     if(p.board(l,v)==-4)
-                        result.add(new Seat(at(l,cx,cz,-4,v-1),at(l,cx,cz,-3,v-1),exit,true));
+                        result.add(new Seat(at(l,cx,cz,-4,v-1),at(l,cx,cz,-3,v-1),exit,true,true));
                     else{
                         int side=p.pub(l)==2&&v==6?1:-1;
-                        result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-4,v+side),exit,true));
+                        result.add(new Seat(at(l,cx,cz,-4,v),at(l,cx,cz,-4,v+side),exit,true,true));
                     }
                 }
                 if(p.layout<16)continue;
@@ -119,6 +121,9 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
         if(!level.hasChunkAt(pos)||!level.getBlockState(pos.above()).getCollisionShape(level,pos.above()).isEmpty())return false;
         var state=level.getBlockState(pos);
         if(state.is(Blocks.SPRUCE_STAIRS)||customSeat(state))return true;
+        return modChair(state);
+    }
+    static boolean modChair(net.minecraft.world.level.block.state.BlockState state){
         var key=BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return key.getNamespace().equals("mcwfurnitures")&&key.getPath().endsWith("_chair")
             &&state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
@@ -131,7 +136,8 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
         reservations.computeIfAbsent(level,key->new HashMap<>()).put(pos,new java.lang.ref.WeakReference<>(who));
     }
     static boolean available(ServerLevel level,BlockPos pos,LivingEntity who){
-        if(!who.isAlive()||who.isPassenger()||who.isSpectator()||!intact(level,pos))return false;
+        if(!who.isAlive()||who.isPassenger()||who.isSpectator()||!intact(level,pos)
+                ||Games.reserved(level,pos,who))return false;
         var map=reservations.get(level);
         if(map!=null){
             var ref=map.get(pos);
@@ -145,7 +151,8 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
             e->e.isVehicle()||e instanceof LivingEntity&&!e.isSpectator()).isEmpty();
     }
     boolean available(ServerLevel level,Resident who){
-        return level.hasChunkAt(approach)&&available(level,pos,who);
+        // Keep game chairs available for players and their invited guests.
+        return (!game||Games.playing(who))&&level.hasChunkAt(approach)&&available(level,pos,who);
     }
 
     boolean sit(ServerLevel level,Resident who){return sit(level,pos,who,tavern);}
@@ -175,6 +182,7 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
         who.setYRot(view.toYRot());
         who.setYBodyRot(view.toYRot());
         who.setYHeadRot(view.toYRot());
+        if(who instanceof net.minecraft.server.level.ServerPlayer player)Games.seated(player,pos);
         return true;
     }
 }

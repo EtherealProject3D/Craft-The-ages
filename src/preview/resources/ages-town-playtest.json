@@ -102,11 +102,11 @@
   },
   {
     "title": "Buying and selling",
-    "tip": "Right-click a working merchant. Negative green prices cost nickel. Positive orange prices pay you.",
+    "tip": "Right-click a merchant at work. Choose Browse wares to buy or Offer goods to see what they need. Inns and taverns only serve customers.",
     "tests": [
       {
         "name": "First coins",
-        "steps": "Bring six wheat to the baker. Sell one at Qty 1. Select Qty 5, then sell the other five. Verify both payments.",
+        "steps": "Bring six wheat to the baker's counter. Choose Offer goods and select wheat. Decline the first quote, then accept one for a single wheat. Choose Max for the remaining five. Verify both payments.",
         "route": "trade"
       },
       {
@@ -121,7 +121,7 @@
       },
       {
         "name": "Stock and budget",
-        "steps": "Sell several batches to the same business. Look for declining prices or a full stockroom. Check the buying budget.",
+        "steps": "Offer several batches to the same trade. Check the buying budget and stock limit. Try a warehouse for mixed goods. Specialists may pay more. Check again at dawn.",
         "route": "trade"
       },
       {

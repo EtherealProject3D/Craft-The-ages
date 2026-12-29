@@ -23,6 +23,7 @@ final class TradeMenu extends ChestMenu {
     private final int plot;
     private final String user;
     private final List<Market.Line> offers;
+    private final SupplierMenu supply;
     private Ledger view;
     private ShopBook business;
     private boolean jobs;
@@ -68,7 +69,10 @@ final class TradeMenu extends ChestMenu {
         this.chatOnly=chatOnly;
         if(chatOnly)startChat();
         justice=Law.officer(npc);
-        offers=npc==null?List.of():Market.offers(t,npc.trade(),Ledger.read(level,t).counts().getOrDefault("works",0)/2);
+        var lines=npc==null?List.<Market.Line>of():Market.offers(t,npc.trade(),Ledger.read(level,t).counts().getOrDefault("works",0)/2);
+        offers=lines.stream().filter(Market.Line::buying).toList();
+        var wanted=lines.stream().filter(l->!l.buying()).toList();
+        supply=npc!=null&&Market.buysAtCounter(npc.trade())&&!wanted.isEmpty()?new SupplierMenu(t,npc,p,wanted):null;
         paint();
         Commerce.record(player,town,view);
     }
@@ -120,12 +124,12 @@ final class TradeMenu extends ChestMenu {
         icon(8,Purse.GOLD,"Get gold",SELL,"Exchange 10 nickel for 1 gold.");
         icon(7,Purse.NICKEL,"Get nickel",SELL,"Exchange 1 gold for 10 nickel.");
         if(npc!=null&&npc.getType()==TownPreview.RESIDENT)icon(3,Items.FEATHER,"Talk",INFO,"Speak with "+npc.getName().getString());
-        if((npc!=null&&!justice&&!roomsOnly())||stall>=0)
+        if((npc!=null&&!justice&&!roomsOnly()&&(supply==null||supply.browsing()))||stall>=0)
             icon(5,Items.CHEST,"Qty "+(bulk?5:1),INFO,"Click to switch between 1 and 5.",
-                stall<0?"Applies to shop purchases and sales.":"Applies to stall price changes.");
+                stall<0?"Applies to purchases.":"Applies to stall price changes.");
         icon(49,Items.PAPER,notice,INFO,"Only standard, unmodified goods are accepted.","Payments use the hotbar and backpack.");
         if(justice)watch();
-        else if(npc!=null)shop();
+        else if(npc!=null)shop(purse);
         else if(plot>=0)homestead();
         else if(directory)directory();
         else if(stall>=0)stall();
@@ -149,7 +153,7 @@ final class TradeMenu extends ChestMenu {
                 "Upstairs bed at "+town.coords(town.rooms.get(i)));
         }
     }
-    private void shop(){
+    private void shop(Purse purse){
         var role=npc.trade();
         if(role==Resident.Trade.INNKEEPER)rooms();
         if(roomsOnly()){
@@ -158,24 +162,27 @@ final class TradeMenu extends ChestMenu {
         }
         if(npc.getType()==TownPreview.RESIDENT&&Enterprise.recipe(role)!=null)
             row(48,Items.LECTERN,"Business","Work a shift, lease this shop or manage it.");
+        var job=Market.job(town,view.day());
+        if(job.client()==role&&view.job(user).equals("taken"))
+            icon(46,job.good().item(),"Deliver contract",SELL,job.count()+" x "+job.good().title(),
+                "Payment  "+job.pay()+" nickel");
+        if(supply!=null&&!supply.browsing()){
+            supply.paint(this,view,purse);
+            return;
+        }
         icon(2,Items.EMERALD,"Buy from "+role.title,BUY,"Prices are in nickel.","Choose the quantity before buying.");
-        icon(6,Items.CHEST,"Sell to "+role.title,SELL,"Budget  "+view.till(town,role)+" nickel","Stock is shared across town.");
+        if(supply!=null)row(6,Items.CHEST,"Offer goods","See what I need and ask for a price.");
         for(int i=0;i<PAGE&&page*PAGE+i<offers.size();i++){
             var line=offers.get(page*PAGE+i);
             var g=line.good();
             var firm=managed(view,line);
             int quantity=firm==null?view.stock(g):firm.num("finished");
             boolean unlocked=g.unlocked(player);
-            boolean buy=line.buying();
-            String title=(buy?"Buy  ":"Sell  ")+g.title()+"   "+(firm==null?line.price(town,view):firm.ask())+" n";
-            icon(place(i),g.item(),title,!unlocked?ChatFormatting.RED:buy?BUY:SELL,
+            String title="Buy  "+g.title()+"   "+(firm==null?line.price(town,view):firm.ask())+" n";
+            icon(place(i),g.item(),title,!unlocked?ChatFormatting.RED:BUY,
                 firm==null?"Town stock  "+quantity+" / "+g.capacity():firm.get("name")+" · Shop stock "+quantity+" / "+firm.limit(),
-                !unlocked?"Locked. "+g.requires()+" first.":buy&&quantity==0?"Sold out":!buy&&quantity==g.capacity()?"Fully supplied":"Quantity "+(bulk?5:1));
+                !unlocked?"Locked. "+g.requires()+" first.":quantity==0?"Sold out":"Quantity "+(bulk?5:1));
         }
-        var job=Market.job(town,view.day());
-        if(job.client()==role&&view.job(user).equals("taken"))
-            icon(46,job.good().item(),"Deliver contract",SELL,job.count()+" x "+job.good().title(),
-                "Payment  "+job.pay()+" nickel");
         if((role==Resident.Trade.INNKEEPER||role==Resident.Trade.BAKER)&&Law.eligible(player))
             icon(43,Items.BREAD,stealing?"Confirm theft":"Steal bread",ChatFormatting.RED,
                 "Petty theft · 1 night","Steal one loaf from town stock.","Click twice to confirm.");
@@ -361,6 +368,7 @@ final class TradeMenu extends ChestMenu {
             if(view!=Ledger.read(level,town)){
                 notice="Market changed. Review the new price.";
                 if(business!=null)business.stale();
+                if(supply!=null)supply.stale();
             }
             else {
                 var next=view.copy(view.day());
@@ -388,6 +396,12 @@ final class TradeMenu extends ChestMenu {
     private String act(int slot,Purse purse,Ledger next){
         if(slot!=43)stealing=false;
         if(roomsOnly()&&slot!=38&&slot!=42&&slot!=3&&slot!=7&&slot!=8)return "The kitchen opens at 06:00.";
+        if(supply!=null&&business==null&&(!supply.browsing()||slot==6)
+                &&!(supply.welcome()&&(slot==3||slot==46||slot==48))){
+            if(Law.local(player,town)!=null)return "Clear your warrant.";
+            page=0;
+            return supply.act(slot,purse,next);
+        }
         if(jobs){
             if(slot==47)jobs=false;
             return "Town board";
@@ -513,19 +527,12 @@ final class TradeMenu extends ChestMenu {
         }
         int amount=n*line.price(town,view);
         int till=view.till(town,npc.trade());
-        if(line.buying()){
-            if(view.stock(g)<n)return "Need "+n+", stock "+view.stock(g)+". Check quantity.";
-            String error=purse.pay(amount);
-            if(error!=null)return error;
-            if(!purse.give(g.item(),n))return Purse.FULL;
-        }else{
-            if(till<amount)return "Merchant budget spent. Try tomorrow.";
-            if(view.stock(g)+n>g.capacity())return "Town stock is full.";
-            if(!purse.take(g.item(),n))return "Bring "+n+" "+g.title()+".";
-            if(!purse.earn(amount))return Purse.FULL;
-        }
-        next.change(g,line.buying()?-n:n);
-        next.counts().put("till."+npc.trade(),till+(line.buying()?amount:-amount));
+        if(view.stock(g)<n)return "Need "+n+", stock "+view.stock(g)+". Check quantity.";
+        String error=purse.pay(amount);
+        if(error!=null)return error;
+        if(!purse.give(g.item(),n))return Purse.FULL;
+        next.change(g,-n);
+        next.counts().put("till."+npc.trade(),till+amount);
         return null;
     }
     private String listing(int slot,boolean right,Purse purse,Ledger next){

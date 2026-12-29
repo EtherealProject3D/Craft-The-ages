@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.2** · `0.4.0-beta.3.1-build.1.2` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.3** · `0.4.0-beta.3.1-build.1.3` · Minecraft Java 26.3 · Fabric
 
 ## Take a walk through Elderford
 
@@ -80,25 +80,34 @@ Each town chooses names and interiors from its survey. Names stay with their bui
 
 The projecting sign shows the house name and a mug. The small plaque by the door reads **Tavern Hours** above **16:00 – 02:00**. Earlier plaques used “Publican,” the old term for the tavern keeper. The new wording appears when that plaque loads.
 
-Right-click a vacant stool with an empty hand. Face the keeper through the opening above the counter and right-click to trade. Select ale, cider or wine at the top left. A minus sign shows what you pay in nickel. A plus sign shows what the keeper pays you for supplies like glass or honey bottles.
+Right-click a vacant stool with an empty hand. Face the keeper through the opening above the counter and right-click to trade. Order ale, cider or wine. Inns and taverns sell to guests. Take spare honey bottles or brewing ingredients to a [brewery](commerce.md#selling-supplies).
 
 ![The tavern menu with three copper mugs and the price of each drink](preview/b312-drinks.png)
 
 In Survival, look away from the keeper and hold **Use** to drink. You can drink at full hunger. Sneak to stand. Try the other seats as customers arrive in the evening. Freshly generated taverns give diners a clear path to the tables and put trays on solid counters. Existing buildings keep their furniture.
 
+## Table service
+
+Sit in a dining chair while the kitchen is open. A server walks over, takes your order and returns with it. Stay seated until delivery. You pay on delivery and can check your running total. Leaving early cancels an undelivered order. To order again, right-click the tabletop with an empty hand. The inn serves meals from 06:00 to 22:00.
+
+At a game board use **Call server** between moves. A round includes the other seated players at the same table. The person placing the order pays the whole bill. Return to the game to continue playing. Eating, drinking and burping sounds are muted inside inns and taverns. The room ambience and optional music continue.
+
+![Ordering a round between moves](preview/b313-round.png)
+
 ## Tavern games
 
 ![The game picker with six illustrated choices](preview/b312-games.png)
 
-1. Choose **F7 → Evening**, then **F7 → Game table** in the Superflat tour. In any town, stand by a tavern board during opening hours and right-click it. You can also use `/ages games` beside the table.
+1. Choose **F7 → Evening**, then **F7 → Game table** in the Superflat tour. Right-click a chair at the board to sit. Right-click that board or use `/ages games`. Standing beside it, sitting at the bar or using another board's chair won't work.
 2. Left-click a tile to see the rules for Liar's Dice, Hazard, Thirty-One, Checkers, Nine Men's Morris or Chess. **Back to games** returns to the six choices.
-3. Choose **Play free** against the house or **Invite free** for a friend. Select a nickel amount in the same row for a wager. Use the on-screen moves to play.
+3. Choose **Play free** against the house or **Invite free** for a friend or patron. Select a nickel amount in the same row for a wager. Use the on-screen moves to play.
 
 ![The rules for Liar's Dice and the choice of a free game or a wager](preview/b312-stakes.png)
 
 * Practice free or stake **1, 2 or 5 nickel** per side. The house opponent plays automatically. Each table has a limited house purse that starts at 24 nickel.
-* Invite a nearby player for 30 seconds. Both players must be at the table when the invitation is accepted. Both pay the displayed stake then. A winner takes the pot. A draw returns both stakes.
-* Stay near the table. Resignation, departure or two minutes without a move forfeits the game. Closing time cancels play and refunds the stakes. A saved unfinished match becomes a refund after restart. If your inventory is full, make space and type `/ages games` to collect.
+* Pick a player in the same tavern. They get an on-screen prompt and chat links to view or decline. Sit in the opposite chair within 30 seconds to accept. Both pay the displayed stake on acceptance. A winner takes the pot. A draw returns both stakes.
+* Available off-duty patrons can join too. Each has a one-in-four chance of declining. A patron who declines leaves your list for 60 seconds.
+* Stay seated. Escape or **X** asks whether to resign. Standing up, disconnecting or letting two minutes pass without a move forfeits play. Closing time cancels play and refunds the stakes. A saved unfinished match becomes a refund after restart. If your inventory is full, make space and type `/ages games` to collect.
 
 ## Optional local music
 
@@ -126,7 +135,9 @@ With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and r
 | --- | --- |
 | `design` | Settlement sizes, shop access, catalog, posted names, game payouts and world reload |
 | `furniture` | F7 clock, passenger positions, occupied seats, dismounts, planter and banner views, saved signs |
-| `games` | Mouse selection, stakes, a move in each game and a Thirty-One showdown at GUI scale 3 |
+| `games` | Chair checks, invitations, resignation, mouse selection, stakes and a move in each game |
+| `dining` | Inn and tavern service, quiet rooms, cancellation, bills and a round during chess |
+| `updates` | Title screen, transfer menus, clock migration, reset and settings persistence |
 | `service` | Take a stool, order and drink all three mugs in Survival, check the bill, stock and dismount |
 | `shift` | Staff, crowds and reopened service, plus seating and routes in 60 layouts across three sizes, five interiors and four directions |
 | `journal` | Open Survival from the town checklist, save notes and use the metallurgy workshop |

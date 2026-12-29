@@ -42,7 +42,17 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
         w.setAttached(Commerce.BOOKS,Map.copyOf(all));
     }
     int stock(Market.Good g){return counts.getOrDefault(g.key(),g.capacity()/2);}
-    int till(Town t,Resident.Trade trade){return counts.getOrDefault("till."+trade,40+20*t.rank());}
+    private static int allocation(Town t){return 40+20*t.rank();}
+    int till(Town t,Resident.Trade trade){return counts.getOrDefault("till."+trade,allocation(t));}
+    // Daily buying allowance is independent of revenue from retail sales.
+    int budget(Town t,Resident.Trade trade){
+        int remaining=allocation(t)-counts.getOrDefault("spent."+trade,0);
+        return Math.max(0,Math.min(remaining,till(t,trade)));
+    }
+    void spend(Town t,Resident.Trade trade,int amount){
+        counts.put("till."+trade,till(t,trade)-amount);
+        counts.merge("spent."+trade,amount,Integer::sum);
+    }
     void change(Market.Good g,int amount){counts.put(g.key(),Math.clamp(stock(g)+amount,0,g.capacity()));}
     void process(Town t,Resident.Trade role,String input,int need,String output,int made){
         if(!t.has(role))return;
@@ -54,7 +64,7 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
     static net.minecraft.world.item.Item serve(ServerLevel w,Town t,int guest,boolean tavern){
         var book=read(w,t);
         var menu=tavern?List.of("bread","cheese","ale","smoked_meat","cider","wine")
-            :List.of("bread","cooked_beef","honey_bottle","baked_potato","cooked_cod");
+            :List.of("bread","cooked_beef","cider","baked_potato","cooked_cod");
         for(int i=0;i<menu.size();i++){
             var dish=Market.goods.get(menu.get(Math.floorMod(guest+book.day+i,menu.size())));
             if(book.stock(dish)<1)continue;
@@ -82,9 +92,9 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
             for(var role:t.shops.keySet()){
                 var bid=Market.offers(t,role).stream().filter(l->!l.buying()&&l.good()==g).findFirst();
                 if(bid.isEmpty()||unit>bid.get().price(t,this))continue;
-                int n=Math.min(Math.min(4,left),Math.min((50000-cash)/unit,till(t,role)/unit));
+                int n=Math.min(Math.min(4,left),Math.min((50000-cash)/unit,budget(t,role)/unit));
                 if(n<=0)continue;
-                counts.put("till."+role,till(t,role)-unit*n);
+                spend(t,role,unit*n);
                 counts.put(key+".left",left-n);
                 counts.put(key+".cash",cash+n*unit);
                 if(n==left)claims.remove(key+".item");
@@ -95,7 +105,7 @@ record Ledger(long day,Map<String,Integer> counts,Map<String,String> claims){
     }
     private void dawn(Town t){
         claims.keySet().removeIf(k->k.startsWith("today.")||k.startsWith("order.")||k.startsWith("room.")||k.startsWith("job.")||k.startsWith("bounty.")||k.startsWith("visitor."));
-        counts.keySet().removeIf(k->k.startsWith("till."));
+        counts.keySet().removeIf(k->k.startsWith("till.")||k.startsWith("spent."));
         supplyStalls(t);
         // Local consumption and normal deliveries tend slowly toward half stock.
         for(var g:Market.goods.values()){

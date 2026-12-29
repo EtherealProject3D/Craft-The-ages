@@ -76,7 +76,8 @@ public final class TavernServiceTest implements FabricClientGameTest {
                     var t=Town.find(w,p.blockPosition());
                     return new Purse(p).balance()-Market.goods.get(name).price(t,Ledger.read(w,t));
                 });
-                TestMouse.trade(c,40,56+i*21);
+                c.runOnClient(mc->check(mc.player.containerMenu.getSlot(6).getItem().isEmpty(),"tavern serves customers only"));
+                TestMouse.trade(c,40+(i%2)*190,56+(i/2)*29);
                 c.waitTicks(8);
                 test.runOnServer(s->{
                     var p=s.overworld().players().getFirst();
