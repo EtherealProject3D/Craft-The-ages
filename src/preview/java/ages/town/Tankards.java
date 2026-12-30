@@ -1,0 +1,109 @@
+package ages.town;
+
+import ages.Ages;
+import ages.BarCounter;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.*;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Level;
+
+/** The counter's block state is the stock. A served drink carries one physical mug. */
+public final class Tankards {
+    private Tankards(){}
+    private static final String MUG="crafttheages_tavern_tankard";
+
+    static ItemStack serving(Item item){
+        var stack=new ItemStack(item);
+        if(item instanceof Drink)CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->tag.putBoolean(MUG,true));
+        return stack;
+    }
+    public static final class Drink extends Item {
+        public Drink(Item.Properties properties){super(properties);}
+        @Override public ItemStack finishUsingItem(ItemStack stack,Level level,LivingEntity user){
+            int before=stack.getCount();
+            var data=stack.get(DataComponents.CUSTOM_DATA);
+            var rest=super.finishUsingItem(stack,level,user);
+            if(!(user instanceof ServerPlayer p)||data==null||!data.copyTag().getBooleanOr(MUG,false))return rest;
+            // A successful handoff in Creative consumes the borrowed mug too.
+            // An ordinary creative sip away from the bar still grants no free item.
+            if(p.hasInfiniteMaterials()){
+                if(Dining.empty(p)&&rest.getCount()==before)rest.shrink(1);
+                return rest;
+            }
+            if(rest.getCount()>=before||Dining.empty(p))return rest;
+            var empty=new ItemStack(Ages.item("empty_tankard"));
+            if(rest.isEmpty())return empty;
+            p.getInventory().placeItemBackInInventory(empty,Prediction.SERVER_ONLY);
+            return rest;
+        }
+    }
+
+    private record Shelf(BlockPos pos,int stock){}
+    private static List<Shelf> shelves(ServerLevel w,Town t,Plan.Lot l){
+        // The main run is at u=2. Include its returns and serving counters on the bar side
+        // only, never the decorative window counters across the aisle.
+        var station=Taproom.trayStation(t,l);
+        int row=station==null?3:Hours.v(t,l,station);
+        var shelves=new ArrayList<Shelf>();
+        for(int u=1;u<l.span();u++)for(int v=1;v<l.depth();v++){
+            var pos=t.at(l,u,1,v);
+            if(!w.hasChunkAt(pos))continue;
+            int stock=BarCounter.count(w.getBlockState(pos));
+            if(stock>=0)shelves.add(new Shelf(pos,stock));
+        }
+        shelves.sort(Comparator.comparingInt((Shelf s)->Hours.u(t,l,s.pos)==2?0:1)
+            .thenComparingInt(s->Math.abs(Hours.v(t,l,s.pos)-row)));
+        return shelves;
+    }
+    static BlockPos shelf(ServerLevel w,Town t,Plan.Lot l){
+        for(var shelf:shelves(w,t,l))if(shelf.stock>0)return shelf.pos;
+        return null;
+    }
+    static boolean take(ServerLevel w,Town t,Plan.Lot l,int n){
+        if(n<=0)return n==0;
+        var shelves=shelves(w,t,l);
+        if(shelves.stream().mapToInt(Shelf::stock).sum()<n)return false;
+        int remaining=n;
+        for(var shelf:shelves){
+            int count=Math.min(remaining,shelf.stock);
+            if(count==0)continue;
+            if(!BarCounter.change(w,shelf.pos,-count)){
+                // Every earlier shelf was emptied. Restore its exact count, even if a
+                // neighbor update removed a later counter after the stock check.
+                int displaced=0;
+                for(var prior:shelves){
+                    if(prior==shelf)break;
+                    if(prior.stock>0&&!BarCounter.change(w,prior.pos,prior.stock))displaced+=prior.stock;
+                }
+                put(w,t,l,displaced);
+                return false;
+            }
+            remaining-=count;
+            if(remaining==0)return true;
+        }
+        return false;
+    }
+    static void put(ServerLevel w,Town t,Plan.Lot l,int n){
+        if(n<=0)return;
+        for(var shelf:shelves(w,t,l)){
+            int count=Math.min(n,4-shelf.stock);
+            if(count>0&&BarCounter.change(w,shelf.pos,count))n-=count;
+            if(n==0)return;
+        }
+        var at=t.at(l,3,1,3);
+        var empty=new ItemStack(Ages.item("empty_tankard"));
+        while(n>0){
+            int count=Math.min(n,empty.getMaxStackSize());
+            var drop=new ItemEntity(w,at.getX()+.5,at.getY()+.3,at.getZ()+.5,empty.copyWithCount(count));
+            drop.setDefaultPickUpDelay();
+            w.addFreshEntity(drop);
+            n-=count;
+        }
+    }
+}

@@ -140,9 +140,7 @@ final class Visitor extends Resident {
             if(pos==null)continue;
             var v=TownPreview.VISITOR.create(w,EntitySpawnReason.EVENT);
             if(v==null)break;
-            v.town=t;
-            v.identity=i;
-            v.local=local;
+            v.joinTown(t,i,local);
             v.stop=seed;
             v.addTag("cta_guest_"+i);
             v.addTag(local?"crafttheages_local":"crafttheages_traveler");
@@ -182,10 +180,50 @@ final class Visitor extends Resident {
 
     @Override boolean claims(BlockPos pos){return seat!=null&&seat.pos().equals(pos)&&tickCount<leaveAt;}
     @Override void prepareForGame(ServerLevel level){
+        PatronGames.release(level,this);
         super.prepareForGame(level);
         if(seat!=null&&restUntil!=0)leaveChair(level);
         target=null;
         seat=null;
+    }
+
+    void joinTown(Town town,int identity,boolean local){
+        this.town=town;
+        this.identity=identity;
+        this.local=local;
+    }
+    boolean freeForGame(Town t,int time){
+        return town!=null&&town.id.equals(t.id)&&!carrier&&!leaving&&!isPassenger()
+            &&restUntil==0&&(seat==null||!seat.game())
+            &&!isUsingItem()&&Neighborhood.active(identity,local,time)&&!pursuing&&!serving()
+            &&trade()!=Trade.TAVERN&&trade()!=Trade.INNKEEPER&&!entityTags().contains(Dining.STAFF)
+            &&isAlive()&&!isSleeping()&&!Games.playing(this);
+    }
+    void joinTable(ServerLevel w,Seat chair){
+        getNavigation().stop();
+        target=null;
+        shop=null;
+        seat=chair;
+        leaveAt=Integer.MAX_VALUE;
+        chair.reserve(w,this);
+        basket=getMainHandItem().copy();
+        setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+        errand="I'm meeting a friend for a game of cards.";
+    }
+    void leaveTable(ServerLevel w,Seat chair){
+        if(seat!=chair||!isAlive()||level()!=w)return;
+        var mount=getVehicle();
+        if(Seat.mount(mount)&&mount.blockPosition().equals(chair.pos())){
+            stopRiding();
+            if(!mount.isVehicle())mount.discard();
+        }
+        getNavigation().stop();
+        leaveChair(w);
+        retrySeat=tickCount+200;
+        leaveAt=tickCount+140;
+        target=chair.exit();
+        arrived=false;
+        errand="That was a good hand.";
     }
 
     private boolean rest(ServerLevel w,boolean indoor){
@@ -329,7 +367,7 @@ final class Visitor extends Resident {
     @Override public void rideTick(){
         super.rideTick();
         if(level() instanceof ServerLevel&&Games.playing(this))return;
-        if(!(level() instanceof ServerLevel w)||seat==null)return;
+        if(!(level() instanceof ServerLevel w)||seat==null||seat.game())return;
         var mount=getVehicle();
         if(mount!=null&&tickCount<restUntil&&Seat.intact(w,seat.pos())
                 &&Neighborhood.active(identity,local,Hours.time(w))
@@ -396,6 +434,7 @@ final class Visitor extends Resident {
     @Override protected void customServerAiStep(ServerLevel w){
         super.customServerAiStep(w);
         if(!isPassenger()&&traffic.yieldDoor(w,this))return;
+        if(seat!=null&&seat.game())return;
         if(Games.playing(this)||Dining.attend(w,this)||isPassenger()||tickCount%10!=0)return;
         int time=Math.floorMod(w.getOverworldClockTime(),24000);
         if(town!=null&&town.plan.layout>=16&&!carrier){
@@ -421,6 +460,10 @@ final class Visitor extends Resident {
         }
         if(hand==InteractionHand.MAIN_HAND&&!level().isClientSide()){
             getLookControl().setLookAt(p,60,45);
+            if(seat!=null&&seat.game()&&Seat.mount(getVehicle())&&getVehicle().blockPosition().equals(seat.pos())
+                    &&p instanceof ServerPlayer user&&!user.isPassenger()
+                    &&Commerce.mayUseFurniture(user,seat.pos())&&Seat.sit(user.level(),seat.pos(),user,true))
+                return InteractionResult.SUCCESS;
             if(carrier&&p instanceof ServerPlayer player){
                 var book=Ledger.read(player.level(),town);
                 var g=Market.goods.get(book.claims().get("cargo"));

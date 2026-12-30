@@ -87,6 +87,18 @@ final class Plan {
     Plan(int[] survey,long seed,int sea,int layout){
         this(survey,seed,sea,layout,District.Size.LEGACY);
     }
+    // A single pre-surveyed tavern. No street planner, other businesses or housing.
+    Plan(Lot tavern,long seed,int layout){
+        size=District.Size.HAMLET;radius=size.radius;
+        base=tavern.y();sea=base-3;
+        heights=new int[SIZE*SIZE];Arrays.fill(heights,base);
+        this.layout=layout;this.seed=seed;rng=new Random(seed);
+        taverns.add(tavern);
+        // The three walkable rows between the coloured kerbs lead to this door.
+        for(int u=-16;u<=16;u++)for(int v=-11;v<=-9;v++)paving.put(tavern.point(u,v),base);
+        district=new District(this);
+    }
+    boolean tavernWorkshop(){return lots.isEmpty()&&taverns.size()==1;}
     Plan(int[] survey,long seed,int sea,int layout,District.Size size){
         this.size=size;
         radius=size.radius;

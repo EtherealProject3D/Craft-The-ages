@@ -14,11 +14,14 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.*;
 
 /** The same list of parts drives the Creative tabs, flat showroom and generated architecture. */
 public final class Decor {
-    private static final Map<String,Piece> CATALOG=new LinkedHashMap<>();
+    private record Entry(Block block,int tab){}
+    private static final Map<String,Entry> CATALOG=new LinkedHashMap<>();
+    private static final Map<Block,String> IDS=new IdentityHashMap<>();
     private static final List<String> TABS=List.of("timber","signs","tavern","homes","shops","streets",
         "forestry","agriculture","kitchen","metallurgy","tools","armory","commerce","transport","primitive");
     private static final List<String> ICONS=List.of("braced_panel","striped_awning","copper_tankard","key_rack",
@@ -28,23 +31,21 @@ public final class Decor {
     public static List<String> all(){return List.copyOf(CATALOG.keySet());}
     public static Set<Block> signboards(){
         var signs=new LinkedHashSet<Block>();
-        for(var piece:CATALOG.values())if(piece instanceof SignPiece)signs.add(piece);
+        for(var entry:CATALOG.values())if(entry.block instanceof SignPiece)signs.add(entry.block);
         return Set.copyOf(signs);
     }
-    public static String id(BlockState state){return state.getBlock() instanceof Piece p?p.id:"";}
+    public static String id(BlockState state){return IDS.getOrDefault(state.getBlock(),"");}
     public static BlockState state(String id,Direction front){
-        Piece p=CATALOG.get(id);
+        Entry p=CATALOG.get(id);
         if(p==null)return null;
-        return p.defaultBlockState().setValue(Piece.FACING,front==null||front.getAxis().isVertical()?Direction.NORTH:front);
+        return p.block.defaultBlockState().setValue(Piece.FACING,front==null||front.getAxis().isVertical()?Direction.NORTH:front);
     }
-    private static class Piece extends HorizontalDirectionalBlock {
-        final String id;
-        final int tab;
+    static class Piece extends HorizontalDirectionalBlock {
         final boolean tall,wall;
         final Map<Direction,VoxelShape> shapes;
         Piece(Properties properties,String[] data){
             super(properties);
-            id=data[0];tab=Integer.parseInt(data[1]);
+            String id=data[0];
             wall=data[2].equals("wall");
             double[] b=new double[6];
             for(int i=0;i<6;i++)b[i]=Double.parseDouble(data[3+i]);
@@ -67,6 +68,10 @@ public final class Decor {
             registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH));
         }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING);}
+        @Override protected void affectNeighborsAfterRemoval(BlockState state,net.minecraft.server.level.ServerLevel level,BlockPos pos,boolean moved){
+            super.affectNeighborsAfterRemoval(state,level,pos,moved);
+            if(Decor.id(state).equals("guest_ledger"))ages.town.GuestLedger.removed(level,pos);
+        }
         @Override public BlockState getStateForPlacement(BlockPlaceContext ctx){
             if(tall&&!ctx.getLevel().isEmptyBlock(ctx.getClickedPos().above()))return null;
             Direction face=ctx.getClickedFace();
@@ -94,20 +99,31 @@ public final class Decor {
         boolean stone=Set.of("lime_plaster","fieldstone","stone_plinth","window_surround","stone_arch","stone_trough","village_well","hearth","drain_grate").contains(id);
         boolean fabric=id.endsWith("_awning")||id.endsWith("_banner")||id.equals("blue_runner")||id.equals("awning_corner");
         boolean metal=Set.of("merchant_scales","copper_tankard","wall_lantern","iron_chandelier").contains(id);
-        var block=(Piece)Ages.block(id,p->{
+        var block=Ages.block(id,p->{
+            // BedBlock handles both halves, occupancy, respawn and dimension rules.
+            if(id.equals("oak_bed"))return new BedBlock(DyeColor.BLUE,p.mapColor(MapColor.COLOR_BLUE)
+                .sound(SoundType.WOOD).strength(.2f).bounceRestitution(.75f).fallDistanceReduction(.5f)
+                .ignitedByLava().pushReaction(PushReaction.POPPED));
             p.strength(stone?1.6f:fabric?.5f:1.0f)
                 .mapColor(stone?MapColor.STONE:fabric?MapColor.WOOL:metal?MapColor.METAL:MapColor.WOOD)
                 .sound(stone?SoundType.STONE:fabric?SoundType.WOOL:metal?SoundType.METAL:SoundType.WOOD);
             if(light>0)p.lightLevel(s->light);
             if(data[2].equals("wall")||data[2].equals("ornament")||id.equals("guild_waypost"))p.noCollision();
             if(id.startsWith("guild_"))return new SignPiece(p,data);
+            if(id.equals("luggage_chest"))return new LuggageChest(p,data);
+            if(id.equals("serving_tray"))return new ServingTray(p,data);
+            if(id.equals("bar_counter"))return new BarCounter(p,data);
             return new Piece(p,data);
         });
-        CATALOG.put(id,block);
+        CATALOG.put(id,new Entry(block,Integer.parseInt(data[1])));
+        IDS.put(block,id);
         var key=ResourceKey.create(Registries.ITEM,Ages.id(id));
-        Ages.ITEMS.put(id,Registry.register(BuiltInRegistries.ITEM,key,new BlockItem(block,new Item.Properties().setId(key).useBlockDescriptionPrefix())));
+        var properties=new Item.Properties().setId(key).useBlockDescriptionPrefix();
+        if(block instanceof BedBlock)properties.stacksTo(1);
+        Ages.ITEMS.put(id,Registry.register(BuiltInRegistries.ITEM,key,new BlockItem(block,properties)));
     }
     private static int category(String id){
+        if(id.startsWith("music_disc_")||id.equals("empty_tankard"))return 2;
         var part=CATALOG.get(id);
         if(part!=null)return part.tab;
         if(id.startsWith("stone_")&&!id.equals("stone_club")||id.equals("cobblestone_hatchet"))return -1;

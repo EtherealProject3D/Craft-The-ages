@@ -1,6 +1,6 @@
 # Keeping two computers in sync
 
-**Craft the Ages · Beta 3.1 Build 1.14 · Fabric 26.3**
+**Craft the Ages · Beta 3.1 Build 1.15 · Fabric 26.3**
 
 ## Open the settings
 
@@ -10,7 +10,7 @@ If the other computer still has Build 1.3–1.8, [update it using the old title-
 
 ## First install on the other computer
 
-Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.14 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.14/craft-the-ages-0.4.0-beta.3.1-build.1.14.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. [Join a sharing LAN host](#optional-packs-on-your-home-network) to download the supported packs.
+Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.15 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.15/craft-the-ages-0.4.0-beta.3.1-build.1.15.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. [Join a sharing LAN host](#optional-packs-on-your-home-network) to download the supported packs.
 
 Start the same Fabric profile on both computers. Compare the installed build numbers before you join. A host on Build 1.3 or later checks the guest's build at login and explains a mismatch. Existing Build 1.2 towns work without regeneration. Keep backups of important worlds when switching beta versions.
 
@@ -26,9 +26,9 @@ Automatic checks contact the project's public GitHub release channel once per la
 
 ## Optional packs on your home network
 
-[Update both computers](#later-updates) to Build 1.14. Use a trusted private network and files you have permission to share. Existing worlds work.
+[Update both computers](#later-updates) to Build 1.15. Use a trusted private network and files you have permission to share. Existing worlds work.
 
-The new tree models and NPC skins are inside the Build 1.14 JAR. If both PCs already have the full Build 1.13 pack, they can keep it. A separate tree preview pack is unnecessary.
+Build 1.15 includes the new furniture, marked casks and music disc items in the JAR. The discs use the same private recordings as the taverns. If both PCs already have the complete Build 1.13 sound pack, keep it. To visit [Working Taverns](working-taverns.md) together, only the host needs the workshop save. Open it first, then open to LAN.
 
 Build 1.13 and later recognize the [normalized tavern recordings](town-design.md#prepare-a-private-sound-pack). The host needs the updated private sound pack as well as the mod. Guests with the complete Build 1.12 pack receive 66 changed files (about 370 MB). Both players keep their volume settings.
 
@@ -63,6 +63,7 @@ Manual sharing stops after a completed transfer, when you leave the page, or aft
 2. Without restarting, stand together in an Alehouse or Games Hall at 19:00. Music plays between **16:00 and 02:00**. Each computer plays its own copy, so you may hear different parts of the playlist.
 3. Under **F7 → Town design**, mute **Tavern music** on one PC and **Tavern ambience** on the other. The first player should hear only the tavern crowd and room effects, the second only music. Restore both sliders.
 4. Compare a Merchant's House, Stone Taproom or Garden Tavern. The original recording contains its own ambience and plays without the extra crowd track.
+5. Take a jukebox outside the tavern. Try **Alehouse Music Disc**, **Games Hall Music Disc** and **Tavern Music Disc**. Compare what each player hears near the jukebox, then walk away or eject the disc. Jukebox playback uses **Jukebox/Note Blocks** independently of the two tavern sliders.
 
 If one PC is quiet, confirm **Craft The Ages** is under **Selected** in **Options → Resource Packs**. Raise both tavern sliders and Minecraft's **Master Volume**, **Jukebox/Note Blocks** and **Ambient/Environment** above zero. Minecraft's **Music** slider can stay off. If the crowd track or style music is missing, check the host's pack and sync again.
 

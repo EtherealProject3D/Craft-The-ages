@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class DiningSounds {
     @Inject(method="play",at=@At("HEAD"),cancellable=true)
     private void quietDining(SoundInstance sound,CallbackInfoReturnable<SoundEngine.PlayResult> ci){
-        if(Dining.mealSound(sound.getIdentifier())&&Dining.quiet(Minecraft.getInstance().player))
+        if(Dining.mealSound(sound.getIdentifier())&&Dining.muted(Minecraft.getInstance().player,sound.getX(),sound.getY(),sound.getZ()))
             ci.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
     }
 }

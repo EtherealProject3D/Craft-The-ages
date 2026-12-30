@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Workshop 01. Keep the plaque ID stable even if a layout's style or size changes. */
-record TavernPlot(String id, String size, String footprint, String style) {
+public record TavernPlot(String id, String size, String footprint, String style) {
     static final String TYPE="Tavern";
     static final List<String> STYLES=List.of("Alehouse","Merchant's House","Stone Taproom","Games Hall","Garden Tavern");
-    static final List<TavernPlot> ALL;
+    public static final List<TavernPlot> ALL;
     static {
         var plots=new ArrayList<TavernPlot>();
         row(plots,"A","Compact","11 × 9");

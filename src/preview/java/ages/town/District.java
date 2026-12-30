@@ -67,8 +67,9 @@ final class District {
     final List<Site> sites=new ArrayList<>();
     final List<Gate> gates=new ArrayList<>();
     private final Plan p;
+    District(Plan plan){p=plan;} // A hand-planned workshop has no surrounding district.
     District(Plan plan,Set<Point> reserved){
-        p=plan;
+        this(plan);
         if(p.layout>=15||p.size!=Size.HAMLET)new Planner(reserved,false);
     }
     final List<Lot> gardens=new ArrayList<>(),projects=new ArrayList<>();

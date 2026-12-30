@@ -14,7 +14,9 @@ enum HomeAccess {
         var state=w.getBlockState(pos);
         var block=state.getBlock();
         if(block instanceof DoorBlock||block instanceof FenceGateBlock||block instanceof TrapDoorBlock)return ENTER;
-        if(Seat.customSeat(state)||block instanceof AbstractBedBlock||state.getMenuProvider(w,pos)!=null)return USE;
+        if(Seat.customSeat(state)||Seat.modChair(state)||block instanceof AbstractBedBlock
+                ||ages.Decor.id(state).equals("games_table")||ages.Decor.id(state).equals("guest_ledger")
+                ||ages.Decor.id(state).equals("luggage_chest")||state.getMenuProvider(w,pos)!=null)return USE;
         return BUILD;
     }
     static HomeAccess town(Ledger book,String owner,String id){

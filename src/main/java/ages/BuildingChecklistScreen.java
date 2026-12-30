@@ -137,7 +137,18 @@ final class BuildingChecklistScreen extends Screen {
     // Styles run down the left side so all three sizes fit on the smallest GUI.
     private int columnWidth(){return (w-96)/3;}
     private int column(int size){return w-(3-size)*columnWidth();}
+    private void workshopButton(String label,String target,int top){
+        if(minecraft.player==null||!minecraft.player.isCreative())return;
+        button(label,0,top,Math.min(w-170,110),()->{
+            flush();
+            if(minecraft.getConnection()!=null)minecraft.getConnection().sendCommand("ages design "+target);
+            minecraft.gui.setScreen(null);
+        }).setTooltip(Tooltip.create(Component.literal(target.equals("workshop")
+            ?"Create or revisit 15 working taverns in a Creative Superflat world."
+            :"Visit "+target+" in this world's tavern workshop.")));
+    }
     private void taverns(){
+        workshopButton("Workshop","workshop",157);
         int styles=TavernPlot.STYLES.size();
         for(int i=0;i<TavernPlot.ALL.size();i++){
             var entry=TavernPlot.ALL.get(i);
@@ -169,6 +180,7 @@ final class BuildingChecklistScreen extends Screen {
     private void notes(){
         String key="note."+(plot==null?log.key(index):plot.key());
         boolean shared=plot==null&&log.isTavern(index);
+        if(plot!=null)workshopButton("Visit "+plot.id(),plot.id(),65);
         var box=addRenderableWidget(MultiLineEditBox.builder().setX(x).setY(y+88)
             .setPlaceholder(Component.literal(shared?"Changes that apply across taverns…":"Changes to make or anything to recheck…"))
             .build(font,w,90,Component.literal("Notes for "+noteTitle())));
@@ -236,7 +248,7 @@ final class BuildingChecklistScreen extends Screen {
                 }
                 for(int i=0;i<TavernPlot.STYLES.size();i++)
                     text(g,TavernPlot.STYLES.get(i),0,48+i*23,IVORY);
-                text(g,"Select a plot for notes. Gold IDs have notes.",0,162,MUTED);
+                text(g,"Gold IDs have notes.",minecraft.player!=null&&minecraft.player.isCreative()?117:0,162,MUTED);
             }
             case NOTES -> {
                 String heading=log.isTavern(index)?"TAVERN WORKSHOP 01":log.chapters.get(group).title()+"   /   "+(index+1)+" of "+log.checks.size();
@@ -245,7 +257,7 @@ final class BuildingChecklistScreen extends Screen {
                 else right(g,reviewed()?"Reviewed":"To review",2,reviewed()?GREEN:MUTED);
                 text(g,noteTitle(),0,19,IVORY);
                 g.textWithWordWrap(font,Component.literal(log.checks.get(index).steps()),x,y+33,w,MUTED,false);
-                text(g,"My notes",0,71,GOLD);
+                if(plot==null||minecraft.player==null||!minecraft.player.isCreative())text(g,"My notes",0,71,GOLD);
             }
         }
         String hint=saveDelay>0?"Saving…":"Auto-saved on this PC across worlds.";

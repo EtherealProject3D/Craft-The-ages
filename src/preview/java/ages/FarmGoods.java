@@ -2,6 +2,7 @@ package ages;
 
 import java.util.*;
 import ages.town.Farm;
+import ages.town.Tankards;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.*;
 import net.minecraft.resources.ResourceKey;
@@ -57,11 +58,15 @@ public final class FarmGoods {
             food(s,s.endsWith("stew")?9:s.equals("porridge")?6:4,true);
         for(String s:"jerky smoked_meat dried_fish".split(" "))
             food(s,s.contains("meat")?8:s.equals("jerky")?6:4,false);
-        // Keep the existing trade and brewing IDs. A serving includes the use
-        // of the house mug, so drinking never grants a copper furnishing.
+        Ages.add("empty_tankard",p->p);
+        // Keep the brewing and trade IDs. Only tavern pours carry a returnable mug.
         var drink=new net.minecraft.world.food.FoodProperties.Builder()
             .nutrition(4).saturationModifier(.55f).alwaysEdible().build();
-        for(String name:DRINKS)Ages.add(name,p->p.food(drink,Consumables.DEFAULT_DRINK));
+        for(String name:DRINKS){
+            var key=ResourceKey.create(Registries.ITEM,Ages.id(name));
+            var item=new Tankards.Drink(new Item.Properties().setId(key).food(drink,Consumables.DEFAULT_DRINK));
+            Ages.ITEMS.put(name,Registry.register(BuiltInRegistries.ITEM,key,item));
+        }
     }
     private FarmGoods(){}
 }

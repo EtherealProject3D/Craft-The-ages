@@ -1,0 +1,126 @@
+package ages.town;
+
+import ages.Ages;
+import ages.BarCounter;
+import ages.Decor;
+import ages.ServingTray;
+import java.util.Arrays;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+public final class BarCounterTest {
+    private static final BlockPos COUNTER=new BlockPos(3,1,3);
+
+    @GameTest public void stockAndDrops(GameTestHelper h){
+        var w=h.getLevel();
+        var p=(ServerPlayer)h.makeMockServerPlayer(GameType.SURVIVAL);
+        p.connection=new ServerGamePacketListenerImpl(w.getServer(),new Connection(PacketFlow.SERVERBOUND),
+            p,CommonListenerCookie.createInitial(p.getGameProfile(),false));
+        var pos=h.absolutePos(COUNTER);
+        var hand=InteractionHand.MAIN_HAND;
+        var mug=Ages.item("empty_tankard");
+        var counter=Ages.item("bar_counter");
+        h.setBlock(COUNTER.below(),Blocks.OAK_PLANKS);
+        p.snapTo(Vec3.atBottomCenterOf(pos.south()),Direction.NORTH.toYRot(),0);
+        p.setItemInHand(hand,new ItemStack(counter));
+        var floorHit=new BlockHitResult(Vec3.atBottomCenterOf(pos),Direction.UP,pos.below(),false);
+        h.assertTrue(p.getMainHandItem().useOn(new UseOnContext(p,hand,floorHit)).consumesAction()
+            &&p.getMainHandItem().isEmpty()&&BarCounter.count(w.getBlockState(pos))==0,"Placed counter created mugs");
+        h.assertTrue(!BarCounter.change(w,pos,-1)&&!BarCounter.change(w,pos.below(),1),"Invalid stock accepted");
+        var hit=new BlockHitResult(Vec3.atCenterOf(pos),Direction.SOUTH,pos,false);
+        p.setItemInHand(hand,new ItemStack(mug,4));
+        for(int stock=1;stock<=4;stock++){
+            p.gameMode.useItemOn(p,w,p.getMainHandItem(),hand,hit);
+            h.assertTrue(BarCounter.count(w.getBlockState(pos))==stock&&p.getMainHandItem().getCount()==4-stock,
+                "Counter and hand disagreed after mug "+stock);
+        }
+        h.assertTrue(!BarCounter.change(w,pos,1),"Overfilled counter");
+        p.setShiftKeyDown(true);
+        p.gameMode.useItemOn(p,w,p.getMainHandItem(),hand,hit);
+        h.assertTrue(BarCounter.count(w.getBlockState(pos))==3&&p.getInventory().countItem(mug)==1,
+            "Shift-use did not retrieve one mug");
+        h.assertItemEntityNotPresent(mug,COUNTER,1);
+        h.assertTrue(p.gameMode.destroyBlock(pos),"Could not break stocked counter");
+        h.assertItemEntityCountIs(counter,COUNTER,1,1);
+        h.assertItemEntityCountIs(mug,COUNTER,1,3);
+        h.succeed();
+    }
+
+    @GameTest public void generatedStations(GameTestHelper h){
+        var w=h.getLevel();
+        var counter=h.absolutePos(COUNTER);
+        int y=counter.getY()-1;
+        int[] ground=new int[Plan.SIZE*Plan.SIZE];
+        Arrays.fill(ground,y);
+        var plan=new Plan(ground,2,y-3,Plan.CURRENT,District.Size.HAMLET);
+        plan.taverns.clear();
+        for(int d:new int[]{8,11,14})for(int i=0;i<5;i++)
+            plan.taverns.add(new Plan.Lot(100+36*i,100+12*d,0,1,d==14?6:5,d,y,(1+2*i)%5,3,0));
+        var town=new Town(plan,0,0);
+        // Generate only the tray column and the keeper-facing row of taps inside the test cell.
+        for(var lot:plan.taverns){
+            var tray=Taproom.trayStation(town,lot);
+            h.assertTrue(tray!=null,"Missing station for "+lot);
+            var shift=counter.above().subtract(tray);
+            w.setBlockAndUpdate(counter,Blocks.AIR.defaultBlockState());
+            w.setBlockAndUpdate(counter.above(),Blocks.AIR.defaultBlockState());
+            new Mason(w,BoundingBox.fromCorners(counter,counter.above()),shift.getX(),shift.getZ()).build(plan);
+            var state=w.getBlockState(counter.above());
+            h.assertTrue(BarCounter.count(w.getBlockState(counter))==4&&ServingTray.isStation(state)
+                &&!ServingTray.away(state)&&state.equals(Taproom.trayState(town,lot)),"Unsupported or loaded station "+lot);
+            var first=h.absolutePos(new BlockPos(5,1,0));
+            shift=first.subtract(town.at(lot,4,1,2));
+            var row=BoundingBox.fromCorners(first,first.south(6));
+            for(int v=0;v<=6;v++)w.setBlockAndUpdate(first.south(v),Blocks.AIR.defaultBlockState());
+            new Mason(w,row,shift.getX(),shift.getZ()).build(plan);
+            for(String drink:List.of("ale","wine","cider")){
+                var pos=Taproom.cask(town,lot,drink).offset(shift);
+                var tap=w.getBlockState(pos);
+                h.assertTrue(row.isInside(pos)&&Decor.id(tap).equals(drink.equals("ale")?"tapped_cask":drink+"_cask")
+                    &&tap.getValue(BlockStateProperties.HORIZONTAL_FACING)==Direction.WEST,"Inaccessible "+drink+" "+lot);
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(maxTicks=660) public void trayReturn(GameTestHelper h){
+        var w=h.getLevel();
+        var pos=h.absolutePos(COUNTER).above();
+        var loaded=Decor.state("serving_tray",Direction.EAST);
+        var ready=ServingTray.station(loaded,false);
+        var away=ServingTray.station(ready,true);
+        h.assertTrue(!ServingTray.isStation(loaded),"Decorative tray is a service station");
+        w.setBlockAndUpdate(pos.below(),Decor.state("bar_counter",Direction.EAST));
+        w.setBlockAndUpdate(pos,ready);
+        w.setBlockAndUpdate(pos,away);
+        h.assertTrue(w.getBlockTicks().hasScheduledTick(pos,away.getBlock())&&away.getShape(w,pos).isEmpty(),
+            "Carried tray still selectable or missing return tick");
+        h.runAfterDelay(20,()->{
+            w.setBlockAndUpdate(pos,ready);
+            w.setBlockAndUpdate(pos,away);
+        });
+        h.runAfterDelay(605,()->h.assertTrue(ServingTray.away(w.getBlockState(pos)),"Old timer returned the next server's tray"));
+        h.runAfterDelay(625,()->{
+            h.assertTrue(w.getBlockState(pos).equals(ready),"Tray did not return to its empty, oriented station");
+            h.assertItemEntityNotPresent(Ages.item("serving_tray"),COUNTER,2);
+            h.succeed();
+        });
+    }
+}

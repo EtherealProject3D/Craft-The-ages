@@ -530,7 +530,17 @@ final class TradeMenu extends ChestMenu {
         if(view.stock(g)<n)return "Need "+n+", stock "+view.stock(g)+". Check quantity.";
         String error=purse.pay(amount);
         if(error!=null)return error;
-        if(!purse.give(g.item(),n))return Purse.FULL;
+        if(npc.trade()==Resident.Trade.TAVERN&&g.item() instanceof Tankards.Drink){
+            // Resolve this keeper's own bar. Complete all purse checks before touching its shelves.
+            if(!purse.give(Tankards.serving(g.item()),n))return Purse.FULL;
+            var lot=town.premises.stream().filter(s->s.role()==Resident.Trade.TAVERN&&s.covers(town,npc.workplace()))
+                .map(Hours.Site::lot).findFirst().orElse(null);
+            if(lot==null||!Tankards.take(level,town,lot,n))return "Not enough empty tankards at this bar.";
+            if(player.containerMenu!=this){
+                Tankards.put(level,town,lot,n);
+                return "Order cancelled.";
+            }
+        }else if(!purse.give(g.item(),n))return Purse.FULL;
         next.change(g,-n);
         next.counts().put("till."+npc.trade(),till+amount);
         return null;

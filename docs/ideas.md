@@ -4,7 +4,7 @@ Work through the ten categories in the [development roadmap](../README.md#develo
 
 ## Building Design
 
-**First priority · Tavern Workshop 01.** All 15 plots across five styles and three sizes have had a design review. Build 1.10 applies the revised table assignments, serving areas, stone hearths and covered garden patios to new towns. See the [workshop guide](town-design.md#tavern-workshop-01) for the changes and tour stops.
+**First priority · Tavern Workshop 01.** All 15 plots across five styles and three sizes have had a design review. Build 1.10 applies the revised table assignments, serving areas, stone hearths and covered garden patios to new towns. Use the [plot list](town-design.md#tavern-workshop-01) to identify each layout. Build 1.15 adds the [Working Taverns workshop](working-taverns.md) for testing orders, tankard returns, games and guest routes as you edit.
 
 ### How to review each building type
 

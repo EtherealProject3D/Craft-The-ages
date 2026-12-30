@@ -127,6 +127,15 @@ public final class TavernMusic {
         if(style==3&&!gamesHall.isEmpty())return gamesHall;
         return shared;
     }
+    // Discs start at the beginning of their own mix, with no fallback or room ambience.
+    static List<Identifier> discTracks(Minecraft mc,String mix){
+        return switch(mix){
+            case "tavern" -> dirty?load(mc,"tavern"):shared;
+            case "tavern.alehouse" -> dirty?load(mc,"tavern_alehouse"):alehouse;
+            case "tavern.games_hall" -> dirty?load(mc,"tavern_games_hall"):gamesHall;
+            default -> List.of();
+        };
+    }
     public static int preview(){return preview;}
     public static void preview(int style){
         var mc=Minecraft.getInstance();

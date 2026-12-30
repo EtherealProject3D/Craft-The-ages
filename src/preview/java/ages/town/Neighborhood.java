@@ -24,8 +24,11 @@ final class Neighborhood {
         }
         staff=permanent;
         int rank=t.rank();
-        locals=Math.max(3,new int[]{10,16,29,51,78,108}[rank]-permanent);
-        travelers=new int[]{2,3,6,12,19,31}[rank];
+        // Each workshop plot has just one pub. Let a few neighbours join the
+        // games, without sending overnight travellers to a nonexistent inn.
+        boolean workshop=t.plan.tavernWorkshop();
+        locals=workshop?t.plan.taverns.getFirst().depth()/3:Math.max(3,new int[]{10,16,29,51,78,108}[rank]-permanent);
+        travelers=workshop?0:new int[]{2,3,6,12,19,31}[rank];
         for(var e:t.plan.paving.entrySet()){
             var key=e.getKey();
             int radius=Math.max(Math.abs(key.x()),Math.abs(key.z()));

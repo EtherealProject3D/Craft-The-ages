@@ -56,16 +56,41 @@ public final class MedievalCatalog {
         textures.clear();mesh.clear();
         extent=new double[]{48,48,48,-16,-16,-16};
     }
+    // Save the current mesh without finalising the block, so every variant shares its joinery.
+    static void snapshot(String id,String display){
+        var materials=new LinkedHashMap<>(textures);
+        materials.put("particle",textures.values().iterator().next());
+        write(ROOT+"models/block/"+id+".json","{\"parent\":\"minecraft:block/block\","+display+
+            "\"textures\":"+dictionary(materials)+",\"elements\":["+String.join(",",mesh.elements(id))+"]}");
+    }
+    static String mugLoot(){
+        var counts=new StringJoiner(",");
+        for(int i=0;i<=4;i++)counts.add("{\"type\":\"minecraft:set_count\",\"count\":"+i+
+            ",\"condition\":{\"type\":\"minecraft:match_block\",\"blocks\":\"crafttheages:bar_counter\",\"state\":{\"mugs\":\""+i+"\"}}}");
+        return ",{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"crafttheages:empty_tankard\",\"modifier\":["+counts+"]}]}";
+    }
     static void finish(){
         if(name==null)return;
         var elements=mesh.elements(name);
         if(elements.isEmpty())throw new IllegalStateException("Missing model for "+name);
         String base=NS+"block/"+name;
-        StringBuilder states=new StringBuilder();
+        boolean bed=name.equals("oak_bed");
+        var models=new LinkedHashMap<String,String>();
+        switch(name){
+            case "oak_bed"->{for(String part:List.of("head","foot"))models.put(",part="+part,base+"_"+part);}
+            case "serving_tray"->{
+                models.put(",tray=loaded",base);
+                models.put(",tray=empty",base+"_empty");
+                models.put(",tray=away",base+"_away");
+            }
+            case "bar_counter"->{for(int i=0;i<=4;i++)models.put(",mugs="+i,i==4?base:base+"_"+i);}
+            default->models.put("",base);
+        }
+        var states=new StringJoiner(",");
         int y=0;
         for(String side:List.of("north","east","south","west")){
-            if(y!=0)states.append(',');
-            states.append("\"facing=").append(side).append("\":{\"model\":").append(quoted(base)).append(",\"y\":").append(y).append('}');
+            for(var model:models.entrySet())
+                states.add(quoted("facing="+side+model.getKey())+":{\"model\":"+quoted(model.getValue())+",\"y\":"+y+"}");
             y+=90;
         }
         write(ROOT+"blockstates/"+name+".json","{\"variants\":{"+states+"}}");
@@ -77,10 +102,15 @@ public final class MedievalCatalog {
         String gui="\"display\":{\"gui\":{\"rotation\":[25,"+yaw+",0],\"translation\":[0,"+up+",0],\"scale\":"+coord(scale,scale,scale)+"}}";
         write(ROOT+"models/block/"+name+".json","{\"parent\":\"minecraft:block/block\","+gui+
             ",\"textures\":"+dictionary(textures)+",\"elements\":["+String.join(",",elements)+"]}");
-        write(ROOT+"items/"+name+".json","{\"model\":{\"type\":\"minecraft:model\",\"model\":"+quoted(base)+"}}");
+        String held=name.equals("serving_tray")?base+"_empty":base;
+        write(ROOT+"items/"+name+".json","{\"model\":{\"type\":\"minecraft:model\",\"model\":"+quoted(held)+"}}");
+        // Breaking the foot also removes the head, which owns the only drop.
+        String condition=bed?",\"condition\":{\"type\":\"minecraft:match_block\",\"blocks\":"+quoted(NS+name)+
+            ",\"state\":{\"part\":\"head\"}}":"";
         write("data/crafttheages/loot_table/blocks/"+name+".json",
             "{\"type\":\"minecraft:block\",\"modifier\":{\"type\":\"minecraft:explosion_decay\"},"+
-            "\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":"+quoted(NS+name)+"}]}]}");
+            "\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":"+quoted(NS+name)+condition+"}]}"+
+            (name.equals("bar_counter")?mugLoot():"")+"]}");
         rows.append(name).append('\t').append(plate).append('\t').append(kind);
         for(double v:extent)rows.append('\t').append(number(v));
         rows.append('\n');
@@ -124,7 +154,7 @@ public final class MedievalCatalog {
                 String line=map[i];int j=col-(16-line.length())/2;
                 if(j>=0&&j<line.length())value=switch(line.charAt(j)){
                     case '#'->bright;case '+'->0xffefb8;case '*'->0x613119;case 'o'->0xd58c38;
-                    case '@'->0xfff5dc;case ':'->0xab5151;case 'x'->0x34221c;default->dark;
+                    case '@'->0xfff5dc;case ':'->0xab5151;case 'x'->0x34221c;case 'g'->0x9ecc52;default->dark;
                 };
             }
             if((col==0||col==15||row==0||row==15)&&!key.startsWith("cloth_"))value=0xde9f42;
@@ -146,6 +176,14 @@ public final class MedievalCatalog {
         art("oak",0x841f20,0xf4b743,"....#....","...###...",".#.###.#.",".#######.","..#####..","....#....","##..#..##","#########",".#######.","..#####..","....#....","....#....");
         art("heron",0x15396c,0xe8e9dc,"....####....","...###x##oo.","...##.......","....##......",".....##.....","...####.....","..######....",".######.....","#######.....","..####......","...o.o......","...o.o......","...oo.oo....");
         art("wheat",0xa44917,0xf8c44f,"....#....",".#.###.#.",".#.###.#.",".#######.","..#####..","....#....",".#..#..#.",".#######.","..#####..","....#....","....#....","....#....");
+        art("cask_grapes",0x391842,0xd0a0ef,
+            ".....oo.....","......ogggg.","...gggo.gg..",".ggg..o.....",
+            ".+#..+#..+#.","###.###.###.","##..##..##..","..+#..+#....",
+            ".###.###....",".##..##.....","....+#......","...###......","...##.......");
+        art("cask_apple",0x194532,0xf44a37,
+            ".....o...gg.",".....o.gggg.","......ogg...","..###.o###..",
+            ".##########.","##++########","#+##########","#+##########",
+            "###########:",".#########:.","..#######:..","...##..#:...");
         art("pillow",0x644122,0xfce2a6,"#..........","#.+++......","#.+++####..","###########","###########","#.........#","#.........#");
         art("room_rug",0x192d64,0xe6ad40,"#............#",".#..........#.","..............","..............","..............","......##......",".....#..#.....",".....#..#.....","......##......","..............","..............","..............",".#..........#.","#............#");
         art("checkers",0xe1b17b,0x85332b,"##..##..##..##..","##..##..##..##..","..##..##..##..##","..##..##..##..##","##..##..##..##..","##..##..##..##..","..##..##..##..##","..##..##..##..##","##..##..##..##..","##..##..##..##..","..##..##..##..##","..##..##..##..##","##..##..##..##..","##..##..##..##..","..##..##..##..##","..##..##..##..##");
@@ -390,7 +428,13 @@ public final class MedievalCatalog {
         counterLayer(D,0,2,3,corner);
         // At an inside corner the two end posts meet without an inset panel.
         double post=2.5;
-        counterLayer(wood,2,14,corner?post:4,corner);
+        boolean shelves=id.equals("bar_counter");
+        if(shelves){
+            // Keep the public panel and rail. Open the south side towards the keeper.
+            b(wood,0,2,4,16,14,6);
+            for(int x:new int[]{0,15})b(wood,x,2,6,x+1,14,16);
+            b(D,1,7.5,6,15,8.5,16);
+        }else counterLayer(wood,2,14,corner?post:4,corner);
         if(!corner){
             b(inlay,2,3,3,14,13,4);
             for(int x:new int[]{0,14})b(wood,x,2,post,x+2,14,4);
@@ -402,6 +446,10 @@ public final class MedievalCatalog {
             // The adjoining rails already have brackets next to the bend.
             b(C,0,2,0,corner?1:16,3,1);
             if(!corner)for(int x:new int[]{2,13})b(K,x,1.5,1,x+1,2.5,4);
+        }
+        if(shelves)for(int i=0;i<4;i++){
+            snapshot(id+"_"+i,"");
+            tankard(i%2==0?4:10.5,i<2?2:8.5,12.75,.88,null);
         }
         if(id.equals("sales_counter"))for(int x=0;x<4;x++)for(int z=0;z<5;z++){
             String mat=(x+z)%2==0?V:T;
@@ -416,12 +464,53 @@ public final class MedievalCatalog {
     static void tankard(double x,double y,double z,double k){
         tankard(x,y,z,k,"honeycomb_block");
     }
+    static void cupWall(String material,double x,double y,double z,double top,double outer,double inner){
+        for(int side:new int[]{-1,1}){
+            double lo=side<0?-outer:inner,hi=side<0?-inner:outer;
+            b(material,x-outer,y,z+lo,x+outer,top,z+hi);
+            b(material,x+lo,y,z-inner,x+hi,top,z+inner);
+        }
+    }
     static void tankard(double x,double y,double z,double k,String liquid){
-        b(C,x-2*k,y,z-2*k,x+2*k,y+5*k,z+2*k);
-        for(int offset:new int[]{0,5})b("cut_copper",x-2.3*k,y+offset*k,z-2.3*k,x+2.3*k,y+(offset+.65)*k,z+2.3*k);
+        if(liquid==null){
+            b("cut_copper",x-2.3*k,y,z-2.3*k,x+2.3*k,y+.65*k,z+2.3*k);
+            b("brown_terracotta",x-1.6*k,y+.65*k,z-1.6*k,x+1.6*k,y+.7*k,z+1.6*k);
+            cupWall(C,x,y+.65*k,z,y+5*k,2*k,1.6*k);
+            cupWall("cut_copper",x,y+5*k,z,y+5.65*k,2.3*k,1.6*k);
+        }else{
+            b(C,x-2*k,y,z-2*k,x+2*k,y+5*k,z+2*k);
+            for(int offset:new int[]{0,5})b("cut_copper",x-2.3*k,y+offset*k,z-2.3*k,x+2.3*k,y+(offset+.65)*k,z+2.3*k);
+            b(liquid,x-1.75*k,y+5.65*k,z-1.75*k,x+1.75*k,y+5.7*k,z+1.75*k);
+        }
         for(int offset:new int[]{1,4})b(C,x+2*k,y+offset*k,z-.5*k,x+4*k,y+(offset+.7)*k,z+.5*k);
         b(C,x+3.3*k,y+k,z-.5*k,x+4*k,y+4.65*k,z+.5*k);
-        b(liquid,x-1.75*k,y+5.65*k,z-1.75*k,x+1.75*k,y+5.7*k,z+1.75*k);
+    }
+    // Local north is toward the pillow. Both halves meet at mattress height 9.
+    static void bedHalf(boolean head){
+        textures.clear();mesh.clear();
+        extent=new double[]{48,48,48,-16,-16,-16};
+        b(W,0,3,0,16,6,16);
+        if(head){
+            b(O,2,5,0,14,13,2);
+            b(O,1,13,0,15,14,2);
+            for(int x:new int[]{0,14}){
+                b(O,x,0,0,x+2,14,2);
+                b(G,x,14,0,x+2,15,2);
+            }
+            b(T,0,6,2,16,9,10);
+            b(T,2,9,2,14,10,8);
+            b(N,0,6,10,16,9,16);
+            b(G,0,9,11,16,9.125,12);
+        }else{
+            for(int x:new int[]{0,13})b(O,x,0,13,x+3,3,16);
+            b(N,0,6,0,16,9,16);
+            b(G,0,9,12,16,9.125,13);
+            b(G,0,9,14,16,9.125,14.5);
+        }
+        textures.put("particle","minecraft:block/oak_planks");
+        String id=head?"oak_bed_head":"oak_bed_foot";
+        write(ROOT+"models/block/"+id+".json","{\"parent\":\"minecraft:block/block\",\"textures\":"+
+            dictionary(textures)+",\"elements\":["+String.join(",",mesh.elements(id))+"]}");
     }
     // Use the bar's actual tankard mesh for servings. Center the grip vertically
     // and tip the inventory view down far enough to show what is in each mug.
@@ -434,7 +523,7 @@ public final class MedievalCatalog {
             b(T,5.25,12.15,6.5,8,12.55,9.75);
             b(T,7.5,11.6,5,8.8,12.1,6);
             b(T,7.6,10.3,5,8.45,11.6,5.35);
-        }else{
+        }else if(liquid!=null){
             String shine=id.equals("wine")?"red_wool":"yellow_wool";
             b(shine,5.25,11.625,6.3,5.8,11.7,7.9);
             b(shine,5.8,11.625,6.3,6.5,11.7,6.8);
@@ -453,7 +542,7 @@ public final class MedievalCatalog {
         write(ROOT+"models/item/"+id+".json","{\"parent\":\"minecraft:block/block\","+display+
             ",\"textures\":"+dictionary(textures)+",\"elements\":["+String.join(",",mesh.elements(id))+"]}");
     }
-    static void cask(){
+    static void cask(String badge,String band){
         b(W,3,4,2,13,14,16);b(O,2,6,2,14,12,16);b(O,5,3,2,11,15,16);
         b("spruce_log_top",4,5,1.5,12,13,2);
         for(int z:new int[]{3,12}){
@@ -461,7 +550,12 @@ public final class MedievalCatalog {
             b(D,1,0,z-.5,15,3,z+1.75);
             for(int x:new int[]{2,11})b(D,x,3,z-.5,x+3,5,z+1.75);
         }
-        b(G,7,6,-1,9,8,1.5);b(C,6.25,8,.5,9.75,9,1.5);b(G,7,5,-1,9,6,0);
+        // An enamel badge over the tap and a matching stripe readable at an angle.
+        b(band,1.85,5.85,5,14.15,12.15,6.25);
+        b(band,2.85,3.85,5,13.15,14.15,6.25);
+        b(band,4.85,2.85,5,11.15,15.15,6.25);
+        motif(G,badge,"north",5,8.5,.95,11,14.5,1.5);
+        b(G,7,5,-1,9,7,1.5);b(C,6.25,7,.5,9.75,8,1.5);b(G,7,4,-1,9,5,0);
     }
     static void bottle(double x,double y,double z,String color){
         b(color,x-1.15,y,z-1.15,x+1.15,y+2.75,z+1.15);
@@ -479,7 +573,7 @@ public final class MedievalCatalog {
         start("bar_stool");legs(D,2,3,7);
         for(int i:new int[]{4,11}){b(W,i,3,4,i+1,4,12);b(W,4,3,i,12,4,i+1);}
         b(W,2,7,2,14,9,14);b(M,2,9,2,14,10,14);b(A,2.5,10,2.5,13.5,11,13.5);
-        start("tapped_cask");cask();
+        start("tapped_cask");cask("wheat",H);
         wall("bottle_shelf");
         for(int i:new int[]{0,14})b(D,i,0,14,i+2,16,16);
         for(int y:new int[]{1,8}){
@@ -490,6 +584,8 @@ public final class MedievalCatalog {
         ornament("serving_tray");b(FLOOR,1,0,2,15,1,14);
         for(int i:new int[]{1,14})b(D,i,1,2,i+1,2,14);
         for(int i:new int[]{2,13})b(W,1,1,i,15,2,i+1);
+        snapshot("serving_tray_empty","\"display\":{\"gui\":{\"rotation\":[32,205,0],\"translation\":[0,5,0],\"scale\":[0.8,0.8,0.8]}},");
+        write(ROOT+"models/block/serving_tray_away.json","{\"textures\":{\"particle\":\"minecraft:block/spruce_planks\"},\"elements\":[]}");
         tankard(5,1,9,.9);tankard(10.5,1,10,.75);
         b("honeycomb_block",6,1,4,13,2,7);b("yellow_terracotta",6.5,2,4.5,12.5,2.4,6.5);
         ornament("iron_chandelier");
@@ -561,6 +657,7 @@ public final class MedievalCatalog {
         b(D,1,4,14,15,12,16);motif(W,"pillow","north",2,4.5,13.5,14,11.5,14);
         for(int x:new int[]{1,14})b(G,x,7.5,13.25,x+1,8.5,14);
 
+        // Keep a compact view of the whole bed for the inventory icon.
         start("oak_bed");
         legs(O,2,1,4);b(W,1,4,1,15,6,15);
         b(T,2,6,2,14,8,14);b(N,1,6,1,15,9,10);
@@ -873,9 +970,23 @@ public final class MedievalCatalog {
         banner("wheat_banner","wheat",V,false);
         guildSigns();
         finish();
+        // Extra variants follow the fixed six-by-twelve showroom catalogue.
+        plate=2;
+        start("wine_cask");cask("cask_grapes","purple_wool");
+        start("cider_cask");cask("cask_apple",E);
+        finish();
+        locale.put("block.crafttheages.tapped_cask","Ale Cask");
+        bedHalf(true);
+        bedHalf(false);
+        for(String type:List.of("block","item"))
+            write("data/minecraft/tags/"+type+"/beds.json","{\"values\":[\"crafttheages:oak_bed\"]}");
         serving("ale",T);
         serving("cider","honeycomb_block");
         serving("wine","nether_wart_block");
+        serving("empty_tankard",null);
+        write(ROOT+"items/empty_tankard.json","{\"model\":{\"type\":\"minecraft:model\",\"model\":\"crafttheages:item/empty_tankard\"}}");
+        locale.put("item.crafttheages.empty_tankard","Empty Copper Tankard");
+        DiscCatalog.generate();
         write("ages-decor.tsv",rows.toString().stripTrailing());
         write("assets/ages_catalog/lang/en_us.json",dictionary(locale));
         System.out.println("Craft the Ages: "+unique.size()+" block models, "+parts+" elements");

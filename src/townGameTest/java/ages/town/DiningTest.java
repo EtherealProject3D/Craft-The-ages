@@ -61,7 +61,7 @@ public final class DiningTest implements FabricClientGameTest {
             test.runOnServer(s->{
                 var w=s.overworld();var p=w.players().getFirst();
                 check(Dining.quiet(p)&&p.isPassenger(),"quiet seated "+p.blockPosition()+" "+p.getVehicle());
-                var servers=w.getEntitiesOfClass(Visitor.class,new AABB(p.blockPosition()).inflate(22),
+                var servers=w.getEntitiesOfClass(Resident.class,new AABB(p.blockPosition()).inflate(22),
                     v->v.entityTags().contains(Dining.STAFF));
                 System.out.println("DINING seated "+p.blockPosition()+" "+servers);
                 check(servers.size()==1,"dispatch");
@@ -70,7 +70,7 @@ public final class DiningTest implements FabricClientGameTest {
             c.waitTicks(5);
             int total=test.computeOnServer(s->{
                 var w=s.overworld();var p=w.players().getFirst();
-                check(w.getEntitiesOfClass(Visitor.class,new AABB(p.blockPosition()).inflate(3),
+                check(w.getEntitiesOfClass(Resident.class,new AABB(p.blockPosition()).inflate(3),
                     v->v.entityTags().contains(Dining.STAFF)).size()==1,"one nearby server");
                 var lines=p.getAttached(Dining.PANEL);
                 check(lines.get(6).startsWith("ale ")&&lines.get(9).startsWith("bread "),"menu");
@@ -169,7 +169,7 @@ public final class DiningTest implements FabricClientGameTest {
             test.runOnServer(s->{
                 var w=s.overworld();var p=w.players().getFirst();
                 check(new Purse(p).balance()==60-total-round,"round host payment");
-                check(new Purse(guest).balance()==0&&new Purse(guest).count(ages.Ages.item("ale"))==1,"round guest");
+                check(new Purse(guest).balance()==0&&guest.getInventory().countItem(ages.Ages.item("ale"))==1,"round guest");
                 check(Council.run(p,"games resign "+match.get(3))==1,"match still active");
                 guest.stopRiding();
                 w.removePlayerImmediately(guest,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);

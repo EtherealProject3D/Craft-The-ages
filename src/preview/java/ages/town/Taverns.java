@@ -65,8 +65,7 @@ final class Taverns {
             var who=actors.get(random.nextInt(actors.size()));
             SoundEvent effect=switch(random.nextInt(8)){
                 case 0,1 -> SoundEvents.GLASS_HIT;
-                case 2 -> SoundEvents.BOTTLE_EMPTY;
-                case 3 -> SoundEvents.WOOD_STEP;
+                case 2,3 -> SoundEvents.WOOD_STEP;
                 case 4 -> SoundEvents.WOODEN_BUTTON_CLICK_OFF;
                 default -> SoundEvents.VILLAGER_AMBIENT;
             };

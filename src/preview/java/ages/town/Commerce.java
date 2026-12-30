@@ -41,7 +41,8 @@ public final class Commerce {
                 return sit&&hand==InteractionHand.MAIN_HAND?InteractionResult.SUCCESS:InteractionResult.PASS;
             var town=nearby(p,pos);
             if(!user.isShiftKeyDown()&&stair)sit=true;
-            if(sit&&!Seat.customSeat(state)&&(town==null||town.seats().stream().noneMatch(s->s.pos().equals(pos))))
+            if(sit&&!Seat.customSeat(state)&&!(Seat.modChair(state)&&GameTable.besideBoard(p.level(),pos))
+                    &&(town==null||town.seats().stream().noneMatch(s->s.pos().equals(pos))))
                 sit=false;
             if(sit){
                 if(hand!=InteractionHand.MAIN_HAND||p.isPassenger()||Law.held(p))return InteractionResult.FAIL;
@@ -49,12 +50,17 @@ public final class Commerce {
                 if(!Seat.sit(p.level(),pos,p,false))message(p,"This seat is occupied or blocked.");
                 return InteractionResult.SUCCESS;
             }
-            if(town==null)return Farm.restricted(p,pos,false)?InteractionResult.FAIL:InteractionResult.PASS;
-            if(Hours.locked(p,town,pos,state))return InteractionResult.FAIL;
-            if(ages.Decor.id(state).equals("games_table")||ages.Decor.id(state).equals("dice_tray")){
-                if(hand==InteractionHand.MAIN_HAND)Games.open(p,pos);
+            String piece=ages.Decor.id(state);
+            if(piece.equals("games_table")||piece.equals("guest_ledger")||piece.equals("dice_tray")){
+                if(!mayUseFurniture(p,pos))return InteractionResult.FAIL;
+                if(hand==InteractionHand.MAIN_HAND){
+                    if(piece.equals("guest_ledger"))GuestLedger.open(p,pos);
+                    else Games.open(p,pos);
+                }
                 return InteractionResult.SUCCESS;
             }
+            if(town==null)return Farm.restricted(p,pos,false)?InteractionResult.FAIL:InteractionResult.PASS;
+            if(Hours.locked(p,town,pos,state))return InteractionResult.FAIL;
             int stall=town.stallAt(pos);
             if(stall>=0&&(Signboard.isSign(state)||state.is(Blocks.BARREL))){
                 if(town.plan.layout>=15&&!Hours.stalls(p.level())){
@@ -109,6 +115,11 @@ public final class Commerce {
     }
     private static Town nearby(ServerPlayer p,BlockPos pos){
         return Town.find(p.level(),pos);
+    }
+    static boolean mayUseFurniture(ServerPlayer p,BlockPos pos){
+        if(p.isSpectator()||Law.held(p)||!p.level().hasChunkAt(pos))return false;
+        var town=nearby(p,pos);
+        return (town==null||!Hours.locked(p,town,pos,p.level().getBlockState(pos)))&&!restricted(p,pos,false);
     }
     private static boolean rented(ServerPlayer p,Town town,int room){
         return p.getStringUUID().equals(Ledger.read(p.level(),town).claims().get("room."+room));
@@ -173,7 +184,7 @@ public final class Commerce {
         if(Farm.restricted(p,pos,edit))return true;
         var town=nearby(p,pos);
         if(town==null)return false;
-        if(edit&&town.tunnel(p.level(),pos))return false;
+        if(edit&&(TavernWorkshop.canEdit(p,town)||town.tunnel(p.level(),pos)))return false;
         for(int i=0;i<town.plots.size();i++){
             var plot=town.plots.get(i);
             // Only the generated wall sign projects into the street. Reclaim

@@ -9,13 +9,15 @@ import net.minecraft.core.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import static ages.town.Law.tell;
 
-/** Explicit superflat exhibits. A visit never rebuilds a bay or advances the clock. */
+/** Explicit superflat exhibits. Returning to a bay preserves edits and the clock. */
 final class Design {
-    private static final AttachmentType<Map<String,Integer>> BUILT=AttachmentRegistry.<Map<String,Integer>>builder()
+    static final AttachmentType<Map<String,Integer>> BUILT=AttachmentRegistry.<Map<String,Integer>>builder()
         .persistent(Codec.unboundedMap(Codec.STRING,Codec.INT)).buildAndRegister(Identifier.parse("crafttheages:exhibits"));
     static void register(){} // Register before the first save is loaded.
     private static final Map<ServerLevel,Map<Integer,Town>> cache=new WeakHashMap<>();
@@ -23,7 +25,9 @@ final class Design {
     private static final List<String> names=List.of("blocks","hamlet","village","market","borough","city");
     private static final List<String> details=List.of("square","street","court","tavern","tavern2","tavern3","games","inn","bakery","forge","gate","homes","view");
     static Town find(ServerLevel w,BlockPos pos){
-        if(!(w.getChunkSource().getGenerator() instanceof FlatLevelSource)||Math.abs(pos.getZ())>75)return null;
+        if(!(w.getChunkSource().getGenerator() instanceof FlatLevelSource))return null;
+        if(pos.getX()<0)return TavernWorkshop.find(w,pos);
+        if(Math.abs(pos.getZ())>75)return null;
         int bay=Math.floorDiv(pos.getX()+PITCH/2,PITCH)-2;
         if(bay<=0||bay>=names.size())return null;
         Integer floor=w.getAttachedOrElse(BUILT,Map.of()).get(names.get(bay));
@@ -59,8 +63,10 @@ final class Design {
             Council.links(p,"Block hall=design blocks","Hamlet=design hamlet","Village=design village","Market=design market","Borough=design borough","City=design city");
             Council.links(p,"Guild street=design street","Court=design court","Tavern=design tavern","Inn=design inn","Bakery=design bakery","Homes=design homes");
             Council.links(p,"Tavern I=design tavern","Tavern II=design tavern2","Tavern III=design tavern3");
+            Council.links(p,"Tavern workshop · A1–C5=design workshop");
             return 1;
         }
+        if(name.equalsIgnoreCase("workshop")||name.matches("[A-Ca-c][1-5]"))return TavernWorkshop.visit(p,name);
         int bay=details.contains(name)?5:names.indexOf(name);
         if(bay<0){tell(p,"Use /ages design for the tour.");return 0;}
         int x=(bay+2)*PITCH;
@@ -161,7 +167,13 @@ final class Design {
                 int x=(i-6)*3+(i<6?-1:2);
                 var id=catalog.get(12*row+i);
                 m.put(x,y+1,z,Blocks.POLISHED_ANDESITE);
-                m.put(x,y+2,z,Decor.state(id,Direction.NORTH));
+                // The display's nameplate occupies the north edge. Extend the bed behind it.
+                if(id.equals("oak_bed")){
+                    var foot=Decor.state(id,Direction.SOUTH);
+                    m.put(x,y+1,z+1,Blocks.POLISHED_ANDESITE);
+                    m.put(x,y+2,z,foot);
+                    m.put(x,y+2,z+1,foot.setValue(AbstractBedBlock.PART,BedPart.HEAD));
+                }else m.put(x,y+2,z,Decor.state(id,Direction.NORTH));
                 String[] words=id.split("_",2);
                 m.sign(x,y+1,z-1,Direction.NORTH,words[0],words.length>1?words[1].replace('_',' '):"");
             }

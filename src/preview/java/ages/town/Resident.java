@@ -173,7 +173,7 @@ public class Resident extends PathfinderMob {
             return switch(ages.Decor.id(state)){
                 case "bar_corner","bar_counter","corner_counter","sales_counter","reception_desk",
                     "games_table","stone_plinth","village_well","oak_post","stone_trough",
-                    "pastry_case","produce_stand","tree_planter","tapped_cask" -> true;
+                    "pastry_case","produce_stand","tree_planter","tapped_cask","wine_cask","cider_cask" -> true;
                 default -> Seat.customSeat(state);
             };
         }
@@ -568,11 +568,21 @@ public class Resident extends PathfinderMob {
         destination=null;
     }
 
+    boolean canServeTable(){
+        return talking==0&&!isPassenger()&&!isSleeping()&&isAlive()&&!Games.playing(this);
+    }
+    void changeService(){
+        turns.clear();
+        destination=null;
+        getNavigation().stop();
+        sample(false);
+    }
+
     @Override protected void customServerAiStep(ServerLevel level){
         super.customServerAiStep(level);
         if(home==null||isPassenger())return;
         if(stepOff!=null)leaveSeat(level);
-        if(traffic.yieldDoor(level,this)||Games.playing(this))return;
+        if(traffic.yieldDoor(level,this)||Games.playing(this)||Dining.attend(level,this))return;
         if((trade()==Trade.GUARD||trade()==Trade.BARRACKS||trade()==Trade.INNKEEPER)&&Law.patrol(level,this)){
             claim=null;
             turns.clear();

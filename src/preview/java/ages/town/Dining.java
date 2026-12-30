@@ -42,6 +42,38 @@ public final class Dining {
             ||sound.equals(SoundEvents.BOTTLE_EMPTY.location());
     }
     public static boolean quiet(Player p){return p!=null&&p.getAttachedOrElse(QUIET,false);}
+    public static boolean quietSource(ServerLevel level,double x,double y,double z){
+        // Chairs can put an actor's origin slightly below the floor surface.
+        var pos=BlockPos.containing(x,y+.5,z);
+        return inside(Town.find(level,pos),pos)!=null;
+    }
+    // Nearby clients also synthesize chewing from entity use animations. Send
+    // room bounds only on change so it stays quiet on either side of the door.
+    private static final AttachmentType<List<BlockPos>> ROOMS=AttachmentRegistry.<List<BlockPos>>builder()
+        .syncWith(BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list()),AttachmentSyncPredicate.targetOnly())
+        .buildAndRegister(Identifier.parse("crafttheages:dining_bounds"));
+    public static boolean muted(Player listener,double x,double y,double z){
+        if(listener==null)return false;
+        if(quiet(listener))return true;
+        var bounds=listener.getAttachedOrElse(ROOMS,List.of());
+        for(int i=1;i<bounds.size();i+=2){
+            var a=bounds.get(i-1);var b=bounds.get(i);
+            if(x>=a.getX()&&y>=a.getY()&&z>=a.getZ()&&x<b.getX()&&y<b.getY()&&z<b.getZ())return true;
+        }
+        return false;
+    }
+    private static void nearby(ServerPlayer p,Town t,BlockPos pos){
+        var bounds=new ArrayList<BlockPos>();
+        if(t!=null)for(var s:t.premises){
+            if(s.role()!=TAVERN&&s.role()!=INNKEEPER)continue;
+            var l=s.lot();
+            if(t.at(l,0,1,l.depth()/2).distSqr(pos)>40*40)continue;
+            var a=t.at(l,-l.span(),0,s.front());var b=t.at(l,l.span(),8,l.depth());
+            bounds.add(new BlockPos(Math.min(a.getX(),b.getX()),a.getY(),Math.min(a.getZ(),b.getZ())));
+            bounds.add(new BlockPos(Math.max(a.getX(),b.getX())+1,b.getY()+1,Math.max(a.getZ(),b.getZ())+1));
+        }
+        if(!bounds.equals(p.getAttachedOrElse(ROOMS,List.of())))p.setAttached(ROOMS,List.copyOf(bounds));
+    }
     private static Hours.Site inside(Town t,BlockPos at){
         if(t!=null)for(var s:t.premises){
             var l=s.lot();
@@ -51,6 +83,7 @@ public final class Dining {
         return null;
     }
     static void register(){
+        BarService.register();
         ServerTickEvents.END_SERVER_TICK.register(server->{
             if(server.getTickCount()%5==0)for(var p:server.getPlayerList().getPlayers())check(p);
         });
@@ -139,6 +172,7 @@ public final class Dining {
         // A seated player's feet can be below floor level. The chair never is.
         var pos=Seat.mount(p.getVehicle())?p.getVehicle().blockPosition():p.blockPosition();
         var t=Town.find(w,pos);var s=inside(t,pos);
+        nearby(p,t,pos);
         if((s!=null)!=quiet(p))p.setAttached(QUIET,s!=null);
         var visit=p.getAttached(VISIT);
         if(visit!=null&&!visit.valid(p)){
@@ -176,36 +210,98 @@ public final class Dining {
         }
     }
 
-    // Servers are shift visitors. Like ordinary visitors they are not saved.
-    // Keep a single server per dining room, leaving reception and the bar staffed.
-    private record Room(BlockPos entrance,BlockPos counter){}
-    private static final AttachmentType<Room> ROOM=AttachmentRegistry.<Room>builder()
-        .buildAndRegister(Identifier.parse("crafttheages:dining_room"));
-    private static final AttachmentType<UUID> GUEST=AttachmentRegistry.<UUID>builder()
-        .buildAndRegister(Identifier.parse("crafttheages:dining_guest"));
-    private static void dispatch(ServerPlayer p,Visit v){
-        var w=p.level();
-        var origin=v.seat.exit();
-        if(!w.getEntitiesOfClass(Visitor.class,new AABB(origin).inflate(24),
-            npc->npc.getAttached(ROOM)!=null&&origin.equals(npc.getAttached(ROOM).entrance)).isEmpty())return;
-        var waiter=TownPreview.VISITOR.create(w,EntitySpawnReason.EVENT);
-        if(waiter==null)return;
-        var lot=v.site.lot();
-        var counter=v.town.at(lot,v.site.role()==TAVERN?1:0,1,v.site.role()==TAVERN?4:3);
-        for(var point:List.of(counter,origin,v.town.at(lot,0,1,2))){
-            var start=Vec3.atBottomCenterOf(point).add(0,.08,0);
-            waiter.snapTo(start);
-            if(!w.noCollision(waiter)||!w.getEntitiesOfClass(LivingEntity.class,waiter.getBoundingBox()).isEmpty())continue;
-            waiter.setAttached(ROOM,new Room(origin,counter));
-            waiter.addTag(STAFF);
-            waiter.dress(v.site.role(),origin.asLong(),w.getEntitiesOfClass(Resident.class,new AABB(origin).inflate(16)));
-            String name=List.of("Mira","Hugh","Isla","Kit","Alma","Leon").get(Math.floorMod(origin.hashCode(),6));
-            waiter.setCustomName(Component.literal(name+" · Server"));
-            w.addFreshEntity(waiter);
-            return;
+    private static final class Room {
+        final BlockPos entrance,counter;
+        final BarService service;
+        UUID guest;
+        Display.ItemDisplay empty;
+        BlockPos clearAt;
+        long until;
+        Room(ServerLevel w,Town t,Hours.Site site){
+            var l=site.lot();
+            entrance=t.at(l,0,1,1);
+            service=site.role()==TAVERN&&Taproom.trayStation(t,l)!=null?new BarService(w,t,l):null;
+            counter=service!=null?service.pickup():t.at(l,site.role()==TAVERN?3:0,1,3);
+            until=w.getGameTime()+360;
         }
     }
-    private static boolean walk(ServerLevel w,Visitor waiter,BlockPos target,double reach){
+    private static final AttachmentType<Room> ROOM=AttachmentRegistry.<Room>builder()
+        .buildAndRegister(Identifier.parse("crafttheages:dining_room"));
+    private static final AttachmentType<Boolean> CARRY=AttachmentRegistry.<Boolean>builder()
+        .syncWith(ByteBufCodecs.BOOL,AttachmentSyncPredicate.all())
+        .buildAndRegister(Identifier.parse("crafttheages:carrying_tray"));
+    static boolean carrying(Resident r){return r.getAttachedOrElse(CARRY,false);}
+
+    static boolean empty(ServerPlayer p){
+        var w=p.level();
+        var pos=Seat.mount(p.getVehicle())?p.getVehicle().blockPosition():p.blockPosition();
+        var t=Town.find(w,pos);
+        var site=inside(t,pos);
+        if(site==null||site.role()!=TAVERN||Taproom.trayStation(t,site.lot())==null)return false;
+        var v=p.getAttached(VISIT);
+        if(v!=null&&v.seat.pos().equals(pos)&&v.table.equals(tabletop(p,t,site.lot(),v.seat)))
+            return BarService.leave(w,v.table,pos,v.seat.approach());
+        // Match the stool (or standing guest) to the public edge, leaving
+        // the middle of the bar clear for the tray and the taps.
+        var l=site.lot();
+        int row=Hours.v(t,l,pos);
+        if(row<2||row>=l.depth()||Hours.u(t,l,pos)<0||Hours.u(t,l,pos)>2||pos.getY()>l.y()+1)return false;
+        var bar=t.at(l,2,1,row);
+        if(ages.BarCounter.count(w.getBlockState(bar))<0)return false;
+        return BarService.leave(w,bar,t.at(l,1,1,row),t.at(l,3,1,row));
+    }
+    static boolean collect(ServerLevel w,Display.ItemDisplay d,BlockPos approach){
+        var t=Town.find(w,approach);
+        var site=inside(t,approach);
+        if(site==null||site.role()!=TAVERN||Taproom.trayStation(t,site.lot())==null)return false;
+        var r=assign(w,t,site);
+        if(r==null)return false;
+        var room=r.getAttached(ROOM);
+        room.empty=d;
+        room.clearAt=approach;
+        return true;
+    }
+    private static void dispatch(ServerPlayer p,Visit v){
+        var waiter=assign(p.level(),v.town,v.site);
+        if(waiter!=null)waiter.getAttached(ROOM).guest=p.getUUID();
+    }
+
+    // A single resident serves the room. Grand houses have a second work
+    // position. Only inns still need the visiting dining-room assistant.
+    private static Resident assign(ServerLevel w,Town t,Hours.Site site){
+        var lot=site.lot();
+        var origin=t.at(lot,0,1,1);
+        var staff=w.getEntitiesOfClass(Resident.class,new AABB(origin).inflate(24));
+        for(var r:staff){
+            var room=r.getAttached(ROOM);
+            if(room!=null&&origin.equals(room.entrance))return null;
+        }
+        if(site.role()==TAVERN){
+            var work=t.at(lot,3,1,lot.span()==6?7:3);
+            for(var r:staff)if(r.trade()==TAVERN&&work.equals(r.workplace())&&r.canServeTable()&&site.covers(t,r.blockPosition())){
+                r.changeService();
+                r.addTag(STAFF);
+                r.setAttached(ROOM,new Room(w,t,site));
+                return r;
+            }
+            return null;
+        }
+        var waiter=TownPreview.VISITOR.create(w,EntitySpawnReason.EVENT);
+        if(waiter==null)return null;
+        var room=new Room(w,t,site);
+        for(var point:List.of(room.counter,origin,t.at(lot,0,1,2))){
+            waiter.snapTo(Vec3.atBottomCenterOf(point).add(0,.08,0));
+            if(!w.noCollision(waiter)||!w.getEntitiesOfClass(LivingEntity.class,waiter.getBoundingBox()).isEmpty())continue;
+            waiter.setAttached(ROOM,room);
+            waiter.addTag(STAFF);
+            waiter.dress(site.role(),origin.asLong(),staff);
+            String name=List.of("Mira","Hugh","Isla","Kit","Alma","Leon").get(Math.floorMod(origin.hashCode(),6));
+            waiter.setCustomName(Component.literal(name+" · Server"));
+            return w.addFreshEntity(waiter)?waiter:null;
+        }
+        return null;
+    }
+    static boolean walk(ServerLevel w,Resident waiter,BlockPos target,double reach){
         if(waiter.distanceToSqr(Vec3.atBottomCenterOf(target))<reach*reach){
             waiter.getNavigation().stop();
             return true;
@@ -213,47 +309,88 @@ public final class Dining {
         waiter.traffic.navigate(w,waiter,target,1);
         return false;
     }
-    static boolean attend(ServerLevel w,Visitor waiter){
+    static void release(ServerLevel w,Resident r){
+        var room=r.getAttached(ROOM);
+        if(room==null)return;
+        r.removeAttached(ROOM);
+        r.removeTag(STAFF);
+        if(carrying(r))r.removeAttached(CARRY);
+        if(room.empty!=null)BarService.retry(w,room.empty);
+        if(room.service!=null)room.service.finish();
+        r.changeService();
+    }
+    static boolean attend(ServerLevel w,Resident waiter){
         var room=waiter.getAttached(ROOM);
         if(room==null)return false;
+        var bar=room.service;
+        if(bar!=null){
+            if(bar.carrying()!=carrying(waiter))waiter.setAttached(CARRY,bar.carrying());
+            bar.follow(waiter);
+        }
         if(waiter.tickCount%4!=0)return true;
-        var id=waiter.getAttached(GUEST);
-        ServerPlayer p=id==null?null:w.getPlayerByUUID(id) instanceof ServerPlayer user?user:null;
+        var now=w.getGameTime();
+        if(room.empty!=null&&room.empty.isAlive()&&now<room.until){
+            if(!walk(w,waiter,room.clearAt,1.15))return true;
+            waiter.wave();
+            bar.pickUp(room.empty);
+            room.empty=null;
+            room.until=now+260;
+            return true;
+        }
+        var id=room.guest;
+        var p=id!=null&&w.getPlayerByUUID(id) instanceof ServerPlayer user?user:null;
         var v=p==null?null:p.getAttached(VISIT);
         if(v==null||!v.valid(p)||!v.seat.exit().equals(room.entrance)||v.stage==Stage.REST||v.stage==Stage.WAIT){
             if(id!=null){
-                waiter.removeAttached(GUEST);waiter.getNavigation().stop();
-                waiter.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+                room.guest=null;
+                waiter.getNavigation().stop();
+                if(waiter instanceof Visitor)waiter.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+                room.until=now+240;
             }
-            for(var guest:w.players()){
-                var request=guest.getAttached(VISIT);
-                if(request!=null&&request.stage==Stage.APPROACH&&request.seat.exit().equals(room.entrance)){
-                    waiter.setAttached(GUEST,guest.getUUID());waiter.getNavigation().stop();return true;
-                }
+            if(walk(w,waiter,room.counter,.9)||now>=room.until){
+                release(w,waiter);
+                if(waiter instanceof Visitor)waiter.discard();
             }
-            if(walk(w,waiter,room.counter,1)||waiter.tickCount>1200)waiter.discard();
             return true;
         }
         switch(v.stage){
             case APPROACH,SERVE -> {
-                if(!walk(w,waiter,v.seat.approach(),1.4))break;
+                if(!walk(w,waiter,v.seat.approach(),1.22))break;
                 waiter.getLookControl().setLookAt(p,70,50);
                 waiter.wave();
                 if(v.stage==Stage.APPROACH)menu(p,v,waiter);
-                else deliver(p,v);
+                else{
+                    if(bar!=null&&!bar.complete()){
+                        Law.tell(p,"Order cancelled. No charge.");
+                        v.set(p,Stage.REST,0);
+                    }else if(deliver(p,v)&&bar!=null)bar.delivered();
+                    room.guest=null;
+                    room.until=now+240;
+                    if(waiter instanceof Visitor)waiter.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+                }
             }
             case MENU -> waiter.getLookControl().setLookAt(p,70,50);
             case PICKUP -> {
-                if(!walk(w,waiter,room.counter,1.1))break;
-                waiter.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(v.order.getFirst().item()));
-                waiter.wave();
-                v.set(p,Stage.SERVE,360);
+                if(bar!=null){
+                    String error=bar.prepare(waiter,v.order,v.guests.size());
+                    if(error==null)break;
+                    if(!error.isEmpty()){
+                        v.set(p,Stage.REST,0);
+                        Law.tell(p,error+" No charge.");
+                        break;
+                    }
+                }else{
+                    if(!walk(w,waiter,room.counter,1.1))break;
+                    if(waiter instanceof Visitor)waiter.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(v.order.getFirst().item()));
+                    waiter.wave();
+                }
+                v.set(p,Stage.SERVE,340);
             }
         }
         return true;
     }
 
-    private static void menu(ServerPlayer p,Visit v,Visitor server){
+    private static void menu(ServerPlayer p,Visit v,Resident server){
         v.set(p,Stage.MENU,600);
         v.token=UUID.randomUUID().toString();
         v.guests=v.party(p);
@@ -313,12 +450,12 @@ public final class Dining {
             Council.links(p,"Call server=dine");
             return 0;
         }
-        v.set(p,Stage.PICKUP,380);
+        v.set(p,Stage.PICKUP,760);
         Commerce.message(p,"Coming right up! Pay on delivery · "+cost(v)+" nickel.");
         return 1;
     }
     private static int cost(Visit v){return v.order.stream().mapToInt(v.quotes::get).sum()*v.guests.size();}
-    private static void deliver(ServerPlayer p,Visit v){
+    private static boolean deliver(ServerPlayer p,Visit v){
         String error=transaction(p,v,true);
         v.set(p,Stage.REST,0);
         if(error!=null)Law.tell(p,error+" No charge.");
@@ -327,6 +464,7 @@ public final class Dining {
             Law.tell(p,"Enjoy! Paid "+cost(v)+" nickel · Table total "+v.paid+" nickel.");
         }
         Council.links(p,"Another order=dine");
+        return error==null;
     }
     // Dry-run each purse, including the host's change, before committing any.
     // Use the exact quoted price and recipients even if a new guest has arrived.
@@ -345,7 +483,9 @@ public final class Dining {
                 var error=purse.pay(amount);
                 if(error!=null)return error;
             }
-            for(var dish:v.order)if(!purse.give(dish.item(),1))return guest==p?Purse.FULL:"A guest has no inventory space.";
+            boolean mugs=v.site.role()==TAVERN&&Taproom.trayStation(v.town,v.site.lot())!=null;
+            for(var dish:v.order)if(!purse.give(mugs?Tankards.serving(dish.item()):new ItemStack(dish.item()),1))
+                return guest==p?Purse.FULL:"A guest has no inventory space.";
             purses.put(guest,purse);
         }
         if(commit){

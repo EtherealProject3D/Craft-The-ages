@@ -58,13 +58,17 @@ public final class TownPreview implements ModInitializer {
         Design.register();
         DesignClock.register();
         Taverns.register();
+        PatronGames.register();
         Council.register();
         Roads.register();
         Peddler.register();
         MillRotor.register();
         Households.register();
         ages.FarmGoods.register();
+        ages.MusicDiscs.register();
         ages.Decor.register();
+        ages.LuggageChest.register();
+        GuestLedger.register();
         Signboard.register();
         Farm.register();
         Frontier.register();

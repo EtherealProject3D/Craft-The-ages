@@ -34,7 +34,7 @@ final class GameScreen extends Screen {
     private String selected="";
     private boolean confirm;
     private GameScreen(List<String> state){
-        super(Component.literal("Tavern games"));
+        super(Component.literal("Table games"));
         data=state;mode=state.get(1);
     }
     static void register(){
@@ -82,8 +82,23 @@ final class GameScreen extends Screen {
         }
     }
     private void menu(GuiGraphicsExtractor g){
+        boolean tray=data.get(4).equals("tray");
         if(choice<0){
             text(g,data.get(3)+"    /    Choose a game",10,32,w-20,INK);
+            if(tray){
+                int row=49;
+                for(String game:Games.trayGames){
+                    int index=Games.keys.indexOf(game);
+                    button(g,"",9,row,w-18,49,TEAL,()->choice=index);
+                    box(g,17,row+10,28,28,0xff163227);
+                    emblem(g,17,row+10,index);
+                    text(g,Games.titles.get(index),54,row+11,w-70,CREAM);
+                    text(g,game.equals("dice")?"Raise the bid or call a bluff":"Pick a main and roll two dice",54,row+27,w-70,GOLD);
+                    row+=54;
+                }
+                paragraph(g,"Play solo for free or invite a nearby player. Stay beside the tray until the game ends.",10,168,w-20,INK);
+                return;
+            }
             String[] family={"Bluffing","Two dice","Cards","Draughts","Three in a row","Strategy"};
             int cell=(w-22)/2;
             for(int i=0;i<6;i++){
@@ -99,8 +114,15 @@ final class GameScreen extends Screen {
         }
         text(g,Games.titles.get(choice),10,30,w-20,RUST);
         paragraph(g,rules[choice],10,44,w-20,INK);
+        boolean local=tray||data.get(4).equals("local");
         for(int row=0;row<2;row++){
-            text(g,row==0?"Play the house":"Invite a player or tavern patron",10,85+row*43,w-20,INK);
+            String labelText=row==0?(local?"Solo practice":"Play the house")
+                :tray?"Invite a nearby player":local?"Invite a player within 16 blocks":"Invite a player or tavern patron";
+            text(g,labelText,10,85+row*43,w-20,INK);
+            if(local&&row==0){
+                button(g,"Play free",9,98,w-18,21,0xff206447,()->send("npc "+Games.keys.get(choice)+" 0 "+data.get(2)));
+                continue;
+            }
             int j=0,cell=(w-16)/4;
             for(int cost:new int[]{0,1,2,5}){
                 String cmd=(row==0?"npc ":"invite ")+Games.keys.get(choice)+" "+cost+" "+data.get(2);
@@ -108,7 +130,8 @@ final class GameScreen extends Screen {
                 button(g,label,9+j++*cell,98+row*43,cell-3,21,cost==0?0xff206447:TEAL,()->send(cmd));
             }
         }
-        paragraph(g,"Stake per player. Leaving your chair or idling for two minutes forfeits.",10,169,w-20,RUST);
+        paragraph(g,tray?"Stake per player. Leaving the tray or idling for two minutes forfeits.":
+            "Stake per player. Leaving your chair or idling for two minutes forfeits.",10,169,w-20,RUST);
         button(g,"Back to games",9,195,w-18,19,TEAL,()->choice=-1);
     }
     private void roster(GuiGraphicsExtractor g){
@@ -117,7 +140,7 @@ final class GameScreen extends Screen {
         text(g,Games.titles.get(Games.keys.indexOf(game))+"   /   "+
             (stake.equals("0")?"Free game":stake+" nickel each"),10,47,w-20,RUST);
         int n=(data.size()-6)/3;
-        if(n==0)paragraph(g,"No opponents available here yet. Ask a friend to come into the tavern or wait for patrons.",10,76,w-20,INK);
+        if(n==0)paragraph(g,"No opponents available. Ask a friend to come closer to the table, then refresh.",10,76,w-20,INK);
         for(int i=0;i<5&&page*5+i<n;i++){
             int index=6+(page*5+i)*3,b=61+22*i;
             boolean player=data.get(index+1).equals("Player");
@@ -129,7 +152,7 @@ final class GameScreen extends Screen {
         if(page>0)button(g,"Previous",9,172,76,17,TEAL,()->page--);
         if((page+1)*5<n)button(g,"Next",w-86,172,76,17,TEAL,()->page++);
         if(n>0)text(g,(page+1)+" / "+((n+4)/5),w/2-14,176,44,INK);
-        button(g,"Back to games",9,195,w/2-11,19,TEAL,()->send("menu"));
+        button(g,"Back to games",9,195,w/2-11,19,TEAL,()->send("menu "+data.get(4)));
         button(g,"Refresh",w/2+2,195,w/2-11,19,TEAL,()->send(command));
     }
     private void emblem(GuiGraphicsExtractor g,int a,int b,int game){
@@ -267,8 +290,11 @@ final class GameScreen extends Screen {
         hits.clear();
         box(g,-3,-3,w+6,228,INK);box(g,0,0,w,222,PAPER);box(g,0,0,w,24,DARK);
         box(g,0,23,w,2,GOLD);
-        String title=mode.equals("play")?Games.titles.get(Games.keys.indexOf(data.get(2)))+"    /    "+data.get(5):"TAVERN GAMES";
-        text(g,title,10,8,w-(mode.equals("play")?122:46),GOLD);
+        String title=mode.equals("play")?Games.titles.get(Games.keys.indexOf(data.get(2)))+"    /    "+data.get(5)
+            :mode.equals("menu")&&data.get(4).equals("tray")?"DICE TRAY":"TABLE GAMES";
+        boolean service=mode.equals("play")&&data.get(10).equals("tavern")
+            ||mode.equals("menu")&&data.get(4).equals("tavern");
+        text(g,title,10,8,w-(service?122:46),GOLD);
         if(mode.equals("play")&&confirm){
             text(g,"Resign this game?",12,49,w-24,RUST);
             paragraph(g,"Your opponent wins. You give up your stake if you placed one.",12,76,w-24,INK);
@@ -277,13 +303,13 @@ final class GameScreen extends Screen {
             return;
         }
         button(g,"X",w-23,4,18,16,RUST,this::onClose);
+        if(service)button(g,"Call server",w-108,4,81,16,TEAL,()->{
+            if(minecraft.getConnection()!=null)minecraft.getConnection().sendCommand("ages dine");
+        });
         switch(mode){
             case "menu" -> menu(g);
             case "roster" -> roster(g);
             case "play" -> {
-                button(g,"Call server",w-108,4,81,16,TEAL,()->{
-                    if(minecraft.getConnection()!=null)minecraft.getConnection().sendCommand("ages dine");
-                });
                 var choices=data.get(8).isBlank()?List.<String>of():Arrays.asList(data.get(8).split(" "));
                 var lines=data.get(7).split("\n");
                 if(data.get(6).isEmpty())tabletop(g,choices,lines);else board(g,choices,lines);
@@ -297,12 +323,16 @@ final class GameScreen extends Screen {
             }
             case "join" -> {
                 boolean ready=data.get(7).equals("ready");
+                boolean tray=data.size()>8&&data.get(8).equals("tray");
                 text(g,data.get(3)+" invites you to "+data.get(4),10,44,w-20,INK);
                 text(g,data.get(6),10,65,w-20,TEAL);
                 text(g,data.get(5),10,84,w-20,RUST);
-                paragraph(g,ready?"Accept to start. Leaving your chair or idling for two minutes forfeits.":
-                    "Sit opposite your challenger within 30 seconds. You can then accept the game.",10,108,w-20,INK);
-                button(g,ready?"Accept":"Find my seat",10,178,w/2-13,22,TEAL,
+                String prompt=tray?(ready?"Accept to start. Leaving the tray or idling for two minutes forfeits.":
+                    "Stand beside the dice tray and right-click it within 30 seconds to accept."):
+                    (ready?"Accept to start. Leaving your chair or idling for two minutes forfeits.":
+                    "Sit opposite your challenger within 30 seconds. You can then accept the game.");
+                paragraph(g,prompt,10,108,w-20,INK);
+                button(g,ready?"Accept":tray?"Find the tray":"Find my seat",10,178,w/2-13,22,TEAL,
                     ready?()->send("join "+data.get(2)):this::onClose);
                 button(g,"Decline",w/2+3,178,w/2-13,22,RUST,()->send("decline "+data.get(2)));
             }
@@ -318,7 +348,7 @@ final class GameScreen extends Screen {
                 paragraph(g,data.get(3),10,72,w-20,INK);
                 text(g,data.get(4),10,120,w-20,RUST);
                 if(!data.get(2).equals("Table unavailable"))
-                    button(g,"Game menu",10,180,w/2-13,20,TEAL,()->send("menu"));
+                    button(g,"Game menu",10,180,w/2-13,20,TEAL,()->send(data.size()>5?data.get(5):"menu"));
                 button(g,"Done",w/2+3,180,w/2-13,20,TEAL,this::onClose);
             }
         }

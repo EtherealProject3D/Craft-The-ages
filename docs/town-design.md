@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.14** · `0.4.0-beta.3.1-build.1.14` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.15** · `0.4.0-beta.3.1-build.1.15` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 
@@ -12,6 +12,8 @@ Open **F7 → Buildings** in a workshop, an existing town or a multiplayer world
 4. Use **Done** or Escape to return to the world. **F7 → Buildings → Resume** reopens your last entry. On the groups page, **Save report** exports a dated `buildings-*.txt` file with the checks and notes for each plot.
 
 ### Tavern Workshop 01
+
+In a fresh Creative Superflat world with commands enabled, choose **F7 → Buildings → Hospitality → Tavern → Workshop**. The [Working Taverns guide](working-taverns.md) covers all 15 editable plots, staff, guests and games. Open a plot’s note and select **Visit** to go there. Each visit after the first keeps your edits.
 
 | Size and original footprint | Alehouse | Merchant's House | Stone Taproom | Games Hall | Garden Tavern |
 | --- | --- | --- | --- | --- | --- |
@@ -86,7 +88,11 @@ Use Creative or Spectator with command permission in the Overworld. The clock is
 
 ## Buildings and materials
 
-In the block hall, six aisles of twelve labeled pieces cover framing, awnings and signs, taverns, lodging, retail displays and streets. Walk the perimeter to see the 35 trade emblems. The **CTA** tabs in Creative include all 117 pieces, counting the 72 core designs, six variants, 35 hanging trade signs and four plaque and waypost designs. Shops have two-sided names and matching trade emblems. Plaques handle hours, rooms, notices, market stalls and land sales. Players can still make and use ordinary signs. The 15 tabs separate related groups. Place a directional piece while facing its support. Wall fittings and lamps need space above or in front of their backing. These props are for Creative building and town generation. The display bed, casks, shelves and hearth are decorative. Inns use functional beds in the guest rooms.
+In the block hall, six aisles of twelve labeled pieces cover framing, awnings and signs, taverns, lodging, retail displays and streets. Walk the perimeter to see the 35 trade emblems. Shops have two-sided names and matching trade emblems. Plaques handle hours, rooms, notices, market stalls and land sales. Players can still make and use ordinary signs. Find related pieces in the **CTA** tabs in Creative. Place a directional piece while facing its support. Wall fittings and lamps need space above or in front of their backing.
+
+- **Oak Bed** needs two clear squares. Use it to sleep or set your respawn point. If you have a one-block display bed from an older build, replace it with a new one.
+- **Luggage Chest** holds nine stacks. Chests placed side by side keep separate inventories.
+- **Guest Ledger** accepts a signature and optional public note once per player per game day. Choose **Refresh** to see new entries. Each ledger keeps the latest 36 entries. Breaking it clears that book.
 
 ![The inn with a blue and gold runner leading to its fireplace](preview/b31-inn.png)
 
@@ -140,11 +146,21 @@ In Survival, look away from the keeper and hold **Use** to drink. You can drink 
 
 Sit in a dining chair while the kitchen is open. A server walks over, takes your order and returns with it. Stay seated until delivery. You pay on delivery and can check your running total. Leaving early cancels an undelivered order. To order again, right-click the tabletop with an empty hand. The inn serves meals from 06:00 to 22:00.
 
-At a game board use **Call server** between moves. A round includes the other seated players at the same table. The person placing the order pays the whole bill. Return to the game to continue playing. Eating, drinking and burping sounds are muted inside inns and taverns. The room ambience and optional music continue.
+In compact and standard taverns the keeper serves tables. Grand taverns have a second staff member. For a table order, watch the staff take a tankard from the shelf, fill it at the cask and bring the tray to your table. The ale cask has grain, the wine cask has grapes and the cider cask has an apple. The empty tray goes back to its station. Finish your drink while seated to leave the tankard for collection. At a bar stool, order directly from the keeper.
+
+Each new bar counter has two shelves with room for four tankards in total. Counters you place start empty. On your own counter, use an **Empty Copper Tankard** to stock a shelf or sneak and right-click with an empty hand to take one.
+
+At a game board use **Call server** between moves. A round includes the other seated players at the same table. The person placing the order pays the whole bill. Return to the game to continue playing. Eating and drinking inside inns and taverns stay quiet even for listeners outside. The room ambience and optional music continue.
 
 ![Ordering a round between moves](preview/b313-round.png)
 
 ## Tavern games
+
+**Standing dice.** Right-click the dice tray from an adjacent square and choose **Liar's Dice** or **Hazard**. Play solo for free or invite another player. The invited player has 30 seconds to stand beside the tray, right-click it and select **Accept**. Stay beside the tray to keep playing.
+
+**Games at home.** Place two chairs against opposite sides of a games table. Sit down and right-click the board. Outside taverns you can play at any hour. Practice alone for free or invite a player within 16 blocks to play for free or wager.
+
+**Tavern patrons.** When two boards are free, a pair of visitors can sit down to play Thirty-One. They keep one board open for players. Right-click their board or a chair to claim the table. Their friendly games leave the clock and your stakes alone.
 
 **Clock paused** appears beside **Resign** when the town clock stops. Time of day holds automatically while every connected human is in an active match. A solo game against the house or a patron counts. Friends can play at different tables. A pending invitation or an idle player keeps the clock moving. When a game ends or another player joins, the host's chosen clock speed takes effect again. An F7 freeze stays in effect until you change it or close the world. You can save during either pause. Reopening the world preserves any separate vanilla pause.
 
@@ -164,6 +180,8 @@ To check this on a shared world, start a match just before 02:00. Have a friend 
 * Stay seated. Escape or **X** asks whether to resign. Standing up, disconnecting or letting two minutes pass without a move forfeits play. Closing time cancels play and refunds the stakes. A saved unfinished match becomes a refund after restart. If your inventory is full, make space and type `/ages games` to collect.
 
 ## Optional local music
+
+Find the **Alehouse**, **Games Hall** and **Tavern** music discs under **CTA - Tavern Furnishings** in Creative. They play in a jukebox using the enabled **Craft The Ages** sound pack. To compare them, play each disc outside a tavern and adjust Minecraft's **Jukebox/Note Blocks** volume. The discs skip the separate crowd track. The Tavern recording still includes the ambience already mixed into it. See [LAN pack sync](multiplayer-update.md#optional-packs-on-your-home-network) if a disc is silent.
 
 Before joining a world, open **Mods → Craft the Ages → Configure**, or **Options → Craft the Ages** without Mod Menu. Select **Alehouse**, **Games Hall** or **Other taverns** to preview the mix. Click the same button again to stop. The first two styles can each have their own music. All other styles and any style missing its own playlist use the shared music.
 
@@ -201,6 +219,15 @@ The generator checks the faces of each model for overlapping surfaces as it crea
 With VoxelMap present, the clock moves down to leave space for centered coordinates. If only coordinates are visible, check **Hide Minimap** in VoxelMap and look for duplicate controls bound to its toggle. Shader tests with Distant Horizons, Iris and Complementary Unbound produced render errors in the log during chat display. Those runs reached the end of the tour. Check the same scene with shaders off if you see artifacts.
 
 ### Automated routes
+
+For a targeted server check, set `$env:CTA_TOWN_TEST` to one of the selectors below and run `.\gradlew.bat -PtownPreview -PgameTest runServer`. Combine only affected selectors with commas, for example `$env:CTA_TOWN_TEST='dice,patrons'`. Clear the selector afterward with `Remove-Item Env:CTA_TOWN_TEST`. Reuse passing results while the behavior stays unchanged.
+
+| Server selectors | Coverage |
+| --- | --- |
+| `workshopWorld` | Generate all 15 plots, inspect staff and seats, revisit after an edit |
+| `dice`, `board`, `patrons` | Standing dice, a player-built table and visitors yielding a board |
+| `counters`, `mugs`, `bar`, `compact` | Shelf stock, tray return, orders, cleanup and cancellation |
+| `beds`, `luggage`, `guestBook`, `discs` | Bed placement and respawn, storage, signatures and jukebox records |
 
 With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and release JAR. For a separate test client, set the PowerShell environment variable `$env:CTA_TOWN_TEST` to a route in the table below, then run `.\gradlew.bat -PtownPreview -PgameTest runClient`. Use `Remove-Item Env:CTA_TOWN_TEST` when finished. Keep the test build separate from the installed mod.
 

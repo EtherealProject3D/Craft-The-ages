@@ -192,12 +192,14 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
             e->e.isVehicle()||e instanceof LivingEntity&&!e.isSpectator()).isEmpty();
     }
     boolean available(ServerLevel level,Resident who){
-        // Keep game chairs available for players and their invited guests.
+        // Casual diners skip game seats. PatronGames assigns both chairs together.
         return (!game||Games.playing(who))&&level.hasChunkAt(approach)&&available(level,pos,who);
     }
 
     boolean sit(ServerLevel level,Resident who){return sit(level,pos,who,tavern);}
     static boolean sit(ServerLevel level,BlockPos pos,LivingEntity who,boolean tavern){
+        if(who instanceof net.minecraft.server.level.ServerPlayer p&&!p.isPassenger())
+            PatronGames.takeBoard(level,pos,p);
         if(!available(level,pos,who))return false;
         var state=level.getBlockState(pos);
         var view=state.getValue(BlockStateProperties.HORIZONTAL_FACING);

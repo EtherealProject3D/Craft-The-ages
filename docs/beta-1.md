@@ -1,12 +1,12 @@
-# Beta 3.1 Build 1.14 · Two-player field guide
+# Beta 3.1 Build 1.15 · Two-player field guide
 
 Try [farm permissions and freight](living-world.md#two-player-checks) alongside [shop partnerships](business.md) and [resident relationships](town-life.md).
 
-For Build 1.14, stand on opposite sides of a [busy tavern door](town-life.md#busy-entrances-and-crowds) near closing time. Watch staff and guests cross and compare the same NPCs on both screens. Then walk under [woodland trees](forestry.md#walk-the-woodland) to check leaf edges and branch grain. Existing worlds work for both checks.
+For Build 1.15, have the host create the [Working Taverns workshop](working-taverns.md) and open it to LAN. Only the host needs the save. Try a standing dice invitation and a round of drinks at a seated game. On both screens, watch the server return the tray, collect the empty mugs and restock the shelves.
 
 You can also check [tavern music](multiplayer-update.md#two-player-tavern-music-check), try [running a business together](business.md#two-players) and compare [two opinions of the same merchant](town-life.md#two-players). The older routes below still cover land, justice and commerce.
 
-**Craft the Ages 0.4.0-beta.3.1-build.1.14** runs on Minecraft Java 26.3 with Fabric Loader 0.20.1 or later, Fabric API 0.165.2 or later and Java 25. Use the same JAR on the server and both clients. For LAN play, the host is the server. Match optional content mods on both computers. Macaw’s Furniture, Windows and Roofs are optional. Keep the same selection when reopening a save.
+**Craft the Ages 0.4.0-beta.3.1-build.1.15** runs on Minecraft Java 26.3 with Fabric Loader 0.20.1 or later, Fabric API 0.165.2 or later and Java 25. Use the same JAR on the server and both clients. For LAN play, the host is the server. Match optional content mods on both computers. Macaw’s Furniture, Windows and Roofs are optional. Keep the same selection when reopening a save.
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 

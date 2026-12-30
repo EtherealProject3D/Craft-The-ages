@@ -28,6 +28,7 @@ public final class TownClient implements ClientModInitializer {
         TavernMusic.register();
         SignboardRenderer.register();
         GameScreen.register();
+        GuestLedgerScreen.register();
         DiningScreen.register();
         ages.update.UpdateScreen.register();
         ages.TavernVolume.clock=parent->net.minecraft.client.Minecraft.getInstance().gui.setScreen(new ClockScreen(parent));
@@ -106,12 +107,17 @@ public final class TownClient implements ClientModInitializer {
 
     private static final class Appearance extends HumanoidRenderState {
         Identifier texture;
+        boolean carrying;
     }
     private static final class Person extends HumanoidModel<Appearance>{
         Person(EntityRendererProvider.Context ctx){super(ctx.bakeLayer(ModelLayers.PLAYER));}
         @Override public void setupAnim(Appearance state){
             super.setupAnim(state);
-            if(state.isPassenger&&state.isUsingItem){
+            if(state.carrying){
+                leftArm.xRot=rightArm.xRot=-1.16f;
+                rightArm.yRot=-.18f;
+                leftArm.yRot=.18f;
+            }else if(state.isPassenger&&state.isUsingItem){
                 var arm=state.mainArm==net.minecraft.world.entity.HumanoidArm.RIGHT?rightArm:leftArm;
                 arm.xRot=-1.96f+0.14f*(float)Math.cos(state.ticksUsingItem*0.9);
                 arm.yRot=arm==rightArm?-0.46f:0.46f;
@@ -131,6 +137,7 @@ public final class TownClient implements ClientModInitializer {
         @Override public Identifier getTextureLocation(Appearance state){return state.texture;}
         @Override public void extractRenderState(Resident resident,Appearance state,float partialTick){
             super.extractRenderState(resident,state,partialTick);
+            state.carrying=Dining.carrying(resident);
             if(Seat.mount(resident.getVehicle())){
                 float facing=resident.getVehicle().getYRot();
                 float look=net.minecraft.util.Mth.wrapDegrees(state.bodyRot+state.yRot-facing);

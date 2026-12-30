@@ -18,6 +18,7 @@ import static ages.town.Council.links;
  * claim until settlement, so a restart cancels unfinished games at par. */
 final class Games {
     static final List<String> keys=List.of("dice","hazard","cards","checkers","morris","chess");
+    static final List<String> trayGames=List.of("dice","hazard");
     static final List<String> titles=List.of("Liar's Dice","Hazard","Thirty-One","Checkers","Nine Men's Morris","Chess");
     static final AttachmentType<List<String>> PANEL=AttachmentRegistry.<List<String>>builder()
         .syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8.apply(net.minecraft.network.codec.ByteBufCodecs.list()),
@@ -74,7 +75,7 @@ final class Games {
         return false;
     }
     static void seated(ServerPlayer p,BlockPos pos){
-        for(var o:offers.values())if(o.target==p&&o.table.other().pos().equals(pos)){
+        for(var o:offers.values())if(o.target==p&&!o.table.tray()&&o.table.other().pos().equals(pos)){
             showInvite(p,o);
             return;
         }
@@ -102,7 +103,7 @@ final class Games {
         });
     }
     private static boolean active(ServerLevel w,Offer o){
-        return Hours.open(Resident.Trade.TAVERN,w)&&o.table.intact(w)
+        return o.table.open(w)&&o.table.intact(w)
             &&o.table.ready(w,player(w,o.host),o.table.host());
     }
     static void heartbeat(MinecraftServer server){
@@ -126,8 +127,8 @@ final class Games {
         var o=m.offer;
         boolean a=o.table.ready(w,player(w,o.host),o.table.host());
         boolean b=o.target==null||o.table.ready(w,o.target,o.table.other());
-        if(!Hours.open(Resident.Trade.TAVERN,w)||!o.table.intact(w)||!a&&!b)finish(w,m,2,"Table closed");
-        else if(!a||!b)finish(w,m,a?0:1,"Left the chair · Resigned");
+        if(!o.table.open(w)||!o.table.intact(w)||!a&&!b)finish(w,m,2,"Table closed");
+        else if(!a||!b)finish(w,m,a?0:1,o.table.tray()?"Left the dice tray · Resigned":"Left the chair · Resigned");
         else if(w.getGameTime()>m.deadline)finish(w,m,1-m.game.turn(),"Time expired");
         else return true;
         return false;
@@ -150,13 +151,16 @@ final class Games {
         if(!offers.remove(o.host,o))return;
         release(o);
         var host=player(w,o.host);
-        if(host!=null)panel(host,"result",reason,"No coins were taken.",title(o.game));
+        if(host!=null)panel(host,"result",reason,"No coins were taken.",title(o.game),menu(o.table));
         if(o.target instanceof ServerPlayer guest&&guest.isAlive()){
             tell(guest,reason+" · "+title(o.game));
             var ui=guest.getAttached(PANEL);
             if(ui!=null&&ui.get(1).equals("join")&&ui.get(2).equals(o.key))
-                panel(guest,"result",reason,"No coins were taken.",title(o.game));
+                panel(guest,"result",reason,"No coins were taken.",title(o.game),menu(o.table));
         }
+    }
+    private static String menu(GameTable table){
+        return table.tray()?"menu "+table.pos().asLong():"menu";
     }
     private static void finish(ServerLevel w,Match m,int result,String reason){
         live.remove(m.offer.host);
@@ -174,10 +178,10 @@ final class Games {
         for(int i=0;i<2;i++){
             var p=player(w,i==0?m.offer.host:m.guest);
             if(p==null)continue;
-            panel(p,"result",reason,result==2?"Draw":(result==0?m.hostName:m.guestName)+" wins",title(m.offer.game));
+            panel(p,"result",reason,result==2?"Draw":(result==0?m.hostName:m.guestName)+" wins",title(m.offer.game),menu(m.offer.table));
             tell(p,reason+" · "+(result==2?"Draw":(result==0?m.hostName:m.guestName)+" wins")+" · "+title(m.offer.game));
             claim(p);
-            links(p,"Play again=games menu");
+            links(p,"Play again=games "+menu(m.offer.table));
         }
     }
     static String invitation(ServerPlayer host,ServerPlayer guest){
@@ -196,10 +200,15 @@ final class Games {
             ||o.table.occupied(w,o.target)||live.values().stream().anyMatch(m->m.offer.table.pos().equals(o.table.pos()))
             ||playing(host)||guest!=null&&(playing(guest)||guest==host)){
             cancel(w,o,"Table unavailable");
-            return fail(host,"Both players must be in their own chairs at this table.");
+            return fail(host,o.table.tray()?"Both players must stand beside the dice tray.":"Both players must be in their own chairs at this table.");
         }
         String name;
-        if(o.target==null){
+        if((o.table.tray()||!o.table.tavern())&&o.target==null){
+            // Portable boards have no house treasury. New coordinates must
+            // never create a fresh bankroll for practice.
+            if(o.cost!=0)return fail(host,"Solo practice is free. Invite a player to wager.");
+            name="Practice opponent";
+        }else if(o.target==null){
             var npc=w.getEntitiesOfClass(Resident.class,new AABB(o.table.pos()).inflate(16,4,16),
                 r->!(r instanceof Visitor)&&r.trade()==Resident.Trade.TAVERN&&o.table.inside(w,r));
             if(npc.isEmpty())return fail(host,"Wait for the tavern keeper, or invite another player.");
@@ -235,7 +244,8 @@ final class Games {
         var moves=m.game.turn()==side?m.game.moves():List.<String>of();
         panel(p,"play",m.offer.game,m.key(),m.hostName+" vs "+m.guestName,
             m.offer.cost==0?"Practice":m.offer.cost*2+" nickel pot",
-            m.game.squares(),String.join("\n",lines),String.join(" ",moves),side==0?"P1":"P2");
+            m.game.squares(),String.join("\n",lines),String.join(" ",moves),side==0?"P1":"P2",
+            m.offer.table.kind());
     }
     private static int handle(ServerPlayer p,Match m,String[] args){
         String action=args.length>1?args[1]:"";
@@ -270,7 +280,7 @@ final class Games {
         var host=player(p.level(),o.host);
         if(host==null)return;
         panel(p,"join",o.key,host.getScoreboardName(),title(o.game),o.stake(),o.table.name(),
-            o.table.ready(p.level(),p,o.table.other())?"ready":"stand");
+            o.table.ready(p.level(),p,o.table.other())?"ready":"stand",o.table.kind());
     }
     private static boolean busy(LivingEntity who){
         return live.containsKey(who.getUUID())||offers.containsKey(who.getUUID())
@@ -289,7 +299,7 @@ final class Games {
         var guests=new ArrayList<LivingEntity>();
         var w=p.level();
         for(var other:w.players())if(eligible(p,table,other))guests.add(other);
-        guests.addAll(w.getEntitiesOfClass(Resident.class,new AABB(table.pos()).inflate(16,4,16),r->eligible(p,table,r)));
+        if(table.tavern()&&!table.tray())guests.addAll(w.getEntitiesOfClass(Resident.class,new AABB(table.pos()).inflate(16,4,16),r->eligible(p,table,r)));
         return guests;
     }
     private static void list(ServerPlayer p,GameTable table,String game,int cost){
@@ -307,6 +317,9 @@ final class Games {
     }
     private static int invite(ServerPlayer host,GameTable table,String game,int cost,LivingEntity target){
         var w=host.level();
+        if(offers.values().stream().anyMatch(o->o.table.pos().equals(table.pos()))
+                ||live.values().stream().anyMatch(m->m.offer.table.pos().equals(table.pos())))
+            return fail(host,"This board is already in use.");
         var o=new Offer(UUID.randomUUID().toString(),host.getUUID(),table,game,cost,w.getGameTime()+600,target);
         if(target==null)return start(host,o);
         if(!eligible(host,table,target))return fail(host,"That guest is no longer available.");
@@ -326,28 +339,35 @@ final class Games {
         if(target instanceof ServerPlayer guest){
             var notice=host.getScoreboardName()+" invites you to "+title(game)+" · "+o.stake();
             guest.sendOverlayMessage(Component.literal(notice));
-            tell(guest,notice+" at "+table.name()+". Sit opposite within 30 seconds to accept.");
+            tell(guest,notice+" at "+table.name()+(table.tray()?". Stand beside the tray and right-click it within 30 seconds.":". Sit opposite within 30 seconds to accept."));
             links(guest,"View invitation=games view "+o.key,"Decline=games decline "+o.key);
             if(table.ready(w,guest,table.other()))showInvite(guest,o);
         }
         return 1;
     }
     static void open(ServerPlayer p,BlockPos pos){
+        if(p.level()!=p.level().getServer().overworld()){
+            panel(p,"result","Table unavailable","Games are available in the Overworld.","");return;
+        }
         if(playing(p)){run(p,new String[]{"games"});return;}
         claim(p);
-        if(!Hours.open(Resident.Trade.TAVERN,p.level())){
-            panel(p,"result","Table unavailable","Use a tavern game table between 16:00 and 02:00.","Come back during opening hours.");return;
-        }
         var sent=offers.get(p.getUUID());
         if(sent!=null){waiting(p,sent);return;}
         for(var o:offers.values())if(o.target==p){showInvite(p,o);return;}
-        if(pos!=null&&ages.Decor.id(p.level().getBlockState(pos)).equals("dice_tray"))pos=null;
         var table=GameTable.at(p,pos);
+        if(pos!=null&&p.blockPosition().closerThan(pos,5)&&(!p.isPassenger()||table!=null)
+                &&ages.Decor.id(p.level().getBlockState(pos)).equals("games_table"))
+            PatronGames.takeBoard(p.level(),pos,p);
         if(table==null){
-            panel(p,"result","Table unavailable","Right-click a chair at this game table to sit down. Then right-click the board.",
-                "Bar stools and dining chairs are for food and drinks.");return;
+            var here=pos!=null?pos:p.blockPosition();
+            boolean tavern=GameTable.inTavern(Town.find(p.level(),here),here);
+            String reason=tavern&&!Hours.open(Resident.Trade.TAVERN,p.level())?"Tavern games run from 16:00 to 02:00."
+                :GameTable.trayAt(p.level(),pos)?"Stand on a square beside the dice tray and right-click it. No chair needed."
+                :tavern?"Sit in one of this board's two game chairs, then right-click the board."
+                :"Put two chairs directly opposite each other, one against each side of the table. Sit in one and right-click the board.";
+            panel(p,"result","Table unavailable",reason,"");return;
         }
-        panel(p,"menu",Long.toString(table.pos().asLong()),table.name());
+        panel(p,"menu",Long.toString(table.pos().asLong()),table.name(),table.kind());
     }
     static int run(ServerPlayer p,String[] args){
         var active=live.get(p.getUUID());
@@ -355,6 +375,12 @@ final class Games {
         claim(p);
         var w=p.level();
         String action=args.length>1?args[1]:"";
+        if(action.equals("menu")&&args.length==3){
+            BlockPos pos;
+            try{pos=BlockPos.of(Long.parseLong(args[2]));}catch(NumberFormatException bad){return 0;}
+            if(!GameTable.trayAt(w,pos)&&GameTable.at(p,pos)==null)return fail(p,"Return to the table or tray to play.");
+            open(p,pos);return 1;
+        }
         if(action.equals("menu")||action.isEmpty()){open(p,null);return 1;}
         if(action.equals("cancel")&&args.length==3){
             var o=offers.get(p.getUUID());
@@ -367,6 +393,9 @@ final class Games {
                 if(action.equals("decline")){cancel(w,o,"Invitation declined");return 1;}
                 if(action.equals("view")){showInvite(p,o);return 1;}
                 if(!o.table.ready(w,p,o.table.other())){showInvite(p,o);return 0;}
+                if(o.table.tray()?!Commerce.mayUseFurniture(p,o.table.pos())
+                        :!o.table.tavern()&&(!Commerce.mayUseFurniture(p,o.table.pos())||!Commerce.mayUseFurniture(p,o.table.other().pos())))
+                    return fail(p,"You need permission to play here.");
                 return start(player(w,o.host),o);
             }
             return fail(p,"That invitation has expired.");
@@ -377,13 +406,20 @@ final class Games {
             try{pos=BlockPos.of(Long.parseLong(args[4]));}catch(NumberFormatException bad){return 0;}
         }
         var table=GameTable.at(p,pos);
-        if(table==null){if(pos==null)open(p,null);else fail(p,"Sit in one of this table's two chairs first.");return 0;}
+        if(table==null){
+            if(pos==null)open(p,null);
+            else fail(p,GameTable.trayAt(w,pos)?"Stand next to an available dice tray first.":"Sit in one of this table's two chairs first.");
+            return 0;
+        }
+        if(table.tray()&&!trayGames.contains(args[2]))return fail(p,"Dice trays offer Liar's Dice and Hazard.");
         if(action.equals("choose")&&args.length==3&&keys.contains(args[2])){
             tell(p,title(args[2])+" · Leaving your chair or idling for two minutes forfeits.");
             for(String mode:List.of("npc","invite")){
                 String cmd="=games "+mode+" "+args[2]+" ";
-                tell(p,mode.equals("npc")?"Play the house":"Invite a guest");
-                links(p,"Free"+cmd+"0","1 nickel"+cmd+"1","2 nickel"+cmd+"2","5 nickel"+cmd+"5");
+                boolean solo=mode.equals("npc")&&!table.tavern();
+                tell(p,solo?"Solo practice":mode.equals("npc")?"Play the house":"Invite a guest");
+                if(solo)links(p,"Play free"+cmd+"0");
+                else links(p,"Free"+cmd+"0","1 nickel"+cmd+"1","2 nickel"+cmd+"2","5 nickel"+cmd+"5");
             }
             return 1;
         }

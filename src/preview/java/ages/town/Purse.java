@@ -32,8 +32,11 @@ final class Purse {
         return quantity==0;
     }
     boolean give(Item item,int quantity){
+        return give(new ItemStack(item),quantity);
+    }
+    boolean give(ItemStack sample,int quantity){
         if(quantity==0)return true;
-        var sample=new ItemStack(item);
+        if(quantity<0||sample.isEmpty())return false;
         for(var stack:slots)if(ItemStack.isSameItemSameComponents(stack,sample)){
             int n=Math.min(quantity,stack.getMaxStackSize()-stack.getCount());
             stack.grow(n);
@@ -42,7 +45,7 @@ final class Purse {
         }
         for(int i=0;i<slots.size();i++)if(slots.get(i).isEmpty()){
             int n=Math.min(quantity,sample.getMaxStackSize());
-            slots.set(i,new ItemStack(item,n));
+            slots.set(i,sample.copyWithCount(n));
             quantity-=n;
             if(quantity==0)return true;
         }
