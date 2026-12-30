@@ -380,13 +380,16 @@ public final class MedievalCatalog {
         plaque("waypost",D,O,true);
     }
     static void banner(String id,String badge,String body,boolean forked){
+        banner(id,badge,body,H,forked?new int[]{0,1,2,2,1,0}:new int[]{2,1,0,0,1,2});
+    }
+    static void banner(String id,String badge,String body,String trim,int... hem){
         wall(id);
         b(D,1,14,13,15,16,15);b(G,0,13.8,12.8,1,16,15.2);b(G,15,13.8,12.8,16,16,15.2);
         motif(body,badge,"north south",2,3,13,14,14,14);
         for(int i=0;i<6;i++){
-            int x=2+i*2;double low=(int)Math.floor(forked?3-Math.abs(i-2.5):Math.abs(i-2.5));
+            int x=2+i*2,low=hem[i];
             b(body,x,low+.5,13,x+2,3,14);
-            b(H,x,low,13,x+2,low+.5,14);
+            b(trim,x,low,13,x+2,low+.5,14);
         }
     }
     static void flowers(double x,double y,double z,String color){
@@ -960,6 +963,7 @@ public final class MedievalCatalog {
         banner("wheat_banner","wheat",V,false);
         guildSigns();
         finish();
+        TavernBanners.generate();
         // Extra variants follow the fixed six-by-twelve showroom catalogue.
         plate=2;
         for(String id:List.of("wine","cider","mead","water","milk","apple_juice","grape_juice","berry_juice","lemonade")){

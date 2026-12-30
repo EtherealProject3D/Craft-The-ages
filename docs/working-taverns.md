@@ -1,16 +1,32 @@
 # Working Taverns
 
-**Beta 3.1 Build 1.16** · `0.4.0-beta.3.1-build.1.16` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.17** · `0.4.0-beta.3.1-build.1.17` · Minecraft Java 26.3 · Fabric
 
 ## Getting there
 
-1. Restart Minecraft on Build 1.16. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
+1. Restart Minecraft on Build 1.17. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
 2. **Starting without a save?** Create a fresh Creative Superflat world with commands enabled. Choose **F7 → Buildings → Hospitality → Tavern → Workshop** or run `/ages design workshop`. The site needs clear ground.
 3. The first visit builds [all 15 taverns](town-design.md#tavern-workshop-01) and sets the clock to 17:00. Each Creative player can collect 64 nickel once for orders. Leave a free inventory slot. For LAN, [update both computers](multiplayer-update.md#later-updates) and have the host open the world to LAN. Guests only need to join.
 
 ## Visiting and editing
 
 Click a plot ID in chat or open its F7 note and choose **Visit**. For example, `/ages design C5` takes you to the grand Garden Tavern. Use **Add XYZ** to mark changes. Save and quit normally. Visiting again keeps your edits. Keep the edited save for design review. Edits do not automatically change the generator.
+
+## Identify a tavern
+
+Keep the hanging sign visible along the street and put a banner on the front wall beside the entrance. In Creative, search for **banner** or open **CTA - Awnings & Signs**. Right-click the wall with the banner in hand. It needs one clear block in front of the wall, just like the Heron Banner.
+
+![Five wall banners in workshop number order](preview/tavern-banners.png)
+
+| Plots | Banner | Emblem |
+| --- | --- | --- |
+| A1, B1, C1 | Alehouse | Foaming copper mug and barley on burgundy |
+| A2, B2, C2 | Merchant's House | Gold scales and coin on purple |
+| A3, B3, C3 | Stone Taproom | A fire under a stone arch on slate |
+| A4, B4, C4 | Games Hall | Ivory dice and a checkered border on blue |
+| A5, B5, C5 | Garden Tavern | A gold goblet framed by flowering vines on green |
+
+You choose where to hang each banner. Placing one changes only the decoration. The tavern keeps its name, menu and music. You can use your existing workshop.
 
 ## Refit a bar in Creative
 
