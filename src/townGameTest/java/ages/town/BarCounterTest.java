@@ -2,10 +2,10 @@ package ages.town;
 
 import ages.Ages;
 import ages.BarCounter;
+import ages.Beverages;
 import ages.Decor;
 import ages.ServingTray;
 import java.util.Arrays;
-import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -74,7 +74,7 @@ public final class BarCounterTest {
         for(int d:new int[]{8,11,14})for(int i=0;i<5;i++)
             plan.taverns.add(new Plan.Lot(100+36*i,100+12*d,0,1,d==14?6:5,d,y,(1+2*i)%5,3,0));
         var town=new Town(plan,0,0);
-        // Generate only the tray column and the keeper-facing row of taps inside the test cell.
+        // Generate only the tray column, glass shelf and taps inside the test cell.
         for(var lot:plan.taverns){
             var tray=Taproom.trayStation(town,lot);
             h.assertTrue(tray!=null,"Missing station for "+lot);
@@ -87,14 +87,27 @@ public final class BarCounterTest {
                 &&!ServingTray.away(state)&&state.equals(Taproom.trayState(town,lot)),"Unsupported or loaded station "+lot);
             var first=h.absolutePos(new BlockPos(5,1,0));
             shift=first.subtract(town.at(lot,4,1,2));
-            var row=BoundingBox.fromCorners(first,first.south(6));
-            for(int v=0;v<=6;v++)w.setBlockAndUpdate(first.south(v),Blocks.AIR.defaultBlockState());
+            var row=BoundingBox.fromCorners(first,first.south(6).west(2).above());
+            for(var pos:BlockPos.betweenClosed(first,first.south(6).west(2).above()))
+                w.setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
             new Mason(w,row,shift.getX(),shift.getZ()).build(plan);
-            for(String drink:List.of("ale","wine","cider")){
-                var pos=Taproom.cask(town,lot,drink).offset(shift);
+            var drinks=Beverages.drinks(plan.pub(lot));
+            var glasses=town.at(lot,2,1,4).offset(shift);
+            h.assertTrue(BarCounter.count(w.getBlockState(glasses),true)==4&&BarCounter.count(w.getBlockState(glasses))==-1
+                &&Decor.id(w.getBlockState(glasses.above())).equals("water_cistern"),"Glass shelf or water missing "+lot);
+            int softRow=3;
+            for(String drink:drinks){
+                if(drink.equals("water"))continue;
+                var pos=(Beverages.glass(drink)?town.at(lot,4,2,softRow++):Taproom.cask(town,lot,drink)).offset(shift);
                 var tap=w.getBlockState(pos);
-                h.assertTrue(row.isInside(pos)&&Decor.id(tap).equals(drink.equals("ale")?"tapped_cask":drink+"_cask")
+                var id=Beverages.glass(drink)?Beverages.dispenser(drink):Beverages.cask(drink);
+                h.assertTrue(row.isInside(pos)&&Decor.id(tap).equals(id)
                     &&tap.getValue(BlockStateProperties.HORIZONTAL_FACING)==Direction.WEST,"Inaccessible "+drink+" "+lot);
+            }
+            for(int v=0;v<=6;v++){
+                String id=Decor.id(w.getBlockState(first.south(v)));
+                for(String drink:Beverages.ALCOHOL)
+                    h.assertTrue(!Beverages.cask(drink).equals(id)||drinks.contains(drink),"Unexpected "+drink+" "+lot);
             }
         }
         h.succeed();

@@ -6,12 +6,15 @@ import ages.ServingTray;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -20,6 +23,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** A generated B1 has a single keeper, two long benches and no dedicated waiter. */
@@ -41,11 +45,45 @@ public final class BarServiceTest {
         return total;
     }
 
+    static int price(ServerPlayer p,String key){
+        return p.getAttached(Dining.PANEL).stream().filter(line->line.startsWith(key+" "))
+            .mapToInt(line->Integer.parseInt(line.split(" ")[1])).findFirst().orElseThrow();
+    }
+
     private static int order(GameTestHelper h,ServerPlayer p){
         var menu=p.getAttached(Dining.PANEL);
-        var ale=menu.stream().filter(line->line.startsWith("ale ")).findFirst().orElseThrow();
-        h.assertTrue(Council.run(p,"dine order "+menu.getFirst()+" ale")==1,"Keeper rejected quoted ale");
-        return Integer.parseInt(ale.split(" ")[1]);
+        int total=price(p,"ale")+price(p,"bread");
+        h.assertTrue(Council.run(p,"dine order "+menu.getFirst()+" ale bread")==1,"Keeper rejected ale and bread");
+        return total;
+    }
+
+    static List<Display.ItemDisplay> onTable(ServerPlayer p,BlockPos table,String id){
+        return p.level().getEntitiesOfClass(Display.ItemDisplay.class,new AABB(table.above()).inflate(.01),
+            d->d.isAlive()&&d.blockPosition().equals(table.above())&&d.getItemStack().is(Ages.item(id)));
+    }
+
+    static void pickup(GameTestHelper h,ServerPlayer p,BlockPos table,String id){
+        var items=onTable(p,table,id);
+        var inv=p.getInventory();
+        h.assertTrue(items.size()==1&&inv.countItem(Ages.item(id))==0,"Expected one physical "+id+" on table");
+        var point=items.getFirst().position();
+        var hit=new BlockHitResult(new Vec3(point.x,table.getY()+1,point.z),Direction.UP,table,false);
+        var result=UseBlockCallback.EVENT.invoker().interact(p,p.level(),InteractionHand.MAIN_HAND,hit);
+        h.assertTrue(result.consumesAction()&&inv.countItem(Ages.item(id))==1&&onTable(p,table,id).isEmpty(),
+            "Right-click did not take exactly one "+id);
+    }
+
+    static void consume(GameTestHelper h,ServerPlayer p,String id,String empty,BlockPos top){
+        var inv=p.getInventory();
+        for(int i=0;i<inv.getContainerSize();i++){
+            var stack=inv.getItem(i);
+            if(!stack.is(Ages.item(id)))continue;
+            inv.setItem(i,stack.finishUsingItem(p.level(),p));
+            h.assertTrue(inv.countItem(Ages.item(id))==0&&inv.countItem(Ages.item(empty))==0&&onTable(p,top,empty).size()==1,
+                "Expected one "+empty+" on the surface after finishing "+id);
+            return;
+        }
+        throw new AssertionError("Missing "+id);
     }
 
     @GameTest(maxTicks=2600,padding=24) public void keeperRoundTrip(GameTestHelper h){
@@ -73,7 +111,12 @@ public final class BarServiceTest {
         new Mason(w,bounds,town.x,town.z).build(plan);
         var chair=town.at(lot,-2,1,7);
         var table=town.at(lot,-3,1,7);
-        var station=Taproom.trayStation(town,lot);
+        var original=Taproom.trayStation(town,lot);
+        var station=town.at(lot,2,2,5);
+        h.assertTrue(w.isEmptyBlock(station),"No free counter for relocated tray");
+        w.setBlockAndUpdate(station,w.getBlockState(original));
+        w.setBlockAndUpdate(original,Blocks.AIR.defaultBlockState());
+        h.assertTrue(station.equals(BarLayout.station(w,town,lot)),"Keeper did not find relocated tray");
         var outside=town.at(lot,0,1,-2);
         if(w.isEmptyBlock(outside.below()))w.setBlockAndUpdate(outside.below(),Blocks.STONE.defaultBlockState());
         var keepers=w.getEntitiesOfClass(Resident.class,new AABB(chair).inflate(15),
@@ -91,7 +134,6 @@ public final class BarServiceTest {
         p.snapTo(Vec3.atBottomCenterOf(town.at(lot,-1,1,7)),0,0);
         h.assertTrue(Seat.sit(w,chair,p,true)&&Dining.call(p)==1,"Planned bench must allow table service");
         var ale=Ages.item("ale");
-        var empty=Ages.item("empty_tankard");
         int[] cost={0};
         h.startSequence()
             .thenWaitUntil(()->h.assertTrue(p.getAttached(Dining.PANEL)!=null,"Waiting for keeper to take the order"))
@@ -103,21 +145,19 @@ public final class BarServiceTest {
             })
             .thenWaitUntil(()->h.assertTrue(ServingTray.away(w.getBlockState(station))
                 &&stock(w,town,lot)==full-1,"Expected the tray and one mug to leave the counter"))
-            .thenWaitUntil(()->h.assertTrue(p.getInventory().countItem(ale)==1,"Waiting for ale delivery"))
+            .thenWaitUntil(()->h.assertTrue(TableOrders.waiting(p,table),"Waiting for plated bread and ale"))
             .thenExecute(()->{
                 h.assertTrue(new Purse(p).balance()==60-cost[0]&&stock(w,town,lot)==full-1,"Incorrect payment or stock");
-                var inv=p.getInventory();
-                for(int slot=0;slot<inv.getContainerSize();slot++)if(inv.getItem(slot).is(ale)){
-                    inv.setItem(slot,inv.getItem(slot).finishUsingItem(w,p));
-                    break;
-                }
-                h.assertTrue(inv.countItem(ale)==0&&inv.countItem(empty)==0,"Drink or duplicate mug still in inventory");
+                pickup(h,p,table,"plated_bread");
+                h.assertTrue(TableOrders.waiting(p,table),"Ale disappeared with the plate");
+                pickup(h,p,table,"ale");
+                h.assertTrue(!TableOrders.waiting(p,table),"Picked-up order still waiting");
+                consume(h,p,"ale","empty_tankard",table);
+                consume(h,p,"plated_bread","empty_plate",table);
             })
-            .thenWaitUntil(()->h.assertTrue(w.getEntitiesOfClass(Display.ItemDisplay.class,new AABB(table).inflate(1),
-                d->d.getItemStack().is(empty)).size()==1,"One empty tankard should remain on the table"))
-            .thenWaitUntil(()->h.assertTrue(w.getEntitiesOfClass(Display.ItemDisplay.class,new AABB(table).inflate(1),
-                d->d.getItemStack().is(empty)).isEmpty()&&stock(w,town,lot)==full
-                &&!ServingTray.away(w.getBlockState(station)),"Waiting for mug collection and return to shelf"))
+            .thenWaitUntil(()->h.assertTrue(onTable(p,table,"empty_tankard").isEmpty()&&onTable(p,table,"empty_plate").isEmpty()
+                &&stock(w,town,lot)==full&&!keeper.entityTags().contains(Dining.STAFF)
+                &&!ServingTray.away(w.getBlockState(station)),"Waiting for plate and mug collection and shelf return"))
             // Leave during a second delivery, after the mug has physically left the shelf.
             .thenExecute(()->h.assertTrue(Dining.call(p)==1,"Could not request a second order"))
             .thenWaitUntil(()->h.assertTrue(p.getAttached(Dining.PANEL)!=null,"Waiting for second menu"))
@@ -131,7 +171,8 @@ public final class BarServiceTest {
             .thenWaitUntil(()->h.assertTrue(!Dining.quiet(p)&&stock(w,town,lot)==full
                 &&!ServingTray.away(w.getBlockState(station)),"Cancelled order did not return its mug and tray"))
             .thenExecute(()->{
-                h.assertTrue(new Purse(p).balance()==60-cost[0]&&p.getInventory().countItem(ale)==0,
+                h.assertTrue(w.isEmptyBlock(original)&&ServingTray.isStation(w.getBlockState(station)),"Tray moved back to generated position");
+                h.assertTrue(new Purse(p).balance()==60-cost[0]&&p.getInventory().countItem(ale)==0&&!TableOrders.waiting(p,table),
                     "Cancelled order charged or delivered");
                 h.assertTrue(Dining.muted(p,table.getX()+.5,table.getY()+1,table.getZ()+.5)
                     &&!Dining.muted(p,p.getX(),p.getY(),p.getZ()),"Meal sound bounds outside the tavern");

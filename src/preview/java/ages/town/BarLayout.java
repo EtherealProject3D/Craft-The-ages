@@ -1,0 +1,80 @@
+package ages.town;
+
+import ages.Beverages;
+import ages.Decor;
+import ages.ServingTray;
+import java.util.*;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** A short-lived survey of one tavern. Never load chunks or edit the room to find equipment. */
+final class BarLayout {
+    private final ServerLevel w;
+    private final Town t;
+    private final Plan.Lot lot;
+    private final Set<BlockPos> floor=new HashSet<>();
+
+    BarLayout(ServerLevel w,Town t,Plan.Lot lot){
+        this.w=w;this.t=t;this.lot=lot;
+        // Only consider the connected service floor. Ignore temporary crowds,
+        // but never send a server to the other side of a wall or a closed booth.
+        var queue=new ArrayDeque<BlockPos>();
+        var seen=new HashSet<BlockPos>();
+        queue.add(t.at(lot,0,1,1));
+        while(!queue.isEmpty()){
+            var pos=queue.removeFirst();
+            int v=Hours.v(t,lot,pos);
+            if(!seen.add(pos)||v<1||v>=lot.depth()||Math.abs(Hours.u(t,lot,pos))>=lot.span()
+                    ||!w.hasChunkAt(pos)||!walkable(pos))continue;
+            floor.add(pos);
+            for(var side:Direction.Plane.HORIZONTAL)queue.add(pos.relative(side));
+        }
+    }
+    private boolean walkable(BlockPos pos){
+        var ground=pos.below();
+        var feet=w.getBlockState(pos);
+        if(!w.getBlockState(ground).isFaceSturdy(w,ground,Direction.UP)||!feet.getFluidState().isEmpty())return false;
+        var shape=feet.getCollisionShape(w,pos);
+        if(!shape.isEmpty()&&shape.max(Direction.Axis.Y)>.125)return false;
+        var head=pos.above();
+        return w.getBlockState(head).getCollisionShape(w,head).isEmpty();
+    }
+    /** Keep the original staff aisle when free. A relocated counter can be served from any open side. */
+    BlockPos approach(BlockPos pos){
+        if(pos==null)return null;
+        var base=pos.atY(lot.y()+1);
+        var aisle=t.at(lot,3,1,Hours.v(t,lot,base));
+        BlockPos best=null;
+        for(var side:Direction.Plane.HORIZONTAL){
+            var candidate=base.relative(side);
+            if(floor.contains(candidate)&&(best==null||candidate.distSqr(aisle)<best.distSqr(aisle)))best=candidate;
+        }
+        return best;
+    }
+    BlockPos station(){
+        return nearest(s->ServingTray.isStation(s)&&!ServingTray.away(s),Taproom.trayStation(t,lot));
+    }
+    BlockPos tap(String drink){
+        return nearest(s->Beverages.matches(drink,Decor.id(s)),Taproom.cask(t,lot,drink));
+    }
+    static BlockPos station(ServerLevel w,Town t,Plan.Lot lot){return new BarLayout(w,t,lot).station();}
+    static BlockPos tap(ServerLevel w,Town t,Plan.Lot lot,String drink){return new BarLayout(w,t,lot).tap(drink);}
+    private BlockPos nearest(Predicate<BlockState> matches,BlockPos preferred){
+        if(preferred==null)preferred=t.at(lot,3,1,3);
+        BlockPos best=null;
+        for(int u=1-lot.span();u<lot.span();u++)for(int v=1;v<lot.depth();v++){
+            var base=t.at(lot,u,1,v);
+            if(!w.hasChunkAt(base))continue;
+            for(int h=0;h<2;h++){
+                var pos=base.above(h);
+                if(!matches.test(w.getBlockState(pos))||approach(pos)==null)continue;
+                if(pos.equals(preferred))return pos;
+                if(best==null||pos.distSqr(preferred)<best.distSqr(preferred))best=pos;
+            }
+        }
+        return best;
+    }
+}

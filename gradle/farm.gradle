@@ -8,10 +8,10 @@ def stations=[
  feed_trough:['P P','PPP','I I'],water_trough:['P P','SBS','I I'],nesting_box:['P P','PHP','PPP']]
 def supplies=[watering_can:'bucket',filled_watering_can:'water_bucket',manure:'brown_dye',compost:'bone_meal',linen:'string',
  wagon_kit:'chest_minecart',field_guide:'book',cheese:'yellow_dye',butter:'honeycomb',porridge:'mushroom_stew',
- apple_juice:'honey_bottle',grape_juice:'honey_bottle',vegetable_stew:'rabbit_stew',jerky:'dried_kelp',smoked_meat:'cooked_beef',
+ vegetable_stew:'rabbit_stew',jerky:'dried_kelp',smoked_meat:'cooked_beef',
  dried_fish:'cooked_cod']
-def tankards=['ale','wine','cider']
-ext.farmNames=crops.keySet().collectMany{[it,it+'_seeds',it+'_crop']}+stations.keySet()+supplies.keySet()+tankards
+def drinks=['ale','wine','cider','mead','water','milk','apple_juice','grape_juice','berry_juice','lemonade']
+ext.farmNames=crops.keySet().collectMany{[it,it+'_seeds',it+'_crop']}+stations.keySet()+supplies.keySet()+drinks
 def farmAssets=tasks.register('farmAssets'){
  inputs.file('gradle/farm.gradle')
  def dest=layout.buildDirectory.dir('generated/farm')
@@ -137,7 +137,7 @@ def farmAssets=tasks.register('farmAssets'){
    write(assets+'models/block/'+n,[parent:'minecraft:block/block',textures:tex.collectEntries{k,v->[(k):'minecraft:block/'+v]},elements:parts])
   }
   supplies.each{n,v->model(n,'minecraft:item/'+v)}
-  tankards.each{n->model(n,id('item/'+n))}
+  drinks.each{n->model(n,id('item/'+n))}
   recipe('watering_can',[' T ','TTT'])
   recipe('wagon_kit',['DND','PWP','S S'])
   recipe('field_guide',['AG','GD'])

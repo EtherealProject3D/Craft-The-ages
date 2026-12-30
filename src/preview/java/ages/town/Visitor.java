@@ -414,7 +414,8 @@ final class Visitor extends Resident {
                 basket=getMainHandItem().copy();
                 restUntil=tickCount+180+getRandom().nextInt(320);
                 if(seat.tavern()){
-                    var drinks=ages.FarmGoods.DRINKS;
+                    var drinks=town.plan.taverns.stream().filter(l->town.at(l,0,1,1).equals(seat.exit()))
+                        .map(l->ages.Beverages.drinks(town.plan.pub(l))).findFirst().orElse(List.of("water","milk","apple_juice"));
                     var drink=ages.Ages.item(drinks.get(Math.floorMod(identity+stop,drinks.size())));
                     setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(stop%2==0?drink:Items.BREAD));
                     startUsingItem(InteractionHand.MAIN_HAND);

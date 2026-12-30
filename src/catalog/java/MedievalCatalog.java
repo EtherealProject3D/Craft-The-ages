@@ -63,11 +63,12 @@ public final class MedievalCatalog {
         write(ROOT+"models/block/"+id+".json","{\"parent\":\"minecraft:block/block\","+display+
             "\"textures\":"+dictionary(materials)+",\"elements\":["+String.join(",",mesh.elements(id))+"]}");
     }
-    static String mugLoot(){
+    static String vesselLoot(){
+        String vessel=name.equals("glass_counter")?"empty_glass":"empty_tankard";
         var counts=new StringJoiner(",");
         for(int i=0;i<=4;i++)counts.add("{\"type\":\"minecraft:set_count\",\"count\":"+i+
-            ",\"condition\":{\"type\":\"minecraft:match_block\",\"blocks\":\"crafttheages:bar_counter\",\"state\":{\"mugs\":\""+i+"\"}}}");
-        return ",{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"crafttheages:empty_tankard\",\"modifier\":["+counts+"]}]}";
+            ",\"condition\":{\"type\":\"minecraft:match_block\",\"blocks\":\"crafttheages:"+name+"\",\"state\":{\"mugs\":\""+i+"\"}}}");
+        return ",{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"crafttheages:"+vessel+"\",\"modifier\":["+counts+"]}]}";
     }
     static void finish(){
         if(name==null)return;
@@ -83,7 +84,7 @@ public final class MedievalCatalog {
                 models.put(",tray=empty",base+"_empty");
                 models.put(",tray=away",base+"_away");
             }
-            case "bar_counter"->{for(int i=0;i<=4;i++)models.put(",mugs="+i,i==4?base:base+"_"+i);}
+            case "bar_counter","glass_counter"->{for(int i=0;i<=4;i++)models.put(",mugs="+i,i==4?base:base+"_"+i);}
             default->models.put("",base);
         }
         var states=new StringJoiner(",");
@@ -98,7 +99,7 @@ public final class MedievalCatalog {
         double size=Math.max(12,Math.max(extent[4]-extent[1],Math.max(extent[3]-extent[0],extent[5]-extent[2])));
         double scale=Math.round(1000*10/size)/1000.0;
         double up=Math.round((8-(extent[4]+extent[1])/2)*scale*10)/10.0;
-        int yaw=name.endsWith("_sign")||name.startsWith("guild_")&&extent[2]<0?253:209;
+        int yaw=name.equals("glass_counter")||name.equals("bar_counter")?29:name.endsWith("_sign")||name.startsWith("guild_")&&extent[2]<0?253:209;
         String gui="\"display\":{\"gui\":{\"rotation\":[25,"+yaw+",0],\"translation\":[0,"+up+",0],\"scale\":"+coord(scale,scale,scale)+"}}";
         write(ROOT+"models/block/"+name+".json","{\"parent\":\"minecraft:block/block\","+gui+
             ",\"textures\":"+dictionary(textures)+",\"elements\":["+String.join(",",elements)+"]}");
@@ -110,7 +111,7 @@ public final class MedievalCatalog {
         write("data/crafttheages/loot_table/blocks/"+name+".json",
             "{\"type\":\"minecraft:block\",\"modifier\":{\"type\":\"minecraft:explosion_decay\"},"+
             "\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":"+quoted(NS+name)+condition+"}]}"+
-            (name.equals("bar_counter")?mugLoot():"")+"]}");
+            (name.equals("bar_counter")||name.equals("glass_counter")?vesselLoot():"")+"]}");
         rows.append(name).append('\t').append(plate).append('\t').append(kind);
         for(double v:extent)rows.append('\t').append(number(v));
         rows.append('\n');
@@ -428,7 +429,7 @@ public final class MedievalCatalog {
         counterLayer(D,0,2,3,corner);
         // At an inside corner the two end posts meet without an inset panel.
         double post=2.5;
-        boolean shelves=id.equals("bar_counter");
+        boolean shelves=id.equals("bar_counter")||id.equals("glass_counter");
         if(shelves){
             // Keep the public panel and rail. Open the south side towards the keeper.
             b(wood,0,2,4,16,14,6);
@@ -442,14 +443,15 @@ public final class MedievalCatalog {
         }
         counterLayer(FLOOR,14,15,2,corner);
         counterLayer(O,15,16,1,corner);
-        if(id.startsWith("bar_")){
+        if(shelves||id.startsWith("bar_")){
             // The adjoining rails already have brackets next to the bend.
             b(C,0,2,0,corner?1:16,3,1);
             if(!corner)for(int x:new int[]{2,13})b(K,x,1.5,1,x+1,2.5,4);
         }
         if(shelves)for(int i=0;i<4;i++){
             snapshot(id+"_"+i,"");
-            tankard(i%2==0?4:10.5,i<2?2:8.5,12.75,.88,null);
+            if(id.equals("glass_counter"))GlassCatalog.glass(i%2==0?4.75:11.25,i<2?2:8.5,12.75,.88,null);
+            else tankard(i%2==0?4:10.5,i<2?2:8.5,12.75,.88,null);
         }
         if(id.equals("sales_counter"))for(int x=0;x<4;x++)for(int z=0;z<5;z++){
             String mat=(x+z)%2==0?V:T;
@@ -529,6 +531,9 @@ public final class MedievalCatalog {
             b(shine,5.8,11.625,6.3,6.5,11.7,6.8);
         }
         textures.put("particle","minecraft:block/copper_block");
+        servingModel(id);
+    }
+    static void servingModel(String id){
         String display="""
             "display":{
               "gui":{"rotation":[32,205,0],"scale":[1.33,1.33,1.33]},
@@ -541,21 +546,6 @@ public final class MedievalCatalog {
             """;
         write(ROOT+"models/item/"+id+".json","{\"parent\":\"minecraft:block/block\","+display+
             ",\"textures\":"+dictionary(textures)+",\"elements\":["+String.join(",",mesh.elements(id))+"]}");
-    }
-    static void cask(String badge,String band){
-        b(W,3,4,2,13,14,16);b(O,2,6,2,14,12,16);b(O,5,3,2,11,15,16);
-        b("spruce_log_top",4,5,1.5,12,13,2);
-        for(int z:new int[]{3,12}){
-            b(I,2.7,3.7,z,13.3,14.3,z+1.2);b(I,1.7,5.7,z,14.3,12.3,z+1.2);b(I,4.7,2.7,z,11.3,15.3,z+1.2);
-            b(D,1,0,z-.5,15,3,z+1.75);
-            for(int x:new int[]{2,11})b(D,x,3,z-.5,x+3,5,z+1.75);
-        }
-        // An enamel badge over the tap and a matching stripe readable at an angle.
-        b(band,1.85,5.85,5,14.15,12.15,6.25);
-        b(band,2.85,3.85,5,13.15,14.15,6.25);
-        b(band,4.85,2.85,5,11.15,15.15,6.25);
-        motif(G,badge,"north",5,8.5,.95,11,14.5,1.5);
-        b(G,7,5,-1,9,7,1.5);b(C,6.25,7,.5,9.75,8,1.5);b(G,7,4,-1,9,5,0);
     }
     static void bottle(double x,double y,double z,String color){
         b(color,x-1.15,y,z-1.15,x+1.15,y+2.75,z+1.15);
@@ -573,7 +563,7 @@ public final class MedievalCatalog {
         start("bar_stool");legs(D,2,3,7);
         for(int i:new int[]{4,11}){b(W,i,3,4,i+1,4,12);b(W,4,3,i,12,4,i+1);}
         b(W,2,7,2,14,9,14);b(M,2,9,2,14,10,14);b(A,2.5,10,2.5,13.5,11,13.5);
-        start("tapped_cask");cask("wheat",H);
+        start("tapped_cask");BeverageCatalog.cask("ale");
         wall("bottle_shelf");
         for(int i:new int[]{0,14})b(D,i,0,14,i+2,16,16);
         for(int y:new int[]{1,8}){
@@ -972,9 +962,18 @@ public final class MedievalCatalog {
         finish();
         // Extra variants follow the fixed six-by-twelve showroom catalogue.
         plate=2;
-        start("wine_cask");cask("cask_grapes","purple_wool");
-        start("cider_cask");cask("cask_apple",E);
+        for(String id:List.of("wine","cider","mead","water","milk","apple_juice","grape_juice","berry_juice","lemonade")){
+            start(id+"_cask");
+            BeverageCatalog.cask(id);
+        }
+        BeverageCatalog.dispensers();
+        counter("glass_counter",W,D,C,false);
+        start("bar_outside_corner");GlassCatalog.outsideCorner();
         finish();
+        locale.put("block.crafttheages.bar_counter","Bar Counter · Tankards");
+        locale.put("block.crafttheages.glass_counter","Bar Counter · Glasses");
+        locale.put("block.crafttheages.bar_corner","Bar Counter · Inside Corner");
+        locale.put("block.crafttheages.bar_outside_corner","Bar Counter · Outside Corner");
         locale.put("block.crafttheages.tapped_cask","Ale Cask");
         bedHalf(true);
         bedHalf(false);
@@ -983,6 +982,9 @@ public final class MedievalCatalog {
         serving("ale",T);
         serving("cider","honeycomb_block");
         serving("wine","nether_wart_block");
+        serving("mead","gold_block");
+        GlassCatalog.items();
+        PlateCatalog.items();
         serving("empty_tankard",null);
         write(ROOT+"items/empty_tankard.json","{\"model\":{\"type\":\"minecraft:model\",\"model\":\"crafttheages:item/empty_tankard\"}}");
         locale.put("item.crafttheages.empty_tankard","Empty Copper Tankard");

@@ -70,6 +70,7 @@ final class TradeMenu extends ChestMenu {
         if(chatOnly)startChat();
         justice=Law.officer(npc);
         var lines=npc==null?List.<Market.Line>of():Market.offers(t,npc.trade(),Ledger.read(level,t).counts().getOrDefault("works",0)/2);
+        if(npc!=null&&npc.trade()==Resident.Trade.TAVERN)lines=Market.menu(level,town,bar());
         offers=lines.stream().filter(Market.Line::buying).toList();
         var wanted=lines.stream().filter(l->!l.buying()).toList();
         supply=npc!=null&&Market.buysAtCounter(npc.trade())&&!wanted.isEmpty()?new SupplierMenu(t,npc,p,wanted):null;
@@ -180,7 +181,7 @@ final class TradeMenu extends ChestMenu {
             boolean unlocked=g.unlocked(player);
             String title="Buy  "+g.title()+"   "+(firm==null?line.price(town,view):firm.ask())+" n";
             icon(place(i),g.item(),title,!unlocked?ChatFormatting.RED:BUY,
-                firm==null?"Town stock  "+quantity+" / "+g.capacity():firm.get("name")+" · Shop stock "+quantity+" / "+firm.limit(),
+                g.key().equals("water")?"Free water · One glass per serving":firm==null?"Town stock  "+quantity+" / "+g.capacity():firm.get("name")+" · Shop stock "+quantity+" / "+firm.limit(),
                 !unlocked?"Locked. "+g.requires()+" first.":quantity==0?"Sold out":"Quantity "+(bulk?5:1));
         }
         if((role==Resident.Trade.INNKEEPER||role==Resident.Trade.BAKER)&&Law.eligible(player))
@@ -509,6 +510,10 @@ final class TradeMenu extends ChestMenu {
         }
         return "Hover for details";
     }
+    private Plan.Lot bar(){
+        return town.premises.stream().filter(s->s.role()==Resident.Trade.TAVERN&&s.covers(town,npc.workplace()))
+            .map(Hours.Site::lot).findFirst().orElse(null);
+    }
     private String trade(Market.Line line,int n,Purse purse,Ledger next){
         var g=line.good();
         if(!g.unlocked(player))return g.requires()+" first.";
@@ -527,21 +532,22 @@ final class TradeMenu extends ChestMenu {
         }
         int amount=n*line.price(town,view);
         int till=view.till(town,npc.trade());
-        if(view.stock(g)<n)return "Need "+n+", stock "+view.stock(g)+". Check quantity.";
+        if(!g.key().equals("water")&&view.stock(g)<n)return "Need "+n+", stock "+view.stock(g)+". Check quantity.";
         String error=purse.pay(amount);
         if(error!=null)return error;
-        if(npc.trade()==Resident.Trade.TAVERN&&g.item() instanceof Tankards.Drink){
+        if(npc.trade()==Resident.Trade.TAVERN&&g.item() instanceof Tankards.Drink drink){
             // Resolve this keeper's own bar. Complete all purse checks before touching its shelves.
             if(!purse.give(Tankards.serving(g.item()),n))return Purse.FULL;
-            var lot=town.premises.stream().filter(s->s.role()==Resident.Trade.TAVERN&&s.covers(town,npc.workplace()))
-                .map(Hours.Site::lot).findFirst().orElse(null);
-            if(lot==null||!Tankards.take(level,town,lot,n))return "Not enough empty tankards at this bar.";
+            var lot=bar();
+            if(lot==null||BarLayout.tap(level,town,lot,g.key())==null)return "That tap is no longer available.";
+            if(!Tankards.take(level,town,lot,n,drink.glass()))return drink.glass()?
+                "Not enough clean glasses at this bar.":"Not enough empty tankards at this bar.";
             if(player.containerMenu!=this){
-                Tankards.put(level,town,lot,n);
+                Tankards.put(level,town,lot,n,drink.glass());
                 return "Order cancelled.";
             }
         }else if(!purse.give(g.item(),n))return Purse.FULL;
-        next.change(g,-n);
+        if(!g.key().equals("water"))next.change(g,-n);
         next.counts().put("till."+npc.trade(),till+amount);
         return null;
     }

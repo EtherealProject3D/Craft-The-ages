@@ -55,7 +55,7 @@ final class TradeScreen extends AbstractContainerScreen<ChestMenu> {
         g.item(icon(slot),x+4,y+(h-16)/2);
         if(buy||sell){
             var parts=title.substring(buy?5:6).split("   ");
-            String price=locked?"Lock":(sell?"+":"-")+parts[1].replace(" ","");
+            String price=locked?"Lock":buy&&parts[1].equals("0 n")?"Free":(sell?"+":"-")+parts[1].replace(" ","");
             int size=font.width(price);
             text(g,parts[0],x+23,y+6,w-30-size,INK);
             text(g,price,x+w-4-size,y+6,size,tone);

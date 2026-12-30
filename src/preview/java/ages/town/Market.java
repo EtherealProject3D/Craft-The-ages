@@ -19,6 +19,7 @@ final class Market {
         };}
         String title(){return Character.toUpperCase(key.charAt(0))+key.substring(1).replace('_',' ');}
         int price(Town town,Ledger ledger){
+            if(key.equals("water"))return 0;
             int local=Math.floorMod(Long.hashCode(town.plan.seed)^key.hashCode(),5)-2;
             int percent=100+Region.adjust(this,ledger)+local*6+20-40*ledger.stock(this)/capacity;
             return Math.max(2,(value*percent+50)/100);
@@ -57,8 +58,10 @@ final class Market {
         }
         for(var crop:ages.FarmGoods.CROPS)add(crop,4,48,0);
         for(String product:List.of("linen","jerky","smoked_meat","dried_fish","cheese","butter","ale","cider","wine"))add(product,8,32,0);
-        shop(INNKEEPER,"bread cooked_beef cooked_porkchop baked_potato ale cooked_cod cider wine","bread apple beef cod glass_bottle ale cider wine cheese butter smoked_meat");
-        shop(TAVERN,"ale cider wine bread cheese smoked_meat","barley hops grapes glass_bottle honey_bottle");
+        add("mead",8,32,0);
+        for(String drink:ages.Beverages.GLASSES)add(drink,drink.equals("water")?0:4,32,0);
+        shop(INNKEEPER,"bread cooked_beef cooked_porkchop baked_potato ale cooked_cod cider wine water milk apple_juice","bread apple beef cod glass_bottle ale cider wine cheese butter smoked_meat");
+        shop(TAVERN,"ale cider wine mead water milk apple_juice grape_juice berry_juice lemonade bread cheese smoked_meat","barley hops grapes glass_bottle honey_bottle");
         shop(BAKER,"bread baked_potato","wheat flour egg potato charcoal honey_bottle butter");
         shop(GROCER,"carrot potato beetroot apple sweet_berries","wheat carrot potato apple sweet_berries cabbage onion grapes");
         shop(FLORIST,"poppy cornflower dandelion red_dye","poppy cornflower dandelion");
@@ -109,6 +112,17 @@ final class Market {
             case HAMLET->1;case VILLAGE->2;case MARKET->3;case BOROUGH->5;case CITY->6;default->0;
         };
         return counters.getOrDefault(trade,List.of()).stream().filter(l->l.good.tier<=max+bonus).toList();
+    }
+    // The player's actual bar can change in the workshop. Never offer a pour from an absent tap.
+    static List<Line> menu(net.minecraft.server.level.ServerLevel w,Town t,Plan.Lot lot){
+        if(lot==null)return List.of();
+        var layout=new BarLayout(w,t,lot);
+        var drinks=ages.Beverages.drinks(t.plan.pub(lot));
+        return offers(t,TAVERN).stream().filter(line->{
+            var g=line.good();
+            if(!(g.item() instanceof Tankards.Drink serving))return true;
+            return (serving.glass()||drinks.contains(g.key()))&&layout.tap(g.key())!=null;
+        }).toList();
     }
     record Job(Resident.Trade client,Good good,int count,int pay){}
     static Job job(Town town,long day){

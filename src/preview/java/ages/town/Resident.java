@@ -170,10 +170,11 @@ public class Resident extends PathfinderMob {
                     ||state.is(net.minecraft.world.level.block.Blocks.BARREL))return true;
             var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());
             if(id.getNamespace().equals("mcwfurnitures"))return id.getPath().endsWith("_chair")||id.getPath().endsWith("_table");
+            if(ages.Decor.id(state).endsWith("_cask"))return true;
             return switch(ages.Decor.id(state)){
-                case "bar_corner","bar_counter","corner_counter","sales_counter","reception_desk",
+                case "bar_corner","bar_outside_corner","glass_counter","bar_counter","corner_counter","sales_counter","reception_desk",
                     "games_table","stone_plinth","village_well","oak_post","stone_trough",
-                    "pastry_case","produce_stand","tree_planter","tapped_cask","wine_cask","cider_cask" -> true;
+                    "pastry_case","produce_stand","tree_planter" -> true;
                 default -> Seat.customSeat(state);
             };
         }

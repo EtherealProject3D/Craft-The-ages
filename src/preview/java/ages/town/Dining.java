@@ -84,6 +84,7 @@ public final class Dining {
     }
     static void register(){
         BarService.register();
+        TableOrders.register();
         ServerTickEvents.END_SERVER_TICK.register(server->{
             if(server.getTickCount()%5==0)for(var p:server.getPlayerList().getPlayers())check(p);
         });
@@ -232,23 +233,30 @@ public final class Dining {
         .buildAndRegister(Identifier.parse("crafttheages:carrying_tray"));
     static boolean carrying(Resident r){return r.getAttachedOrElse(CARRY,false);}
 
-    static boolean empty(ServerPlayer p){
+    static boolean empty(ServerPlayer p,String emptyId){
         var w=p.level();
         var pos=Seat.mount(p.getVehicle())?p.getVehicle().blockPosition():p.blockPosition();
         var t=Town.find(w,pos);
         var site=inside(t,pos);
-        if(site==null||site.role()!=TAVERN||Taproom.trayStation(t,site.lot())==null)return false;
+        if(site==null)return false;
         var v=p.getAttached(VISIT);
-        if(v!=null&&v.seat.pos().equals(pos)&&v.table.equals(tabletop(p,t,site.lot(),v.seat)))
-            return BarService.leave(w,v.table,pos,v.seat.approach());
+        boolean glass=emptyId.equals("empty_glass"),plate=emptyId.equals("empty_plate");
+        if(v!=null&&v.seat.pos().equals(pos)&&v.table.equals(tabletop(p,t,site.lot(),v.seat))){
+            if(site.role()!=TAVERN||Taproom.trayStation(t,site.lot())==null)
+                return BarService.clearInn(w,v.table,pos,emptyId);
+            return plate?BarService.leavePlate(w,v.table,pos,v.seat.approach()):
+                BarService.leave(w,v.table,pos,v.seat.approach(),glass);
+        }
+        if(site.role()!=TAVERN||Taproom.trayStation(t,site.lot())==null)return false;
         // Match the stool (or standing guest) to the public edge, leaving
         // the middle of the bar clear for the tray and the taps.
         var l=site.lot();
         int row=Hours.v(t,l,pos);
         if(row<2||row>=l.depth()||Hours.u(t,l,pos)<0||Hours.u(t,l,pos)>2||pos.getY()>l.y()+1)return false;
         var bar=t.at(l,2,1,row);
-        if(ages.BarCounter.count(w.getBlockState(bar))<0)return false;
-        return BarService.leave(w,bar,t.at(l,1,1,row),t.at(l,3,1,row));
+        if(!(w.getBlockState(bar).getBlock() instanceof ages.BarCounter))return false;
+        return plate?BarService.leavePlate(w,bar,t.at(l,1,1,row),t.at(l,3,1,row)):
+            BarService.leave(w,bar,t.at(l,1,1,row),t.at(l,3,1,row),glass);
     }
     static boolean collect(ServerLevel w,Display.ItemDisplay d,BlockPos approach){
         var t=Town.find(w,approach);
@@ -347,7 +355,7 @@ public final class Dining {
                 if(waiter instanceof Visitor)waiter.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
                 room.until=now+240;
             }
-            if(walk(w,waiter,room.counter,.9)||now>=room.until){
+            if(walk(w,waiter,bar==null?room.counter:bar.returnTo(),.9)||now>=room.until){
                 release(w,waiter);
                 if(waiter instanceof Visitor)waiter.discard();
             }
@@ -403,7 +411,8 @@ public final class Dining {
         lines.add(""+new Purse(p).balance());
         lines.add(""+v.guests.size());
         lines.add(""+v.paid);
-        for(var line:Market.offers(v.town,v.site.role()))if(line.buying()&&line.good().unlocked(p)){
+        var offers=v.site.role()==TAVERN?Market.menu(p.level(),v.town,v.site.lot()):Market.offers(v.town,v.site.role());
+        for(var line:offers)if(line.buying()&&line.good().unlocked(p)){
             var g=line.good();
             int price=line.price(v.town,book);
             v.quotes.put(g,price);
@@ -466,65 +475,44 @@ public final class Dining {
         Council.links(p,"Another order=dine");
         return error==null;
     }
-    // Dry-run each purse, including the host's change, before committing any.
+    // Stage every place setting before collecting payment for the round.
     // Use the exact quoted price and recipients even if a new guest has arrived.
     private static String transaction(ServerPlayer p,Visit v,boolean commit){
         var w=p.level();
         var book=Ledger.read(w,v.town);
         int count=v.guests.size(),amount=cost(v);
-        for(var g:v.order)if(book.stock(g)<count)return "Sold out of "+g.title()+".";
-        var purses=new LinkedHashMap<ServerPlayer,Purse>();
+        for(var g:v.order)if(!g.key().equals("water")&&book.stock(g)<count)return "Sold out of "+g.title()+".";
+        var diners=new LinkedHashMap<ServerPlayer,Visit>();
+        var purse=new Purse(p);
+        String payment=purse.pay(amount);
+        if(payment!=null)return payment;
         for(var id:v.guests){
             if(!(w.getPlayerByUUID(id) instanceof ServerPlayer guest))return "A guest has left.";
             var visit=guest.getAttached(VISIT);
             if(visit==null||!visit.valid(guest)||!v.sameTable(visit))return "A guest has left the table.";
-            var purse=new Purse(guest);
-            if(guest==p){
-                var error=purse.pay(amount);
-                if(error!=null)return error;
-            }
-            boolean mugs=v.site.role()==TAVERN&&Taproom.trayStation(v.town,v.site.lot())!=null;
-            for(var dish:v.order)if(!purse.give(mugs?Tankards.serving(dish.item()):new ItemStack(dish.item()),1))
-                return guest==p?Purse.FULL:"A guest has no inventory space.";
-            purses.put(guest,purse);
+            if(TableOrders.waiting(guest,visit.table))return "Pick up the last order before ordering again.";
+            diners.put(guest,visit);
         }
         if(commit){
+            var staged=new ArrayList<Display.ItemDisplay>();
+            for(var entry:diners.entrySet()){
+                var seat=entry.getValue();
+                if(!TableOrders.place(entry.getKey(),seat.table,seat.seat.pos(),v.order,staged)){
+                    staged.forEach(Entity::discard);
+                    return "I couldn't set the order down.";
+                }
+            }
             var next=book.copy(book.day());
-            for(var g:v.order)next.change(g,-count);
+            for(var g:v.order)if(!g.key().equals("water"))next.change(g,-count);
             var role=v.site.role();
             next.counts().put("till."+role,book.till(v.town,role)+amount);
             next.save(w,v.town);
-            purses.values().forEach(Purse::commit);
-            for(var guest:purses.keySet()){
+            purse.commit();
+            for(var guest:diners.keySet()){
                 if(guest!=p)Law.tell(guest,p.getScoreboardName()+" bought a round for the table.");
-                showOrder(w,guest.getAttached(VISIT),v.order);
+                Commerce.message(guest,"Right-click your place at the table to pick up each item.");
             }
         }
         return null;
-    }
-
-    // A short, non-pickable presentation on the table. Actual items are already
-    // in each guest's inventory. Never save displays or replace a furnished block.
-    private static void showOrder(ServerLevel w,Visit visit,List<Market.Good> dishes){
-        var table=visit.table;
-        var toward=Vec3.atLowerCornerOf(visit.seat.pos().subtract(table)).normalize();
-        var edge=Vec3.atCenterOf(table).add(toward.scale(.34));
-        for(int i=0;i<dishes.size();i++){
-            var dish=dishes.get(i);
-            var plate=new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY,w){
-                @Override public boolean shouldBeSaved(){return false;}
-                @Override public void tick(){super.tick();if(tickCount>60)discard();}
-            };
-            boolean mug=ages.FarmGoods.DRINKS.contains(dish.key());
-            plate.setItemStack(new ItemStack(dish.item()));
-            plate.setItemTransform(ItemDisplayContext.NONE);
-            var scale=new org.joml.Vector3f(mug?.72f:.3f);
-            var pose=new org.joml.Quaternionf();
-            if(!mug)pose.rotateX((float)Math.PI/2);
-            plate.setTransformation(new com.mojang.math.Transformation(null,pose,scale,null));
-            double shift=dishes.size()==1?0:(i==0?-.18:.18);
-            plate.snapTo(edge.add(toward.z*shift,mug?.70:.57,-toward.x*shift));
-            w.addFreshEntity(plate);
-        }
     }
 }

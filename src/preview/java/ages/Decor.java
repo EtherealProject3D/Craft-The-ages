@@ -96,9 +96,9 @@ public final class Decor {
             case "guild_plaque","guild_brass","guild_parchment","guild_waypost"->0;
             default->id.startsWith("guild_")?10:0;
         };
-        boolean stone=Set.of("lime_plaster","fieldstone","stone_plinth","window_surround","stone_arch","stone_trough","village_well","hearth","drain_grate").contains(id);
+        boolean stone=Set.of("water_cistern","lime_plaster","fieldstone","stone_plinth","window_surround","stone_arch","stone_trough","village_well","hearth","drain_grate").contains(id);
         boolean fabric=id.endsWith("_awning")||id.endsWith("_banner")||id.equals("blue_runner")||id.equals("awning_corner");
-        boolean metal=Set.of("merchant_scales","copper_tankard","wall_lantern","iron_chandelier").contains(id);
+        boolean metal=Set.of("milk_churn","merchant_scales","copper_tankard","wall_lantern","iron_chandelier").contains(id);
         var block=Ages.block(id,p->{
             // BedBlock handles both halves, occupancy, respawn and dimension rules.
             if(id.equals("oak_bed"))return new BedBlock(DyeColor.BLUE,p.mapColor(MapColor.COLOR_BLUE)
@@ -106,13 +106,13 @@ public final class Decor {
                 .ignitedByLava().pushReaction(PushReaction.POPPED));
             p.strength(stone?1.6f:fabric?.5f:1.0f)
                 .mapColor(stone?MapColor.STONE:fabric?MapColor.WOOL:metal?MapColor.METAL:MapColor.WOOD)
-                .sound(stone?SoundType.STONE:fabric?SoundType.WOOL:metal?SoundType.METAL:SoundType.WOOD);
+                .sound(id.equals("lemonade_dispenser")?SoundType.GLASS:stone?SoundType.STONE:fabric?SoundType.WOOL:metal?SoundType.METAL:SoundType.WOOD);
             if(light>0)p.lightLevel(s->light);
             if(data[2].equals("wall")||data[2].equals("ornament")||id.equals("guild_waypost"))p.noCollision();
             if(id.startsWith("guild_"))return new SignPiece(p,data);
             if(id.equals("luggage_chest"))return new LuggageChest(p,data);
             if(id.equals("serving_tray"))return new ServingTray(p,data);
-            if(id.equals("bar_counter"))return new BarCounter(p,data);
+            if(id.equals("bar_counter")||id.equals("glass_counter"))return new BarCounter(p,data);
             return new Piece(p,data);
         });
         CATALOG.put(id,new Entry(block,Integer.parseInt(data[1])));
@@ -123,7 +123,8 @@ public final class Decor {
         Ages.ITEMS.put(id,Registry.register(BuiltInRegistries.ITEM,key,new BlockItem(block,properties)));
     }
     private static int category(String id){
-        if(id.startsWith("music_disc_")||id.equals("empty_tankard"))return 2;
+        if(id.startsWith("music_disc_")||id.startsWith("empty_")||id.startsWith("plated_"))return 2;
+        if(Beverages.ALCOHOL.contains(id)||Beverages.glass(id))return 8;
         var part=CATALOG.get(id);
         if(part!=null)return part.tab;
         if(id.startsWith("stone_")&&!id.equals("stone_club")||id.equals("cobblestone_hatchet"))return -1;
@@ -137,8 +138,8 @@ public final class Decor {
         return switch(id){
             case "manure","compost","nesting_box","linen"->7;
             case "flour","raw_game","roast_game","hand_mill","butter_churn","cheese_press","drying_rack","smokehouse","brewing_barrel",
-                "fruit_press","cooking_pot","bread_oven","cheese","butter","porridge","apple_juice","grape_juice","vegetable_stew",
-                "jerky","smoked_meat","dried_fish","ale","wine","cider"->8;
+                "fruit_press","cooking_pot","bread_oven","cheese","butter","porridge","vegetable_stew",
+                "jerky","smoked_meat","dried_fish"->8;
             case "wool_blanket","loose_stone","field_guide","fire_starter","hide_tent"->14;
             default->9;
         };

@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.15** · `0.4.0-beta.3.1-build.1.15` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.16** · `0.4.0-beta.3.1-build.1.16` · Minecraft Java 26.3 · Fabric
 
 ## Building design checklist
 
@@ -136,7 +136,7 @@ Each town chooses names and interiors from its survey. Names stay with their bui
 
 The projecting sign shows the house name and a mug. The small plaque by the door reads **Tavern Hours** above **16:00 – 02:00**. Earlier plaques used “Publican,” the old term for the tavern keeper. The new wording appears when that plaque loads.
 
-Right-click a vacant stool with an empty hand. Face the keeper through the opening above the counter and right-click to trade. Order ale, cider or wine. Inns and taverns sell to guests. Take spare honey bottles or brewing ingredients to a [brewery](commerce.md#selling-supplies).
+Right-click a vacant stool with an empty hand. Face the keeper through the opening above the counter and right-click to trade. Bar purchases go straight into inventory. Check the [house drinks and available taps](working-taverns.md#drinks-by-tavern) for each tavern style. Inns and taverns sell to guests. Take spare honey bottles or brewing ingredients to a [brewery](commerce.md#selling-supplies).
 
 ![The tavern menu with three copper mugs and the price of each drink](preview/b312-drinks.png)
 
@@ -144,13 +144,13 @@ In Survival, look away from the keeper and hold **Use** to drink. You can drink 
 
 ## Table service
 
-Sit in a dining chair while the kitchen is open. A server walks over, takes your order and returns with it. Stay seated until delivery. You pay on delivery and can check your running total. Leaving early cancels an undelivered order. To order again, right-click the tabletop with an empty hand. The inn serves meals from 06:00 to 22:00.
+Sit in a dining chair during service (taverns 16:00–02:00, inns 06:00–22:00). The keeper serves compact and standard taverns. Grand taverns have a second staff member. At a game board use **Call server** between moves.
 
-In compact and standard taverns the keeper serves tables. Grand taverns have a second staff member. For a table order, watch the staff take a tankard from the shelf, fill it at the cask and bring the tray to your table. The ale cask has grain, the wine cask has grapes and the cider cask has an apple. The empty tray goes back to its station. Finish your drink while seated to leave the tankard for collection. At a bar stool, order directly from the keeper.
+1. Choose up to two different items. On longer menus, use **More >** and **< Back** to switch pages. Click **Order** or **For me**. Choose **Round** to buy the same order for everyone seated at the table. Stay seated until delivery. The buyer pays on delivery. Leaving early cancels an undelivered order.
+2. **Right-click the tabletop near your serving to pick it up.** Staff set drinks and plated food at each guest's place. Collect one item per click. Each guest can only pick up their own servings. With a full inventory, make room and try again. Collect the last order before calling for another with an empty hand.
+3. Hold **Use** to eat or drink. Finish while seated and staff clear the empty plate, glass or tankard. In taverns, check the matching counter for returned glasses and tankards. Eating and drinking inside inns and taverns stay quiet even for listeners outside. The room ambience and optional music continue.
 
-Each new bar counter has two shelves with room for four tankards in total. Counters you place start empty. On your own counter, use an **Empty Copper Tankard** to stock a shelf or sneak and right-click with an empty hand to take one.
-
-At a game board use **Call server** between moves. A round includes the other seated players at the same table. The person placing the order pays the whole bill. Return to the game to continue playing. Eating and drinking inside inns and taverns stay quiet even for listeners outside. The room ambience and optional music continue.
+Try bread, cheese or smoked meat at the tavern. For steak, pork chops, baked potatoes or cod, visit an inn. To move taps, stock shelves or set up a working tray, see [Refit a bar in Creative](working-taverns.md#refit-a-bar-in-creative).
 
 ![Ordering a round between moves](preview/b313-round.png)
 
@@ -227,6 +227,8 @@ For a targeted server check, set `$env:CTA_TOWN_TEST` to one of the selectors be
 | `workshopWorld` | Generate all 15 plots, inspect staff and seats, revisit after an edit |
 | `dice`, `board`, `patrons` | Standing dice, a player-built table and visitors yielding a board |
 | `counters`, `mugs`, `bar`, `compact` | Shelf stock, tray return, orders, cleanup and cancellation |
+| `glasses`, `layout` | Separate glass stock, relocated taps and tray stations, custom surfaces and blocked aisles |
+| `orders` | Two guests at one table, full inventory, repeated clicks and space for the empty plate |
 | `beds`, `luggage`, `guestBook`, `discs` | Bed placement and respawn, storage, signatures and jukebox records |
 
 With JDK 25, run `.\gradlew.bat -PtownPreview build` for the layout checks and release JAR. For a separate test client, set the PowerShell environment variable `$env:CTA_TOWN_TEST` to a route in the table below, then run `.\gradlew.bat -PtownPreview -PgameTest runClient`. Use `Remove-Item Env:CTA_TOWN_TEST` when finished. Keep the test build separate from the installed mod.

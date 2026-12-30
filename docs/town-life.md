@@ -1,6 +1,6 @@
-# Beta 3.1 Build 1.15 · Town life
+# Beta 3.1 Build 1.16 · Town life
 
-**Craft the Ages 0.4.0-beta.3.1-build.1.15 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1.16 · Minecraft Java 26.3 · Fabric**
 
 ## Busy entrances and crowds
 

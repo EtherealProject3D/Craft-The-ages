@@ -23,7 +23,7 @@ final class DiningScreen extends Screen {
     private final int funds,people,paid;
     private final boolean game;
     private boolean sent;
-    private int x,y,w,mx,my;
+    private int x,y,w,mx,my,page;
     private DiningScreen(List<String> data,boolean game){
         super(Component.literal(data.get(1)));
         this.game=game;
@@ -84,28 +84,30 @@ final class DiningScreen extends Screen {
         box(g,0,0,w,26,TEAL);box(g,0,24,w,2,GOLD);
         text(g,getTitle().getString(),10,8,w-112,GOLD);
         text(g,"Purse  "+funds+" n",w-96,8,92,PALE);
-        text(g,name+"   /   What can I get for you?",10,34,w-20,INK);
-        text(g,"Choose up to two items. Pay on delivery.",10,48,w-20,RUST);
+        text(g,name+"   /   What can I get for you?",10,34,w-105,INK);
+        text(g,"Choose up to two items. Pay on delivery.",10,48,w-105,RUST);
+        if(choices.size()>8)button(g,page==0?"More >":"< Back",w-92,36,83,TEAL,true,()->page=1-page);
         int col=(w-22)/2;
-        for(int i=0;i<choices.size();i++){
-            var line=choices.get(i);
+        for(int i=0;i<8&&i+8*page<choices.size();i++){
+            var line=choices.get(i+8*page);
             int a=9+(i%2)*(col+4),b=63+(i/2)*24;
             var hit=new Hit(x+a,y+b,col,22,()->toggle(line));
             if(line.stock>0)hits.add(hit);
             box(g,a,b,col,22,selected.contains(line)?SELECTED:line.stock>0&&hit.at(mx,my)?0xffffffe8:PALE);
             box(g,a,b,2,22,selected.contains(line)?TEAL:GOLD);
-            g.item(line.good.item().getDefaultInstance(),x+a+4,y+b+3);
+            var item=line.good.item() instanceof Tankards.Drink?line.good.item():ages.Ages.item("plated_"+line.good.key());
+            g.item(item.getDefaultInstance(),x+a+4,y+b+3);
             text(g,line.good.title(),a+24,b+7,col-60,INK);
-            text(g,line.stock==0?"Out":line.price+" n",a+col-32,b+7,32,RUST);
+            text(g,line.stock==0?"Out":line.price==0?"Free":line.price+" n",a+col-32,b+7,32,RUST);
         }
         int cost=selected.stream().mapToInt(Choice::price).sum();
         box(g,9,162,w-18,1,0xffc29657);
         text(g,"Order  "+cost+" nickel",10,169,w/2-10,cost>funds?RUST:INK);
         text(g,"Paid  "+paid+" nickel",w/2,169,w/2-10,TEAL);
         int cell=(w-26)/3;
-        button(g,people>1?"For me":"Order",9,190,cell,TEAL,cost>0&&cost<=funds,()->send("order"));
+        button(g,people>1?"For me":"Order",9,190,cell,TEAL,!selected.isEmpty()&&cost<=funds,()->send("order"));
         button(g,"Round ("+people+") "+(cost*people)+" n",13+cell,190,cell,TEAL,
-            people>1&&cost>0&&cost*people<=funds&&selected.stream().allMatch(c->c.stock>=people),()->send("round"));
+            people>1&&!selected.isEmpty()&&cost*people<=funds&&selected.stream().allMatch(c->c.stock>=people),()->send("round"));
         button(g,paid>0?"Settle bill":"No thanks",17+cell*2,190,cell,RUST,true,this::onClose);
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){

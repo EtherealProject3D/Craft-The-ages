@@ -1,12 +1,12 @@
-# Beta 3.1 Build 1.15 · Two-player field guide
+# Beta 3.1 Build 1.16 · Two-player field guide
 
 Try [farm permissions and freight](living-world.md#two-player-checks) alongside [shop partnerships](business.md) and [resident relationships](town-life.md).
 
-For Build 1.15, have the host create the [Working Taverns workshop](working-taverns.md) and open it to LAN. Only the host needs the save. Try a standing dice invitation and a round of drinks at a seated game. On both screens, watch the server return the tray, collect the empty mugs and restock the shelves.
+For Build 1.16, have the host open [Working Taverns](working-taverns.md) to LAN. Only the host needs the save. Pick a tavern with a water tap and stocked glass counter. Sit at the same table and have one player buy a **Round** of bread and water. Check the buyer's bill for two loaves and free water. Each guest should right-click the tabletop twice to pick up their own plate and glass. Finish while seated and compare the empty dishes and restocked shelves on both screens.
 
 You can also check [tavern music](multiplayer-update.md#two-player-tavern-music-check), try [running a business together](business.md#two-players) and compare [two opinions of the same merchant](town-life.md#two-players). The older routes below still cover land, justice and commerce.
 
-**Craft the Ages 0.4.0-beta.3.1-build.1.15** runs on Minecraft Java 26.3 with Fabric Loader 0.20.1 or later, Fabric API 0.165.2 or later and Java 25. Use the same JAR on the server and both clients. For LAN play, the host is the server. Match optional content mods on both computers. Macaw’s Furniture, Windows and Roofs are optional. Keep the same selection when reopening a save.
+**Craft the Ages 0.4.0-beta.3.1-build.1.16** runs on Minecraft Java 26.3 with Fabric Loader 0.20.1 or later, Fabric API 0.165.2 or later and Java 25. Use the same JAR on the server and both clients. For LAN play, the host is the server. Match optional content mods on both computers. Macaw’s Furniture, Windows and Roofs are optional. Keep the same selection when reopening a save.
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 

@@ -17,11 +17,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 public final class TankardsTest {
     private static Town tavern(GameTestHelper h){
         var door=h.absolutePos(new BlockPos(3,0,0));
+        // The keeper needs a connected floor from the entrance to each fixture.
+        for(int x=0;x<=6;x++)for(int z=0;z<=6;z++)h.setBlock(new BlockPos(x,0,z),Blocks.OAK_PLANKS);
         var ground=new int[Plan.SIZE*Plan.SIZE];
         Arrays.fill(ground,door.getY());
         var plan=new Plan(ground,2,door.getY()-3,Plan.CURRENT,District.Size.HAMLET);
@@ -47,6 +50,7 @@ public final class TankardsTest {
         var end=t.at(l,1,1,2);
         var window=t.at(l,-2,1,3);
         for(var pos:new BlockPos[]{first,second,end,window})w.setBlockAndUpdate(pos,Decor.state("bar_counter",Direction.WEST));
+        w.setBlockAndUpdate(window.above(),Decor.state("dice_tray",Direction.NORTH));
         h.assertTrue(BarCounter.change(w,first,-2)&&first.equals(Tankards.shelf(w,t,l)),"Wrong pickup station");
         h.assertTrue(!Tankards.take(w,t,l,11)&&BarCounter.count(w.getBlockState(first))==2
             &&BarCounter.count(w.getBlockState(second))==4&&BarCounter.count(w.getBlockState(end))==4,
@@ -70,6 +74,7 @@ public final class TankardsTest {
         var counter=t.at(l,2,1,3);
         var work=t.at(l,3,1,3);
         w.setBlockAndUpdate(counter,Decor.state("bar_counter",Direction.WEST));
+        w.setBlockAndUpdate(t.at(l,-2,1,4),Decor.state("tapped_cask",Direction.EAST));
         var p=player(h,GameType.SURVIVAL);
         var inventory=p.getInventory();
         var keeper=new Resident(TownPreview.RESIDENT,w);

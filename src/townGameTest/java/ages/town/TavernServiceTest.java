@@ -19,7 +19,7 @@ public final class TavernServiceTest implements FabricClientGameTest {
     private static void check(boolean ok,String what){
         if(!ok)throw new AssertionError("BAR "+what);
     }
-    private static final List<String> drinks=List.of("ale","cider","wine");
+
     @Override public void runTest(ClientGameTestContext c){
         var warnings=new ArrayList<String>();
         ClientReceiveMessageEvents.GAME.register((text,overlay)->{
@@ -32,11 +32,14 @@ public final class TavernServiceTest implements FabricClientGameTest {
             test.runCommand("gamemode creative @a");
             test.runCommand("time set 10600");
             BlockPos[] bar=new BlockPos[2];
+            var drinks=new ArrayList<String>();
             test.runOnServer(s->{
                 var w=s.overworld();var p=w.players().getFirst();
                 check(Design.visit(p,"tavern")==1,"missing tavern");
                 var t=Town.find(w,p.blockPosition());
                 var lot=t.plan.taverns.getFirst();
+                drinks.addAll(ages.Beverages.drinks(t.plan.pub(lot)).stream().filter(ages.Beverages.ALCOHOL::contains).toList());
+                check(drinks.size()>=3,"house drinks");
                 bar[0]=t.at(lot,1,1,3);
                 bar[1]=t.at(lot,3,1,3);
                 var aisle=t.at(lot,0,1,3);
@@ -82,7 +85,7 @@ public final class TavernServiceTest implements FabricClientGameTest {
                 test.runOnServer(s->{
                     var p=s.overworld().players().getFirst();
                     var purse=new Purse(p);
-                    check(purse.count(item)==1&&purse.balance()==expected,"order and payment "+name);
+                    check(p.getInventory().countItem(item)==1&&purse.balance()==expected,"order and payment "+name);
                 });
             }
             c.getInput().pressKey(InputConstants.KEY_ESCAPE);
@@ -104,7 +107,7 @@ public final class TavernServiceTest implements FabricClientGameTest {
                 c.waitFor(mc->mc.player.getMainHandItem().isEmpty(),60);
                 test.runOnServer(s->{
                     var p=s.overworld().players().getFirst();var purse=new Purse(p);
-                    check(purse.count(item)==0&&purse.count(Items.GLASS_BOTTLE)==0
+                    check(p.getInventory().countItem(item)==0&&purse.count(Items.GLASS_BOTTLE)==0
                         &&purse.count(Ages.item("copper_tankard"))==0,"empty hand "+name);
                 });
                 System.out.println("BAR bought and drank "+name+" in Survival");

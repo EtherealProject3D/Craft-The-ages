@@ -176,12 +176,23 @@ final class Taproom {
     // Keep each working tap one step from the keeper's aisle, including in wide rooms
     // where the back wall is a second row of storage.
     private record Tap(String drink,String block,int v){}
-    private static List<Tap> taps(Plan.Lot lot){
-        return List.of(new Tap("ale","tapped_cask",2),new Tap("wine","wine_cask",5),
-            new Tap("cider","cider_cask",lot.depth()<=8?4:8));
+    private static List<Tap> taps(int style,Plan.Lot lot){
+        var taps=new java.util.ArrayList<Tap>();
+        for(var drink:ages.Beverages.drinks(style)){
+            if(ages.Beverages.glass(drink))continue;
+            int row=switch(drink){
+                case "ale" -> 2;
+                case "wine" -> 5;
+                case "mead" -> style==2?3:style==4?2:5;
+                default -> lot.depth()<=8?4:8;
+            };
+            taps.add(new Tap(drink,ages.Beverages.cask(drink),row));
+        }
+        return taps;
     }
     static BlockPos cask(Town town,Plan.Lot lot,String drink){
-        if(town.plan.pub(lot)>=0)for(var tap:taps(lot))
+        int style=town.plan.pub(lot);
+        if(style>=0)for(var tap:taps(style,lot))
             if(tap.drink.equals(drink))return town.at(lot,4,1,tap.v);
         return null;
     }
@@ -191,7 +202,8 @@ final class Taproom {
         boolean rearPass=theme==2||d<=8&&(theme==1||theme==3);
         int end=d<=8?(rearPass||theme==4?6:5):8;
         int wall=w-1;
-        var taps=taps(house.lot);
+        var taps=taps(theme,house.lot);
+        var glasses=ages.Beverages.drinks(theme).stream().filter(ages.Beverages::glass).toList();
         for(int v=2;v<=end;v++){
             // Keep every stool opposite a serving window, even at the short bar.
             boolean pier=theme==2&&(v==2||v==end||!revised&&v==6);
@@ -201,8 +213,9 @@ final class Taproom {
                 deco(2,2,v,"stone_plinth",left);
             }else{
                 if(v==end&&rearPass)deco(2,1,v,"bar_corner",front);
-                else deco(2,1,v,v==2&&frontPass?"bar_corner":"bar_counter",left);
+                else deco(2,1,v,v==2&&frontPass?"bar_corner":v==4&&workshopDetails?"glass_counter":"bar_counter",left);
                 if(post)m.set(2,2,v,OAK_FENCE);
+                else if(v==4&&workshopDetails)deco(2,2,v,"water_cistern",left);
                 else if(v==4||v==8&&!house.workshopTavern)deco(2,2,v,"copper_tankard",left);
                 else if(!workshopDetails&&v==6&&!rearPass)deco(2,2,v,"serving_tray",left);
             }
@@ -210,10 +223,15 @@ final class Taproom {
             for(var tap:taps)if(v==tap.v)cask=tap.block;
             if(cask!=null)deco(4,1,v,cask,left);
             if(wall!=4||cask==null){
-                if(v%3==2)deco(wall,1,v,"tapped_cask",left);
+                if(!workshopDetails&&v%3==2)deco(wall,1,v,"tapped_cask",left);
                 else m.set(wall,1,v,BARREL);
             }
-            deco(wall,2,v,v==2||v==end?banner:"bottle_shelf",left);
+            if(workshopDetails&&v>=3&&v-2<glasses.size()){
+                // Keep the coloured dispensers within reach of the service aisle.
+                if(wall!=4&&cask==null)m.set(4,1,v,BARREL);
+                deco(4,2,v,ages.Beverages.dispenser(glasses.get(v-2)),left);
+                if(wall!=4)deco(wall,2,v,banner,left);
+            }else deco(wall,2,v,v==2||v==end?banner:"bottle_shelf",left);
             if(v<6)house.beam(wall,3,v,front);
         }
         for(int v:m.plan.stools(house.lot))deco(1,1,v,"bar_stool",right);
@@ -262,7 +280,7 @@ final class Taproom {
         }else{
             light(3,3,2);
             light(3,3,5);
-            if(house.workshopTavern&&theme!=4)deco(wall,1,7,"tapped_cask",left);
+            if(house.workshopTavern&&theme!=4)m.set(wall,1,7,BARREL);
         }
     }
 

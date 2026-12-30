@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -34,6 +35,18 @@ public final class ServingTray extends Decor.Piece {
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){
         super.createBlockStateDefinition(b);
         b.add(MODE);
+    }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext ctx){
+        var state=super.getStateForPlacement(ctx);
+        if(state==null)return null;
+        // Placing a tray on a counter sets up a working pass. Sneak to do
+        // the same on a player-built surface, leaving dining tables decorative.
+        var below=ctx.getLevel().getBlockState(ctx.getClickedPos().below());
+        boolean bar=below.getBlock() instanceof BarCounter||switch(Decor.id(below)){
+            case "bar_corner","bar_outside_corner","glass_counter"->true;
+            default->false;
+        };
+        return bar||ctx.isSecondaryUseActive()?station(state,false):state;
     }
     public static boolean isStation(BlockState state){
         return state.getBlock() instanceof ServingTray&&state.getValue(MODE)!=Mode.LOADED;

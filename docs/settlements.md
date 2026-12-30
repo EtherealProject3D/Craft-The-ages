@@ -1,8 +1,8 @@
 # Craft the Ages · Settlements and city tour
 
-**0.4.0-beta.3.1-build.1.15 · Fabric · Minecraft Java 26.3**
+**0.4.0-beta.3.1-build.1.16 · Fabric · Minecraft Java 26.3**
 
-For **Beta 3.1 Build 1.15**, start with the [Superflat town tour](town-design.md). It has five settlement sizes and a walkable catalog. New terrain can support shared market walls, separate taverns, additional inns and residential lanes that open onto the countryside.
+For **Beta 3.1 Build 1.16**, start with the [Superflat town tour](town-design.md). It has five settlement sizes and a walkable catalog. New terrain can support shared market walls, separate taverns, additional inns and residential lanes that open onto the countryside.
 
 **Earlier world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 

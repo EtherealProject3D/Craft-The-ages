@@ -21,6 +21,26 @@ public final class DiningTest implements FabricClientGameTest {
         TestMouse.panel(c,380,16,222,x,y);
         c.waitTicks(3);
     }
+    private static int menuIndex(java.util.List<String> lines,String key){
+        for(int i=6;i<lines.size();i++)if(lines.get(i).startsWith(key+" "))return i-6;
+        throw new AssertionError("Missing menu choice "+key);
+    }
+    private static void choose(ClientGameTestContext c,int index){
+        if(index>=8)click(c,330,45);
+        click(c,40+index%2*183,74+index%8/2*24);
+    }
+    private static void awaitServing(ClientGameTestContext c,String key){
+        c.waitFor(mc->!mc.level.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,
+            new AABB(mc.player.blockPosition()).inflate(3),
+            d->TableOrders.occupies(d)&&d.getItemStack().is(ages.Ages.item(key))).isEmpty(),1100);
+    }
+    private static void collect(ServerPlayer p,int items){
+        for(var d:p.level().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,
+            new AABB(p.blockPosition()).inflate(3),TableOrders::occupies)){
+            if(TableOrders.pickup(p,d.blockPosition().below(),d.position())&&--items==0)return;
+        }
+        throw new AssertionError("Could not collect order");
+    }
     private static void sit(ServerPlayer p,BlockPos chair){
         var w=p.level();
         var seat=Town.find(w,chair).seats().stream().filter(s->s.pos().equals(chair)).findFirst().orElseThrow();
@@ -68,26 +88,31 @@ public final class DiningTest implements FabricClientGameTest {
             });
             c.waitFor(mc->mc.gui.screen() instanceof DiningScreen,450);
             c.waitTicks(5);
+            int[] choices=new int[2];
             int total=test.computeOnServer(s->{
                 var w=s.overworld();var p=w.players().getFirst();
                 check(w.getEntitiesOfClass(Resident.class,new AABB(p.blockPosition()).inflate(3),
                     v->v.entityTags().contains(Dining.STAFF)).size()==1,"one nearby server");
                 var lines=p.getAttached(Dining.PANEL);
-                check(lines.get(6).startsWith("ale ")&&lines.get(9).startsWith("bread "),"menu");
-                return Integer.parseInt(lines.get(6).split(" ")[1])+Integer.parseInt(lines.get(9).split(" ")[1]);
+                choices[0]=menuIndex(lines,"water");
+                choices[1]=menuIndex(lines,"bread");
+                check(lines.get(choices[0]+6).startsWith("water 0 "),"free water");
+                return Integer.parseInt(lines.get(choices[1]+6).split(" ")[1]);
             });
-            click(c,45,74);
-            click(c,213,98);
+            choose(c,choices[0]);
+            choose(c,choices[1]);
             c.takeScreenshot("dining-order");
             click(c,47,200);
             c.waitFor(mc->mc.gui.screen()==null,60);
             test.runOnServer(s->check(new Purse(s.overworld().players().getFirst()).balance()==60,"early charge"));
-            c.waitFor(mc->mc.player.getInventory().countItem(ages.Ages.item("ale"))==1,650);
+            awaitServing(c,"plated_bread");
             c.waitTicks(3);
             c.takeScreenshot("dining-served");
             test.runOnServer(s->{
-                var p=s.overworld().players().getFirst();var purse=new Purse(p);
-                check(purse.balance()==60-total&&purse.count(net.minecraft.world.item.Items.BREAD)==1,"individual payment");
+                var p=s.overworld().players().getFirst();
+                check(p.getInventory().countItem(ages.Ages.item("water"))==0,"automatic delivery");
+                collect(p,2);
+                check(new Purse(p).balance()==60-total&&p.getInventory().countItem(ages.Ages.item("plated_bread"))==1,"individual payment");
                 check(Council.run(p,"dine")==1,"another order");
             });
             c.waitFor(mc->mc.gui.screen() instanceof DiningScreen,420);
@@ -153,11 +178,13 @@ public final class DiningTest implements FabricClientGameTest {
             TestMouse.panel(c,394,16,222,width-57,11);
             c.waitFor(mc->mc.gui.screen() instanceof DiningScreen,420);
             c.waitTicks(5);
+            String[] drink=new String[1];
             int round=test.computeOnServer(s->{
                 var p=s.overworld().players().getFirst();
                 var lines=p.getAttached(Dining.PANEL);
                 check(lines.get(4).equals("2"),"two game table guests");
                 check(Council.run(p,"dine order fake ale")==0,"stale quote");
+                drink[0]=lines.get(6).split(" ")[0];
                 return 2*Integer.parseInt(lines.get(6).split(" ")[1]);
             });
             click(c,45,74);
@@ -165,11 +192,13 @@ public final class DiningTest implements FabricClientGameTest {
             click(c,170,200);
             c.waitFor(mc->mc.gui.screen() instanceof GameScreen,90);
             c.runOnClient(mc->check(mc.player.getAttached(Games.PANEL).equals(match),"same match after ordering"));
-            c.waitFor(mc->mc.player.getInventory().countItem(ages.Ages.item("ale"))==2,640);
+            awaitServing(c,drink[0]);
             test.runOnServer(s->{
                 var w=s.overworld();var p=w.players().getFirst();
                 check(new Purse(p).balance()==60-total-round,"round host payment");
-                check(new Purse(guest).balance()==0&&guest.getInventory().countItem(ages.Ages.item("ale"))==1,"round guest");
+                collect(p,1);
+                collect(guest,1);
+                check(new Purse(guest).balance()==0&&guest.getInventory().countItem(ages.Ages.item(drink[0]))==1,"round guest");
                 check(Council.run(p,"games resign "+match.get(3))==1,"match still active");
                 guest.stopRiding();
                 w.removePlayerImmediately(guest,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);

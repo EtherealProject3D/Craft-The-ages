@@ -1,6 +1,6 @@
-# Beta 3.1 Build 1.15 · Farms, wilderness and freight
+# Beta 3.1 Build 1.16 · Farms, wilderness and freight
 
-**Craft the Ages 0.4.0-beta.3.1-build.1.15 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1.16 · Minecraft Java 26.3 · Fabric**
 
 Beta 3 combines the [town life](town-life.md) and [business](business.md) previews with three ways to spend a season. Build a farm away from town, prepare for a winter in the woods or earn money on the road. You can grow crops, keep animals and make every food here without visiting a shop.
 
@@ -84,7 +84,7 @@ Use the station empty-handed to see its recipes. Hold the first ingredient and r
 
 The miller buys grain, the grocer buys vegetables and grapes, and the weaver buys flax and linen. Try the brewery for hops, the fishery for dried fish and the inn for dairy, smoked meat and drinks. Local stocks and budgets still apply.
 
-Ale, cider and wine now appear in copper tankards whether brewed at home or ordered [at the tavern](town-design.md#three-taverns-in-elderford). Hold **Use** to drink, even at full hunger. A serving leaves no bottle or copper item behind. Brewing recipes and saved stock carry over.
+Home-brewed ale, cider and wine appear in copper tankards. Hold **Use** to drink, even at full hunger. Home brewing leaves no empty vessel after drinking. For [table service](town-design.md#table-service), finish your drink while seated so staff can collect the borrowed tankard or glass. Brewing recipes and saved stock carry over.
 
 ## Seasons and travel
 
