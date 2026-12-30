@@ -25,6 +25,7 @@ public final class TownClient implements ClientModInitializer {
     }
     @Override public void onInitializeClient(){
         offerRealms();
+        BuilderBar.register();
         TavernMusic.register();
         SignboardRenderer.register();
         GameScreen.register();

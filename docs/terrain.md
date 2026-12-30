@@ -1,6 +1,6 @@
 # Beta 2 · ReTerraForged field guide
 
-**Craft the Ages 0.4.0-beta.3.1-build.1.17 · Java Edition 26.3 · Fabric**
+**Craft the Ages 0.4.0-beta.3.1-build.1.18 · Java Edition 26.3 · Fabric**
 
 ## Choose a world
 

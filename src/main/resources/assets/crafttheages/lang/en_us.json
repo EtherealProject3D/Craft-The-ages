@@ -16,6 +16,8 @@
   "item.crafttheages.gold_coin": "Gold Coin",
   "item.crafttheages.flour": "Flour",
   "key.crafttheages.playtest": "Playtest checklist",
+  "key.crafttheages.previous_group": "Previous Creative hotbar group",
+  "key.crafttheages.next_group": "Next Creative hotbar group",
   "key.crafttheages.journal": "Adventurer’s Journal",
   "message.crafttheages.discovery": "Journal updated  ·  Press J to read",
   "message.crafttheages.shelter": "Sleep within five blocks of a lit campfire or under shelter.",

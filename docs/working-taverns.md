@@ -1,16 +1,34 @@
 # Working Taverns
 
-**Beta 3.1 Build 1.17** · `0.4.0-beta.3.1-build.1.17` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.18** · `0.4.0-beta.3.1-build.1.18` · Minecraft Java 26.3 · Fabric
 
 ## Getting there
 
-1. Restart Minecraft on Build 1.17. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
+1. Restart Minecraft on Build 1.18. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
 2. **Starting without a save?** Create a fresh Creative Superflat world with commands enabled. Choose **F7 → Buildings → Hospitality → Tavern → Workshop** or run `/ages design workshop`. The site needs clear ground.
 3. The first visit builds [all 15 taverns](town-design.md#tavern-workshop-01) and sets the clock to 17:00. Each Creative player can collect 64 nickel once for orders. Leave a free inventory slot. For LAN, [update both computers](multiplayer-update.md#later-updates) and have the host open the world to LAN. Guests only need to join.
 
 ## Visiting and editing
 
 Click a plot ID in chat or open its F7 note and choose **Visit**. For example, `/ages design C5` takes you to the grand Garden Tavern. Use **Add XYZ** to mark changes. Save and quit normally. Visiting again keeps your edits. Keep the edited save for design review. Edits do not automatically change the generator.
+
+## Creative hotbar
+
+In Creative, the hotbar has **two rows of 27**. Your current nine items start in the top left. The gold outline marks the group controlled by the number keys. Each player has their own layout in each world.
+
+![Creative inventory with six groups of building materials and tavern furnishings](preview/creative-hotbar.png)
+
+| To do this | Use |
+| --- | --- |
+| Choose a slot or fill it | Press **E** and click the slot below the inventory. To fill it, pick up an item first. Any item you replace goes onto the cursor. |
+| Clear a slot | In the expanded strip, right-click with an empty cursor. |
+| Scroll through all 54 | Use the mouse wheel while building. The end of each row leads to the next. |
+| Switch groups of nine | Hold **Ctrl** and scroll, or press **[** or **]**. Rebind the two group keys in Controls. |
+| Select within the gold outline | Press **1–9**. In Creative inventory, you can also hover over a block and press its number to assign it. |
+
+If the screen is too short for two rows below the inventory, click one of six numbered buttons on the left. Edit that group in the normal inventory row. You still see all 54 slots when you close the inventory.
+
+To check it in an existing workshop, put a banner in the last slot, close the inventory, and scroll up from the first slot to select it. Hang the banner and reopen the world to check the saved layout. Switching to Survival leaves the active nine on your normal hotbar. The other groups are available again when you return to Creative.
 
 ## Identify a tavern
 

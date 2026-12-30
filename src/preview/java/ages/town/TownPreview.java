@@ -57,6 +57,7 @@ public final class TownPreview implements ModInitializer {
         ages.Woodcraft.register();
         Design.register();
         DesignClock.register();
+        BuilderSlots.register();
         Taverns.register();
         PatronGames.register();
         Council.register();
