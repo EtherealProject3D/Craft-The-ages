@@ -105,6 +105,7 @@ public final class Dining {
         final Seat seat;
         final BlockPos table;
         final UUID mount;
+        final boolean atBar;
         Stage stage;
         long deadline;
         String token;
@@ -115,6 +116,7 @@ public final class Dining {
         Display.ItemDisplay serving;
         Visit(LivingEntity p,Town town,Hours.Site site,Seat seat,BlockPos table){
             this.town=town;this.site=site;this.seat=seat;this.table=table;mount=p.getVehicle().getUUID();
+            atBar=ages.Decor.id(p.level().getBlockState(seat.pos())).equals("bar_stool");
             set(p,seat.game()?Stage.REST:Stage.WAIT,20);
         }
         void set(LivingEntity p,Stage next,int ticks){
@@ -268,8 +270,6 @@ public final class Dining {
         final BlockPos entrance,counter;
         final BarService service;
         UUID guest;
-        Display.ItemDisplay empty;
-        BlockPos clearAt;
         long until;
         Room(ServerLevel w,Town t,Hours.Site site){
             var l=site.lot();
@@ -354,54 +354,59 @@ public final class Dining {
         return plate?BarService.leavePlate(w,bar,t.at(l,1,1,row),path):
             BarService.leave(w,bar,t.at(l,1,1,row),path,vessel);
     }
-    static boolean collect(ServerLevel w,Display.ItemDisplay d,BlockPos approach){
+    static boolean collect(ServerLevel w,Display.ItemDisplay d,BlockPos approach,boolean atBar){
         var t=Town.find(w,approach);
         var site=inside(t,approach);
         if(site==null||site.role()!=TAVERN||Taproom.trayStation(t,site.lot())==null)return false;
-        var r=assign(w,t,site);
+        var r=assign(w,t,site,atBar,null);
         if(r==null)return false;
         var room=r.getAttached(ROOM);
-        room.empty=d;
-        room.clearAt=approach;
+        room.service.startCleanup(d,approach,atBar);
+        room.until=w.getGameTime()+2400;
         return true;
     }
     private static void dispatch(LivingEntity p,Visit v){
-        var w=(ServerLevel)p.level();
-        // Let a waiting player go first, without interrupting an order in flight.
-        if(p instanceof Resident)for(var player:w.players()){
-            var visit=player.getAttached(VISIT);
-            if(visit!=null&&visit.seat.exit().equals(v.seat.exit())
-                    &&(visit.stage==Stage.WAIT||visit.stage==Stage.APPROACH))return;
-        }
-        var waiter=assign(w,v.town,v.site,ages.Decor.id(w.getBlockState(v.seat.pos())).equals("bar_stool"));
+        var waiter=assign((ServerLevel)p.level(),v.town,v.site,v.atBar,p);
         if(waiter!=null)waiter.getAttached(ROOM).guest=p.getUUID();
     }
-
-    // A single resident serves the room. Grand houses have a second work
-    // position. Only inns still need the visiting dining-room assistant.
-    private static Resident assign(ServerLevel w,Town t,Hours.Site site){
-        return assign(w,t,site,false);
+    private static boolean playerWaiting(ServerLevel w,BlockPos entrance){
+        for(var player:w.players()){
+            var visit=player.getAttached(VISIT);
+            if(visit!=null&&visit.seat.exit().equals(entrance)
+                    &&(visit.stage==Stage.WAIT||visit.stage==Stage.APPROACH))return true;
+        }
+        return false;
     }
-    private static Resident assign(ServerLevel w,Town t,Hours.Site site,boolean atBar){
+    private static boolean available(Resident r){
+        return r!=null&&r.canServeTable()&&(!r.hasAttached(ROOM)||idle(r));
+    }
+    // A null guest means a return trip. A player at a table has priority
+    // over a patron only when they need the same worker.
+    private static Resident assign(ServerLevel w,Town t,Hours.Site site,boolean atBar,LivingEntity guest){
         var lot=site.lot();
         var origin=t.at(lot,0,1,1);
         var staff=w.getEntitiesOfClass(Resident.class,new AABB(origin).inflate(24));
+        Resident keeper=null,server=null;
         for(var r:staff){
             var room=r.getAttached(ROOM);
-            if(room!=null&&origin.equals(room.entrance)&&!idle(r))return null;
+            if(room!=null&&origin.equals(room.entrance)&&(site.role()!=TAVERN
+                    ||guest!=null&&guest.getUUID().equals(room.guest)))return null;
+            if(r.trade()!=TAVERN||r.workplace()==null||!site.covers(t,r.workplace())
+                    ||!r.isAlive()||!site.covers(t,r.blockPosition()))continue;
+            if(r.server())server=r;
+            else keeper=r;
         }
+        if(guest instanceof Resident&&(!atBar||server==null)&&playerWaiting(w,origin))return null;
         if(site.role()==TAVERN){
-            var work=t.at(lot,3,1,lot.span()==6&&!atBar?7:3);
-            for(var r:staff)if(r.trade()==TAVERN&&work.equals(r.workplace())&&r.canServeTable()&&site.covers(t,r.blockPosition())){
-                // Customer service takes priority over idle work. Release any
-                // borrowed clean stock here before quoting the new order.
-                for(var other:staff)if(idle(other)&&origin.equals(other.getAttached(ROOM).entrance))release(w,other);
-                r.changeService();
-                r.addTag(STAFF);
-                r.setAttached(ROOM,new Room(w,t,site));
-                return r;
-            }
-            return null;
+            var r=atBar||server==null?keeper:server;
+            if(atBar&&guest==null&&!available(keeper)&&available(server)&&BarService.busyBar(w,t,lot))r=server;
+            if(!available(r))return null;
+            // Restore any clean stock borrowed for polishing before quoting.
+            for(var other:staff)if(idle(other)&&origin.equals(other.getAttached(ROOM).entrance))release(w,other);
+            r.changeService();
+            r.addTag(STAFF);
+            r.setAttached(ROOM,new Room(w,t,site));
+            return r;
         }
         var waiter=TownPreview.VISITOR.create(w,EntitySpawnReason.EVENT);
         if(waiter==null)return null;
@@ -434,7 +439,6 @@ public final class Dining {
         r.stopWiping();
         if(r.trade()==TAVERN)r.nextPolish=r.tickCount+60+r.getRandom().nextInt(81);
         if(carrying(r))r.removeAttached(CARRY);
-        if(room.empty!=null)BarService.retry(w,room.empty);
         if(room.service!=null)room.service.finish();
         r.changeService();
     }
@@ -448,16 +452,12 @@ public final class Dining {
         }
         if(waiter.tickCount%4!=0)return true;
         var now=w.getGameTime();
-        if(bar!=null&&bar.cleaning()){
-            if(now>=room.until||bar.idle()&&!waiter.canServeTable()||bar.cleaned(waiter))release(w,waiter);
+        if(bar!=null&&bar.clearing()){
+            if(bar.clearStep(waiter)||now>=room.until)release(w,waiter);
             return true;
         }
-        if(room.empty!=null&&room.empty.isAlive()&&now<room.until){
-            if(!walk(w,waiter,room.clearAt,1.15))return true;
-            waiter.wave();
-            bar.pickUp(room.empty);
-            room.empty=null;
-            room.until=now+520;
+        if(bar!=null&&bar.cleaning()){
+            if(now>=room.until||bar.idle()&&!waiter.canServeTable()||bar.cleaned(waiter))release(w,waiter);
             return true;
         }
         var id=room.guest;
@@ -496,13 +496,14 @@ public final class Dining {
                     }
                     room.guest=null;
                     room.until=now+240;
+                    if(v.atBar)release(w,waiter);
                     if(waiter instanceof Visitor)waiter.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
                 }
             }
             case MENU -> waiter.getLookControl().setLookAt(p,70,50);
             case PICKUP -> {
                 if(bar!=null){
-                    String error=bar.prepare(waiter,v.order,v.guests.size());
+                    String error=bar.prepare(waiter,v.order,v.guests.size(),v.atBar);
                     if(error==null)break;
                     if(!error.isEmpty()){
                         v.set(p,Stage.REST,0);
@@ -520,8 +521,7 @@ public final class Dining {
         return true;
     }
 
-    // Patrons use the same room, staff, order stages, bar stock and tray as
-    // players. The choice at the table and the pickup after delivery are AI.
+    // Patrons choose from the same stock as players. Only table orders need a tray.
     static void request(ServerLevel w,Resident patron,Seat seat){
         if(!seat.tavern()||seat.game()||!Seat.mount(patron.getVehicle())||patron.hasAttached(VISIT))return;
         var t=Town.find(w,seat.pos());

@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.*;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 /** Run in a disposable test profile. FreshVisit is an optional copy of Tavern Workshop 01. */
 public final class BuildingChecklistTest implements FabricClientGameTest {
@@ -205,17 +206,84 @@ public final class BuildingChecklistTest implements FabricClientGameTest {
     private static String editorText(ClientGameTestContext c){
         return c.computeOnClient(mc->editor(mc.gui.screen()).getValue());
     }
+    /** Focused route for an already open town, without rebuilding the workshop. */
+    public static void activities(ClientGameTestContext c){
+        isolated(c,BuildingChecklistTest::reviewActivities);
+    }
+    private static void reviewActivities(ClientGameTestContext c,Path root,Path dir)throws IOException{
+        var seed=PlaytestLog.buildings(root);
+        check(seed.checks.size()==63&&seed.checks.stream().skip(37).noneMatch(item->item.activity()!=null),
+            "keep the 26 other sites separate");
+        c.runOnClient(mc->{
+            check(mc.font.width("[x] "+PlaytestLog.ACTIVITIES)<=213,"activity tab fits smallest GUI");
+            for(var item:seed.checks.subList(0,37)){
+                check(item.activity()!=null&&!item.activity().isBlank(),"missing prompt for "+item.name());
+                check(mc.font.split(Component.literal(item.activity()),296).size()<=3,"prompt too tall for "+item.name());
+            }
+        });
+        seed.put("result.Tavern.B3","Pass");
+        seed.put("note.Tavern.B3",NOTE);
+        seed.put("note.Tavern.B4","B4 game tables");
+        seed.put("lastName","Tavern");
+        seed.put("lastPlot","B3");
+        seed.save();
+        open(c);
+        click(c,"Resume");
+        check(editorText(c).equals(NOTE),"old plot note");
+        click(c,PlaytestLog.ACTIVITIES);
+        check(editorText(c).isEmpty(),"old layout note leaked into activities");
+        String observation="Watch the tray at the wash basin";
+        click(c,"");
+        c.getInput().typeChars(observation);
+        click(c,"Mark reviewed");
+        c.takeScreenshot("workplace-activities");
+        click(c,"Layout");
+        check(editorText(c).equals(NOTE),"layout tab retains plot");
+        click(c,"Next");
+        click(c,PlaytestLog.ACTIVITIES);
+        check(editorText(c).equals(observation),"shared activity across plots");
+        click(c,"Done");
+        open(c);
+        click(c,"Resume");
+        check(editorText(c).equals(observation),"activity resume");
+        click(c,"Layout");
+        check(editorText(c).equals("B4 game tables"),"resume preserves previous layout tab");
+        click(c,PlaytestLog.ACTIVITIES);
+        click(c,"Reopen");
+        check(!PlaytestLog.buildings(root).activityReviewed(0)&&editorText(c).equals(observation),"reopen activity");
+        click(c,"Mark reviewed");
+        click(c,"Next");
+        check(editorText(c).isEmpty(),"separate inn notes");
+        click(c,"List");
+        click(c,"Groups");
+        click(c,PlaytestLog.ACTIVITIES+"   1 / 37");
+        var log=PlaytestLog.buildings(root);
+        check(log.last()==1&&log.activityReviewed(0)&&!log.activityReviewed(1)&&!log.passed(0)
+            &&log.get("result.Tavern.B3").equals("Pass")&&log.get("note.Tavern.B3").equals(NOTE),
+            "next unreviewed activity and preserved plot");
+        click(c,"List");
+        click(c,"Groups");
+        String report=export(c,dir);
+        check(report.contains("[x] "+PlaytestLog.ACTIVITIES+" · Tavern")&&report.contains(observation)
+            &&report.contains("[ ] "+PlaytestLog.ACTIVITIES+" · Inn")&&report.contains(NOTE)
+            &&report.lines().filter(line->line.contains(PlaytestLog.ACTIVITIES)).count()==37,"activity report");
+        click(c,"Done");
+        c.waitFor(mc->mc.gui.screen()==null,100);
+        System.out.println("BUILDINGS workplace prompts, shared notes, separate progress, Resume and report passed");
+    }
     @Override public void runTest(ClientGameTestContext c){
+        if("1".equals(System.getenv("CTA_WORKSHOP_TEST")))isolated(c,BuildingChecklistTest::workshop);
+        else isolated(c,BuildingChecklistTest::review);
+    }
+    private interface Review {void run(ClientGameTestContext c,Path root,Path dir)throws IOException;}
+    private static void isolated(ClientGameTestContext c,Review test){
         Path root=c.computeOnClient(mc->mc.gameDirectory.toPath());
         Path dir=root.resolve("crafttheages-playtests"),file=dir.resolve("building-checklist.properties");
         try{
             Files.createDirectories(dir);
             Path backup=dir.resolve("before-test-"+UUID.randomUUID()+".properties");
             if(Files.exists(file))Files.move(file,backup);
-            try{
-                if("1".equals(System.getenv("CTA_WORKSHOP_TEST")))workshop(c,root,dir);
-                else review(c,root,dir);
-            }
+            try{test.run(c,root,dir);}
             finally{
                 if(Files.exists(backup))Files.move(backup,file,StandardCopyOption.REPLACE_EXISTING);
                 else Files.deleteIfExists(file);

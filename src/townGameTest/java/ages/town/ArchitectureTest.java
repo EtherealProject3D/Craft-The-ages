@@ -165,15 +165,25 @@ final class ArchitectureTest {
             if(role==TAVERN){
                 require(themes.add(t.plan.pub(l)),pos,"duplicate tavern layout");
                 boolean workshop=t.plan.layout>=Plan.WORKSHOP_REVISION;
+                boolean alehouse=t.plan.refittedAlehouse(l);
                 if(u==6){
                     bed(w,t.at(l,-2,5,1));
                     reachable(w,t,l,t.at(l,3,1,7));
                     for(int i=0;i<=3;i++){
                         var tile=t.at(l,i,1,9);
-                        if(workshop&&t.plan.pub(l)==4&&i==2)prop(w,tile,"bar_counter");
+                        if(alehouse&&i==1)prop(w,tile,"bar_stool");
+                        else if((alehouse||workshop&&t.plan.pub(l)==4)&&i==2)prop(w,tile,"bar_counter");
                         else reachable(w,t,l,tile);
                     }
                     for(int s:new int[]{-1,1}){
+                        if(alehouse&&s>0){
+                            prop(w,t.at(l,2,2,12),"serving_tray");
+                            for(int a=3;a<=5;a++){
+                                prop(w,t.at(l,a,1,13),"back_glass_counter");
+                                reachable(w,t,l,t.at(l,a,1,12));
+                            }
+                            continue;
+                        }
                         boolean rotated=s<0&&t.plan.grandStone(l);
                         if(rotated&&workshop){
                             for(int a=-5;a<=-2;a++){
@@ -195,7 +205,7 @@ final class ArchitectureTest {
                     var tile=t.at(l,i,2,v);
                     require(!Decor.id(w.getBlockState(tile)).equals("lute_stand"),tile,"old dais");
                 }
-                prop(w,t.at(l,2,1,3),"bar_counter");
+                prop(w,t.at(l,2,1,3),alehouse&&d==11?"glass_counter":"bar_counter");
                 for(int v:t.plan.boards(l)){
                     prop(w,t.at(l,t.plan.board(l,v),1,v),"games_table");
                     reachable(w,t,l,t.at(l,-1,1,v));

@@ -71,8 +71,10 @@ public final class BarLayoutTest {
         h.assertTrue(BarLayout.station(w,t,lot)==null&&w.isEmptyBlock(original),"Regenerated old tray or borrowed decoration");
         placeTray(h,moved.below(),false);
         var layout=new BarLayout(w,t,lot);
-        h.assertTrue(moved.equals(layout.station())&&new BarService(w,t,lot).pickup().equals(moved.below().east()),
-            "Did not find the tray placed on the glass shelf");
+        h.assertTrue(moved.equals(layout.station()),"Did not find the tray placed on the glass shelf");
+        // The east-facing foot rail faces guests. Staff pick up on the open shelf side.
+        h.assertTrue(new BarService(w,t,lot).pickup().equals(moved.below().west()),
+            "Tray pickup should be behind the foot rail");
         w.removeBlock(moved,false);
         w.removeBlock(decor,false);
         placeTray(h,decor.below(),true);
@@ -105,8 +107,11 @@ public final class BarLayoutTest {
             d->d.getItemStack().is(Ages.item("empty_plate")));
         h.assertTrue(dishes.size()==1,"No plate display");
         var service=new BarService(w,t,lot);
-        service.pickUp(dishes.getFirst());
+        service.startCleanup(dishes.getFirst(),shelf.north(),true);
         service.finish();
+        h.assertTrue(dishes.getFirst().isAlive()&&BarService.dirty(w,shelf.south()),
+            "Interrupted cleanup lost a waiting plate");
+        dishes.getFirst().discard();
         h.assertTrue(BarCounter.count(w.getBlockState(shelf),true)==3&&BarCounter.count(w.getBlockState(original.below()))==3,
             "Plate cleanup added a glass or tankard");
         h.succeed();

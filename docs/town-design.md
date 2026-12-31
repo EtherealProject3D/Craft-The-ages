@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.22** · `0.4.0-beta.3.1-build.1.22` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.23** · `0.4.0-beta.3.1-build.1.23` · Minecraft Java 26.3 · Fabric
 
 Keep up to 54 building materials within reach with the [Creative hotbar](working-taverns.md#creative-hotbar). Existing workshops keep their edits.
 
@@ -12,6 +12,10 @@ Open **F7 → Buildings** in a workshop, an existing town or a multiplayer world
 2. Write a note such as “Widen the aisle between the bar and the game chairs.” Each plot has room for 4,096 characters. **Add XYZ** appends your current block coordinates. **List** returns to the grid.
 3. Choose **Mark reviewed** or tick the box beside the ID. **Reopen** or clear the box to revisit a plot. Both actions keep your notes.
 4. Use **Done** or Escape to return to the world. **F7 → Buildings → Resume** reopens your last entry. On the groups page, **Save report** exports a dated `buildings-*.txt` file with the checks and notes for each plot.
+
+**Immersive Workplace Activities** opens the first unfinished activity review in **F7 → Buildings**. Use **Next** and **Previous** to move between the 37 building types. You can also open it from a building or a tavern plot. Each type has its own notes and checkmark. The 15 tavern layouts share one activity review while keeping their individual layout notes. **Save report** includes both sets of notes.
+
+These prompts are design questions. Record what staff actually do and what you want to see next. In a tavern, try following an empty plate from the table through the wash basin to the cabinet.
 
 ### Tavern Workshop 01
 
@@ -27,7 +31,7 @@ The 15 original layouts have 43 game boards in total. New towns use the revised 
 
 | Style | Game boards in A / B / C | Changes in new towns |
 | --- | --- | --- |
-| Alehouse | 2 / 2 / 3 | The three previous plans stay in use. |
+| Alehouse | 2 / 2 / 3 | A1, B1 and C1 have refitted bars with cabinets, wash basins and 3 / 4 / 4 stools. C1 uses the right rear table space for drinks and glass storage. |
 | Merchant's House | 2 / 2 / 3 | B2 opens up the supper area. B2 and C2 move the serving tray to the end of the bar. |
 | Stone Taproom | 2 / 2 / 3 | A3 and B3 use spruce tables under the mugs. B3 has a side counter. B3 and C3 hang a kettle banner over the door. C3 restores both hearth supports. |
 | Games Hall | 3 / 4 / 5 | Paired boards share nearby aisles. B4 replaces the spectator row with a dining pair and adds a serving station. B4 and C4 move the bar tray to the end. |
@@ -152,7 +156,7 @@ Sit in a dining chair during service (taverns 16:00–02:00, inns 06:00–22:00)
 2. **Right-click the tabletop near your serving to pick it up.** Staff set drinks and plated food at each guest's place. Collect one item per click. Each guest can only pick up their own servings. With a full inventory, make room and try again. Collect the last order before calling for another with an empty hand.
 3. Take the food off the plate. The empty plate stays on the table for staff to collect. Hold **Use** to eat or drink. Finish your drink while seated to leave the empty glass, tankard or gold goblet. In taverns, watch staff wipe the vessel and return it to a matching shelf. If they can reach a **Bar Wash Basin**, they rinse it there first. Eating and drinking inside inns and taverns stay quiet even for listeners outside. The room ambience and optional music continue.
 
-Seated NPC diners request their own orders during service hours. A waiting player gets the next turn ahead of waiting NPCs. Orders already underway finish first. Tavern staff fetch each drink, deliver the tray and return the empty vessel to the shelf. NPCs leave the last four portions of stocked items for players. Free water has no stock limit.
+Seated NPC diners request their own orders during service hours. A waiting player gets the next turn ahead of waiting NPCs. Orders already underway finish first. The keeper serves the bar directly while the server delivers table orders on a tray. A lone keeper covers both areas. A dirty place becomes available again as soon as staff pick up the last dish there. [Follow the dishes back to the basin](working-taverns.md#bar-and-table-service). NPCs leave the last four portions of stocked items for players. Free water has no stock limit.
 
 Try bread, cheese or smoked meat at the tavern. For steak, pork chops, baked potatoes or cod, visit an inn. To move taps, stock shelves or set up a working tray, see [Refit a bar in Creative](working-taverns.md#refit-a-bar-in-creative).
 
@@ -230,7 +234,8 @@ For a targeted server check, set `$env:CTA_TOWN_TEST` to one of the selectors be
 | --- | --- |
 | `workshopWorld` | Generate all 15 plots, inspect staff and seats, revisit after an edit |
 | `dice`, `board`, `patrons` | Standing dice, a player-built table and visitors yielding a board |
-| `counters`, `mugs`, `bar`, `compact` | Front and back counter stock, gold goblets, tray return, orders, cleanup and cancellation |
+| `counters`, `mugs`, `bar`, `compact` | Front and back counter stock, gold goblets, Alehouse layouts, tray return, orders, cleanup and cancellation |
+| `grand` | A direct bar purchase and NPC order during table service in C2, followed by shared bar cleanup. Run separately from the other service tests because they set the world clock. |
 | `glasses`, `layout` | Separate glass stock, taps and tray stations on the Back Bar Cabinet, custom surfaces and blocked aisles |
 | `orders` | Two guests at one table, full inventory, repeated clicks and space for the empty plate |
 | `beds`, `luggage`, `guestBook`, `discs` | Bed placement and respawn, storage, signatures and jukebox records |

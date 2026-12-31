@@ -5,11 +5,13 @@
     "tests": [
       {
         "name": "Tavern",
-        "steps": "Try the bar and game chairs. Walk the server's route between dining tables."
+        "steps": "Try the bar and game chairs. Walk the server's route between dining tables.",
+        "activity": "Watch staff serve a table, collect empties, wash dishes at the basin and put them away."
       },
       {
         "name": "Inn",
-        "steps": "Walk from reception past the dining room. Check the upstairs wall gap, stair landing and guest room doors."
+        "steps": "Walk from reception past the dining room. Check the upstairs wall gap, stair landing and guest room doors.",
+        "activity": "Watch a shift change at reception. Follow a server from the kitchen to a guest's table."
       }
     ]
   },
@@ -19,35 +21,43 @@
     "tests": [
       {
         "name": "Town hall",
-        "steps": "Check the tight gap between the town clerk's desk and shelves. The sign may say Guild Hall."
+        "steps": "Check the tight gap between the town clerk's desk and shelves. The sign may say Guild Hall.",
+        "activity": "Watch the clerk greet a visitor. What could the clerk do at the desk between visits?"
       },
       {
         "name": "Courthouse",
-        "steps": "Walk the center aisle to the magistrate's bench. Check the view from the public seats."
+        "steps": "Walk the center aisle to the magistrate's bench. Check the view from the public seats.",
+        "activity": "Follow the magistrate to the bench. Can you tell when a hearing starts or ends?"
       },
       {
         "name": "Guardhouse",
-        "steps": "Walk from the watch desk to each jail cell. Check that the open doors leave a clear path."
+        "steps": "Walk from the watch desk to each jail cell. Check that the open doors leave a clear path.",
+        "activity": "Follow a guard from the watch desk to the cells. Where should a patrol stop to check each door?"
       },
       {
         "name": "Barracks",
-        "steps": "Check the watch captain's quarters upstairs and the route to each of the extra cells."
+        "steps": "Check the watch captain's quarters upstairs and the route to each of the extra cells.",
+        "activity": "Follow the guards at a shift change. Where could they stow or collect their gear?"
       },
       {
         "name": "Bounty office",
-        "steps": "Approach from the street. Check that the clerk and ledger are easy to see across the counter."
+        "steps": "Approach from the street. Check that the clerk and ledger are easy to see across the counter.",
+        "activity": "Ask about a bounty. Where could the clerk check the ledger before handing over a reward?"
       },
       {
         "name": "Treasury",
-        "steps": "Find the teller's counter from the entrance. Check how the storage area is separated from visitors."
+        "steps": "Find the teller's counter from the entrance. Check how the storage area is separated from visitors.",
+        "activity": "Make a deposit. How could the teller count coins and put them away behind the counter?"
       },
       {
         "name": "Library",
-        "steps": "Walk between the bookshelves. Check whether there is enough space and light to read after dusk."
+        "steps": "Walk between the bookshelves. Check whether there is enough space and light to read after dusk.",
+        "activity": "Watch visitors choose a seat. Where could a reader pick up a book and return it?"
       },
       {
         "name": "Chapel",
-        "steps": "Check the aisle between seats. Climb the bell tower ladder and step onto the upper floor."
+        "steps": "Check the aisle between seats. Climb the bell tower ladder and step onto the upper floor.",
+        "activity": "Watch for people arriving or leaving. What would show that a service is about to begin?"
       }
     ]
   },
@@ -57,35 +67,43 @@
     "tests": [
       {
         "name": "Bakery",
-        "steps": "Inspect the pastry case from both sides. Check that the baker has room to reach the oven."
+        "steps": "Inspect the pastry case from both sides. Check that the baker has room to reach the oven.",
+        "activity": "Watch the baker between sales. Where could dough be kneaded, baked and set out to cool?"
       },
       {
         "name": "Butcher shop",
-        "steps": "Walk behind the counter to the smoker. Check whether the stock or firewood blocks the work aisle."
+        "steps": "Walk behind the counter to the smoker. Check whether the stock or firewood blocks the work aisle.",
+        "activity": "Follow the butcher behind the counter. Where could cuts be prepared, smoked and displayed?"
       },
       {
         "name": "Greengrocer",
-        "steps": "Follow the produce displays from the entrance to the counter. Check the narrowest turn."
+        "steps": "Follow the produce displays from the entrance to the counter. Check the narrowest turn.",
+        "activity": "Watch which produce sells. How could the grocer refill a basket from a crate?"
       },
       {
         "name": "Florist",
-        "steps": "Walk around the flower boxes. If there is a glasshouse, check the passage into it."
+        "steps": "Walk around the flower boxes. If there is a glasshouse, check the passage into it.",
+        "activity": "Watch the florist tend the shop. Where could flowers be watered, trimmed and bundled?"
       },
       {
         "name": "General store",
-        "steps": "Compare narrow and wide shops. Check shelf spacing and the path past a customer at the counter."
+        "steps": "Compare narrow and wide shops. Check shelf spacing and the path past a customer at the counter.",
+        "activity": "Watch the shopkeeper between customers. Which shelves could they restock from the back room?"
       },
       {
         "name": "Apothecary",
-        "steps": "Inspect the herbs and bottles from the aisle. Check that the shopkeeper can move behind the counter."
+        "steps": "Inspect the herbs and bottles from the aisle. Check that the shopkeeper can move behind the counter.",
+        "activity": "Look for the apothecary's tools. Where could herbs be ground, mixed and bottled?"
       },
       {
         "name": "Bookshop",
-        "steps": "Check the view of the books from the doorway and the space between the lectern and counter."
+        "steps": "Check the view of the books from the doorway and the space between the lectern and counter.",
+        "activity": "Watch a book sale. Where could the bookseller wrap a purchase or reshelve a book?"
       },
       {
         "name": "Jeweler",
-        "steps": "Look at the counter and chests from the customer's side. Can you tell what the shop sells?"
+        "steps": "Look at the counter and chests from the customer's side. Can you tell what the shop sells?",
+        "activity": "Watch the jeweler at the counter. How could they polish a ring and show it to a customer?"
       }
     ]
   },
@@ -95,31 +113,38 @@
     "tests": [
       {
         "name": "Blacksmith's forge",
-        "steps": "Compare the compact smithy and side forge. Check access to the anvil and furnace in both."
+        "steps": "Compare the compact smithy and side forge. Check access to the anvil and furnace in both.",
+        "activity": "Follow the smith between furnace and anvil. When should you see sparks or hear hammer blows?"
       },
       {
         "name": "Carpenter's workshop",
-        "steps": "Check the space around the workbench. Follow the path out to the work shed where present."
+        "steps": "Check the space around the workbench. Follow the path out to the work shed where present.",
+        "activity": "Watch the carpenter's hands. Where could they measure a board, saw it and clear the shavings?"
       },
       {
         "name": "Weaver's workshop",
-        "steps": "Check access to the loom and cloth shelves. Try the side room door if the workshop has one."
+        "steps": "Check access to the loom and cloth shelves. Try the side room door if the workshop has one.",
+        "activity": "Follow the weaver from yarn to loom. What would show a length of cloth taking shape?"
       },
       {
         "name": "Tailor shop",
-        "steps": "Check the path between the cloth shelves and counter. Look for tight turns at the private stairs."
+        "steps": "Check the path between the cloth shelves and counter. Look for tight turns at the private stairs.",
+        "activity": "Watch a fitting at the counter if you can. Where could cloth be measured, cut and stitched?"
       },
       {
         "name": "Tannery",
-        "steps": "Walk between the soaking vats and drying racks. Check the outdoor work area for obstructions."
+        "steps": "Walk between the soaking vats and drying racks. Check the outdoor work area for obstructions.",
+        "activity": "Trace a hide from the vats to the drying racks. Where should the tanner pause to scrape it?"
       },
       {
         "name": "Brewery",
-        "steps": "Check the casks and bottle shelves. Walk from the serving counter to the stock at the back."
+        "steps": "Check the casks and bottle shelves. Walk from the serving counter to the stock at the back.",
+        "activity": "Follow a brewer between casks and bottles. What would show a batch is ready to pour?"
       },
       {
         "name": "Merchant warehouse",
-        "steps": "Follow a delivery from the entrance to the receiving counter and through the storage aisles."
+        "steps": "Follow a delivery from the entrance to the receiving counter and through the storage aisles.",
+        "activity": "Watch an incoming load. Where could a worker count the goods and carry them to storage?"
       }
     ]
   },
@@ -129,43 +154,53 @@
     "tests": [
       {
         "name": "Farmhouse",
-        "steps": "Walk through the wheat to the farmer's cottage. Check that the path meets the doorstep cleanly."
+        "steps": "Walk through the wheat to the farmer's cottage. Check that the path meets the doorstep cleanly.",
+        "activity": "Follow the farmer into the wheat. Can you see when a crop is harvested and replanted?"
       },
       {
         "name": "Smallholder's farmstead",
-        "steps": "Follow the lane to the smaller house. Check both garden plots and the space beside the door."
+        "steps": "Follow the lane to the smaller house. Check both garden plots and the space beside the door.",
+        "activity": "Watch both garden plots. How could the smallholder carry a harvest back to the cottage?"
       },
       {
         "name": "Livestock barn",
-        "steps": "Walk the herder's aisle. Check the cattle and sheep pens for gaps and blocked corners."
+        "steps": "Walk the herder's aisle. Check the cattle and sheep pens for gaps and blocked corners.",
+        "activity": "Follow the herder from pen to pen. Can you see the animals react when the herder feeds them?"
       },
       {
         "name": "Stables",
-        "steps": "Approach on horseback. Check headroom under the roof and access to the stalls and water."
+        "steps": "Approach on horseback. Check headroom under the roof and access to the stalls and water.",
+        "activity": "Watch a horse arrive. Where could a stable hand lead it, brush it and refill its water?"
       },
       {
         "name": "Chicken coop",
-        "steps": "Inspect the enclosure for gaps. Check that the keeper can reach the door without crossing the pen."
+        "steps": "Inspect the enclosure for gaps. Check that the keeper can reach the door without crossing the pen.",
+        "activity": "Watch the keeper enter the coop. Where could they scatter feed and gather eggs?"
       },
       {
         "name": "Granary",
-        "steps": "Follow the center path between the hay stacks. Check the clearance at the entrance."
+        "steps": "Follow the center path between the hay stacks. Check the clearance at the entrance.",
+        "activity": "Follow a sack of grain from the door to storage. Where could a worker weigh it first?"
       },
       {
         "name": "Fishing hut",
-        "steps": "Walk along the wooden landing to the door. Check the water channels on both sides."
+        "steps": "Walk along the wooden landing to the door. Check the water channels on both sides.",
+        "activity": "Watch the fisher on the landing. Where could a catch be hauled in, sorted and packed?"
       },
       {
         "name": "Windmill",
-        "steps": "Watch the sails turn from the side. Check the axle at the wall and the path to the grindstone."
+        "steps": "Watch the sails turn from the side. Check the axle at the wall and the path to the grindstone.",
+        "activity": "Watch the miller while the sails turn. How could grain reach the stone and flour reach a sack?"
       },
       {
         "name": "Watermill",
-        "steps": "Watch the wheel through a full turn. Check the paddles against the wall and water channel."
+        "steps": "Watch the wheel through a full turn. Check the paddles against the wall and water channel.",
+        "activity": "Follow the wheel's movement indoors. What could the miller do to start or stop the grindstone?"
       },
       {
         "name": "Sawmill",
-        "steps": "Check that the log stacks leave a clear path from the entrance to the cutting area."
+        "steps": "Check that the log stacks leave a clear path from the entrance to the cutting area.",
+        "activity": "Trace a log from the stack to the saw. Where could a worker pile the finished boards?"
       }
     ]
   },
@@ -175,11 +210,13 @@
     "tests": [
       {
         "name": "Townhouse",
-        "steps": "Compare a row of townhouses with homes on the outskirts. Look for overlapping roofs and balconies."
+        "steps": "Compare a row of townhouses with homes on the outskirts. Look for overlapping roofs and balconies.",
+        "activity": "Follow a resident home. What could they do with their work gear before sitting down to eat?"
       },
       {
         "name": "Merchant manor",
-        "steps": "Walk from the entrance hall to each upstairs room. Watch how household members pass on the stairs."
+        "steps": "Walk from the entrance hall to each upstairs room. Watch how household members pass on the stairs.",
+        "activity": "Follow a merchant home. Where could they put away the day's earnings and check the accounts?"
       }
     ]
   },

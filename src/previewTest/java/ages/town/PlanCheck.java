@@ -353,7 +353,7 @@ public final class PlanCheck {
         var variants=new HashSet<Plan.Point>();
         for(int seed=0;seed<5;seed++){
             var current=new Plan(flat,seed,-64,Plan.CURRENT,size);
-            for(int layout:new int[]{16,17,18,Plan.CURRENT}){
+            for(int layout:new int[]{16,17,18,19,Plan.CURRENT}){
                 var p=new Plan(flat,seed,-64,layout,size);
                 if(!p.taverns.equals(current.taverns))throw new AssertionError("Moved tavern footprint "+seed);
                 for(var lot:p.taverns){
@@ -371,6 +371,13 @@ public final class PlanCheck {
                         if(theme==4&&lot.depth()==14)rows=new int[]{3,4,6,7,9};
                     }
                     if(!Arrays.equals(p.boards(lot),rows))throw new AssertionError("Game rows "+layout+" "+lot);
+                    int[] stools=lot.depth()==8?new int[]{3,5}:new int[]{3,5,7};
+                    if(layout>=20&&theme==0)stools=switch(lot.depth()){
+                        case 8 -> new int[]{2,4,6};
+                        case 11 -> new int[]{2,4,6,8};
+                        default -> new int[]{3,5,7,9};
+                    };
+                    if(!Arrays.equals(p.stools(lot),stools))throw new AssertionError("Bar stools "+layout+" "+lot);
                     for(int v:rows){
                         boolean booth=layout<18&&v==6&&lot.depth()>8&&(theme==1||theme==4);
                         if(p.board(lot,v)!=(booth?-4:-3))throw new AssertionError("Game booth "+layout+" "+lot);
@@ -379,7 +386,7 @@ public final class PlanCheck {
             }
         }
         if(variants.size()!=15)throw new AssertionError("Missing tavern layouts "+variants);
-        System.out.println("Verified 15 tavern plans and saved board locations from layouts 16, 17 and 18");
+        System.out.println("Verified 15 tavern plans and saved board and stool locations from layouts 16 through 19");
     }
     public static void main(String[] args) {
         taprooms();

@@ -2,6 +2,7 @@ package ages.town;
 
 import ages.Ages;
 import ages.Decor;
+import ages.ServingTray;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -17,6 +18,35 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class TableOrdersTest {
+    @GameTest public void borrowedTrayTimeout(GameTestHelper h){
+        var w=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(2,1,2));
+        var away=ServingTray.station(Decor.state("serving_tray",Direction.NORTH),true);
+        w.setBlockAndUpdate(pos.below(),Decor.state("bar_counter",Direction.NORTH));
+        w.setBlockAndUpdate(pos,away);
+        var tray=new Display.ItemDisplay(net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY,w);
+        tray.addTag(ServingTray.loanTag(pos));
+        tray.snapTo(Vec3.atCenterOf(pos.east()));
+        w.addFreshEntity(tray);
+        away.tick(w,pos,w.getRandom());
+        h.assertTrue(ServingTray.away(w.getBlockState(pos)),"A long return trip cloned the tray");
+        tray.discard();
+        away.tick(w,pos,w.getRandom());
+        h.assertTrue(w.getBlockState(pos).equals(ServingTray.station(away,false)),"Orphan tray did not return");
+        h.succeed();
+    }
+    @GameTest public void returnTrayCapacity(GameTestHelper h){
+        for(int cups=0;cups<=3;cups++)for(int plates=0;plates<=7;plates++){
+            boolean fits=switch(cups){
+                case 0 -> plates<=6;
+                case 1 -> plates<=3;
+                case 2 -> plates==0;
+                default -> false;
+            };
+            h.assertTrue(DishRun.fits(plates,cups)==fits,"Bad tray capacity for "+cups+" cups and "+plates+" plates");
+        }
+        h.succeed();
+    }
     @GameTest public void sharedTablePickup(GameTestHelper h){
         var w=h.getLevel();
         var table=h.absolutePos(new BlockPos(3,1,3));
@@ -39,6 +69,7 @@ public final class TableOrdersTest {
                 List.of(Market.goods.get("water"),Market.goods.get("bread")),staged),"Host order placement failed");
             var glass=staged.getFirst();
             var bread=staged.getLast();
+            h.assertTrue(!BarService.dirty(w,table.west()),"Unclaimed food is not an empty plate");
             h.assertTrue(!TableOrders.pickup(guest,table,bread.position())&&bread.isAlive()
                 &&guest.getInventory().countItem(plate)==0,"Guest took the host's plate");
             h.assertTrue(TableOrders.place(guest,table,table.east(),null,List.of(Market.goods.get("ale")),staged),
@@ -57,6 +88,8 @@ public final class TableOrdersTest {
                 &&!TableOrders.occupies(bread)&&bread.getItemStack().is(Ages.item("empty_plate"))
                 &&TableOrders.waiting(host,table),"Pick up just the bread and leave the plate beside the glass");
             h.assertTrue(inv.getItem(0).finishUsingItem(w,host).isEmpty(),"Eating bread returned a second plate");
+            h.assertTrue(BarService.dirty(w,table.west())&&!BarService.dirty(w,table.east()),
+                "An empty plate should block only its own seat");
             inv.setItem(0,ItemStack.EMPTY);
             var plates=w.getEntitiesOfClass(Display.ItemDisplay.class,new AABB(table.above()),
                 d->d.isAlive()&&d.getItemStack().is(Ages.item("empty_plate")));
@@ -74,6 +107,8 @@ public final class TableOrdersTest {
                 &&!TableOrders.pickup(guest,table,cheese.position()),"NPC meal persisted or was taken by a player");
             var spot=cheese.position();
             TableOrders.taken(w,cheese);
+            h.assertTrue(BarService.dirty(w,table.south())&&cheese.shouldBeSaved(),
+                "The NPC's empty plate should stay until collected");
             h.assertTrue(!TableOrders.occupies(cheese)&&cheese.getItemStack().is(Ages.item("empty_plate"))
                 &&cheese.position().equals(spot),"NPC should leave its plate at the same place setting");
         }finally{

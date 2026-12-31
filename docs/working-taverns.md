@@ -1,16 +1,20 @@
 # Working Taverns
 
-**Beta 3.1 Build 1.22** · `0.4.0-beta.3.1-build.1.22` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.23** · `0.4.0-beta.3.1-build.1.23` · Minecraft Java 26.3 · Fabric
 
 ## Getting there
 
-1. Restart Minecraft on Build 1.22. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
+1. Restart Minecraft on Build 1.23. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
 2. **Starting without a save?** Create a fresh Creative Superflat world with commands enabled. Choose **F7 → Buildings → Hospitality → Tavern → Workshop** or run `/ages design workshop`. The site needs clear ground.
 3. The first visit builds [all 15 taverns](town-design.md#tavern-workshop-01) and sets the clock to 17:00. Each Creative player can collect 64 nickel once for orders. Leave a free inventory slot. For LAN, [update both computers](multiplayer-update.md#later-updates) and have the host open the world to LAN. Guests only need to join.
 
 ## Staff and equipment
 
-At an open tavern with a working tray station, watch a seated NPC order. The keeper or server visits the guest, collects the order behind the bar and brings the tray to the table. The guest takes the food or drink after delivery.
+New A1, B1 and C1 Alehouses include the refitted bars. A1 has three stools and a sink on the back wall. B1 has four stools, a cabinet wall and a sink near the hearth. C1 has four stools and a rear drinks counter in place of the right rear table. Existing workshops keep their own blocks. You can use the new service behavior without regenerating anything.
+
+At an open tavern, the keeper serves bar stools directly. When the house has a second worker, the server takes care of the tables at the same time. A lone keeper handles both. Keep a working tray station for table orders.
+
+An empty dish holds its place until staff collect it. Other seats at the same table stay available. A return tray has two spaces. Each holds one cup or up to three plates. The worker unloads the dishes together, puts back the tray, then returns to rinse, dry and put away one dish at a time. A tavern without a usable basin gets towel service.
 
 Between orders, staff sometimes take a tankard, glass or gold goblet off a shelf and polish it nearby with a striped towel. One space opens up on the shelf until the vessel goes back. After a guest finishes a drink, staff collect the empty vessel, rinse it at a **Bar Wash Basin** if one is within reach, wipe it and return it to a matching shelf.
 
@@ -109,6 +113,13 @@ To update a bar with the old ale, cider and wine trio, swap wine for mead in Ale
 ## Playtest route
 
 Taverns open from 16:00 to 02:00. Use F7 to return to evening if needed. This route assumes the taps and shelves listed above are in place. In Survival, arrive hungry to eat a meal. You can drink at full hunger.
+
+### Bar and table service
+
+1. Visit a grand tavern such as C1 at 19:00. Have one player order at a table while a second speaks to the keeper from a stool. Watch the two workers serve independently. Only the table delivery uses the tray. In A1, watch the lone keeper cover both areas.
+2. Order bread and water together. Pick up the bread and drink the water while seated. Leave the chair and try sitting again before cleanup. Check that you can sit at a clean place nearby and can return to your original chair as soon as both dishes have been lifted.
+3. Watch the tray on the way back. Look for two cups, a cup and a stack of plates, or two stacks of up to three plates each. On a busy bar, look for the server helping with empties.
+4. Follow a load to a **Bar Wash Basin**. Check that dishes are visible in the water before the tray returns to the pass. Count them as the worker takes one at a time. Check the matching shelf after the worker puts away each clean vessel.
 
 ### Back Bar Cabinet
 

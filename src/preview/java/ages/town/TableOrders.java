@@ -31,7 +31,7 @@ final class TableOrders {
     // neither player loot nor a second copy of the server's borrowed vessel.
     private static final class PatronServing extends Display.ItemDisplay {
         PatronServing(ServerLevel w){super(EntityTypes.ITEM_DISPLAY,w);}
-        @Override public boolean shouldBeSaved(){return false;}
+        @Override public boolean shouldBeSaved(){return !occupies(this);}
     }
     private static List<Display.ItemDisplay> at(Level w,BlockPos table){
         return w.getEntitiesOfClass(Display.ItemDisplay.class,new AABB(table.above()).inflate(.01),
@@ -106,6 +106,7 @@ final class TableOrders {
             var item=drink?dish.item():Ages.item("plated_"+dish.key());
             var d=p instanceof Resident?new PatronServing(w):new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY,w);
             d.setAttached(OWNER,p.getStringUUID());
+            if(!drink)BarService.setting(w,d,table,chair);
             if(!drink&&approach!=null)d.setAttached(CLEAR_FROM,approach);
             d.setItemStack(Tankards.serving(item));
             d.setItemTransform(ItemDisplayContext.NONE);

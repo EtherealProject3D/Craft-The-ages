@@ -107,6 +107,9 @@ final class BarLayout {
     BlockPos station(){
         return nearest(s->ServingTray.isStation(s)&&!ServingTray.away(s),Taproom.trayStation(t,lot));
     }
+    BlockPos cabinet(BlockPos from){
+        return nearest(s->Decor.id(s).equals("back_bar_cabinet"),from);
+    }
     BlockPos basin(BlockPos from){
         BlockPos best=null;
         for(var stand:floor)for(var dir:Direction.Plane.HORIZONTAL){

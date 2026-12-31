@@ -10,7 +10,7 @@ import java.util.*;
 import net.fabricmc.loader.api.FabricLoader;
 
 final class PlaytestLog {
-    record Check(String name,String steps,List<String> stops,String route,String evaluation){}
+    record Check(String name,String steps,List<String> stops,String route,String evaluation,String activity){}
     private record Verification(String version,Map<String,Result> routes){}
     private final Map<String,Result> verification;
     private static Map<String,Result> loadVerification(){
@@ -130,6 +130,12 @@ final class PlaytestLog {
     }
     String key(int i){return checks.get(i).name;}
     boolean isTavern(int i){return session==BUILDINGS&&TavernPlot.TYPE.equals(key(i));}
+    static final String ACTIVITIES="Immersive Workplace Activities";
+    // One activity review per building type, independent of its layout and workshop plots.
+    boolean activityReviewed(int i){return get("activity."+key(i)).equals(Result.Pass.name());}
+    void toggleActivity(int i){
+        put("activity."+key(i),(activityReviewed(i)?Result.Untested:Result.Pass).name());
+    }
     Result result(int i){
         // Older checklists had a single Tavern mark. Only explicit plot checks count now.
         if(isTavern(i))return TavernPlot.ALL.stream().allMatch(plot->plot.reviewed(this))?Result.Pass:Result.Untested;
@@ -221,6 +227,12 @@ final class PlaytestLog {
                 if(prior(i))text.append("Passed in a previous world.\n");
                 var note=get("note."+key(i));
                 if(!note.isBlank())text.append(note).append("\n");
+                if(session==BUILDINGS&&test.activity!=null){
+                    text.append(activityReviewed(i)?"[x] ":"[ ] ").append(ACTIVITIES).append(" · ")
+                        .append(test.name).append("\n").append(test.activity).append("\n");
+                    var activityNote=get("activityNote."+key(i));
+                    if(!activityNote.isBlank())text.append(activityNote).append("\n");
+                }
                 if(isTavern(i))TavernPlot.appendReport(this,text);
                 i++;
             }

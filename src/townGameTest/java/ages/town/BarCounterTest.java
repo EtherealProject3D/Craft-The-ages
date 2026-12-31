@@ -165,8 +165,11 @@ public final class BarCounterTest {
             w.setBlockAndUpdate(counter.above(),Blocks.AIR.defaultBlockState());
             new Mason(w,BoundingBox.fromCorners(counter,counter.above()),shift.getX(),shift.getZ()).build(plan);
             var state=w.getBlockState(counter.above());
-            h.assertTrue(BarCounter.count(w.getBlockState(counter))==4&&ServingTray.isStation(state)
+            var vessel=plan.refittedAlehouse(lot)&&lot.depth()>8?Vessel.GLASS:Vessel.TANKARD;
+            h.assertTrue(BarCounter.count(w.getBlockState(counter),vessel)==4&&ServingTray.isStation(state)
                 &&!ServingTray.away(state)&&state.equals(Taproom.trayState(town,lot)),"Unsupported or loaded station "+lot);
+            // BarServiceTest checks the refitted alehouses' longer cask walls and rear counters.
+            if(plan.refittedAlehouse(lot))continue;
             var first=h.absolutePos(new BlockPos(5,1,0));
             shift=first.subtract(town.at(lot,4,1,2));
             var row=BoundingBox.fromCorners(first,first.south(6).west(2).above());

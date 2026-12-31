@@ -30,7 +30,8 @@ final class Plan {
     static final int TAVERN_REVISION=17;
     static final int TAPROOM_REVISION=18;
     static final int WORKSHOP_REVISION=19;
-    static final int CURRENT=WORKSHOP_REVISION;
+    static final int ALEHOUSE_REVISION=20;
+    static final int CURRENT=ALEHOUSE_REVISION;
     // Stable floorplans across chunk seams. Each size on the exhibition tour
     // opens on a different theme and no venue repeats within a settlement.
     int pub(Lot lot){
@@ -40,6 +41,7 @@ final class Plan {
     // B1 turns its supper table lengthwise. Leave an aisle between it and the games.
     boolean longTrestle(Lot l){return layout>=TAVERN_REVISION&&l.depth()==11&&pub(l)==0;}
     boolean grandStone(Lot l){return layout>=TAPROOM_REVISION&&l.depth()==14&&pub(l)==2;}
+    boolean refittedAlehouse(Lot l){return layout>=ALEHOUSE_REVISION&&pub(l)==0;}
     int[] boards(Lot l){
         if(longTrestle(l))return new int[]{3,5};
         if(grandStone(l))return new int[]{3,4,6};
@@ -57,7 +59,14 @@ final class Plan {
         // Earlier merchant and garden taverns retain their offset booth.
         return layout<TAPROOM_REVISION&&v==6&&l.depth()>=11&&(pub(l)==1||pub(l)==4)?-4:-3;
     }
-    int[] stools(Lot l){return l.depth()<=8?new int[]{3,5}:new int[]{3,5,7};}
+    int[] stools(Lot l){
+        if(refittedAlehouse(l))return switch(l.depth()){
+            case 8 -> new int[]{2,4,6};
+            case 11 -> new int[]{2,4,6,8};
+            default -> new int[]{3,5,7,9};
+        };
+        return l.depth()<=8?new int[]{3,5}:new int[]{3,5,7};
+    }
     static final int INNER_WALL=53;
     int wall(){return layout>=15?INNER_WALL:District.WALL;}
     final List<Lot> inns=new ArrayList<>(),taverns=new ArrayList<>(),arcade=new ArrayList<>();

@@ -128,9 +128,10 @@ public final class TownClient implements ClientModInitializer {
         final ItemStackRenderState cup=new ItemStackRenderState();
         final BlockModelRenderState cloth=new BlockModelRenderState(),stripe=new BlockModelRenderState();
         final float reach,lift,stroke,turn;
-        final boolean tankard;
-        Polishing(float age,boolean tankard){
-            this.tankard=tankard;
+        final boolean tankard,plate;
+        Polishing(float age,String item){
+            tankard=item.equals(ages.Vessel.TANKARD.emptyId);
+            plate=item.equals("empty_plate");
             float phase=Math.min(age,Resident.WIPE_TICKS-age);
             reach=ease(phase/8);
             lift=ease((phase-8)/10);
@@ -180,7 +181,11 @@ public final class TownClient implements ClientModInitializer {
             pose.rotate(Axis.ZP,-.12f*p.lift);
             pose.rotate(Axis.YP,-.32f*p.stroke);
             pose.rotateDegrees(Axis.XP,180);
-            pose.scale(13.6f,13.6f,13.6f);
+            if(p.plate){
+                pose.translate(-1,1,-.4f);
+                pose.rotate(Axis.XP,.75f);
+                pose.scale(8.5f,8.5f,8.5f);
+            }else pose.scale(13.6f,13.6f,13.6f);
             if(p.tankard)pose.translate(1/16f,0,0); // Offset the handle.
             p.cup.submit(pose,out,light,OverlayTexture.NO_OVERLAY,s.outlineColor);
             pose.popPose();
@@ -226,7 +231,7 @@ public final class TownClient implements ClientModInitializer {
             if(resident.wipingGlassware()&&!state.isPassenger&&!state.isUsingItem&&!resident.isSleeping()
                     &&resident.getMainHandItem().isEmpty()&&resident.getOffhandItem().isEmpty()){
                 String vessel=resident.wipingVessel();
-                var p=new Polishing(resident.wipeAge(partialTick),vessel.equals(ages.Vessel.TANKARD.emptyId));
+                var p=new Polishing(resident.wipeAge(partialTick),vessel);
                 state.carrying=false;
                 state.polish=p;
                 if(p.reach>=1){

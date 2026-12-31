@@ -2,7 +2,10 @@ package ages.town;
 
 import ages.Ages;
 import ages.BarCounter;
+import ages.Beverages;
+import ages.Decor;
 import ages.ServingTray;
+import ages.Vessel;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -26,8 +29,54 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** A generated B1 has a single keeper, two long benches and no dedicated waiter. */
 public final class BarServiceTest {
+    @GameTest(padding=24) public void generatedAlehouses(GameTestHelper h){
+        var w=h.getLevel();
+        var anchor=h.absolutePos(new BlockPos(3,24,3));
+        int y=anchor.getY();
+        var center=w.getChunkAt(anchor).getPos().getMiddleBlockPosition(y);
+        // Rebuild only the ground floor inside the same ticking chunk for each orientation.
+        for(int d:new int[]{8,11,14})for(var back:Direction.Plane.HORIZONTAL){
+            int width=d==14?6:5;
+            var lot=new Plan.Lot(0,40,back.getStepX(),back.getStepZ(),width,d,y,0,3,0);
+            var town=new Town(new Plan(lot,1,Plan.CURRENT),center.getX()-lot.X(0,d/2),center.getZ()-lot.Z(0,d/2));
+            var bounds=BoundingBox.fromCorners(town.at(lot,1-width,0,1),town.at(lot,width-1,2,d-1));
+            new Mason(w,bounds,town.x,town.z).build(town.plan);
+            for(var worker:w.getEntitiesOfClass(Resident.class,new AABB(center).inflate(8)))worker.discard();
+            var layout=new BarLayout(w,town,lot);
+            int row=d==8?5:d==11?7:12;
+            var tray=town.at(lot,2,2,row);
+            h.assertTrue(tray.equals(layout.station())&&town.at(lot,3,1,row).equals(layout.approach(tray))
+                &&BarCounter.count(w.getBlockState(tray.below()),d==8?Vessel.TANKARD:Vessel.GLASS)==4,
+                "Missing or inaccessible alehouse tray "+lot);
+            var basin=town.at(lot,d==8?4:d==11?2:5,1,d==8?5:10);
+            h.assertTrue(basin.equals(layout.basin(tray))
+                &&town.at(lot,d==14?4:3,1,d==8?5:10).equals(layout.approach(basin)),
+                "Missing or inaccessible wash basin "+lot);
+            int cabinets=0;
+            for(int v=1;v<d;v++){
+                var pos=town.at(lot,width-1,1,v);
+                if(!Decor.id(w.getBlockState(pos)).equals("back_bar_cabinet"))continue;
+                cabinets++;
+                h.assertTrue(town.at(lot,width-2,1,v).equals(layout.approach(pos)),"Blocked cabinet "+pos);
+            }
+            h.assertTrue(cabinets==(d==8?3:d==11?10:5)&&layout.cabinet(tray)!=null,"Missing cabinets "+lot);
+            for(var drink:Beverages.drinks(0)){
+                var tap=layout.tap(drink);
+                h.assertTrue(tap!=null&&tap.equals(Taproom.cask(town,lot,drink))
+                    &&w.getBlockState(tap).equals(Decor.state(Beverages.cask(drink),
+                        Hours.v(town,lot,tap)==13?back.getOpposite():back.getClockWise())),"Unusable "+drink+" "+lot);
+            }
+            for(var kind:new Vessel[]{Vessel.GLASS,Vessel.TANKARD})
+                h.assertTrue(Tankards.shelf(w,town,lot,kind)!=null,"Missing "+kind+" shelf "+lot);
+            for(int v:town.plan.stools(lot))
+                h.assertTrue(Seat.intact(w,town.at(lot,1,1,v))&&w.isEmptyBlock(town.at(lot,2,2,v)),"Blocked stool "+v+" "+lot);
+            for(var seat:town.seats())h.assertTrue(Seat.intact(w,seat.pos()),"Missing surveyed seat "+seat);
+        }
+        h.succeed();
+    }
+
+    // A generated B1 has a single keeper, two long benches and no dedicated waiter.
     private static Plan village(int y){
         int[] survey=new int[Plan.SIZE*Plan.SIZE];
         Arrays.fill(survey,y);

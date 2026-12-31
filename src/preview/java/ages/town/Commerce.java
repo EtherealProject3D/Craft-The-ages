@@ -47,7 +47,8 @@ public final class Commerce {
             if(sit){
                 if(hand!=InteractionHand.MAIN_HAND||p.isPassenger()||Law.held(p))return InteractionResult.FAIL;
                 if(town!=null&&Hours.locked(p,town,pos,state)||restricted(p,pos,false))return InteractionResult.FAIL;
-                if(!Seat.sit(p.level(),pos,p,false))message(p,"This seat is occupied or blocked.");
+                if(!Seat.sit(p.level(),pos,p,false))message(p,BarService.dirty(p.level(),pos)
+                    ?"Please wait for this place to be cleared.":"This seat is occupied or blocked.");
                 return InteractionResult.SUCCESS;
             }
             String piece=ages.Decor.id(state);

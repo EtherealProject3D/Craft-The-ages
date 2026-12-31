@@ -70,7 +70,7 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
                 if(p.layout<16)continue;
                 // Diners use the aisle on their own side of each supper table.
                 if(l.depth()==14)for(int side:new int[]{-1,1})for(int v:new int[]{11,13}){
-                    if(grandStone&&side<0)continue;
+                    if(grandStone&&side<0||p.refittedAlehouse(l)&&side>0)continue;
                     result.add(new Seat(at(l,cx,cz,3*side,v),at(l,cx,cz,2*side,v),exit,true));
                     result.add(new Seat(at(l,cx,cz,4*side,v),at(l,cx,cz,5*side,v),exit,true));
                 }
@@ -186,7 +186,7 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
     }
     static boolean available(ServerLevel level,BlockPos pos,LivingEntity who){
         if(!who.isAlive()||who.isPassenger()||who.isSpectator()||!intact(level,pos)
-                ||Games.reserved(level,pos,who))return false;
+                ||Games.reserved(level,pos,who)||BarService.dirty(level,pos))return false;
         var map=reservations.get(level);
         if(map!=null){
             var ref=map.get(pos);
@@ -206,8 +206,10 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
 
     boolean sit(ServerLevel level,Resident who){return sit(level,pos,who,tavern);}
     static boolean sit(ServerLevel level,BlockPos pos,LivingEntity who,boolean tavern){
-        if(who instanceof net.minecraft.server.level.ServerPlayer p&&!p.isPassenger())
+        if(who instanceof net.minecraft.server.level.ServerPlayer p&&!p.isPassenger()){
+            if(BarService.dirty(level,pos))return false;
             PatronGames.takeBoard(level,pos,p);
+        }
         if(!available(level,pos,who))return false;
         var state=level.getBlockState(pos);
         var view=state.getValue(BlockStateProperties.HORIZONTAL_FACING);

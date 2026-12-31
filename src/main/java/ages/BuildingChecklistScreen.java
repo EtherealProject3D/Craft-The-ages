@@ -12,7 +12,7 @@ final class BuildingChecklistScreen extends Screen {
     private static final int GOLD=0xffffcc75, IVORY=0xfff7f2df, MUTED=0xffb6d0c8,
         GREEN=0xff83e0ac, RED=0xffff9180;
     private static final int MAIN_GROUPS=6, ROWS=5;
-    private enum Page { GROUPS, LIST, TAVERNS, NOTES }
+    private enum Page { GROUPS, LIST, TAVERNS, NOTES, ACTIVITIES }
 
     private final Screen parent;
     private final PlaytestLog log;
@@ -40,6 +40,8 @@ final class BuildingChecklistScreen extends Screen {
         return button(label,col*unit,top,col==columns-1?w-col*unit:unit-4,action);
     }
     private void show(Page target){
+        if(target==Page.NOTES||target==Page.TAVERNS||target==Page.ACTIVITIES)
+            log.put("lastActivity",target==Page.ACTIVITIES?"yes":"");
         flush();
         page=target;
         rebuildWidgets();
@@ -53,14 +55,15 @@ final class BuildingChecklistScreen extends Screen {
         for(int i=from;i<to;i++)if(log.passed(i))reviewed++;
         return reviewed+" / "+(to-from);
     }
-    private void select(int item){
+    private void select(int item){select(item,false);}
+    private void select(int item,boolean activities){
         index=item;
-        plot=null;
+        plot=activities&&log.isTavern(item)?TavernPlot.find(log.get("lastPlot")):null;
         group=0;
         while(item>=start[group+1])group++;
         offset=(item-start[group])/ROWS*ROWS;
         log.put("lastName",log.key(item));
-        show(log.isTavern(index)?Page.TAVERNS:Page.NOTES);
+        show(activities?Page.ACTIVITIES:log.isTavern(index)?Page.TAVERNS:Page.NOTES);
     }
     private void plotNotes(TavernPlot target){
         plot=target;
@@ -68,6 +71,10 @@ final class BuildingChecklistScreen extends Screen {
         show(Page.NOTES);
     }
     private void resume(){
+        if(log.get("lastActivity").equals("yes")&&log.checks.get(index).activity()!=null){
+            select(index,true);
+            return;
+        }
         select(index);
         if(!log.isTavern(index))return;
         String id=log.get("lastPlot");
@@ -87,13 +94,13 @@ final class BuildingChecklistScreen extends Screen {
             case GROUPS -> groups();
             case LIST -> list();
             case TAVERNS -> taverns();
-            case NOTES -> notes();
+            case NOTES, ACTIVITIES -> notes();
         }
         cell("Done",3,4,196,this::onClose);
     }
     private void groups(){
         for(int i=0;i<log.chapters.size();i++){
-            int g=i,top=i<MAIN_GROUPS?35+i/2*22:124+(i-MAIN_GROUPS)/2*22;
+            int g=i,top=i<MAIN_GROUPS?35+i/2*22:137+(i-MAIN_GROUPS)/2*22;
             var chapter=log.chapters.get(i);
             String label=chapter.title()+"   "+count(start[i],start[i+1]);
             cell(label,i%2,2,top,()->{
@@ -102,12 +109,21 @@ final class BuildingChecklistScreen extends Screen {
                 show(Page.LIST);
             }).setTooltip(Tooltip.create(Component.literal(chapter.tip())));
         }
+        int done=0,total=start[MAIN_GROUPS];
+        for(int i=0;i<total;i++)if(log.activityReviewed(i))done++;
+        button(PlaytestLog.ACTIVITIES+"   "+done+" / "+total,0,101,w,()->{
+            int first=0;
+            while(first<total&&log.activityReviewed(first))first++;
+            select(first==total?0:first,true);
+        }).setTooltip(Tooltip.create(Component.literal("Watch one building at a time. Note what you see and what to add.")));
         cell("Back",0,4,196,()->minecraft.gui.setScreen(parent));
         var resume=cell("Resume",1,4,196,this::resume);
         resume.active=!log.get("lastName").isEmpty();
         if(resume.active){
             var saved=log.isTavern(index)?TavernPlot.find(log.get("lastPlot")):null;
-            resume.setTooltip(Tooltip.create(Component.literal(saved==null?log.key(index):saved.label())));
+            String title=log.get("lastActivity").equals("yes")?log.key(index)+" · Activities"
+                :saved==null?log.key(index):saved.label();
+            resume.setTooltip(Tooltip.create(Component.literal(title)));
         }
         cell("Save report",2,4,196,log::export)
             .setTooltip(Tooltip.create(Component.literal("Export all checks and notes to crafttheages-playtests.")));
@@ -172,34 +188,55 @@ final class BuildingChecklistScreen extends Screen {
         cell("Groups",1,4,196,()->show(Page.GROUPS));
         cell("Shared notes",2,4,196,()->plotNotes(null));
     }
-    private boolean reviewed(){return plot==null?log.passed(index):plot.reviewed(log);}
+    private boolean reviewed(){
+        if(page==Page.ACTIVITIES)return log.activityReviewed(index);
+        return plot==null?log.passed(index):plot.reviewed(log);
+    }
     private String noteTitle(){
+        if(page==Page.ACTIVITIES)return log.isTavern(index)?"Tavern · All plots":log.key(index);
         if(plot!=null)return plot.label()+" · "+plot.footprint();
         return log.isTavern(index)?"Tavern · Shared notes":log.key(index);
     }
     private void notes(){
-        String key="note."+(plot==null?log.key(index):plot.key());
-        boolean shared=plot==null&&log.isTavern(index);
-        if(plot!=null)workshopButton("Visit "+plot.id(),plot.id(),65);
-        var box=addRenderableWidget(MultiLineEditBox.builder().setX(x).setY(y+88)
-            .setPlaceholder(Component.literal(shared?"Changes that apply across taverns…":"Changes to make or anything to recheck…"))
-            .build(font,w,90,Component.literal("Notes for "+noteTitle())));
+        boolean activities=page==Page.ACTIVITIES;
+        String key=activities?"activityNote."+log.key(index):"note."+(plot==null?log.key(index):plot.key());
+        boolean shared=!activities&&plot==null&&log.isTavern(index);
+        int top=65;
+        if(log.checks.get(index).activity()!=null){
+            button("Layout",0,32,69,()->{
+                if(log.isTavern(index))plotNotes(plot);
+                else show(Page.NOTES);
+            }).active=activities;
+            String mark=log.activityReviewed(index)?"[x] ":"[ ] ";
+            button(mark+PlaytestLog.ACTIVITIES,73,32,w-73,()->show(Page.ACTIVITIES)).active=!activities;
+            top+=22;
+        }
+        if(!activities&&plot!=null)workshopButton("Visit "+plot.id(),plot.id(),top);
+        String prompt=activities?"What did you see? What would you add?"
+            :shared?"Changes that apply across taverns…":"Changes to make or anything to recheck…";
+        var box=addRenderableWidget(MultiLineEditBox.builder().setX(x).setY(y+top+23)
+            .setPlaceholder(Component.literal(prompt))
+            .build(font,w,155-top,Component.literal("Notes for "+noteTitle())));
         box.setCharacterLimit(4096);
         box.setValue(log.get(key));
         box.setValueListener(value->{log.put(key,value);saveDelay=12;});
-        button("Add XYZ",w-(shared?64:166),65,64,()->{
+        button("Add XYZ",w-(shared?64:166),top,64,()->{
             if(minecraft.player==null)return;
             String current=box.getValue();
             String coords=(current.isEmpty()||current.endsWith("\n")?"":"\n")+minecraft.player.blockPosition().toShortString()+"  ";
             if(current.length()+coords.length()<=4096)box.setValue(current+coords);
         }).setTooltip(Tooltip.create(Component.literal("Append your current block coordinates to this note.")));
-        if(!shared)button(reviewed()?"Reopen":"Mark reviewed",w-98,65,98,()->{
-            if(plot==null)toggle(index);
+        if(!shared)button(reviewed()?"Reopen":"Mark reviewed",w-98,top,98,()->{
+            if(activities){log.toggleActivity(index);flush();}
+            else if(plot==null)toggle(index);
             else {plot.toggle(log);flush();}
             rebuildWidgets();
         });
         cell("List",0,4,196,()->show(log.isTavern(index)?Page.TAVERNS:Page.LIST));
-        if(plot!=null){
+        if(activities){
+            cell("Previous",1,4,196,()->select(index-1,true)).active=index>0;
+            cell("Next",2,4,196,()->select(index+1,true)).active=index+1<start[MAIN_GROUPS];
+        }else if(plot!=null){
             int n=TavernPlot.ALL.indexOf(plot);
             cell("Previous",1,4,196,()->plotNotes(TavernPlot.ALL.get(n-1))).active=n>0;
             cell("Next",2,4,196,()->plotNotes(TavernPlot.ALL.get(n+1))).active=n+1<TavernPlot.ALL.size();
@@ -226,8 +263,8 @@ final class BuildingChecklistScreen extends Screen {
                 right(g,log.summary(),2,GREEN);
                 text(g,"Town buildings",0,21,IVORY);
                 right(g,count(0,start[MAIN_GROUPS]),21,MUTED);
-                text(g,"Other structures and sites",0,110,IVORY);
-                right(g,count(start[MAIN_GROUPS],log.checks.size()),110,MUTED);
+                text(g,"Other structures and sites",0,125,IVORY);
+                right(g,count(start[MAIN_GROUPS],log.checks.size()),125,MUTED);
             }
             case LIST -> {
                 var chapter=log.chapters.get(group);
@@ -250,14 +287,18 @@ final class BuildingChecklistScreen extends Screen {
                     text(g,TavernPlot.STYLES.get(i),0,48+i*23,IVORY);
                 text(g,"Gold IDs have notes.",minecraft.player!=null&&minecraft.player.isCreative()?117:0,162,MUTED);
             }
-            case NOTES -> {
-                String heading=log.isTavern(index)?"TAVERN WORKSHOP 01":log.chapters.get(group).title()+"   /   "+(index+1)+" of "+log.checks.size();
+            case NOTES, ACTIVITIES -> {
+                boolean activities=page==Page.ACTIVITIES;
+                String heading=!activities&&log.isTavern(index)?"TAVERN WORKSHOP 01":log.chapters.get(group).title()
+                    +"   /   "+(index+1)+" of "+(activities?start[MAIN_GROUPS]:log.checks.size());
                 text(g,heading,0,2,GOLD);
-                if(plot==null&&log.isTavern(index))right(g,TavernPlot.progress(log)+" reviewed",2,GREEN);
+                if(!activities&&plot==null&&log.isTavern(index))right(g,TavernPlot.progress(log)+" reviewed",2,GREEN);
                 else right(g,reviewed()?"Reviewed":"To review",2,reviewed()?GREEN:MUTED);
                 text(g,noteTitle(),0,19,IVORY);
-                g.textWithWordWrap(font,Component.literal(log.checks.get(index).steps()),x,y+33,w,MUTED,false);
-                if(plot==null||minecraft.player==null||!minecraft.player.isCreative())text(g,"My notes",0,71,GOLD);
+                var check=log.checks.get(index);
+                int shift=check.activity()==null?0:22;
+                g.textWithWordWrap(font,Component.literal(activities?check.activity():check.steps()),x,y+33+shift,w,MUTED,false);
+                if(activities||plot==null||minecraft.player==null||!minecraft.player.isCreative())text(g,"My notes",0,71+shift,GOLD);
             }
         }
         String hint=saveDelay>0?"Saving…":"Auto-saved on this PC across worlds.";

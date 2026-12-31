@@ -15,8 +15,11 @@ import org.joml.Vector3f;
 /** Each borrowed vessel is either on a shelf, in a drink stack or on a display.
  * The approach saved on the display lets another shift collect it after a reload. */
 final class BarService {
-    private static final AttachmentType<BlockPos> CUP=AttachmentRegistry.<BlockPos>builder()
+    static final AttachmentType<BlockPos> CUP=AttachmentRegistry.<BlockPos>builder()
         .persistent(BlockPos.CODEC).buildAndRegister(Identifier.parse("crafttheages:cup_return"));
+    static final AttachmentType<BlockPos> CHAIR=AttachmentRegistry.<BlockPos>builder()
+        .persistent(BlockPos.CODEC).buildAndRegister(Identifier.parse("crafttheages:place_setting"));
+    private static final String BAR="cta_bar_return";
     private static final Map<Display.ItemDisplay,Long> waiting=new WeakHashMap<>();
     private static final String INN_PLATE="cta_inn_plate";
 
@@ -41,11 +44,38 @@ final class BarService {
                 var at=d.getAttached(CUP);
                 // A dining room without bar stock clears its temporary display on a timer.
                 if(at==null){waiting.remove(d);d.discard();}
-                else if(Dining.collect(w,d,at))waiting.remove(d);
+                else if(Dining.collect(w,d,at,d.entityTags().contains(BAR)))waiting.remove(d);
             }
         });
     }
 
+    static void setting(ServerLevel w,Display.ItemDisplay d,BlockPos top,BlockPos chair){
+        d.setAttached(CHAIR,chair.immutable());
+        if(ServingTray.counter(w.getBlockState(top)))d.addTag(BAR);
+    }
+    static boolean dirty(ServerLevel w,BlockPos seat){
+        return !w.getEntitiesOfClass(Display.ItemDisplay.class,new AABB(seat).inflate(2),
+            d->d.isAlive()&&seat.equals(d.getAttached(CHAIR))&&!TableOrders.occupies(d)).isEmpty();
+    }
+    private static boolean pending(ServerLevel w,Display.ItemDisplay d,boolean bar){
+        return d.level()==w&&d.isAlive()&&d.hasAttached(CUP)&&d.hasAttached(CHAIR)
+            &&d.entityTags().contains(BAR)==bar&&waiting.get(d)<=w.getGameTime();
+    }
+    static boolean busyBar(ServerLevel w,Town t,Plan.Lot l){
+        int backlog=0;
+        for(var item:waiting.keySet())if(pending(w,item,true)){
+            var at=item.getAttached(CUP);
+            int row=Hours.v(t,l,at);
+            if(at.getY()==l.y()+1&&row>0&&row<l.depth()&&Math.abs(Hours.u(t,l,at))<l.span()
+                    &&++backlog>=3)return true;
+        }
+        return false;
+    }
+    List<Display.ItemDisplay> nearby(BlockPos from,boolean bar){
+        return waiting.keySet().stream().filter(d->pending(level,d,bar)&&layout.inside(d.getAttached(CUP)))
+            .sorted(Comparator.comparingDouble(d->from.distSqr(d.getAttached(CUP)))).toList();
+    }
+    static void claim(Display.ItemDisplay item){waiting.remove(item);}
     static void retry(ServerLevel w,Display.ItemDisplay item){
         if(item.isAlive())waiting.put(item,w.getGameTime()+80);
     }
@@ -92,6 +122,7 @@ final class BarService {
             float scale=plate?.48f:.72f;
             var result=display(w,item,pos,scale,approach);
             if(result==null)return false;
+            setting(w,result,top,chair);
             var offset=TableOrders.offset(w,top);
             if(offset!=null)result.setTransformation(new com.mojang.math.Transformation(offset,null,new Vector3f(scale),null));
             if(approach==null)waiting.put(result,w.getGameTime()+200);
@@ -102,11 +133,12 @@ final class BarService {
 
     final Town town;
     final Plan.Lot lot;
-    private final BarLayout layout;
-    private final BlockPos station,pass;
+    final BarLayout layout;
+    final BlockPos station,pass;
     private BlockPos shelf,tap;
     private Cleaning cleaning;
-    private final ServerLevel level;
+    final ServerLevel level;
+    private DishRun cleanup;
     private final List<Display.ItemDisplay> cups=new ArrayList<>(),plates=new ArrayList<>();
     private Display.ItemDisplay tray;
     private int filled;
@@ -125,12 +157,12 @@ final class BarService {
     private static ItemStack empty(Vessel vessel){
         return new ItemStack(Ages.item(vessel.emptyId));
     }
-    private static Vessel vessel(ItemStack stack){
+    static Vessel vessel(ItemStack stack){
         if(stack.getItem() instanceof Tankards.Drink drink)return drink.vessel;
         for(var kind:Vessel.values())if(stack.is(Ages.item(kind.emptyId)))return kind;
         return null;
     }
-    private static void face(Resident r,BlockPos at){
+    static void face(Resident r,BlockPos at){
         r.getLookControl().setLookAt(at.getX()+.5,at.getY()+.55,at.getZ()+.5,90,60);
     }
     private Vec3 base(Resident r){
@@ -152,22 +184,48 @@ final class BarService {
         if(loading||cleaning!=null&&(r.wipingGlassware()||cleaning.rinsing))return;
         var base=base(r);
         if(tray!=null)tray.snapTo(base.add(0,.41,0),r.yBodyRot,0);
+        if(cleanup!=null)cleanup.follow(base,r.yBodyRot);
         if(!plates.isEmpty())arrange(plates,base,r.yBodyRot);
         else if(!cups.isEmpty())arrange(cups,base,r.yBodyRot);
     }
-    boolean carrying(){return tray!=null||!loading&&!cups.isEmpty()&&(cleaning==null||!cleaning.drying);}
+    boolean carrying(){return tray!=null||cleanup!=null&&cleanup.carrying()||!loading&&!cups.isEmpty()&&(cleaning==null||!cleaning.drying);}
     boolean complete(){return cups.stream().allMatch(Entity::isAlive);}
     boolean started(){return loading||carrying();}
-    void pickUp(Display.ItemDisplay dish){
-        if(!dish.getItemStack().is(Ages.item("empty_plate"))){
-            var vessel=vessel(dish.getItemStack());
-            var target=Tankards.returnShelf(level,town,lot,vessel);
-            cleaning=new Cleaning(target,vessel,false);
-            dish.setItemStack(empty(vessel));
+    boolean takeTray(Resident keeper){
+        var state=level.getBlockState(station);
+        if(!ServingTray.isStation(state)||ServingTray.away(state)
+                ||!level.setBlockAndUpdate(station,ServingTray.station(state,true)))return false;
+        tray=display(level,new ItemStack(Ages.item("serving_tray")),base(keeper),.82f,null);
+        if(tray!=null){
+            tray.addTag(ServingTray.loanTag(station));
+            return true;
         }
-        dish.setTransformation(new com.mojang.math.Transformation(null,null,
-            new Vector3f(dish.getItemStack().is(Ages.item("empty_plate"))?.48f:.72f),null));
+        level.setBlockAndUpdate(station,state);
+        return false;
+    }
+    void returnTray(){
+        if(tray==null)return;
+        tray.discard();
+        tray=null;
+        if(!level.hasChunkAt(station))return;
+        var state=level.getBlockState(station);
+        if(ServingTray.away(state))level.setBlockAndUpdate(station,ServingTray.station(state,false));
+    }
+    void startCleanup(Display.ItemDisplay first,BlockPos from,boolean bar){
+        cleanup=new DishRun(this,first,from,bar);
+    }
+    boolean clearing(){return cleanup!=null;}
+    boolean clearStep(Resident worker){return cleanup.tick(worker);}
+    void wash(Display.ItemDisplay dish,BlockPos basin){
+        var kind=vessel(dish.getItemStack());
+        var target=kind==null?layout.cabinet(pickup()):Tankards.returnShelf(level,town,lot,kind);
+        cleaning=new Cleaning(target,kind,false);
+        cleaning.basin=basin;
         cups.add(dish);
+    }
+    void putAway(){
+        cleaning.finish();
+        cleaning=null;
     }
     boolean idle(){return cleaning!=null&&cleaning.idle;}
     BlockPos workAt(){return cleaning==null?null:layout.approach(cleaning.target);}
@@ -176,10 +234,10 @@ final class BarService {
         if(counter!=null)cleaning=new Cleaning(counter,BarCounter.vessel(level.getBlockState(counter)),true);
         return counter;
     }
-    boolean cleaning(){return cleaning!=null;}
+    boolean cleaning(){return cleaning!=null&&cleanup==null;}
     boolean cleaned(Resident r){return cleaning.tick(r);}
 
-    /** A single real cup goes from a shelf or a guest to the towel and back.
+    /** A single dish goes from the shelf or the basin to the towel and back.
      * Its persistent display stays with the job, hidden only while the hand
      * renderer draws that same cup. A new shift can recover it after a save. */
     private final class Cleaning {
@@ -194,7 +252,6 @@ final class BarService {
             this.target=target;
             this.kind=kind;
             this.idle=idle;
-            if(!idle)basin=layout.basin(target==null?pickup():target);
         }
         private void look(Resident r,BlockPos pos){
             if(pos==null)return;
@@ -208,7 +265,7 @@ final class BarService {
             if(!complete())return true;
             var stand=workAt();
             if(stand==null)stand=pickup();
-            if(basin!=null&&(!Decor.id(level.getBlockState(basin)).equals("bar_basin")
+            if(basin!=null&&(!level.hasChunkAt(basin)||!Decor.id(level.getBlockState(basin)).equals("bar_basin")
                     ||!level.getBlockState(basin.above()).isAir())){
                 basin=null;
                 rinsing=false;
@@ -252,7 +309,7 @@ final class BarService {
             drying=false;
             clean=true;
             if(basin==null)return true;
-            scaleCup(.72f);
+            scaleCup(kind==null?.42f:.72f);
             follow(r);
             return false;
         }
@@ -264,11 +321,11 @@ final class BarService {
             if(!idle&&!clean){
                 // Interrupted en route. Keep the return leg pending, never
                 // replenish a shelf with an unwashed drink.
-                scaleCup(.72f);
+                scaleCup(kind==null?.42f:.72f);
                 retry(level,cups.removeFirst());
                 return;
             }
-            if(target==null||!level.hasChunkAt(target)||!BarCounter.change(level,target,1,kind))
+            if(kind!=null&&(target==null||!level.hasChunkAt(target)||!BarCounter.change(level,target,1,kind)))
                 Tankards.put(level,town,lot,1,kind);
             cups.removeFirst().discard();
         }
@@ -284,6 +341,7 @@ final class BarService {
     }
     void finish(){
         discardPlates();
+        if(cleanup!=null)cleanup.cancel();
         if(cleaning!=null)cleaning.finish();
         var returns=new EnumMap<Vessel,Integer>(Vessel.class);
         for(var cup:cups)if(cup.isAlive()){
@@ -293,11 +351,7 @@ final class BarService {
         }
         cups.clear();
         returns.forEach((vessel,n)->Tankards.put(level,town,lot,n,vessel));
-        if(tray!=null){
-            tray.discard();
-            var state=level.getBlockState(station);
-            if(ServingTray.away(state))level.setBlockAndUpdate(station,ServingTray.station(state,false));
-        }
+        returnTray();
     }
 
     // Borrow and fill in batches by drink, then lay out each guest's order together.
@@ -327,8 +381,8 @@ final class BarService {
         return null;
     }
     // null while walking, empty string on successful pickup, otherwise a refusal.
-    String prepare(Resident keeper,List<Market.Good> order,int guests){
-        if(station==null||!ServingTray.isStation(level.getBlockState(station)))
+    String prepare(Resident keeper,List<Market.Good> order,int guests,boolean atBar){
+        if(!atBar&&(station==null||!ServingTray.isStation(level.getBlockState(station))))
             return "I need a reachable serving tray station.";
         if(!complete())return "A drink went missing.";
         var drinks=order.stream().filter(g->g.item() instanceof Tankards.Drink).toList();
@@ -351,6 +405,9 @@ final class BarService {
             }
             return null;
         }
+        // A stool order goes straight from the tap to the customer, even
+        // while a server is carrying the room's tray to a table.
+        if(atBar)return "";
         if(!Dining.walk(level,keeper,pickup(),.84))return null;
         face(keeper,station);
         if(!loading){
@@ -369,14 +426,7 @@ final class BarService {
             return null;
         }
         if(now<ready)return null;
-        var state=level.getBlockState(station);
-        if(ServingTray.away(state)||!level.setBlockAndUpdate(station,ServingTray.station(state,true)))
-            return "The serving tray is in use.";
-        tray=display(level,new ItemStack(Ages.item("serving_tray")),base(keeper),.82f,null);
-        if(tray==null){
-            level.setBlockAndUpdate(station,state);
-            return "I couldn't pick up the tray.";
-        }
+        if(!takeTray(keeper))return "The serving tray is in use.";
         loading=false;
         follow(keeper);
         return "";

@@ -17,7 +17,7 @@ final class Taproom {
     private final Mason m;
     private final Direction front,back,left,right;
     private final int theme,w,d;
-    private final boolean revised,grandStone,workshopDetails;
+    private final boolean revised,grandStone,workshopDetails,refittedAlehouse;
     private final Block carpet;
     private final String banner;
     Taproom(Modern house){
@@ -27,6 +27,7 @@ final class Taproom {
         revised=m.plan.layout>=Plan.TAPROOM_REVISION;
         grandStone=m.plan.grandStone(house.lot);
         workshopDetails=m.plan.layout>=Plan.WORKSHOP_REVISION;
+        refittedAlehouse=m.plan.refittedAlehouse(house.lot);
         front=house.front;back=house.back;left=house.left;right=house.right;
         carpet=switch(theme){
             case 1->CARPET.blue();
@@ -70,6 +71,7 @@ final class Taproom {
                 stoneDining();
             }else if(w==6){
                 for(int s:new int[]{-1,1}){
+                    if(refittedAlehouse&&s>0)continue; // C1's drinks return along the rear wall.
                     supper(3*s,12);
                     // Leave a circuit around both tables, including the back seats.
                     deco(5*s,1,9,theme==2?"firewood_stack":"tree_planter",front);
@@ -158,6 +160,11 @@ final class Taproom {
         if(plan.layout<Plan.WORKSHOP_REVISION||theme<0)return null;
         Direction back=lot.dx()>0?Direction.EAST:lot.dx()<0?Direction.WEST:lot.dz()>0?Direction.SOUTH:Direction.NORTH;
         Direction left=back.getClockWise();
+        if(plan.refittedAlehouse(lot))return switch(d){
+            case 8 -> new Pass(2,5,left.getOpposite());
+            case 11 -> new Pass(2,7,left);
+            default -> new Pass(2,12,back.getOpposite());
+        };
         if(theme==4)return new Pass(1,2,back);
         if(theme==2&&d==11)return new Pass(lot.span()-1,9,left);
         if(theme==2||d==8&&theme!=0)return new Pass(1,d==8?6:8,back.getOpposite());
@@ -172,10 +179,26 @@ final class Taproom {
         return pass==null?null:pass.tray();
     }
 
-    // Keep each working tap one step from the keeper's aisle, including in wide rooms
-    // where the back wall is a second row of storage.
-    private record Tap(String drink,String block,int v){}
-    private static List<Tap> taps(int style,Plan.Lot lot){
+    // The same positions guide initial placement and the search for a live tap.
+    private record Tap(String drink,int u,int h,int v){
+        String block(){return ages.Beverages.cask(drink);}
+    }
+    private static final List<Tap> A1=List.of(
+        new Tap("milk",4,2,1),new Tap("ale",4,1,2),new Tap("cider",4,1,3),
+        new Tap("mead",4,1,4),new Tap("apple_juice",4,2,6),new Tap("water",4,2,7));
+    private static final List<Tap> B1=List.of(
+        new Tap("milk",4,2,1),new Tap("ale",4,2,2),new Tap("cider",4,2,5),
+        new Tap("mead",4,2,8),new Tap("apple_juice",4,2,9),new Tap("water",4,2,10));
+    private static final List<Tap> C1=List.of(
+        new Tap("ale",5,2,1),new Tap("ale",5,2,2),new Tap("mead",5,2,5),new Tap("cider",5,2,8),
+        new Tap("milk",3,2,13),new Tap("apple_juice",4,2,13),new Tap("water",5,2,13));
+    private static List<Tap> taps(Plan plan,Plan.Lot lot){
+        if(plan.refittedAlehouse(lot))return switch(lot.depth()){
+            case 8 -> A1;
+            case 11 -> B1;
+            default -> C1;
+        };
+        int style=plan.pub(lot);
         var taps=new java.util.ArrayList<Tap>();
         for(var drink:ages.Beverages.drinks(style)){
             if(ages.Beverages.glass(drink))continue;
@@ -185,23 +208,71 @@ final class Taproom {
                 case "mead" -> style==2?3:style==4?2:5;
                 default -> lot.depth()<=8?4:8;
             };
-            taps.add(new Tap(drink,ages.Beverages.cask(drink),row));
+            taps.add(new Tap(drink,4,1,row));
         }
         return taps;
     }
     static BlockPos cask(Town town,Plan.Lot lot,String drink){
-        int style=town.plan.pub(lot);
-        if(style>=0)for(var tap:taps(style,lot))
-            if(tap.drink.equals(drink))return town.at(lot,4,1,tap.v);
+        if(town.plan.pub(lot)>=0)for(var tap:taps(town.plan,lot))
+            if(tap.drink.equals(drink))return town.at(lot,tap.u,tap.h,tap.v);
         return null;
     }
 
     private void bar(){
+        if(refittedAlehouse)alehouseBar();
+        else standardBar();
+        for(int v:m.plan.stools(house.lot))deco(1,1,v,"bar_stool",right);
+        var pass=pass(m.plan,house.lot);
+        if(pass!=null)m.set(pass.u,2,pass.v,pass.tray());
+        if(house.workshopTavern&&d>8){
+            for(int v=2;v<=8;v++)house.beam(4,3,v,front);
+            for(int v:new int[]{2,5,8})house.wallLight(3,3,v,left);
+            for(int v:new int[]{3,7})deco(3,3,v,"kettle_banner",left);
+            for(int v:new int[]{4,6})deco(3,3,v,"knee_brace",left);
+        }else{
+            light(3,3,2);
+            light(3,3,refittedAlehouse?6:5);
+            if(house.workshopTavern&&theme!=4&&!refittedAlehouse)m.set(w-1,1,7,BARREL);
+        }
+    }
+
+    private void alehouseBar(){
+        int end=d==8?6:d==11?8:9;
+        for(int v=2;v<=end;v++){
+            boolean glass=d==8&&(v==2||v==6)||d==11&&(v<=3||v>=7);
+            deco(2,1,v,glass?"glass_counter":"bar_counter",left);
+        }
+        if(d==8){
+            for(int v:new int[]{1,6,7})deco(4,1,v,"back_bar_cabinet",left);
+            for(int v=2;v<=4;v++)deco(4,2,v,"bottle_shelf",left);
+            deco(4,1,5,"bar_basin",left);
+        }else if(d==11){
+            for(int v=1;v<=10;v++)deco(4,1,v,"back_bar_cabinet",left);
+            for(int v:new int[]{3,4,6,7})deco(4,2,v,"bottle_shelf",left);
+            deco(2,1,10,"bar_basin",right);
+        }else{
+            // Wrap the back counters around the two-wide staff aisle. Row 11 stays open.
+            deco(2,1,10,"bar_outside_corner",left);
+            for(int h=2;h<=3;h++)m.set(2,h,10,SPRUCE_FENCE);
+            for(int v:new int[]{1,2,5,8})deco(5,1,v,"back_bar_counter",left);
+            for(int v:new int[]{3,4,6,7,9}){
+                deco(5,1,v,"back_bar_cabinet",left);
+                if(v!=9)deco(5,2,v,"bottle_shelf",left);
+            }
+            deco(5,1,10,"bar_basin",left);
+            deco(2,1,12,"back_glass_counter",right);
+            m.set(2,1,13,OAK_PLANKS);
+            for(int u=3;u<=5;u++)deco(u,1,13,"back_glass_counter",front);
+        }
+        for(var tap:taps(m.plan,house.lot))deco(tap.u,tap.h,tap.v,tap.block(),tap.v==13?front:left);
+    }
+
+    private void standardBar(){
         boolean frontPass=theme==3||theme==4;
         boolean rearPass=theme==2||d<=8&&(theme==1||theme==3);
         int end=d<=8?(rearPass||theme==4?6:5):8;
         int wall=w-1;
-        var taps=taps(theme,house.lot);
+        var taps=taps(m.plan,house.lot);
         var glasses=ages.Beverages.drinks(theme).stream().filter(ages.Beverages::glass).toList();
         for(int v=2;v<=end;v++){
             // Keep every stool opposite a serving window, even at the short bar.
@@ -220,7 +291,7 @@ final class Taproom {
                 else if(!workshopDetails&&v==6&&!rearPass)deco(2,2,v,"serving_tray",left);
             }
             String cask=null;
-            for(var tap:taps)if(v==tap.v)cask=tap.block;
+            for(var tap:taps)if(v==tap.v)cask=tap.block();
             if(cask!=null)deco(4,1,v,cask,left);
             if(wall!=4||cask==null){
                 if(!workshopDetails&&v%3==2)deco(wall,1,v,"tapped_cask",left);
@@ -234,7 +305,6 @@ final class Taproom {
             }else deco(wall,2,v,v==2||v==end?banner:"bottle_shelf",left);
             if(v<6)house.beam(wall,3,v,front);
         }
-        for(int v:m.plan.stools(house.lot))deco(1,1,v,"bar_stool",right);
         // Straight ends give the whole tray a solid surface. Only the elbow
         // should have a cutout, with its copper rail turning towards the stools.
         if(frontPass){
@@ -249,8 +319,6 @@ final class Taproom {
             deco(1,1,end,"bar_counter",front);
             if(!workshopDetails)deco(1,2,end,"serving_tray",front);
         }
-        var pass=pass(m.plan,house.lot);
-        if(pass!=null)m.set(pass.u,2,pass.v,pass.tray());
         // Keep the stone end piers. The taller rooms brace the open span in wood.
         if(theme==2){
             if(w==6)for(int v:new int[]{4,6})m.set(4,1,v,BARREL);
@@ -271,16 +339,6 @@ final class Taproom {
                     .defaultBlockState().setValue(PERSISTENT,true));
                 if(v>5)house.beam(2,4,v,front);
             }
-        }
-        if(house.workshopTavern&&d>8){
-            for(int v=2;v<=8;v++)house.beam(4,3,v,front);
-            for(int v:new int[]{2,5,8})house.wallLight(3,3,v,left);
-            for(int v:new int[]{3,7})deco(3,3,v,"kettle_banner",left);
-            for(int v:new int[]{4,6})deco(3,3,v,"knee_brace",left);
-        }else{
-            light(3,3,2);
-            light(3,3,5);
-            if(house.workshopTavern&&theme!=4)m.set(wall,1,7,BARREL);
         }
     }
 
@@ -437,7 +495,7 @@ final class Taproom {
             deco(3*side,5,v,banner,front);
             deco(2*side,3,v,"wall_lantern",front);
         }
-        if(w==5){
+        if(w==5&&!refittedAlehouse){
             deco(2,1,v,"firewood_stack",front);
             deco(4,1,v,theme==2?"tapped_cask":"tree_planter",left);
         }

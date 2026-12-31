@@ -40,9 +40,10 @@ public final class TavernServiceTest implements FabricClientGameTest {
                 var lot=t.plan.taverns.getFirst();
                 drinks.addAll(ages.Beverages.drinks(t.plan.pub(lot)).stream().filter(ages.Beverages.ALCOHOL::contains).toList());
                 check(drinks.size()>=3,"house drinks");
-                bar[0]=t.at(lot,1,1,3);
+                int row=t.plan.stools(lot)[0];
+                bar[0]=t.at(lot,1,1,row);
                 bar[1]=t.at(lot,3,1,3);
-                var aisle=t.at(lot,0,1,3);
+                var aisle=t.at(lot,0,1,row);
                 p.teleportTo(w,aisle.getX()+.5,aisle.getY()+.1,aisle.getZ()+.5,Set.of(),0,0,false);
                 p.getInventory().setItem(8,new ItemStack(Purse.NICKEL,60));
                 var ale=Market.goods.get("ale");

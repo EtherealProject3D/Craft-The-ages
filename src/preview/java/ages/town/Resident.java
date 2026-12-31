@@ -80,6 +80,7 @@ public class Resident extends PathfinderMob {
     // Sync the start tick and vessel together, so late observers join mid-stroke.
     // Dining owns the borrowed vessel and decides when to put it down.
     private static final ages.Vessel[] VESSELS=ages.Vessel.values();
+    private static final int WIPE_TYPES=VESSELS.length+1; // Last index is the dinner plate.
     private static final EntityDataAccessor<Long> WIPE=SynchedEntityData.defineId(Resident.class,EntityDataSerializers.LONG);
     static final int WIPE_TICKS=70;
     private BlockPos home,bed,work,station,square,destination,aisle;
@@ -305,16 +306,19 @@ public class Resident extends PathfinderMob {
 
     public boolean wipingGlassware(){return getEntityData().get(WIPE)!=0;}
     void startWiping(ages.Vessel vessel){
-        getEntityData().set(WIPE,1+level().getGameTime()*VESSELS.length+vessel.ordinal());
+        int type=vessel==null?VESSELS.length:vessel.ordinal();
+        getEntityData().set(WIPE,1+level().getGameTime()*WIPE_TYPES+type);
     }
     void stopWiping(){getEntityData().set(WIPE,0L);}
     String wipingVessel(){
         long value=getEntityData().get(WIPE);
-        return value==0?"":VESSELS[(int)((value-1)%VESSELS.length)].emptyId;
+        if(value==0)return "";
+        int type=(int)((value-1)%WIPE_TYPES);
+        return type==VESSELS.length?"empty_plate":VESSELS[type].emptyId;
     }
     float wipeAge(float partialTick){
         long value=getEntityData().get(WIPE);
-        return value==0?0:level().getGameTime()-(value-1)/VESSELS.length+partialTick;
+        return value==0?0:level().getGameTime()-(value-1)/WIPE_TYPES+partialTick;
     }
     private void sample(boolean onDuty){
         if(trade()==Trade.TAVERN)return;

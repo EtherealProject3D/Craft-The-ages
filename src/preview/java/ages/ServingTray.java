@@ -56,6 +56,7 @@ public final class ServingTray extends Decor.Piece {
     public static boolean away(BlockState state){
         return state.getBlock() instanceof ServingTray&&state.getValue(MODE)==Mode.AWAY;
     }
+    public static String loanTag(BlockPos station){return "cta_tray_"+station.asLong();}
     public static BlockState station(BlockState state,boolean away){
         return state.getBlock() instanceof ServingTray?state.setValue(MODE,away?Mode.AWAY:Mode.EMPTY):state;
     }
@@ -74,6 +75,13 @@ public final class ServingTray extends Decor.Piece {
         }
     }
     @Override protected void tick(BlockState state,ServerLevel w,BlockPos pos,RandomSource random){
-        if(away(state))w.setBlockAndUpdate(pos,station(state,false));
+        if(!away(state))return;
+        // A long collection route can outlast the orphaned-tray timeout.
+        String loan=loanTag(pos);
+        if(!w.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(24),
+                d->d.isAlive()&&d.entityTags().contains(loan)).isEmpty()){
+            w.scheduleTick(pos,this,100);
+        }else w.setBlockAndUpdate(pos,station(state,false));
     }
 }
