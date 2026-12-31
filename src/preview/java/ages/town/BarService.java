@@ -6,9 +6,11 @@ import net.fabricmc.fabric.api.attachment.v1.*;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.*;
 import org.joml.Vector3f;
 
@@ -32,10 +34,16 @@ final class BarService {
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((e,w)->{
             if(e instanceof Display.ItemDisplay d)waiting.remove(d);
-            if(e instanceof Resident r){
-                Dining.leave(w,r);
-                Dining.release(w,r);
-            }
+            // Untracking can iterate the very list holding the tray and cups.
+            // Only add or discard displays after that iteration finishes.
+            if(e instanceof Resident r&&Dining.active(r))
+                w.getServer().schedule(new TickTask(w.getServer().getTickCount(),()->endShift(w,r)));
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server->{
+            // There may be no further tick. Return borrowed stock before
+            // saving, while both the shelf and its worker are still loaded.
+            for(var w:server.getAllLevels())
+                for(var r:w.getEntities(EntityTypeTest.forClass(Resident.class),Dining::active))endShift(w,r);
         });
         ServerTickEvents.END_LEVEL_TICK.register(w->{
             if(waiting.isEmpty()||w.getGameTime()%20!=0)return;
@@ -49,6 +57,10 @@ final class BarService {
         });
     }
 
+    private static void endShift(ServerLevel w,Resident r){
+        Dining.leave(w,r);
+        Dining.release(w,r);
+    }
     static void setting(ServerLevel w,Display.ItemDisplay d,BlockPos top,BlockPos chair){
         d.setAttached(CHAIR,chair.immutable());
         if(ServingTray.counter(w.getBlockState(top)))d.addTag(BAR);
@@ -58,16 +70,18 @@ final class BarService {
             d->d.isAlive()&&seat.equals(d.getAttached(CHAIR))&&!TableOrders.occupies(d)).isEmpty();
     }
     private static boolean pending(ServerLevel w,Display.ItemDisplay d,boolean bar){
-        return d.level()==w&&d.isAlive()&&d.hasAttached(CUP)&&d.hasAttached(CHAIR)
+        // Returns from older saves and interrupted trips still have a pickup
+        // position even when there is no longer an occupied place setting.
+        return d.level()==w&&d.isAlive()&&d.hasAttached(CUP)
             &&d.entityTags().contains(BAR)==bar&&waiting.get(d)<=w.getGameTime();
     }
-    static boolean busyBar(ServerLevel w,Town t,Plan.Lot l){
+    static boolean backlog(ServerLevel w,Town t,Plan.Lot l,boolean bar,int minimum){
         int backlog=0;
-        for(var item:waiting.keySet())if(pending(w,item,true)){
+        for(var item:waiting.keySet())if(pending(w,item,bar)){
             var at=item.getAttached(CUP);
             int row=Hours.v(t,l,at);
             if(at.getY()==l.y()+1&&row>0&&row<l.depth()&&Math.abs(Hours.u(t,l,at))<l.span()
-                    &&++backlog>=3)return true;
+                    &&++backlog>=minimum)return true;
         }
         return false;
     }
@@ -215,6 +229,7 @@ final class BarService {
         cleanup=new DishRun(this,first,from,bar);
     }
     boolean clearing(){return cleanup!=null;}
+    boolean needsTray(){return cleanup!=null&&cleanup.needsTray();}
     boolean clearStep(Resident worker){return cleanup.tick(worker);}
     void wash(Display.ItemDisplay dish,BlockPos basin){
         var kind=vessel(dish.getItemStack());
@@ -229,6 +244,15 @@ final class BarService {
     }
     boolean idle(){return cleaning!=null&&cleaning.idle;}
     BlockPos workAt(){return cleaning==null?null:layout.approach(cleaning.target);}
+    void reserveWorkSpots(Set<BlockPos> busy){
+        if(cleaning!=null){
+            busy.add(workAt());
+            if(cleaning.basin!=null)busy.add(layout.approach(cleaning.basin));
+        }
+        if(shelf!=null)busy.add(layout.approach(shelf));
+        if(tap!=null)busy.add(layout.approach(tap));
+        if(!idle()&&pass!=null)busy.add(pass);
+    }
     BlockPos startPolish(Resident r,BlockPos previous,Set<BlockPos> busy){
         var counter=layout.polishShelf(r,previous,busy);
         if(counter!=null)cleaning=new Cleaning(counter,BarCounter.vessel(level.getBlockState(counter)),true);

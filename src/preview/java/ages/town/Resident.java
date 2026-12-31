@@ -352,8 +352,7 @@ public class Resident extends PathfinderMob {
             }
         }
         if(trade()==Trade.TAVERN){
-            // A full-height bar has only a one-block-wide service lane.
-            // Reach the opening before turning, in either direction.
+            // Reach the bar opening before crossing the rail in either direction.
             var lateral=work.subtract(station);
             int end=server()?-2:2;
             var corner=work.offset(end*lateral.getZ(),0,-end*lateral.getX());
@@ -448,10 +447,14 @@ public class Resident extends PathfinderMob {
     private boolean stocking;
     private int surveyBarAt;
     private boolean inStaffAisle(){
-        var side=work.subtract(station);
-        var offset=position().subtract(Vec3.atBottomCenterOf(work));
-        return Math.abs(offset.y)<.4&&offset.horizontalDistanceSqr()<36
-            &&Math.abs(offset.x*side.getX()+offset.z*side.getZ())<.8;
+        if(Math.abs(getY()-work.getY())>=.4||!(level() instanceof ServerLevel w))return false;
+        var town=Town.find(w,work);
+        if(town==null)return false;
+        // The second lane and rear shelves are still behind the bar.
+        // A worker returning from them should not detour via the front door.
+        for(var site:town.premises)if(site.role()==Trade.TAVERN&&site.covers(town,work))
+            return site.covers(town,blockPosition())&&Hours.u(town,site.lot(),blockPosition())>2;
+        return false;
     }
     // The saved workplace identifies the member of staff for orders. Only
     // move their resting spot, keeping both feet on the connected staff aisle.

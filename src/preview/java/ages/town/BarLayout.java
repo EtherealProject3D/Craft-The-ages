@@ -131,10 +131,12 @@ final class BarLayout {
     BlockPos polishShelf(Resident r,BlockPos last,Set<BlockPos> busy){
         var choices=new ArrayList<BlockPos>();
         for(var stand:floor){
-            if(busy.contains(stand)||stand.distSqr(r.workplace())>49)continue;
+            if(busy.contains(stand))continue;
             int row=Hours.v(t,lot,stand);
             var rail=t.at(lot,2,1,row);
-            if(Hours.u(t,lot,stand)>2&&!clearWindow(rail))continue;
+            // The glass shelves in a grand house can be at the far end
+            // of the staff aisle. Keep the short radius on the public floor.
+            if(Hours.u(t,lot,stand)>2?!clearWindow(rail):stand.distSqr(r.workplace())>49)continue;
             for(var dir:Direction.Plane.HORIZONTAL){
                 var pos=stand.relative(dir);
                 if(!inside(pos))continue;

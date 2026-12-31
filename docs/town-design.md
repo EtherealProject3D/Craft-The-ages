@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.23** · `0.4.0-beta.3.1-build.1.23` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.24** · `0.4.0-beta.3.1-build.1.24` · Minecraft Java 26.3 · Fabric
 
 Keep up to 54 building materials within reach with the [Creative hotbar](working-taverns.md#creative-hotbar). Existing workshops keep their edits.
 

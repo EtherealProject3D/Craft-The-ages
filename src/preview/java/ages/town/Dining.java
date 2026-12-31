@@ -107,7 +107,7 @@ public final class Dining {
         final UUID mount;
         final boolean atBar;
         Stage stage;
-        long deadline;
+        long deadline,requestedAt;
         String token;
         List<UUID> guests=List.of();
         final Map<Market.Good,Integer> quotes=new LinkedHashMap<>();
@@ -121,6 +121,7 @@ public final class Dining {
         }
         void set(LivingEntity p,Stage next,int ticks){
             stage=next;deadline=p.level().getGameTime()+ticks;
+            if(next==Stage.APPROACH)requestedAt=p.level().getGameTime();
             if(next!=Stage.MENU&&p.getAttached(PANEL)!=null)p.removeAttached(PANEL);
         }
         boolean place(LivingEntity diner,List<Market.Good> dishes,List<Display.ItemDisplay> staged){
@@ -270,7 +271,9 @@ public final class Dining {
         final BlockPos entrance,counter;
         final BarService service;
         UUID guest;
+        boolean tableOrder;
         long until;
+        boolean needsTray(){return tableOrder||service!=null&&service.needsTray();}
         Room(ServerLevel w,Town t,Hours.Site site){
             var l=site.lot();
             entrance=t.at(l,0,1,1);
@@ -285,12 +288,24 @@ public final class Dining {
         .syncWith(ByteBufCodecs.BOOL,AttachmentSyncPredicate.all())
         .buildAndRegister(Identifier.parse("crafttheages:carrying_tray"));
     static boolean carrying(Resident r){return r.getAttachedOrElse(CARRY,false);}
+    static boolean active(Resident r){return r.hasAttached(ROOM)||r.hasAttached(VISIT);}
     static boolean idle(Resident r){
         var room=r.getAttached(ROOM);
         return room!=null&&room.service!=null&&room.service.idle();
     }
     static void interruptPolish(Resident r){
         if(r.level() instanceof ServerLevel w&&idle(r))release(w,r);
+    }
+    // A coworker's towel work may borrow the last clean vessel for a round.
+    static boolean returnPolished(ServerLevel w,Town t,Plan.Lot lot,Vessel kind){
+        var entrance=t.at(lot,0,1,1);
+        for(var r:w.getEntitiesOfClass(Resident.class,new AABB(entrance).inflate(24))){
+            if(idle(r)&&entrance.equals(r.getAttached(ROOM).entrance)&&kind.emptyId.equals(r.wipingVessel())){
+                interruptPolish(r);
+                return true;
+            }
+        }
+        return false;
     }
     static boolean polish(ServerLevel w,Resident r){
         if(r.tickCount<r.nextPolish)return false;
@@ -302,9 +317,8 @@ public final class Dining {
         for(var other:w.getEntitiesOfClass(Resident.class,new AABB(r.workplace()).inflate(16))){
             if(other==r||other.trade()!=TAVERN||!site.covers(t,other.blockPosition()))continue;
             var job=other.getAttached(ROOM);
-            if(job!=null&&!idle(other))return false;
             busy.add(other.blockPosition());
-            if(job!=null)busy.add(job.service.workAt());
+            if(job!=null&&job.service!=null)job.service.reserveWorkSpots(busy);
         }
         var room=new Room(w,t,site);
         if(room.service==null)return false;
@@ -367,7 +381,11 @@ public final class Dining {
     }
     private static void dispatch(LivingEntity p,Visit v){
         var waiter=assign((ServerLevel)p.level(),v.town,v.site,v.atBar,p);
-        if(waiter!=null)waiter.getAttached(ROOM).guest=p.getUUID();
+        if(waiter!=null){
+            var room=waiter.getAttached(ROOM);
+            room.guest=p.getUUID();
+            room.tableOrder=!v.atBar;
+        }
     }
     private static boolean playerWaiting(ServerLevel w,BlockPos entrance){
         for(var player:w.players()){
@@ -379,6 +397,14 @@ public final class Dining {
     }
     private static boolean available(Resident r){
         return r!=null&&r.canServeTable()&&(!r.hasAttached(ROOM)||idle(r));
+    }
+    private static boolean waitingAtBar(List<Resident> people,BlockPos entrance){
+        for(var person:people){
+            var visit=person.getAttached(VISIT);
+            if(visit!=null&&visit.atBar&&visit.seat.exit().equals(entrance)
+                    &&(visit.stage==Stage.WAIT||visit.stage==Stage.APPROACH))return true;
+        }
+        return false;
     }
     // A null guest means a return trip. A player at a table has priority
     // over a patron only when they need the same worker.
@@ -399,13 +425,30 @@ public final class Dining {
         if(guest instanceof Resident&&(!atBar||server==null)&&playerWaiting(w,origin))return null;
         if(site.role()==TAVERN){
             var r=atBar||server==null?keeper:server;
-            if(atBar&&guest==null&&!available(keeper)&&available(server)&&BarService.busyBar(w,t,lot))r=server;
+            if(atBar&&guest==null&&!available(keeper)&&available(server)&&BarService.backlog(w,t,lot,true,3))r=server;
+            boolean helpingTables=!atBar&&server!=null&&!available(server);
+            if(helpingTables){
+                // Let the server handle ordinary traffic. Cover a slow table
+                // or a pile of returns once the bar itself is caught up.
+                if(!available(keeper)||!server.hasAttached(ROOM)||waitingAtBar(staff,origin)
+                        ||BarService.backlog(w,t,lot,true,1))return null;
+                if(guest==null){
+                    if(playerWaiting(w,origin)||!BarService.backlog(w,t,lot,false,3))return null;
+                }else if(w.getGameTime()-guest.getAttached(VISIT).requestedAt<100)return null;
+                r=keeper;
+            }
             if(!available(r))return null;
-            // Restore any clean stock borrowed for polishing before quoting.
-            for(var other:staff)if(idle(other)&&origin.equals(other.getAttached(ROOM).entrance))release(w,other);
+            // Reserve the shared tray from assignment through its return.
+            // The keeper can serve stools by hand throughout a table run.
+            var other=r==keeper?server:keeper;
+            var job=other==null?null:other.getAttached(ROOM);
+            if((!atBar||r==server)&&job!=null&&job.needsTray())return null;
+            var room=new Room(w,t,site);
+            if((helpingTables||atBar&&r==server)&&(room.service==null||room.service.pass==null))return null;
+            interruptPolish(r);
             r.changeService();
             r.addTag(STAFF);
-            r.setAttached(ROOM,new Room(w,t,site));
+            r.setAttached(ROOM,room);
             return r;
         }
         var waiter=TownPreview.VISITOR.create(w,EntitySpawnReason.EVENT);

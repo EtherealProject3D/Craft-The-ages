@@ -1,6 +1,6 @@
 # Keeping two computers in sync
 
-**Craft the Ages · Beta 3.1 Build 1.23 · Fabric 26.3**
+**Craft the Ages · Beta 3.1 Build 1.24 · Fabric 26.3**
 
 ## Open the settings
 
@@ -10,7 +10,7 @@ If the other computer still has Build 1.3–1.8, [update it using the old title-
 
 ## First install on the other computer
 
-Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.23 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.23/craft-the-ages-0.4.0-beta.3.1-build.1.23.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. [Join a sharing LAN host](#optional-packs-on-your-home-network) to download the supported packs.
+Already on Build 1.3 or later? Go straight to [Later updates](#later-updates). If the other PC has Build 1.2, close Minecraft there and open the **Fabric 26.3** profile folder in Modrinth. Move its old `craft-the-ages-*.jar` outside `mods` for safekeeping. Put [the Build 1.24 JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.24/craft-the-ages-0.4.0-beta.3.1-build.1.24.jar) in `mods`. Keep one active Craft the Ages JAR and your other mods. [Join a sharing LAN host](#optional-packs-on-your-home-network) to download the supported packs.
 
 Start the same Fabric profile on both computers. Compare the installed build numbers before you join. A host on Build 1.3 or later checks the guest's build at login and explains a mismatch. Existing Build 1.2 towns work without regeneration. Keep backups of important worlds when switching beta versions.
 
@@ -26,7 +26,7 @@ Automatic checks contact the project's public GitHub release channel once per la
 
 ## Optional packs on your home network
 
-[Update both computers](#later-updates) to Build 1.23. Use a trusted private network and files you have permission to share. Existing worlds work.
+[Update both computers](#later-updates) to Build 1.24. Use a trusted private network and files you have permission to share. Existing worlds work.
 
 Only the host needs the [Working Taverns](working-taverns.md) save. Open it first, then open to LAN. Existing bars keep their equipment. For wine service, [add a gold goblet counter in Creative](working-taverns.md#refit-a-bar-in-creative). Each player can hold **V** to check the workshop plot and targeted block or click a [Creative hotbar slot](working-taverns.md#creative-hotbar).
 

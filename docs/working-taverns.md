@@ -1,10 +1,10 @@
 # Working Taverns
 
-**Beta 3.1 Build 1.23** · `0.4.0-beta.3.1-build.1.23` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.24** · `0.4.0-beta.3.1-build.1.24` · Minecraft Java 26.3 · Fabric
 
 ## Getting there
 
-1. Restart Minecraft on Build 1.23. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
+1. Restart Minecraft on Build 1.24. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
 2. **Starting without a save?** Create a fresh Creative Superflat world with commands enabled. Choose **F7 → Buildings → Hospitality → Tavern → Workshop** or run `/ages design workshop`. The site needs clear ground.
 3. The first visit builds [all 15 taverns](town-design.md#tavern-workshop-01) and sets the clock to 17:00. Each Creative player can collect 64 nickel once for orders. Leave a free inventory slot. For LAN, [update both computers](multiplayer-update.md#later-updates) and have the host open the world to LAN. Guests only need to join.
 
@@ -12,11 +12,15 @@
 
 New A1, B1 and C1 Alehouses include the refitted bars. A1 has three stools and a sink on the back wall. B1 has four stools, a cabinet wall and a sink near the hearth. C1 has four stools and a rear drinks counter in place of the right rear table. Existing workshops keep their own blocks. You can use the new service behavior without regenerating anything.
 
+If you saved an older build during a tray run, give the station up to 30 seconds with the tavern loaded and the game running. A missing tray returns automatically.
+
 At an open tavern, the keeper serves bar stools directly. When the house has a second worker, the server takes care of the tables at the same time. A lone keeper handles both. Keep a working tray station for table orders.
+
+If the server is busy and the bar is caught up, the keeper can help once a table has waited five seconds for attention or three unclaimed table dishes are ready to collect. Both workers share the tray. The keeper waits for it to come back before taking a table job and can use it while the server washes up. A waiting customer at the bar gets priority.
 
 An empty dish holds its place until staff collect it. Other seats at the same table stay available. A return tray has two spaces. Each holds one cup or up to three plates. The worker unloads the dishes together, puts back the tray, then returns to rinse, dry and put away one dish at a time. A tavern without a usable basin gets towel service.
 
-Between orders, staff sometimes take a tankard, glass or gold goblet off a shelf and polish it nearby with a striped towel. One space opens up on the shelf until the vessel goes back. After a guest finishes a drink, staff collect the empty vessel, rinse it at a **Bar Wash Basin** if one is within reach, wipe it and return it to a matching shelf.
+Between orders, either worker can take a tankard, glass or gold goblet off a shelf and polish it nearby with a striped towel, even while the other worker is busy. One space opens up on the shelf until the vessel goes back. If an order needs that last clean cup, the worker returns it early. After a guest finishes a drink, staff collect the empty vessel, rinse it at a **Bar Wash Basin** if one is within reach, wipe it and return it to a matching shelf.
 
 Both purple-striped casks keep their original contents in existing builds. Look for a **gold goblet** on the dark Wine Cask and a **bunch of grapes** on the pale Grape Juice Cask.
 
@@ -118,8 +122,9 @@ Taverns open from 16:00 to 02:00. Use F7 to return to evening if needed. This ro
 
 1. Visit a grand tavern such as C1 at 19:00. Have one player order at a table while a second speaks to the keeper from a stool. Watch the two workers serve independently. Only the table delivery uses the tray. In A1, watch the lone keeper cover both areas.
 2. Order bread and water together. Pick up the bread and drink the water while seated. Leave the chair and try sitting again before cleanup. Check that you can sit at a clean place nearby and can return to your original chair as soon as both dishes have been lifted.
-3. Watch the tray on the way back. Look for two cups, a cup and a stack of plates, or two stacks of up to three plates each. On a busy bar, look for the server helping with empties.
+3. Have another diner finish while the server walks to the first table. Staff check again after pickups and before heading back. If another table dish is ready and fits, it joins the load. A single item is normal when nothing else is ready. The keeper usually clears individual bar places by hand.
 4. Follow a load to a **Bar Wash Basin**. Check that dishes are visible in the water before the tray returns to the pass. Count them as the worker takes one at a time. Check the matching shelf after the worker puts away each clean vessel.
+5. In C1, leave the bar clear and sit at a clean table while the server washes several dishes. Watch for the keeper after about five seconds. On another trip, leave three more table dishes while the server washes and watch the keeper borrow the returned tray. Between jobs, look for the keeper wiping a cup from a nearby shelf.
 
 ### Back Bar Cabinet
 

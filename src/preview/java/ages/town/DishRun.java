@@ -31,17 +31,22 @@ final class DishRun {
         this.bar=bar;
         stops.add(first);
         BarService.claim(first);
-        step=service.pass!=null&&first.hasAttached(BarService.CHAIR)?Step.FETCH:Step.COLLECT;
+        step=service.pass!=null?Step.FETCH:Step.COLLECT;
     }
 
     private static boolean plate(ItemDisplay d){return d.getItemStack().is(Ages.item("empty_plate"));}
     static boolean fits(int plates,int cups){
         return cups+(plates+2)/3<=2;
     }
-    private void reserve(){
-        var first=stops.getFirst();
-        int plates=plate(first)?1:0,cups=1-plates;
-        for(var d:service.nearby(from,bar)){
+    private void reserve(BlockPos at){
+        dishes.removeIf(d->!d.isAlive());
+        stops.removeIf(d->!d.isAlive());
+        int plates=0;
+        for(var d:dishes)if(plate(d))plates++;
+        for(var d:stops)if(plate(d))plates++;
+        int cups=dishes.size()+stops.size()-plates;
+        if(!fits(plates+1,cups)&&!fits(plates,cups+1))return;
+        for(var d:service.nearby(at,bar)){
             if(plate(d)){
                 if(!fits(plates+1,cups))continue;
                 plates++;
@@ -56,6 +61,7 @@ final class DishRun {
     private static void scale(ItemDisplay d,float scale){
         d.setTransformation(new com.mojang.math.Transformation(null,null,new Vector3f(scale),null));
     }
+    boolean needsTray(){return step==Step.FETCH||tray;}
     boolean carrying(){return step==Step.UNLOAD&&!dishes.isEmpty();}
     void follow(Vec3 base,float yaw){
         if((step==Step.COLLECT||step==Step.UNLOAD)&&!dishes.isEmpty())
@@ -88,11 +94,14 @@ final class DishRun {
             if(!stops.getFirst().isAlive())return true;
             BarService.face(r,service.station);
             tray=service.takeTray(r);
-            if(tray)reserve();
+            if(tray)reserve(from);
             step=Step.COLLECT;
         }
         if(step==Step.COLLECT){
             while(!stops.isEmpty()&&!stops.getFirst().isAlive())stops.removeFirst();
+            // Take one last look before heading back, including any orders
+            // that became ready during the pickup animation.
+            if(tray&&stops.isEmpty())reserve(r.blockPosition());
             if(!stops.isEmpty()){
                 var d=stops.getFirst();
                 if(!Dining.walk(level,r,d.getAttached(BarService.CUP),1.15))return false;
@@ -104,6 +113,7 @@ final class DishRun {
                     d.setItemStack(new ItemStack(Ages.item(drink.vessel.emptyId)));
                 scale(d,plate(d)?.36f:.55f);
                 dishes.add(stops.removeFirst());
+                if(tray)reserve(r.blockPosition());
                 service.follow(r);
                 pause=now+8;
                 return false;

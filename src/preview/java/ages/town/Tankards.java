@@ -75,6 +75,8 @@ public final class Tankards {
     }
     static BlockPos shelf(ServerLevel w,Town t,Plan.Lot l,Vessel vessel){
         for(var shelf:shelves(w,t,l,vessel))if(shelf.stock>0)return shelf.pos;
+        if(Dining.returnPolished(w,t,l,vessel))
+            for(var shelf:shelves(w,t,l,vessel))if(shelf.stock>0)return shelf.pos;
         return null;
     }
     static BlockPos returnShelf(ServerLevel w,Town t,Plan.Lot l,Vessel vessel){
@@ -87,7 +89,11 @@ public final class Tankards {
     static boolean take(ServerLevel w,Town t,Plan.Lot l,int n,Vessel vessel){
         if(n<=0)return n==0;
         var shelves=shelves(w,t,l,vessel);
-        if(shelves.stream().mapToInt(Shelf::stock).sum()<n)return false;
+        if(shelves.stream().mapToInt(Shelf::stock).sum()<n){
+            if(!Dining.returnPolished(w,t,l,vessel))return false;
+            shelves=shelves(w,t,l,vessel);
+            if(shelves.stream().mapToInt(Shelf::stock).sum()<n)return false;
+        }
         int remaining=n;
         for(var shelf:shelves){
             int count=Math.min(remaining,shelf.stock);
