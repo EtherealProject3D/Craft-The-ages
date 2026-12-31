@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.19** · `0.4.0-beta.3.1-build.1.19` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.20** · `0.4.0-beta.3.1-build.1.20` · Minecraft Java 26.3 · Fabric
 
 Keep up to 54 building materials within reach with the [Creative hotbar](working-taverns.md#creative-hotbar). Existing workshops keep their edits.
 
@@ -150,7 +150,9 @@ Sit in a dining chair during service (taverns 16:00–02:00, inns 06:00–22:00)
 
 1. Choose up to two different items. On longer menus, use **More >** and **< Back** to switch pages. Click **Order** or **For me**. Choose **Round** to buy the same order for everyone seated at the table. Stay seated until delivery. The buyer pays on delivery. Leaving early cancels an undelivered order.
 2. **Right-click the tabletop near your serving to pick it up.** Staff set drinks and plated food at each guest's place. Collect one item per click. Each guest can only pick up their own servings. With a full inventory, make room and try again. Collect the last order before calling for another with an empty hand.
-3. Hold **Use** to eat or drink. Finish while seated and staff clear the empty plate, glass or tankard. In taverns, check the matching counter for returned glasses and tankards. Eating and drinking inside inns and taverns stay quiet even for listeners outside. The room ambience and optional music continue.
+3. Take the food off the plate. The empty plate stays on the table for staff to collect. Hold **Use** to eat or drink. Finish your drink while seated to leave the empty glass or tankard. In taverns, check the matching counter for returned glasses and tankards. Eating and drinking inside inns and taverns stay quiet even for listeners outside. The room ambience and optional music continue.
+
+Seated NPC diners request their own orders during service hours. A waiting player gets the next turn ahead of waiting NPCs. Orders already underway finish first. Tavern staff fetch each drink, deliver the tray and return the empty vessel to the shelf. NPCs leave the last four portions of stocked items for players. Free water has no stock limit.
 
 Try bread, cheese or smoked meat at the tavern. For steak, pork chops, baked potatoes or cod, visit an inn. To move taps, stock shelves or set up a working tray, see [Refit a bar in Creative](working-taverns.md#refit-a-bar-in-creative).
 

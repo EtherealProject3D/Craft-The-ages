@@ -77,6 +77,11 @@ public class Resident extends PathfinderMob {
         }
     }
     private static final EntityDataAccessor<Integer> TRADE=SynchedEntityData.defineId(Resident.class,EntityDataSerializers.INT);
+    // One update per pickup or put-down. The sign selects the vessel and the
+    // magnitude is the start tick plus one, so late observers join mid-stroke.
+    private static final EntityDataAccessor<Long> WIPE=SynchedEntityData.defineId(Resident.class,EntityDataSerializers.LONG);
+    static final int WIPE_TICKS=96;
+    private int nextWipe;
     private BlockPos home,bed,work,station,square,destination,aisle;
     private final java.util.ArrayDeque<BlockPos> turns=new java.util.ArrayDeque<>();
     boolean pursuing;
@@ -139,6 +144,7 @@ public class Resident extends PathfinderMob {
     }
     private int talking,listenUntil;
     void listen(){
+        stopWiping();
         listenUntil=tickCount+600;
         talking=10;
         getNavigation().stop();
@@ -200,6 +206,7 @@ public class Resident extends PathfinderMob {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder){
         super.defineSynchedData(builder);
         builder.define(TRADE,0);
+        builder.define(WIPE,0L);
     }
 
     @Override protected void registerGoals(){
@@ -287,12 +294,42 @@ public class Resident extends PathfinderMob {
             String title=first+" "+surname()+" · ";
             if(!server()&&Component.literal(title+"Publican").equals(getCustomName()))
                 setCustomName(Component.literal(title+trade().title));
-            if(!dining&&getMainHandItem().is(Items.HONEY_BOTTLE))
-                setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(trade().sample()));
+            // Retire the old persistent drink sample from existing workers.
+            if(!dining&&(getMainHandItem().is(Items.HONEY_BOTTLE)||getMainHandItem().is(trade().sample())))
+                setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
         }
     }
 
+    public boolean wipingGlassware(){return getEntityData().get(WIPE)!=0;}
+    String wipingVessel(){
+        long start=getEntityData().get(WIPE);
+        return start==0?"":start>0?"empty_glass":"empty_tankard";
+    }
+    float wipeAge(float partialTick){
+        return level().getGameTime()+1-Math.abs(getEntityData().get(WIPE))+partialTick;
+    }
+    private void stopWiping(){
+        if(wipingGlassware())getEntityData().set(WIPE,0L);
+        nextWipe=0;
+    }
+    private void polish(){
+        if(wipingGlassware()){
+            if(wipeAge(0)>=WIPE_TICKS){
+                stopWiping();
+                nextWipe=tickCount+45+getRandom().nextInt(116);
+            }
+        }else if(nextWipe==0)nextWipe=tickCount+20+getRandom().nextInt(41);
+        else if(tickCount>=nextWipe){
+            long start=level().getGameTime()+1;
+            getEntityData().set(WIPE,getRandom().nextBoolean()?start:-start);
+        }
+    }
     private void sample(boolean onDuty){
+        if(trade()==Trade.TAVERN){
+            if(onDuty&&getMainHandItem().isEmpty()&&getOffhandItem().isEmpty()&&!isUsingItem())polish();
+            else stopWiping();
+            return;
+        }
         if(onDuty){
             if(getMainHandItem().isEmpty())setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(trade().sample()));
         }else if(getMainHandItem().is(trade().sample()))setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
@@ -460,6 +497,7 @@ public class Resident extends PathfinderMob {
     }
     boolean claims(BlockPos pos){return claim!=null&&claim.pos().equals(pos)&&tickCount<arriveBy;}
     void prepareForGame(ServerLevel level){
+        stopWiping();
         if(stepOff!=null||dining)leaveSeat(level);
         claim=null;
         destination=null;
@@ -520,6 +558,11 @@ public class Resident extends PathfinderMob {
         long now=level.getOverworldClockTime(),day=Math.floorDiv(now,24000);
         if(Math.floorMod(now,24000)<(routine==null?11800:routine.supper())||day<=lastSupper||!getMainHandItem().isEmpty())return;
         lastSupper=day;
+        if(Seat.mount(getVehicle())){
+            if(stepOff!=null&&seatExit!=null)Dining.request(level,this,new Seat(getVehicle().blockPosition(),stepOff,seatExit,true));
+            return;
+        }
+        // Household suppers at home have no serving staff.
         var town=Town.find(level,blockPosition());
         if(town==null)return;
         boolean inn=town.innRoom(blockPosition())>=0;
@@ -540,6 +583,7 @@ public class Resident extends PathfinderMob {
 
     @Override public void rideTick(){
         super.rideTick();
+        if(level() instanceof ServerLevel w&&Dining.ordering(this))Dining.patronTick(w,this);
         if(level() instanceof ServerLevel&&Games.playing(this))return;
         var mount=getVehicle();
         if(this instanceof Visitor||!(level() instanceof ServerLevel level)||mount==null||!mount.entityTags().contains(Seat.TAG))return;
@@ -557,6 +601,7 @@ public class Resident extends PathfinderMob {
     }
 
     private void leaveSeat(ServerLevel level){
+        Dining.leave(level,this);
         clearMeal();
         // A removed chair may eject us before rideTick. Only step sideways
         // when still next to the seat and the original approach is clear.
@@ -583,7 +628,10 @@ public class Resident extends PathfinderMob {
         super.customServerAiStep(level);
         if(home==null||isPassenger())return;
         if(stepOff!=null)leaveSeat(level);
-        if(traffic.yieldDoor(level,this)||Games.playing(this)||Dining.attend(level,this))return;
+        if(traffic.yieldDoor(level,this)||Games.playing(this)||Dining.attend(level,this)){
+            stopWiping();
+            return;
+        }
         if((trade()==Trade.GUARD||trade()==Trade.BARRACKS||trade()==Trade.INNKEEPER)&&Law.patrol(level,this)){
             claim=null;
             turns.clear();
@@ -617,7 +665,10 @@ public class Resident extends PathfinderMob {
             triedSeat=false;
         }
         boolean shift=day!=null?day.duty(time):time>=500&&time<10000;
-        if(!shift)stocking=false;
+        if(!shift){
+            stocking=false;
+            stopWiping();
+        }
         boolean walking=!night&&!shift&&!breakTime(time)&&time>=10000&&trade().ordinal()<6&&aisle==null;
         if(day!=null)walking=!night&&!shift&&!breakTime(time)&&time>=9000;
         else if(!walking&&time>=10600&&time<11000&&trade().ordinal()>=6)walking=true;
@@ -661,7 +712,7 @@ public class Resident extends PathfinderMob {
             converse(level);
         }else if(breakTime(time)&&!triedSeat&&trade()!=Trade.INNKEEPER){
             findSeat(level);
-        }else if(shift){
+        }else if(shift&&!retreat){
             boolean present=!level.getBlockState(station).isAir();
             sample(present);
             if(present){
@@ -670,9 +721,9 @@ public class Resident extends PathfinderMob {
                 setYRot(yaw);
                 setYBodyRot(yaw);
                 getLookControl().setLookAt(Vec3.atCenterOf(facing).add(0,0.65,0));
-                if(stocking&&tickCount%30==0)wave();
+                if(stocking&&trade()!=Trade.TAVERN&&tickCount%30==0)wave();
                 if(tickCount%200==0&&(trade()==Trade.FARMER||trade()==Trade.FARMSTEAD))Households.tend(level,work);
-                if(trade()!=Trade.MUSICIAN&&tickCount%65==0)swing(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
+                if(trade()!=Trade.TAVERN&&trade()!=Trade.MUSICIAN&&tickCount%65==0)swing(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
             }
         }
     }
@@ -686,13 +737,14 @@ public class Resident extends PathfinderMob {
             return distanceToSqr(Vec3.atBottomCenterOf(work))<=4&&!w.getBlockState(station).isAir();
         }
         if(trade()==Trade.INNKEEPER&&time>=10000&&time<12500)return true;
-        return time>=500&&time<10000&&getMainHandItem().is(trade().sample())
+        return time>=500&&time<10000&&(trade()==Trade.TAVERN||getMainHandItem().is(trade().sample()))
             &&distanceToSqr(Vec3.atBottomCenterOf(work))<=4&&!level().getBlockState(station).isAir();
     }
 
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND||isSleeping())return InteractionResult.PASS;
         if(!level().isClientSide()){
+            stopWiping();
             getNavigation().stop();
             talking=45;
             getLookControl().setLookAt(player,60,45);

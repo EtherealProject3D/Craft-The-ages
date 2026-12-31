@@ -29,6 +29,20 @@ record BuilderSlots(int group,List<ItemStack> spare,int revision) {
         .persistent(SAVE).copyOnDeath().syncWith(SYNC,AttachmentSyncPredicate.targetOnly())
         .buildAndRegister(Identifier.parse("crafttheages:builder_slots"));
 
+    static final AttachmentType<Integer> PLOT=AttachmentRegistry.<Integer>builder()
+        .syncWith(ByteBufCodecs.VAR_INT,AttachmentSyncPredicate.targetOnly())
+        .buildAndRegister(Identifier.parse("crafttheages:workshop_plot"));
+
+    static void updatePlot(Player player,Town town){
+        // Workshop seeds are one-based indices shared by the F7 list and entrance plaques.
+        if(!player.isCreative()||town==null||!town.plan.tavernWorkshop()||town.plan.seed<1||town.plan.seed>ages.TavernPlot.ALL.size()){
+            if(player.hasAttached(PLOT))player.removeAttached(PLOT);
+            return;
+        }
+        int index=(int)town.plan.seed-1;
+        if(index!=player.getAttachedOrElse(PLOT,-1))player.setAttached(PLOT,index);
+    }
+
     record Switch(int group) implements CustomPacketPayload {
         static final Type<Switch> TYPE=new Type<>(Identifier.parse("crafttheages:builder_group"));
         @Override public Type<Switch> type(){return TYPE;}

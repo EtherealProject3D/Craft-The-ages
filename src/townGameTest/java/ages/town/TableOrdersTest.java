@@ -35,13 +35,13 @@ public final class TableOrdersTest {
             var plate=Ages.item("plated_bread");
             var water=Ages.item("water");
             var ale=Ages.item("ale");
-            h.assertTrue(TableOrders.place(host,table,table.west(),
+            h.assertTrue(TableOrders.place(host,table,table.west(),table.north(),
                 List.of(Market.goods.get("water"),Market.goods.get("bread")),staged),"Host order placement failed");
             var glass=staged.getFirst();
             var bread=staged.getLast();
             h.assertTrue(!TableOrders.pickup(guest,table,bread.position())&&bread.isAlive()
                 &&guest.getInventory().countItem(plate)==0,"Guest took the host's plate");
-            h.assertTrue(TableOrders.place(guest,table,table.east(),List.of(Market.goods.get("ale")),staged),
+            h.assertTrue(TableOrders.place(guest,table,table.east(),null,List.of(Market.goods.get("ale")),staged),
                 "Guest order placement failed");
             h.assertTrue(TableOrders.pickup(guest,table,glass.position())&&guest.getInventory().countItem(ale)==1
                 &&guest.getInventory().countItem(water)==0&&glass.isAlive()&&!TableOrders.waiting(guest,table),
@@ -53,13 +53,10 @@ public final class TableOrdersTest {
             h.assertTrue(TableOrders.pickup(host,table,bread.position())&&bread.isAlive()&&glass.isAlive()
                 &&inv.countItem(Items.STONE)==36*64&&inv.countItem(plate)==0,"Full bag lost an item or a serving");
             inv.setItem(0,ItemStack.EMPTY);
-            h.assertTrue(TableOrders.pickup(host,table,bread.position())&&!bread.isAlive()&&inv.getItem(0).is(plate)
-                &&TableOrders.waiting(host,table),"Making space did not recover the plate alone");
-            // Outside town, the consumed plate is returned in hand. Set it down at the same
-            // edge while the drink still occupies the first return position.
-            var empty=inv.getItem(0).finishUsingItem(w,host);
-            h.assertTrue(empty.is(Ages.item("empty_plate"))&&BarService.leavePlate(w,table,table.west(),table.north()),
-                "Could not return the plate with the glass still on the table");
+            h.assertTrue(TableOrders.pickup(host,table,bread.position())&&bread.isAlive()&&inv.getItem(0).is(Items.BREAD)
+                &&!TableOrders.occupies(bread)&&bread.getItemStack().is(Ages.item("empty_plate"))
+                &&TableOrders.waiting(host,table),"Pick up just the bread and leave the plate beside the glass");
+            h.assertTrue(inv.getItem(0).finishUsingItem(w,host).isEmpty(),"Eating bread returned a second plate");
             inv.setItem(0,ItemStack.EMPTY);
             var plates=w.getEntitiesOfClass(Display.ItemDisplay.class,new AABB(table.above()),
                 d->d.isAlive()&&d.getItemStack().is(Ages.item("empty_plate")));
@@ -68,6 +65,17 @@ public final class TableOrdersTest {
             h.assertTrue(TableOrders.pickup(host,table,glass.position())&&!TableOrders.waiting(host,table)
                 &&!TableOrders.pickup(host,table,glass.position())&&inv.countItem(water)==1,
                 "The host's last drink was lost or duplicated");
+
+            var patron=new Visitor(TownPreview.VISITOR,w);
+            h.assertTrue(TableOrders.place(patron,table,table.south(),table.north(),
+                List.of(Market.goods.get("cheese")),staged),"Could not set down NPC meal");
+            var cheese=staged.getLast();
+            h.assertTrue(!cheese.shouldBeSaved()&&!TableOrders.pickup(host,table,cheese.position())
+                &&!TableOrders.pickup(guest,table,cheese.position()),"NPC meal persisted or was taken by a player");
+            var spot=cheese.position();
+            TableOrders.taken(w,cheese);
+            h.assertTrue(!TableOrders.occupies(cheese)&&cheese.getItemStack().is(Ages.item("empty_plate"))
+                &&cheese.position().equals(spot),"NPC should leave its plate at the same place setting");
         }finally{
             for(var d:w.getEntitiesOfClass(Display.ItemDisplay.class,new AABB(table.above())))d.discard();
             w.getServer().getPlayerList().remove(host);

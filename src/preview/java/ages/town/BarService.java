@@ -18,14 +18,21 @@ final class BarService {
     private static final AttachmentType<BlockPos> CUP=AttachmentRegistry.<BlockPos>builder()
         .persistent(BlockPos.CODEC).buildAndRegister(Identifier.parse("crafttheages:cup_return"));
     private static final Map<Display.ItemDisplay,Long> waiting=new WeakHashMap<>();
+    private static final String INN_PLATE="cta_inn_plate";
 
     static void register(){
         ServerEntityEvents.ENTITY_LOAD.register((e,w)->{
-            if(e instanceof Display.ItemDisplay d&&d.getAttached(CUP)!=null)waiting.put(d,w.getGameTime()+40);
+            if(e instanceof Display.ItemDisplay d){
+                if(d.getAttached(CUP)!=null)waiting.put(d,w.getGameTime()+40);
+                else if(d.entityTags().contains(INN_PLATE))waiting.put(d,w.getGameTime()+200);
+            }
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((e,w)->{
             if(e instanceof Display.ItemDisplay d)waiting.remove(d);
-            if(e instanceof Resident r)Dining.release(w,r);
+            if(e instanceof Resident r){
+                Dining.leave(w,r);
+                Dining.release(w,r);
+            }
         });
         ServerTickEvents.END_LEVEL_TICK.register(w->{
             if(waiting.isEmpty()||w.getGameTime()%20!=0)return;
@@ -41,6 +48,12 @@ final class BarService {
 
     static void retry(ServerLevel w,Display.ItemDisplay item){
         if(item.isAlive())waiting.put(item,w.getGameTime()+80);
+    }
+    // A paid meal becomes an empty plate in place, after ENTITY_LOAD.
+    static void plateLeft(ServerLevel w,Display.ItemDisplay d,BlockPos approach){
+        if(approach==null)d.addTag(INN_PLATE);
+        else d.setAttached(CUP,approach);
+        waiting.put(d,w.getGameTime()+(approach==null?200:40));
     }
     private static Display.ItemDisplay display(ServerLevel w,ItemStack item,Vec3 at,float scale,BlockPos cup){
         var d=cup!=null?new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY,w):

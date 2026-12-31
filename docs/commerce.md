@@ -1,6 +1,6 @@
 # A day at market
 
-**Craft the Ages · 0.4.0-beta.3.1-build.1.19 · Minecraft Java 26.3 · Fabric**
+**Craft the Ages · 0.4.0-beta.3.1-build.1.20 · Minecraft Java 26.3 · Fabric**
 
 **Preview 2 world generation.** The fixed ordinary-terrain stops in this guide refer to earlier layouts. Existing settlements retain their surveys. For a new world use the [terrain field guide](terrain.md) and F7 → Travel → Locate. New town sizes, plots and addresses can differ.
 
@@ -95,7 +95,7 @@ New inns have round-the-clock reception. Meals run from 06:00 until 22:00. Stand
 
 Right-click a **Guest Ledger** and select **Sign ledger** to record your visit. You can add a public note of up to 48 characters. Each player can sign the same book once per game day. Use **Refresh** to see another player's entry. The book keeps up to 36 entries. Room rental is a separate transaction at reception.
 
-For drinks, visit an open tavern between 16:00 and 02:00. Water is free wherever it's on tap. [Table service](town-design.md#table-service) charges on delivery. Right-click the tabletop to pick up each glass, tankard or plate. Finish while seated for staff to clear the dishes. At the bar, order from the keeper to receive purchases directly.
+For drinks, visit an open tavern between 16:00 and 02:00. Water is free wherever it's on tap. [Table service](town-design.md#table-service) charges on delivery. Right-click to take food off the plate or pick up a drink. Staff clear the empty plate from the table. Finish your drink while seated to return the glass or tankard. At the bar, order from the keeper to receive purchases directly.
 
 ![Guests eating and drinking at a tavern table](preview/dining.png)
 
@@ -171,7 +171,7 @@ Use JDK 25 and PowerShell 7 from the project root. Each run creates its own test
 For a targeted change, choose only the affected routes and keep existing passing results for unchanged behavior. The full example below applies when all five town routes need testing.
 
 ```powershell
-$version = '0.4.0-beta.3.1-build.1.19'
+$version = '0.4.0-beta.3.1-build.1.20'
 $logs = 'build/verification'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 try {
@@ -196,6 +196,6 @@ $results = @{
 
 The recording command requires all five routes to pass on the specified version. It stores only the outcomes in `src/preview/resources/ages-verification.json`. Keep logs local. For a partial run leave the record alone. F7 shows pending checks when the version differs. Use `-VerifyOnly` to compare existing release logs with the packaged results. Build with `.\gradlew.bat -PtownPreview build` and verify the packaged JAR by its hash.
 
-The verified Beta 3.1 Build 1.19 preview JAR has SHA-256 `51572fcf6a0e9eb2cd0ce32e4b8d81036ae5596a528603eba1f4dde94d231841`. Build output can differ across environments.
+The verified Beta 3.1 Build 1.20 preview JAR has SHA-256 `cadda1cda1468a045daa51ef6cc7c2856ebd9e6bebcc47cf2fd1becb83b84008`. Build output can differ across environments.
 
 All vanilla structures remain disabled in this preview, including strongholds. Use a dedicated test world. Keep a world backup before upgrading or downgrading. Removing a content mod can lose modded items, records and blocks.

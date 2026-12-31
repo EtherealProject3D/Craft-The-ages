@@ -15,7 +15,7 @@ final class BeverageCatalog {
     private static Finish finish(String drink){
         return switch(drink){
             case "ale" -> new Finish(OAK,"polished_blackstone","yellow_wool","wheat");
-            case "wine" -> new Finish(DARK,"@aged_brass","purple_wool","cask_grapes");
+            case "wine" -> new Finish(DARK,"@aged_brass","purple_wool","cask_goblet");
             case "cider" -> new Finish("birch_planks","copper_block","green_wool","cask_apple");
             case "mead" -> new Finish("bamboo_planks",BRASS,"orange_wool","cask_honeycomb");
             case "water" -> new Finish(WHITEWOOD,STEEL,"light_blue_wool","cask_drop");
@@ -174,6 +174,11 @@ final class BeverageCatalog {
     }
 
     private static void seals(){
+        // Wine and grape juice can sit side by side with only the tap ends visible.
+        MedievalCatalog.art("cask_goblet",0x501b33,0xffcd65,
+            ".++++++++++.",".#........#.",".#::::::::#.",".#+:::::::#.",
+            ".#+:::::::#.","..#::::::#..","...######...",".....##.....",
+            ".....##.....",".....##.....","....####....","..########..");
         MedievalCatalog.art("cask_honeycomb",0x653016,0xf8aa24,
             "....++++....","...+####+...","...+####+...","...+####+...",
             "....++++....",".+++....+++.","+###+..+###+","+###+..+###+",

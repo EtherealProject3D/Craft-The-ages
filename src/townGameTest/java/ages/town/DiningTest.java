@@ -112,7 +112,8 @@ public final class DiningTest implements FabricClientGameTest {
                 var p=s.overworld().players().getFirst();
                 check(p.getInventory().countItem(ages.Ages.item("water"))==0,"automatic delivery");
                 collect(p,2);
-                check(new Purse(p).balance()==60-total&&p.getInventory().countItem(ages.Ages.item("plated_bread"))==1,"individual payment");
+                check(new Purse(p).balance()==60-total&&p.getInventory().countItem(net.minecraft.world.item.Items.BREAD)==1
+                    &&p.getInventory().countItem(ages.Ages.item("plated_bread"))==0,"individual payment and food pickup");
                 check(Council.run(p,"dine")==1,"another order");
             });
             c.waitFor(mc->mc.gui.screen() instanceof DiningScreen,420);

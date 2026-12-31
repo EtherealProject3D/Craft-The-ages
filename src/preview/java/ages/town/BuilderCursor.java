@@ -11,6 +11,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /** A transparent input layer. Minecraft handles releasing and recapturing the pointer. */
 final class BuilderCursor extends Screen {
@@ -43,10 +45,28 @@ final class BuilderCursor extends Screen {
         if(!available(minecraft))return;
         int slot=BuilderHud.slotAt(width,height,x,y);
         BuilderHud.render(g,width,height,slot,true);
+        var index=minecraft.player.getAttached(BuilderSlots.PLOT);
+        if(index!=null){
+            var plot=ages.TavernPlot.ALL.get(index);
+            label(g,plot.id()+" · "+plot.size()+" "+plot.style(),42,0xfff1c577);
+            if(minecraft.hitResult instanceof BlockHitResult hit&&hit.getType()==HitResult.Type.BLOCK){
+                var state=minecraft.level.getBlockState(hit.getBlockPos());
+                String name=state.getBlock().getName().getString();
+                if(state.getBlock() instanceof ages.ServingTray)
+                    name+=ages.ServingTray.away(state)?" · In use":ages.ServingTray.isStation(state)?" · Station":" · Decoration";
+                label(g,name,55,0xfff8f2dc);
+            }
+        }
         if(slot<0)return;
         g.requestCursor(CursorTypes.POINTING_HAND);
         var item=BuilderBar.stack(slot);
         if(!item.isEmpty())g.setTooltipForNextFrame(font,item,x,y);
+    }
+
+    private void label(GuiGraphicsExtractor g,String text,int y,int color){
+        int left=(width-font.width(text))/2;
+        g.fill(left-5,y-2,width-left+5,y+11,0xcc211911);
+        g.text(font,text,left,y,color,false);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){

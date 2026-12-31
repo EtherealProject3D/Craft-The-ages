@@ -69,7 +69,8 @@ public final class BarServiceTest {
         var point=items.getFirst().position();
         var hit=new BlockHitResult(new Vec3(point.x,table.getY()+1,point.z),Direction.UP,table,false);
         var result=UseBlockCallback.EVENT.invoker().interact(p,p.level(),InteractionHand.MAIN_HAND,hit);
-        h.assertTrue(result.consumesAction()&&inv.countItem(Ages.item(id))==1&&onTable(p,table,id).isEmpty(),
+        var item=id.startsWith("plated_")?Market.goods.get(id.substring(7)).item():Ages.item(id);
+        h.assertTrue(result.consumesAction()&&inv.countItem(item)==1&&onTable(p,table,id).isEmpty(),
             "Right-click did not take exactly one "+id);
     }
 
@@ -153,7 +154,8 @@ public final class BarServiceTest {
                 pickup(h,p,table,"ale");
                 h.assertTrue(!TableOrders.waiting(p,table),"Picked-up order still waiting");
                 consume(h,p,"ale","empty_tankard",table);
-                consume(h,p,"plated_bread","empty_plate",table);
+                h.assertTrue(onTable(p,table,"empty_plate").size()==1&&p.getInventory().countItem(Ages.item("plated_bread"))==0,
+                    "The empty plate must stay at the table");
             })
             .thenWaitUntil(()->h.assertTrue(onTable(p,table,"empty_tankard").isEmpty()&&onTable(p,table,"empty_plate").isEmpty()
                 &&stock(w,town,lot)==full&&!keeper.entityTags().contains(Dining.STAFF)

@@ -1,16 +1,24 @@
 # Working Taverns
 
-**Beta 3.1 Build 1.19** · `0.4.0-beta.3.1-build.1.19` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.20** · `0.4.0-beta.3.1-build.1.20` · Minecraft Java 26.3 · Fabric
 
 ## Getting there
 
-1. Restart Minecraft on Build 1.19. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
+1. Restart Minecraft on Build 1.20. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
 2. **Starting without a save?** Create a fresh Creative Superflat world with commands enabled. Choose **F7 → Buildings → Hospitality → Tavern → Workshop** or run `/ages design workshop`. The site needs clear ground.
 3. The first visit builds [all 15 taverns](town-design.md#tavern-workshop-01) and sets the clock to 17:00. Each Creative player can collect 64 nickel once for orders. Leave a free inventory slot. For LAN, [update both computers](multiplayer-update.md#later-updates) and have the host open the world to LAN. Guests only need to join.
+
+## Staff and equipment
+
+At an open tavern with a working tray station, watch a seated NPC order. The keeper or server visits the guest, collects the order behind the bar and brings the tray to the table. The guest takes the food or drink after delivery. Between orders, staff sometimes wipe a glass or tankard with a striped towel. This idle animation leaves the counter stock available for orders.
+
+Look for a **gold goblet** on the dark Wine Cask and a **bunch of grapes** on the pale Grape Juice Cask. Both keep their original contents in existing builds.
 
 ## Visiting and editing
 
 Click a plot ID in chat or open its F7 note and choose **Visit**. For example, `/ages design C5` takes you to the grand Garden Tavern. Use **Add XYZ** to mark changes. Save and quit normally. Visiting again keeps your edits. Keep the edited save for design review. Edits do not automatically change the generator.
+
+**Check your location.** In Creative, point at a block and hold **V**. The workshop shows the plot ID, size, tavern style and targeted block. A serving tray also shows whether it is a working station, in use or decorative. Rotating a tray does not change its role. The letter identifies size (A compact, B standard, C grand), and the number identifies style. For example, A3 is a compact Stone Taproom and C1 is a grand Alehouse.
 
 ## Creative hotbar
 
@@ -53,7 +61,7 @@ An existing workshop keeps your edits and its original equipment. For the new de
 
 1. **Add glass storage.** Replace a straight counter with **Bar Counter · Glasses**. Keep at least one **Bar Counter · Tankards**. Each holds four matching vessels on two shelves. Creative placement fills both shelves. Survival placement leaves them empty. On your own counter, use an **Empty Glass** or **Empty Copper Tankard** to stock it, or sneak and right-click with an empty hand to take one. Staff skip counters with dice trays on top.
 2. **Add a tap.** Put a **Water Cistern** on the glass counter for free water. For other drinks, try a **Milk Churn**, an apple, grape or berry juice dispenser, or a lemonade dispenser. Each of these six drinks also has a pale wooden cask that serves the same purpose. All ten casks are in this tab. Find filled drinks in **CTA - Food & Drink**.
-3. **Set the tray station.** Place a **Serving Tray** on either straight counter or on **Bar Counter · Inside Corner** or **Bar Counter · Outside Corner**. The corner pieces turn the footrail and have no shelves. To use a different surface, sneak while placing the tray. A working station shows an empty tray. A loaded tray placed on an ordinary table is decoration.
+3. **Set the tray station.** Place a **Serving Tray** on either straight counter or on **Bar Counter · Inside Corner** or **Bar Counter · Outside Corner**. The corner pieces turn the footrail and have no shelves. To use a different surface, sneak while placing the tray. A working station shows an empty tray. Leave a clear approach for staff. A Dice Tray is a separate game piece. A loaded tray placed on an ordinary table is decoration.
 4. **Leave an aisle.** Move equipment between orders and remove the old station if you want staff to use the new one. Keep counters on the ground floor and taps and trays at floor or counter height inside the original tavern walls. Leave a clear square beside each piece with a two-block-high path to the entrance. Staff skip sealed rooms, upstairs, patios and extensions beyond the original footprint.
 
 ## Move tables and chairs
@@ -84,7 +92,7 @@ To update a bar with the old ale, cider and wine trio, swap wine for mead in Ale
 
 Taverns open from 16:00 to 02:00. Use F7 to return to evening if needed. This route assumes the taps and shelves listed above are in place. In Survival, arrive hungry to eat a meal. You can drink at full hunger.
 
-1. **B1, table pickup.** Sit in a dining chair. Order water and bread together and stay seated. Check that only the bread costs nickel. When the keeper sets down the glass and plate, right-click the tabletop near each item to pick it up. Leave inventory space. Hold **Use** to eat or drink while seated. Watch for the empty plate and glass to be cleared and the glass shelf to refill.
+1. **B1, table pickup.** Sit in a dining chair. Order water and bread together and stay seated. Check that only the bread costs nickel. Right-click near the bread. Check that you get plain bread and the empty plate stays on the table. Pick up the water separately. Finish the drink while seated. Watch staff clear the plate and return the glass to its shelf.
 2. **C3, moved equipment.** Move the mead cask and tray station, then order mead at a table. Follow the server from the tankard shelf to the new tap and back to the new station after delivery. Check the tankard count after cleanup. Save, reopen and check that the old station stays gone.
 3. **C5, two players.** Sit at the same table. Use **More >** if needed to find lemonade. Choose **Round**. The buyer pays for both servings on delivery. Each guest right-clicks to collect their own. At a game board use **Call server** between turns. At a bar stool, speak to the keeper and check that the drink goes straight into inventory.
 4. **Standing dice and NPC games.** Stand beside the dice tray and right-click for **Liar's Dice** or **Hazard**. Practice alone or invite another player. The guest has 30 seconds to stand beside the tray, right-click and choose **Accept**. Walking away counts as resigning. Leave two boards free for patrons to play **Thirty-One**. Click their board or either chair to take over. Sit down to start your own game.

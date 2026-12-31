@@ -1,12 +1,25 @@
 package ages.town;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 
 public final class TownClient implements ClientModInitializer {
     // Publish a selectable preset once. Never replace a player-edited copy.
@@ -109,6 +122,26 @@ public final class TownClient implements ClientModInitializer {
     private static final class Appearance extends HumanoidRenderState {
         Identifier texture;
         boolean carrying;
+        Polishing polish;
+    }
+    private static final class Polishing {
+        final ItemStackRenderState cup=new ItemStackRenderState();
+        final BlockModelRenderState cloth=new BlockModelRenderState(),stripe=new BlockModelRenderState();
+        final float reach,lift,stroke,turn;
+        final boolean glass;
+        Polishing(float age,boolean glass){
+            this.glass=glass;
+            float phase=Math.min(age,Resident.WIPE_TICKS-age);
+            reach=ease(phase/10);
+            lift=ease((phase-10)/14);
+            float rub=ease((phase-22)/6);
+            stroke=rub*(float)Math.sin(age*.41);
+            turn=rub*(float)Math.cos(age*.41);
+        }
+        private static float ease(float t){
+            t=Math.clamp(t,0f,1f);
+            return t*t*(3-2*t);
+        }
     }
     private static final class Person extends HumanoidModel<Appearance>{
         Person(EntityRendererProvider.Context ctx){super(ctx.bakeLayer(ModelLayers.PLAYER));}
@@ -118,6 +151,14 @@ public final class TownClient implements ClientModInitializer {
                 leftArm.xRot=rightArm.xRot=-1.16f;
                 rightArm.yRot=-.18f;
                 leftArm.yRot=.18f;
+            }else if(state.polish!=null){
+                var p=state.polish;
+                // Keep the cup hand steady while the other circles its rim.
+                leftArm.setRotation(Mth.lerp(p.reach,leftArm.xRot,-1.17f-.27f*p.lift),(.13f+.09f*p.lift)*p.reach,0);
+                rightArm.setRotation(Mth.lerp(p.reach,rightArm.xRot,-1.20f-.51f*p.lift-.09f*p.turn),
+                    -(.22f+.15f*p.lift+.1f*p.stroke)*p.reach,0);
+                head.xRot=Mth.lerp(p.reach,head.xRot,.61f-.11f*p.lift);
+                head.yRot=Mth.lerp(p.reach,head.yRot,-.08f+.05f*p.stroke);
             }else if(state.isPassenger&&state.isUsingItem){
                 var arm=state.mainArm==net.minecraft.world.entity.HumanoidArm.RIGHT?rightArm:leftArm;
                 arm.xRot=-1.96f+0.14f*(float)Math.cos(state.ticksUsingItem*0.9);
@@ -125,7 +166,47 @@ public final class TownClient implements ClientModInitializer {
             }
         }
     }
+    // Render in model pixels so the towel can fold over the rim without
+    // equipping either prop or touching the tavern's real place settings.
+    private static final class BarTools extends RenderLayer<Appearance,HumanoidModel<Appearance>>{
+        BarTools(Renderer renderer){super(renderer);}
+        @Override public void submit(PoseStack pose,SubmitNodeCollector out,int light,Appearance s,float yaw,float pitch){
+            var p=s.polish;
+            if(p==null||p.reach<1||s.isInvisible)return;
+            pose.pushPose();
+            pose.scale(1/16f,1/16f,1/16f);
+            pose.pushPose();
+            pose.translate(1.9f-.8f*p.lift,4.7f-1.8f*p.lift,-9.4f);
+            pose.rotate(Axis.ZP,-.12f*p.lift);
+            pose.rotate(Axis.YP,-.32f*p.stroke);
+            pose.rotateDegrees(Axis.XP,180);
+            pose.scale(13.6f,13.6f,13.6f);
+            if(!p.glass)pose.translate(1/16f,0,0);
+            p.cup.submit(pose,out,light,OverlayTexture.NO_OVERLAY,s.outlineColor);
+            pose.popPose();
+
+            // A short fold goes across the lip. The longer striped end hangs
+            // in front of the knuckles and follows the wiping hand.
+            pose.translate(-3.7f+1.45f*p.lift+.88f*p.stroke,2.45f-2.6f*p.lift-.46f*p.turn,-11.45f+.38f*p.turn);
+            pose.rotate(Axis.ZP,.14f-.13f*p.stroke);
+            fold(pose,out,light,p.cloth,-1.55f,-.46f,-.4f,3.85f,.95f,3.7f);
+            fold(pose,out,light,p.cloth,-1.55f,.49f,-.4f,3.3f,4.65f,.7f);
+            fold(pose,out,light,p.cloth,-1.9f,.1f,.3f,2.65f,4.35f,.62f);
+            fold(pose,out,light,p.stripe,-1.55f,3.91f,-.43f,3.3f,.52f,.76f);
+            pose.popPose();
+        }
+        private static void fold(PoseStack pose,SubmitNodeCollector out,int light,BlockModelRenderState material,
+                                 float x,float y,float z,float width,float height,float depth){
+            pose.pushPose();
+            pose.translate(x,y,z);
+            pose.scale(width,height,depth);
+            material.submit(pose,out,light,OverlayTexture.NO_OVERLAY,0);
+            pose.popPose();
+        }
+    }
     private static final class Renderer extends HumanoidMobRenderer<Resident,Appearance,HumanoidModel<Appearance>>{
+        private static final BlockDisplayContext CONTEXT=BlockDisplayContext.create();
+        private final BlockModelResolver blocks;
         private static final Identifier[][] SKINS=java.util.Arrays.stream(Resident.Trade.values())
             .map(role->java.util.stream.IntStream.range(0,Visitor.skinCount(role))
                 .mapToObj(i->Identifier.fromNamespaceAndPath("crafttheages","textures/entity/resident/"+
@@ -133,12 +214,26 @@ public final class TownClient implements ClientModInitializer {
                 .toArray(Identifier[]::new)).toArray(Identifier[][]::new);
         Renderer(EntityRendererProvider.Context context){
             super(context,new Person(context),0.42f);
+            blocks=context.getBlockModelResolver();
+            addLayer(new BarTools(this));
         }
         @Override public Appearance createRenderState(){return new Appearance();}
         @Override public Identifier getTextureLocation(Appearance state){return state.texture;}
         @Override public void extractRenderState(Resident resident,Appearance state,float partialTick){
             super.extractRenderState(resident,state,partialTick);
             state.carrying=Dining.carrying(resident);
+            state.polish=null;
+            if(resident.wipingGlassware()&&!state.carrying&&!state.isPassenger&&!state.isUsingItem&&!resident.isSleeping()
+                    &&resident.getMainHandItem().isEmpty()&&resident.getOffhandItem().isEmpty()){
+                String vessel=resident.wipingVessel();
+                var p=new Polishing(resident.wipeAge(partialTick),vessel.equals("empty_glass"));
+                state.polish=p;
+                if(p.reach>=1){
+                    itemModelResolver.updateForLiving(p.cup,new ItemStack(ages.Ages.item(vessel)),ItemDisplayContext.NONE,resident);
+                    blocks.update(p.cloth,Blocks.WOOL.white().defaultBlockState(),CONTEXT);
+                    blocks.update(p.stripe,Blocks.WOOL.cyan().defaultBlockState(),CONTEXT);
+                }
+            }
             if(Seat.mount(resident.getVehicle())){
                 float facing=resident.getVehicle().getYRot();
                 float look=net.minecraft.util.Mth.wrapDegrees(state.bodyRot+state.yRot-facing);

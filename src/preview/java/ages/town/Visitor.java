@@ -11,7 +11,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.*;
 
 // Visitors belong to the loaded streets. Permanent residents still retain
@@ -339,7 +338,7 @@ final class Visitor extends Resident {
     private void browse(ServerLevel w){
         // One sale per visitor per town day, even if the street unloads.
         // A browser only takes common goods and leaves the last units for players.
-        if(shop==null||finished||town.plan.layout>=15&&!Hours.open(shop,w))return;
+        if(shop==null||shop==Trade.TAVERN||shop==Trade.INNKEEPER||finished||town.plan.layout>=15&&!Hours.open(shop,w))return;
         // A larger street crowd must not empty the shops before players arrive.
         // Rotate purchasing slots each day, preserving the old daily budget.
         if(town.plan.layout>=16){
@@ -369,12 +368,13 @@ final class Visitor extends Resident {
         if(level() instanceof ServerLevel&&Games.playing(this))return;
         if(!(level() instanceof ServerLevel w)||seat==null||seat.game())return;
         var mount=getVehicle();
-        if(mount!=null&&tickCount<restUntil&&Seat.intact(w,seat.pos())
+        if(mount!=null&&(tickCount<restUntil||Dining.ordering(this))&&Seat.intact(w,seat.pos())
                 &&Neighborhood.active(identity,local,Hours.time(w))
                 &&(!seat.tavern()||town.innRoom(seat.pos())>=0||Hours.open(Trade.TAVERN,w))){
             setYBodyRot(mount.getYRot());
             if(tickCount%20==0)converse(w);
-            if(seat.tavern()&&tickCount%110==0)wave();
+            if(Dining.ordering(this))restUntil=Math.max(restUntil,tickCount+80);
+            else if(seat.tavern()&&tickCount%110==0)wave();
             return;
         }
         if(mount!=null){
@@ -384,6 +384,7 @@ final class Visitor extends Resident {
         leaveChair(w);
     }
     private void leaveChair(ServerLevel w){
+        Dining.leave(w,this);
         restUntil=0;
         stopUsingItem();
         setItemSlot(EquipmentSlot.MAINHAND,basket);
@@ -414,11 +415,8 @@ final class Visitor extends Resident {
                 basket=getMainHandItem().copy();
                 restUntil=tickCount+180+getRandom().nextInt(320);
                 if(seat.tavern()){
-                    var drinks=town.plan.taverns.stream().filter(l->town.at(l,0,1,1).equals(seat.exit()))
-                        .map(l->ages.Beverages.drinks(town.plan.pub(l))).findFirst().orElse(List.of("water","milk","apple_juice"));
-                    var drink=ages.Ages.item(drinks.get(Math.floorMod(identity+stop,drinks.size())));
-                    setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(stop%2==0?drink:Items.BREAD));
-                    startUsingItem(InteractionHand.MAIN_HAND);
+                    setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+                    Dining.request(w,this,seat);
                     errand="Come, have a seat with us.";
                 }
             }else target=null;
