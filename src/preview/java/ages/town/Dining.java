@@ -125,25 +125,17 @@ public final class Dining {
                 &&seat.pos().equals(p.getVehicle().blockPosition())&&Seat.intact(w,seat.pos())
                 &&table.equals(tabletop(p,town,site.lot(),seat))&&open(w,site)&&!Law.held(p)&&Law.local(p,town)==null;
         }
-        boolean sameTable(Visit other){
+        boolean sameTable(ServerLevel w,Visit other){
             if(table.equals(other.table))return true;
             if(!seat.exit().equals(other.seat.exit())||seat.game()||other.seat.game()||site.role()!=TAVERN)return false;
-            // A long trestle occupies two or three joined table blocks.
-            var l=site.lot();
-            if(Hours.u(town,l,table)==-3&&Hours.u(town,l,other.table)==-3){
-                int a=Hours.v(town,l,table),b=Hours.v(town,l,other.table);
-                int first=Math.min(a,b);
-                return Math.abs(a-b)==1&&(first==7&&town.plan.longTrestle(l)||first==12&&town.plan.grandStone(l));
-            }
-            return Hours.v(town,l,table)==Hours.v(town,l,other.table)
-                &&Math.abs(Hours.u(town,l,table)-Hours.u(town,l,other.table))<=2;
+            return joined(w,town,site.lot(),table,other.table);
         }
         List<UUID> party(ServerPlayer p){
             var ids=new ArrayList<UUID>();
             ids.add(p.getUUID());
             for(var other:p.level().players()){
                 var guest=other.getAttached(VISIT);
-                if(other!=p&&guest!=null&&sameTable(guest)&&guest.valid(other))ids.add(other.getUUID());
+                if(other!=p&&guest!=null&&sameTable(p.level(),guest)&&guest.valid(other))ids.add(other.getUUID());
             }
             return ids;
         }
@@ -151,11 +143,63 @@ public final class Dining {
     private static boolean open(ServerLevel w,Hours.Site site){
         return site.role()==TAVERN?Hours.open(TAVERN,w):Hours.kitchen(w);
     }
+    private static boolean diningTop(ServerLevel w,Town t,Plan.Lot l,BlockPos pos){
+        if(!w.hasChunkAt(pos)||pos.getY()!=l.y()+1||Math.abs(Hours.u(t,l,pos))>=l.span()
+                ||Hours.v(t,l,pos)<=0||Hours.v(t,l,pos)>=l.depth())return false;
+        var block=w.getBlockState(pos);
+        var id=BuiltInRegistries.BLOCK.getKey(block.getBlock());
+        return block.is(Blocks.CRAFTING_TABLE)||block.is(Blocks.SPRUCE_PLANKS)||block.is(Blocks.DARK_OAK_PLANKS)
+            ||id.getNamespace().equals("mcwfurnitures")&&id.getPath().endsWith("_table")
+            ||ages.Decor.id(block).equals("bedside_table");
+    }
+    static boolean joined(ServerLevel w,Town t,Plan.Lot l,BlockPos start,BlockPos target){
+        var seen=new HashSet<BlockPos>();
+        var queue=new ArrayDeque<BlockPos>();
+        queue.add(start);
+        while(!queue.isEmpty()){
+            var pos=queue.removeFirst();
+            if(!seen.add(pos)||!diningTop(w,t,l,pos))continue;
+            if(pos.equals(target))return true;
+            for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL)queue.add(pos.relative(dir));
+        }
+        return false;
+    }
+    static List<Seat> seats(ServerLevel w,Town t,Plan.Lot l){
+        var layout=new BarLayout(w,t,l);
+        var result=new ArrayList<Seat>();
+        for(int v=1;v<l.depth();v++)for(int u=1-l.span();u<l.span();u++){
+            var seat=seat(w,t,l,t.at(l,u,1,v),layout);
+            if(seat!=null)result.add(seat);
+        }
+        return result;
+    }
+    private static Seat seat(ServerLevel w,Town t,Plan.Lot l,BlockPos chair,BarLayout layout){
+        if(!layout.inside(chair)||!Seat.furniture(w,chair))return null;
+        var top=Seat.facing(w,chair);
+        if(!layout.inside(top))return null;
+        boolean stool=ages.Decor.id(w.getBlockState(chair)).equals("bar_stool");
+        if(stool?!ages.ServingTray.counter(w.getBlockState(top)):!diningTop(w,t,l,top))return null;
+        var path=layout.seatApproach(chair,top);
+        return path==null?null:new Seat(chair,path,t.at(l,0,1,1),true);
+    }
+    private static Seat guestSeat(ServerPlayer p,Town t,Hours.Site site,BlockPos chair){
+        if(site.role()!=TAVERN)
+            return t.seats().stream().filter(s->s.tavern()&&s.pos().equals(chair)).findFirst().orElse(null);
+        var w=p.level();
+        var board=GameTable.at(p,null);
+        if(board!=null)return board.host();
+        return seat(w,t,site.lot(),chair,new BarLayout(w,t,site.lot()));
+    }
     private static BlockPos tabletop(ServerPlayer p,Town t,Plan.Lot lot,Seat seat){
         var w=p.level();
         if(seat.game()){
             var board=GameTable.at(p,null);
             return board==null?null:board.pos();
+        }
+        if(t.plan.taverns.contains(lot)){
+            if(!Seat.furniture(w,seat.pos()))return null;
+            var pos=Seat.facing(w,seat.pos());
+            return diningTop(w,t,lot,pos)?pos:null;
         }
         for(var dir:net.minecraft.core.Direction.Plane.HORIZONTAL){
             var pos=seat.pos().relative(dir);
@@ -185,17 +229,16 @@ public final class Dining {
         if(s==null||!Seat.mount(p.getVehicle())||!open(w,s))return;
         if(visit==null){
             var chair=p.getVehicle().blockPosition();
-            for(var seat:t.seats())if(seat.tavern()&&seat.pos().equals(chair)){
-                if(ages.Decor.id(w.getBlockState(chair)).equals("bar_stool"))return;
-                var top=tabletop(p,t,s.lot(),seat);
-                if(top==null)return;
-                visit=new Visit(p,t,s,seat,top);
-                if(!visit.valid(p))return;
-                p.setAttached(VISIT,visit);
-                if(!seat.game())p.setAttached(TABLE,top);
-                else Council.links(p,"Call server=dine");
-                break;
-            }
+            if(ages.Decor.id(w.getBlockState(chair)).equals("bar_stool"))return;
+            var seat=guestSeat(p,t,s,chair);
+            if(seat==null)return;
+            var top=tabletop(p,t,s.lot(),seat);
+            if(top==null)return;
+            visit=new Visit(p,t,s,seat,top);
+            if(!visit.valid(p))return;
+            p.setAttached(VISIT,visit);
+            if(!seat.game())p.setAttached(TABLE,top);
+            else Council.links(p,"Call server=dine");
         }
         if(visit==null||visit.stage==Stage.REST)return;
         if(visit.stage==Stage.APPROACH&&p.tickCount%20<5)dispatch(p,visit);
@@ -248,15 +291,26 @@ public final class Dining {
                 BarService.leave(w,v.table,pos,v.seat.approach(),glass);
         }
         if(site.role()!=TAVERN||Taproom.trayStation(t,site.lot())==null)return false;
-        // Match the stool (or standing guest) to the public edge, leaving
-        // the middle of the bar clear for the tray and the taps.
         var l=site.lot();
+        if(Seat.mount(p.getVehicle())){
+            if(!ages.Decor.id(w.getBlockState(pos)).equals("bar_stool"))return false;
+            var layout=new BarLayout(w,t,l);
+            var top=Seat.facing(w,pos);
+            if(!layout.inside(top)||!ages.ServingTray.counter(w.getBlockState(top)))return false;
+            var path=layout.approach(top);
+            if(path==null)path=layout.approach(pos);
+            if(path==null)return false;
+            return plate?BarService.leavePlate(w,top,pos,path):BarService.leave(w,top,pos,path,glass);
+        }
+        // Standing customers have no chair direction. Retain the original bar rail.
         int row=Hours.v(t,l,pos);
         if(row<2||row>=l.depth()||Hours.u(t,l,pos)<0||Hours.u(t,l,pos)>2||pos.getY()>l.y()+1)return false;
         var bar=t.at(l,2,1,row);
-        if(!(w.getBlockState(bar).getBlock() instanceof ages.BarCounter))return false;
-        return plate?BarService.leavePlate(w,bar,t.at(l,1,1,row),t.at(l,3,1,row)):
-            BarService.leave(w,bar,t.at(l,1,1,row),t.at(l,3,1,row),glass);
+        if(!w.hasChunkAt(bar)||!ages.ServingTray.counter(w.getBlockState(bar)))return false;
+        var path=new BarLayout(w,t,l).approach(bar);
+        if(path==null)return false;
+        return plate?BarService.leavePlate(w,bar,t.at(l,1,1,row),path):
+            BarService.leave(w,bar,t.at(l,1,1,row),path,glass);
     }
     static boolean collect(ServerLevel w,Display.ItemDisplay d,BlockPos approach){
         var t=Town.find(w,approach);
@@ -489,7 +543,7 @@ public final class Dining {
         for(var id:v.guests){
             if(!(w.getPlayerByUUID(id) instanceof ServerPlayer guest))return "A guest has left.";
             var visit=guest.getAttached(VISIT);
-            if(visit==null||!visit.valid(guest)||!v.sameTable(visit))return "A guest has left the table.";
+            if(visit==null||!visit.valid(guest)||!v.sameTable(w,visit))return "A guest has left the table.";
             if(TableOrders.waiting(guest,visit.table))return "Pick up the last order before ordering again.";
             diners.put(guest,visit);
         }

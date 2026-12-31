@@ -16,6 +16,16 @@ final class Town {
     final List<Hours.Site> premises=new ArrayList<>();
     private List<Seat> seats;
     List<Seat> seats(){return seats==null?(seats=Seat.layout(plan,x,z)):seats;}
+    // Inn and street seats still belong to the survey. In pubs, leave game
+    // chairs to PatronGames and use the furniture currently on the floor.
+    List<Seat> restSeats(ServerLevel level){
+        if(plan.taverns.isEmpty())return seats();
+        var result=new ArrayList<Seat>();
+        for(var seat:seats())if(!seat.tavern()||!GameTable.inTavern(this,seat.pos()))result.add(seat);
+        for(var lot:plan.taverns)if(level.hasChunkAt(at(lot,0,1,1)))
+            result.addAll(Dining.seats(level,this,lot));
+        return result;
+    }
     final Set<BlockPos> posts=new HashSet<>();
     final List<BlockPos> doors=new ArrayList<>(),stalls=new ArrayList<>();
     final Map<String,BlockPos> gates=new LinkedHashMap<>();

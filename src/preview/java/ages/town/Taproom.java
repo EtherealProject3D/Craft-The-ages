@@ -11,8 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import static net.minecraft.world.level.block.Blocks.*;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.*;
 
-// Fixed service and game positions keep pathfinding, menus and the model in
-// agreement. Everything else belongs to a particular house and footprint.
+// Initial placement only. Staff and players use the live room after generation.
 final class Taproom {
     private final Modern house;
     private final Mason m;

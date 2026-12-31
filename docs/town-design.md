@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.18** · `0.4.0-beta.3.1-build.1.18` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.19** · `0.4.0-beta.3.1-build.1.19` · Minecraft Java 26.3 · Fabric
 
 Keep up to 54 building materials within reach with the [Creative hotbar](working-taverns.md#creative-hotbar). Existing workshops keep their edits.
 
@@ -23,7 +23,7 @@ In a fresh Creative Superflat world with commands enabled, choose **F7 → Build
 | Standard · 11 × 12 | B1 | B2 | B3 | B4 | B5 |
 | Grand · 13 × 15 | C1 | C2 | C3 | C4 | C5 |
 
-Build 1.10 brings the final workshop edits into new construction. The 15 layouts have 43 game boards in total, each with two assigned seats. Existing towns keep the buildings, board positions and seats from their original survey. A fresh Creative Superflat tour is the quickest way to see the changes.
+The 15 original layouts have 43 game boards in total. New towns use the revised buildings introduced in Build 1.10. In existing towns, you can [move tavern boards and seats](working-taverns.md#move-tables-and-chairs) without rebuilding the town.
 
 | Style | Game boards in A / B / C | Changes in new towns |
 | --- | --- | --- |

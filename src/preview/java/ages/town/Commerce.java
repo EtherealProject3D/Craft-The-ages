@@ -42,7 +42,7 @@ public final class Commerce {
             var town=nearby(p,pos);
             if(!user.isShiftKeyDown()&&stair)sit=true;
             if(sit&&!Seat.customSeat(state)&&!(Seat.modChair(state)&&GameTable.besideBoard(p.level(),pos))
-                    &&(town==null||town.seats().stream().noneMatch(s->s.pos().equals(pos))))
+                    &&(town==null||town.restSeats(p.level()).stream().noneMatch(s->s.pos().equals(pos))))
                 sit=false;
             if(sit){
                 if(hand!=InteractionHand.MAIN_HAND||p.isPassenger()||Law.held(p))return InteractionResult.FAIL;

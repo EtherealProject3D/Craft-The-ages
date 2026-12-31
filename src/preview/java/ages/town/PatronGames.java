@@ -51,7 +51,7 @@ final class PatronGames {
         var a=guests.get(0);
         var b=guests.get(1);
         // Keep the first free board completely clear for players.
-        var free=GameTable.tables(t,lot).stream()
+        var free=GameTable.tables(w,t,lot).stream()
             .filter(g->g.intact(w)&&w.hasChunkAt(g.host().approach())&&w.hasChunkAt(g.other().approach())
                 &&Seat.available(w,g.host().pos(),a)&&Seat.available(w,g.other().pos(),b)).toList();
         if(free.size()<2)return false;

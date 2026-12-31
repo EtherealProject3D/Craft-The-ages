@@ -1,10 +1,10 @@
 # Working Taverns
 
-**Beta 3.1 Build 1.18** · `0.4.0-beta.3.1-build.1.18` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.19** · `0.4.0-beta.3.1-build.1.19` · Minecraft Java 26.3 · Fabric
 
 ## Getting there
 
-1. Restart Minecraft on Build 1.18. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
+1. Restart Minecraft on Build 1.19. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
 2. **Starting without a save?** Create a fresh Creative Superflat world with commands enabled. Choose **F7 → Buildings → Hospitality → Tavern → Workshop** or run `/ages design workshop`. The site needs clear ground.
 3. The first visit builds [all 15 taverns](town-design.md#tavern-workshop-01) and sets the clock to 17:00. Each Creative player can collect 64 nickel once for orders. Leave a free inventory slot. For LAN, [update both computers](multiplayer-update.md#later-updates) and have the host open the world to LAN. Guests only need to join.
 
@@ -20,15 +20,16 @@ In Creative, the hotbar has **two rows of 27**. Your current nine items start in
 
 | To do this | Use |
 | --- | --- |
-| Choose a slot or fill it | Press **E** and click the slot below the inventory. To fill it, pick up an item first. Any item you replace goes onto the cursor. |
-| Clear a slot | In the expanded strip, right-click with an empty cursor. |
+| Point to a slot while building | Hold **V**, hover to see the item, and left-click a slot in either row. Release **V** to look around. Change the key in **Controls → Key Binds → Miscellaneous → Hold to select a Creative hotbar slot**. |
+| Fill a slot | Press **E**, pick up an item and click a slot below the inventory. Any item you replace goes onto the cursor. |
+| Clear a slot | With the inventory open, right-click the slot in the expanded strip with an empty cursor. |
 | Scroll through all 54 | Use the mouse wheel while building. The end of each row leads to the next. |
 | Switch groups of nine | Hold **Ctrl** and scroll, or press **[** or **]**. Rebind the two group keys in Controls. |
 | Select within the gold outline | Press **1–9**. In Creative inventory, you can also hover over a block and press its number to assign it. |
 
 If the screen is too short for two rows below the inventory, click one of six numbered buttons on the left. Edit that group in the normal inventory row. You still see all 54 slots when you close the inventory.
 
-To check it in an existing workshop, put a banner in the last slot, close the inventory, and scroll up from the first slot to select it. Hang the banner and reopen the world to check the saved layout. Switching to Survival leaves the active nine on your normal hotbar. The other groups are available again when you return to Creative.
+To check the cursor, put a banner in the last slot and close the inventory. Hold **V**, click the bottom right slot and release **V**. Hang the banner. You can click several slots during one hold. Right-clicking or clicking outside the hotbar while holding **V** leaves the selection alone. Switching to Survival leaves the active nine on your normal hotbar. The other groups are available again when you return to Creative.
 
 ## Identify a tavern
 
@@ -53,7 +54,15 @@ An existing workshop keeps your edits and its original equipment. For the new de
 1. **Add glass storage.** Replace a straight counter with **Bar Counter · Glasses**. Keep at least one **Bar Counter · Tankards**. Each holds four matching vessels on two shelves. Creative placement fills both shelves. Survival placement leaves them empty. On your own counter, use an **Empty Glass** or **Empty Copper Tankard** to stock it, or sneak and right-click with an empty hand to take one. Staff skip counters with dice trays on top.
 2. **Add a tap.** Put a **Water Cistern** on the glass counter for free water. For other drinks, try a **Milk Churn**, an apple, grape or berry juice dispenser, or a lemonade dispenser. Each of these six drinks also has a pale wooden cask that serves the same purpose. All ten casks are in this tab. Find filled drinks in **CTA - Food & Drink**.
 3. **Set the tray station.** Place a **Serving Tray** on either straight counter or on **Bar Counter · Inside Corner** or **Bar Counter · Outside Corner**. The corner pieces turn the footrail and have no shelves. To use a different surface, sneak while placing the tray. A working station shows an empty tray. A loaded tray placed on an ordinary table is decoration.
-4. **Leave an aisle.** Move equipment between orders and remove the old station if you want staff to use the new one. Keep counters on the ground floor and taps and trays at floor or counter height inside the original tavern walls. Leave a clear square beside each piece with a two-block-high path to the entrance. Staff skip sealed rooms, upstairs, patios and extensions beyond the original footprint. Game boards and their assigned seats still use fixed positions.
+4. **Leave an aisle.** Move equipment between orders and remove the old station if you want staff to use the new one. Keep counters on the ground floor and taps and trays at floor or counter height inside the original tavern walls. Leave a clear square beside each piece with a two-block-high path to the entrance. Staff skip sealed rooms, upstairs, patios and extensions beyond the original footprint.
+
+## Move tables and chairs
+
+Move furniture between games and orders. Keep it on the ground floor inside the original tavern and leave room to walk from the door. You can use an existing workshop.
+
+- **Board games.** Place two chairs facing the games table, one on each side. Leave an accessible aisle for patrons. Sit in one chair to open the game menu. To watch NPCs play, leave at least two playable boards free.
+- **Table service.** Point dining chairs at the adjacent tabletop and leave an aisle for service. Try ordering free water from a moved chair during opening hours. Check that the drink appears on the new table.
+- **At the bar.** Face the stool toward the counter, including an outside corner. Order from the keeper and finish your drink while seated. Staff can collect the empty vessel at the corner and return it to a matching straight counter. Corners have no storage.
 
 ## Drinks by tavern
 

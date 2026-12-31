@@ -27,7 +27,8 @@ public final class BuilderHud {
     public static void register(){
         HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR,original->(g,tick)->{
             if(!active())original.extractRenderState(g,tick);
-            else if(!inventoryOpen())render(g,g.guiWidth(),g.guiHeight(),-1,true);
+            else if(!inventoryOpen()&&!(Minecraft.getInstance().gui.screen() instanceof BuilderCursor))
+                render(g,g.guiWidth(),g.guiHeight(),-1,true);
         });
         // Lift the contextual bars and their labels together, including chat when unfocused.
         for(var layer:new Identifier[]{VanillaHudElements.INFO_BAR,VanillaHudElements.INFO_BAR_FOREGROUND,
@@ -70,7 +71,7 @@ public final class BuilderHud {
     public static void draw(GuiGraphicsExtractor g,int width,int height,int hover){
         render(g,width,height,hover,false);
     }
-    private static void render(GuiGraphicsExtractor g,int width,int height,int hover,boolean gameplay){
+    static void render(GuiGraphicsExtractor g,int width,int height,int hover,boolean gameplay){
         float factor=scale(width);
         g.pose().pushMatrix();
         g.pose().translate(width/2,height).scale(factor,factor);

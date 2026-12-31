@@ -229,7 +229,7 @@ final class Visitor extends Resident {
     private boolean rest(ServerLevel w,boolean indoor){
         if(tickCount<retrySeat)return false;
         retrySeat=tickCount+150+getRandom().nextInt(120);
-        var seats=town.seats();
+        var seats=indoor?town.restSeats(w):town.seats();
         int size=seats.size();
         int offset=getRandom().nextInt(Math.max(1,size));
         for(int i=0;i<size;i++){

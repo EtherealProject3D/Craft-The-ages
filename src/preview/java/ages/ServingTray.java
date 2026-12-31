@@ -42,11 +42,13 @@ public final class ServingTray extends Decor.Piece {
         // Placing a tray on a counter sets up a working pass. Sneak to do
         // the same on a player-built surface, leaving dining tables decorative.
         var below=ctx.getLevel().getBlockState(ctx.getClickedPos().below());
-        boolean bar=below.getBlock() instanceof BarCounter||switch(Decor.id(below)){
+        return counter(below)||ctx.isSecondaryUseActive()?station(state,false):state;
+    }
+    public static boolean counter(BlockState below){
+        return below.getBlock() instanceof BarCounter||switch(Decor.id(below)){
             case "bar_corner","bar_outside_corner","glass_counter"->true;
             default->false;
         };
-        return bar||ctx.isSecondaryUseActive()?station(state,false):state;
     }
     public static boolean isStation(BlockState state){
         return state.getBlock() instanceof ServingTray&&state.getValue(MODE)!=Mode.LOADED;

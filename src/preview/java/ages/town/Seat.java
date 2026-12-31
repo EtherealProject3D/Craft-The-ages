@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.*;
 
-// Only the seats in the town plan are public. A nearby staircase is never a bench.
+// Use the survey outside taverns. Never treat an arbitrary staircase as a bench.
 record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean game){
     Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern){
         this(pos,approach,exit,tavern,false);
@@ -138,7 +138,7 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
         if(!level.hasChunkAt(square))return List.of();
         var town=Town.find(level,square);
         if(town!=null){
-            return town.seats().stream()
+            return town.restSeats(level).stream()
                 .filter(s->s.approach.distSqr(square)<=(s.tavern&&visitInn?40*40:16*16))
                 .filter(s->!s.tavern||town.plan.layout<15||Hours.open(Resident.Trade.TAVERN,level)
                     ||town.innRoom(s.pos)>=0)
@@ -168,6 +168,14 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
         var key=BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return key.getNamespace().equals("mcwfurnitures")&&key.getPath().endsWith("_chair")
             &&state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
+    }
+    static boolean furniture(ServerLevel w,BlockPos pos){
+        if(!w.hasChunkAt(pos))return false;
+        var state=w.getBlockState(pos);
+        return (customSeat(state)||modChair(state))&&intact(w,pos);
+    }
+    static BlockPos facing(ServerLevel w,BlockPos chair){
+        return chair.relative(w.getBlockState(chair).getValue(BlockStateProperties.HORIZONTAL_FACING));
     }
 
     // A walking patron reserves the seat, not its approach. Recheck the actual

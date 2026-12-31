@@ -8,7 +8,11 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /** A short-lived survey of one tavern. Never load chunks or edit the room to find equipment. */
 final class BarLayout {
@@ -51,6 +55,43 @@ final class BarLayout {
         for(var side:Direction.Plane.HORIZONTAL){
             var candidate=base.relative(side);
             if(floor.contains(candidate)&&(best==null||candidate.distSqr(aisle)<best.distSqr(aisle)))best=candidate;
+        }
+        return best;
+    }
+    boolean inside(BlockPos pos){
+        int v=Hours.v(t,lot,pos);
+        return pos.getY()==lot.y()+1&&v>0&&v<lot.depth()
+            &&Math.abs(Hours.u(t,lot,pos))<lot.span()&&w.hasChunkAt(pos);
+    }
+    // The middle of a long bench can be boxed in by the next row. Serve
+    // from the end of the table or bench, never through a solid partition.
+    BlockPos seatApproach(BlockPos chair,BlockPos table){
+        var aisle=approach(chair);
+        if(aisle!=null)return aisle;
+        aisle=approach(table);
+        if(aisle!=null)return aisle;
+        for(var dir:Direction.Plane.HORIZONTAL){
+            var next=chair.relative(dir);
+            if(!inside(next)||!Seat.furniture(w,next))continue;
+            var end=next.relative(dir);
+            if(floor.contains(end))return end;
+        }
+        return null;
+    }
+    // A booth against a divider can have only one open end. Allow a patron
+    // to slide in from that end, but never mount through a wall or partition.
+    BlockPos gameApproach(BlockPos chair,BlockPos board){
+        var aisle=approach(chair);
+        if(aisle!=null)return aisle;
+        var target=Vec3.atBottomCenterOf(chair).add(0,1.35,0);
+        BlockPos best=null;
+        for(var pos:floor){
+            if(pos.distSqr(board)>2||pos.distSqr(chair)>5)continue;
+            if(best!=null&&(best.distSqr(chair)<pos.distSqr(chair)
+                    ||best.distSqr(chair)==pos.distSqr(chair)&&best.compareTo(pos)<=0))continue;
+            var from=Vec3.atBottomCenterOf(pos).add(0,1.5,0);
+            if(w.clip(new ClipContext(from,target,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,
+                    CollisionContext.empty())).getType()==HitResult.Type.MISS)best=pos;
         }
         return best;
     }

@@ -21,6 +21,7 @@ public final class BuilderBar {
 
     static void register(){
         BuilderHud.register();
+        BuilderCursor.register();
         var prev=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.crafttheages.previous_group",
             InputConstants.KEY_LBRACKET,KeyMapping.Category.MISC));
         var next=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.crafttheages.next_group",
