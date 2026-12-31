@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.21** · `0.4.0-beta.3.1-build.1.21` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.22** · `0.4.0-beta.3.1-build.1.22` · Minecraft Java 26.3 · Fabric
 
 Keep up to 54 building materials within reach with the [Creative hotbar](working-taverns.md#creative-hotbar). Existing workshops keep their edits.
 
@@ -231,7 +231,7 @@ For a targeted server check, set `$env:CTA_TOWN_TEST` to one of the selectors be
 | `workshopWorld` | Generate all 15 plots, inspect staff and seats, revisit after an edit |
 | `dice`, `board`, `patrons` | Standing dice, a player-built table and visitors yielding a board |
 | `counters`, `mugs`, `bar`, `compact` | Front and back counter stock, gold goblets, tray return, orders, cleanup and cancellation |
-| `glasses`, `layout` | Separate glass stock, relocated taps and tray stations, custom surfaces and blocked aisles |
+| `glasses`, `layout` | Separate glass stock, taps and tray stations on the Back Bar Cabinet, custom surfaces and blocked aisles |
 | `orders` | Two guests at one table, full inventory, repeated clicks and space for the empty plate |
 | `beds`, `luggage`, `guestBook`, `discs` | Bed placement and respawn, storage, signatures and jukebox records |
 

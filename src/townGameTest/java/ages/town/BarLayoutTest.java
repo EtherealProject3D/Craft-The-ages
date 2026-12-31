@@ -32,6 +32,27 @@ public final class BarLayoutTest {
         var hit=new BlockHitResult(Vec3.atBottomCenterOf(base.above()),Direction.UP,base,false);
         h.assertTrue(p.getMainHandItem().useOn(new UseOnContext(p,hand,hit)).consumesAction(),"Tray placement refused");
     }
+    @GameTest(padding=24) public void backBarCabinet(GameTestHelper h){
+        var w=h.getLevel();
+        var origin=h.absolutePos(BlockPos.ZERO).above(21);
+        var lot=new Plan.Lot(0,20,0,1,5,8,origin.getY(),0,3,0);
+        var t=new Town(new Plan(lot,1,Plan.CURRENT),origin.getX(),origin.getZ()-20);
+        for(int u=0;u<=4;u++)for(int v=1;v<=4;v++)
+            w.setBlockAndUpdate(t.at(lot,u,0,v),Blocks.OAK_PLANKS.defaultBlockState());
+        var base=t.at(lot,3,1,3);
+        w.setBlockAndUpdate(base,Decor.state("back_bar_cabinet",Direction.WEST));
+        var layout=new BarLayout(w,t,lot);
+        h.assertTrue(BarCounter.vessel(w.getBlockState(base))==null&&layout.basin(base)==null,
+            "Dry cabinet supplied cups or acted as a sink");
+        var top=base.above();
+        w.setBlockAndUpdate(top,Decor.state("wine_cask",Direction.WEST));
+        h.assertTrue(top.equals(layout.tap("wine"))&&base.west().equals(layout.approach(top)),
+            "Staff could not reach the cask from the cabinet doors");
+        w.removeBlock(top,false);
+        placeTray(h,base,false);
+        h.assertTrue(top.equals(layout.station()),"Tray on cabinet did not become a serving station");
+        h.succeed();
+    }
     @GameTest(padding=24) public void relocatedStations(GameTestHelper h){
         var w=h.getLevel();
         var center=w.getChunkAt(h.absolutePos(BlockPos.ZERO)).getPos().getMiddleBlockPosition(h.absolutePos(BlockPos.ZERO).getY()+21);

@@ -52,9 +52,10 @@ final class BarLayout {
         if(pos==null)return null;
         var base=pos.atY(lot.y()+1);
         var state=w.getBlockState(base);
-        if(state.getBlock() instanceof ages.BarCounter||Decor.id(state).equals("bar_basin")){
+        var id=Decor.id(state);
+        if(state.getBlock() instanceof ages.BarCounter||id.equals("bar_basin")||id.equals("back_bar_cabinet")){
             var front=state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-            boolean rail=state.getBlock() instanceof ages.BarCounter&&!Decor.id(state).startsWith("back_");
+            boolean rail=state.getBlock() instanceof ages.BarCounter&&!id.startsWith("back_");
             var open=base.relative(rail?front.getOpposite():front);
             if(floor.contains(open))return open;
         }
