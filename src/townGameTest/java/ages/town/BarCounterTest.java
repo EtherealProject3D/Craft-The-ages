@@ -5,6 +5,7 @@ import ages.BarCounter;
 import ages.Beverages;
 import ages.Decor;
 import ages.ServingTray;
+import ages.Vessel;
 import java.util.Arrays;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -63,6 +64,87 @@ public final class BarCounterTest {
         h.succeed();
     }
 
+    @GameTest public void gobletStockAndDrops(GameTestHelper h){
+        var w=h.getLevel();
+        var pos=h.absolutePos(COUNTER);
+        var hand=InteractionHand.MAIN_HAND;
+        var goblet=Ages.item("empty_goblet");
+        var counter=Ages.item("goblet_counter");
+        h.setBlock(COUNTER.below(),Blocks.OAK_PLANKS);
+        var floorHit=new BlockHitResult(Vec3.atBottomCenterOf(pos),Direction.UP,pos.below(),false);
+        // GameTest's mock player reports the mode supplied at construction.
+        var p=(ServerPlayer)h.makeMockServerPlayer(GameType.SURVIVAL);
+        for(var user:new ServerPlayer[]{(ServerPlayer)h.makeMockServerPlayer(GameType.CREATIVE),p}){
+            h.setBlock(COUNTER,Blocks.AIR);
+            user.connection=new ServerGamePacketListenerImpl(w.getServer(),new Connection(PacketFlow.SERVERBOUND),
+                user,CommonListenerCookie.createInitial(user.getGameProfile(),false));
+            user.snapTo(Vec3.atBottomCenterOf(pos.south()),Direction.NORTH.toYRot(),0);
+            user.setItemInHand(hand,new ItemStack(counter));
+            h.assertTrue(user.getMainHandItem().useOn(new UseOnContext(user,hand,floorHit)).consumesAction()
+                &&BarCounter.count(w.getBlockState(pos),Vessel.GOBLET)==(user==p?0:4),
+                "Wrong goblet stock on placement in "+(user==p?"Survival":"Creative"));
+        }
+        var hit=new BlockHitResult(Vec3.atCenterOf(pos),Direction.SOUTH,pos,false);
+        for(var wrong:new Vessel[]{Vessel.TANKARD,Vessel.GLASS}){
+            p.setItemInHand(hand,new ItemStack(Ages.item(wrong.emptyId)));
+            p.gameMode.useItemOn(p,w,p.getMainHandItem(),hand,hit);
+            h.assertTrue(p.getMainHandItem().is(Ages.item(wrong.emptyId))&&BarCounter.count(w.getBlockState(pos),wrong)<0
+                &&!BarCounter.change(w,pos,1,wrong)&&BarCounter.count(w.getBlockState(pos),Vessel.GOBLET)==0,
+                "Goblet shelf accepted "+wrong);
+        }
+        p.setItemInHand(hand,new ItemStack(goblet,4));
+        for(int i=1;i<=4;i++){
+            p.gameMode.useItemOn(p,w,p.getMainHandItem(),hand,hit);
+            h.assertTrue(BarCounter.count(w.getBlockState(pos),Vessel.GOBLET)==i&&p.getMainHandItem().getCount()==4-i,
+                "Counter and hand disagreed after goblet "+i);
+        }
+        h.assertTrue(!BarCounter.change(w,pos,1,Vessel.GOBLET),"Overfilled goblet shelf");
+        p.setShiftKeyDown(true);
+        p.gameMode.useItemOn(p,w,p.getMainHandItem(),hand,hit);
+        h.assertTrue(BarCounter.count(w.getBlockState(pos),Vessel.GOBLET)==3&&p.getInventory().countItem(goblet)==1,
+            "Shift-use did not retrieve one goblet");
+        h.assertTrue(p.gameMode.destroyBlock(pos),"Could not break goblet shelf");
+        h.assertItemEntityCountIs(counter,COUNTER,1,1);
+        h.assertItemEntityCountIs(goblet,COUNTER,1,3);
+        h.assertItemEntityNotPresent(Ages.item("empty_tankard"),COUNTER,1);
+        h.assertItemEntityNotPresent(Ages.item("empty_glass"),COUNTER,1);
+        h.succeed();
+    }
+
+    @GameTest public void backCounters(GameTestHelper h){
+        var w=h.getLevel();
+        var p=(ServerPlayer)h.makeMockServerPlayer(GameType.SURVIVAL);
+        p.connection=new ServerGamePacketListenerImpl(w.getServer(),new Connection(PacketFlow.SERVERBOUND),
+            p,CommonListenerCookie.createInitial(p.getGameProfile(),false));
+        var pos=h.absolutePos(COUNTER);
+        var hand=InteractionHand.MAIN_HAND;
+        h.setBlock(COUNTER.below(),Blocks.OAK_PLANKS);
+        p.snapTo(Vec3.atBottomCenterOf(pos.south()),Direction.NORTH.toYRot(),0);
+        var floorHit=new BlockHitResult(Vec3.atBottomCenterOf(pos),Direction.UP,pos.below(),false);
+        var basin=Decor.state("bar_basin",Direction.SOUTH);
+        h.assertTrue(basin!=null&&BarCounter.vessel(basin)==null,"Wash basin missing or treated as vessel storage");
+        for(var vessel:Vessel.values()){
+            var id=switch(vessel){
+                case TANKARD->"back_bar_counter";
+                case GLASS->"back_glass_counter";
+                case GOBLET->"back_goblet_counter";
+            };
+            var counter=Ages.item(id);
+            h.assertTrue(BarCounter.count(Decor.state(id,Direction.SOUTH),vessel)==4,"Wrong default stock for "+id);
+            p.setItemInHand(hand,new ItemStack(counter));
+            h.assertTrue(p.getMainHandItem().useOn(new UseOnContext(p,hand,floorHit)).consumesAction()
+                &&p.getMainHandItem().isEmpty()&&BarCounter.vessel(w.getBlockState(pos))==vessel
+                &&BarCounter.count(w.getBlockState(pos),vessel)==0,"Wrong Survival shelf for "+id);
+            for(var other:Vessel.values())if(other!=vessel)
+                h.assertTrue(!BarCounter.change(w,pos,1,other),id+" accepted "+other);
+            h.assertTrue(BarCounter.change(w,pos,3,vessel)&&BarCounter.change(w,pos,-1,vessel)
+                &&p.gameMode.destroyBlock(pos),"Failed to stock, use or break "+id);
+            h.assertItemEntityCountIs(counter,COUNTER,1,1);
+            h.assertItemEntityCountIs(Ages.item(vessel.emptyId),COUNTER,1,2);
+        }
+        h.succeed();
+    }
+
     @GameTest public void generatedStations(GameTestHelper h){
         var w=h.getLevel();
         var counter=h.absolutePos(COUNTER);
@@ -74,7 +156,7 @@ public final class BarCounterTest {
         for(int d:new int[]{8,11,14})for(int i=0;i<5;i++)
             plan.taverns.add(new Plan.Lot(100+36*i,100+12*d,0,1,d==14?6:5,d,y,(1+2*i)%5,3,0));
         var town=new Town(plan,0,0);
-        // Generate only the tray column, glass shelf and taps inside the test cell.
+        // Generate only the tray column, vessel shelves and taps inside the test cell.
         for(var lot:plan.taverns){
             var tray=Taproom.trayStation(town,lot);
             h.assertTrue(tray!=null,"Missing station for "+lot);
@@ -95,6 +177,9 @@ public final class BarCounterTest {
             var glasses=town.at(lot,2,1,4).offset(shift);
             h.assertTrue(BarCounter.count(w.getBlockState(glasses),true)==4&&BarCounter.count(w.getBlockState(glasses))==-1
                 &&Decor.id(w.getBlockState(glasses.above())).equals("water_cistern"),"Glass shelf or water missing "+lot);
+            var shelf=w.getBlockState(town.at(lot,2,1,5).offset(shift));
+            var expected=drinks.contains("wine")?Vessel.GOBLET:Vessel.TANKARD;
+            h.assertTrue(BarCounter.count(shelf,expected)==4,"Expected a full "+expected+" shelf at row 5 "+lot);
             int softRow=3;
             for(String drink:drinks){
                 if(drink.equals("water"))continue;

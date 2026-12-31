@@ -540,10 +540,9 @@ final class TradeMenu extends ChestMenu {
             if(!purse.give(Tankards.serving(g.item()),n))return Purse.FULL;
             var lot=bar();
             if(lot==null||BarLayout.tap(level,town,lot,g.key())==null)return "That tap is no longer available.";
-            if(!Tankards.take(level,town,lot,n,drink.glass()))return drink.glass()?
-                "Not enough clean glasses at this bar.":"Not enough empty tankards at this bar.";
+            if(!Tankards.take(level,town,lot,n,drink.vessel))return "Not enough clean "+drink.vessel.plural+" at this bar.";
             if(player.containerMenu!=this){
-                Tankards.put(level,town,lot,n,drink.glass());
+                Tankards.put(level,town,lot,n,drink.vessel);
                 return "Order cancelled.";
             }
         }else if(!purse.give(g.item(),n))return Purse.FULL;

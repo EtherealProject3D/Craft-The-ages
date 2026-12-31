@@ -60,8 +60,10 @@ public final class TavernServiceTest implements FabricClientGameTest {
             c.takeScreenshot("bar-stool");
             test.runCommand("gamemode survival @a");
             c.getInput().lookAt(bar[1].above());
+            // Idle polishing now moves between shelves. Greet the keeper
+            // when they come back to the serving window.
             c.waitFor(mc->mc.hitResult instanceof EntityHitResult hit&&hit.getEntity() instanceof Resident r
-                &&r.trade()==TAVERN&&r.getMainHandItem().isEmpty()&&r.wipingGlassware(),400);
+                &&r.trade()==TAVERN&&r.getMainHandItem().isEmpty()&&!Dining.carrying(r),400);
             c.runOnClient(mc->mc.gui.hud.getChat().clearMessages(false));
             c.waitTicks(4);
             c.takeScreenshot("tavern-keeper");

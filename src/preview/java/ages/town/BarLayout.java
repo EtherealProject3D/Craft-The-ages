@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -50,6 +51,13 @@ final class BarLayout {
     BlockPos approach(BlockPos pos){
         if(pos==null)return null;
         var base=pos.atY(lot.y()+1);
+        var state=w.getBlockState(base);
+        if(state.getBlock() instanceof ages.BarCounter||Decor.id(state).equals("bar_basin")){
+            var front=state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+            boolean rail=state.getBlock() instanceof ages.BarCounter&&!Decor.id(state).startsWith("back_");
+            var open=base.relative(rail?front.getOpposite():front);
+            if(floor.contains(open))return open;
+        }
         var aisle=t.at(lot,3,1,Hours.v(t,lot,base));
         BlockPos best=null;
         for(var side:Direction.Plane.HORIZONTAL){
@@ -97,6 +105,49 @@ final class BarLayout {
     }
     BlockPos station(){
         return nearest(s->ServingTray.isStation(s)&&!ServingTray.away(s),Taproom.trayStation(t,lot));
+    }
+    BlockPos basin(BlockPos from){
+        BlockPos best=null;
+        for(var stand:floor)for(var dir:Direction.Plane.HORIZONTAL){
+            var pos=stand.relative(dir);
+            if(!inside(pos)||!Decor.id(w.getBlockState(pos)).equals("bar_basin")
+                    ||!w.getBlockState(pos.above()).isAir())continue;
+            if(best==null||pos.distSqr(from)<best.distSqr(from))best=pos;
+        }
+        return best;
+    }
+    boolean clearWindow(BlockPos rail){
+        if(!inside(rail)||Decor.id(w.getBlockState(rail)).equals("stone_plinth"))return false;
+        var above=rail.above();
+        var shape=w.getBlockState(above).getShape(w,above);
+        return shape.isEmpty()||shape.max(Direction.Axis.Y)<=.4;
+    }
+    // Use the open side of a stocked shelf. Prefer a new standing spot as
+    // well as a new shelf, since two shelves can share the same aisle tile.
+    BlockPos polishShelf(Resident r,BlockPos last,Set<BlockPos> busy){
+        var choices=new ArrayList<BlockPos>();
+        for(var stand:floor){
+            if(busy.contains(stand)||stand.distSqr(r.workplace())>49)continue;
+            int row=Hours.v(t,lot,stand);
+            var rail=t.at(lot,2,1,row);
+            if(Hours.u(t,lot,stand)>2&&!clearWindow(rail))continue;
+            for(var dir:Direction.Plane.HORIZONTAL){
+                var pos=stand.relative(dir);
+                if(!inside(pos))continue;
+                var state=w.getBlockState(pos);
+                if(ages.BarCounter.count(state,ages.BarCounter.vessel(state))<=0
+                        ||Decor.id(w.getBlockState(pos.above())).equals("dice_tray"))continue;
+                var front=state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+                if(dir!=(Decor.id(state).startsWith("back_")?front.getOpposite():front))continue;
+                if(stand.equals(approach(pos)))choices.add(pos);
+            }
+        }
+        if(choices.isEmpty())return null;
+        if(choices.size()>1)choices.remove(last);
+        var previous=approach(last);
+        if(choices.stream().anyMatch(pos->!approach(pos).equals(previous)))
+            choices.removeIf(pos->approach(pos).equals(previous));
+        return choices.get(r.getRandom().nextInt(choices.size()));
     }
     BlockPos tap(String drink){
         return nearest(s->Beverages.matches(drink,Decor.id(s)),Taproom.cask(t,lot,drink));

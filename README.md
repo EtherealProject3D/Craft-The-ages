@@ -7,15 +7,17 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1.20 · Working Taverns](docs/working-taverns.md)** · `0.4.0-beta.3.1-build.1.20`
+**[Beta 3.1 Build 1.21 · Working Taverns](docs/working-taverns.md)** · `0.4.0-beta.3.1-build.1.21`
 
-**New in Build 1.20** — Seated NPC guests order from staff and wait for their food or drink. The keeper and servers polish empty glasses and tankards between orders. When you pick up a meal, the plate stays on the table. Wine casks now show a gold goblet, and grape juice casks show grapes.
+**New in Build 1.21** — Wine comes in a gold goblet. Between orders, watch the keeper take a vessel from a shelf, polish it with a towel and put it back. Add a **Bar Wash Basin** to see staff rinse used vessels before wiping and restocking them.
 
-Hold **V** in Creative, click any of the [54 hotbar slots](docs/working-taverns.md#creative-hotbar), then release **V** to look around again. Tavern guests and staff now use [rearranged tables and chairs](docs/working-taverns.md#move-tables-and-chairs). Bar stools facing an outside corner also support empty glass and tankard returns.
+**Keeping your workshop?** Restart Minecraft and reopen your save. For wine service, [fit a gold goblet counter](docs/working-taverns.md#refit-a-bar-in-creative) in Merchant's Houses, Stone Taprooms and Garden Taverns. Choose a foot rail for the front bar or a rail-free counter behind the staff. New taverns that serve wine already have a goblet counter.
+
+Hold **V** in Creative, click any of the [54 hotbar slots](docs/working-taverns.md#creative-hotbar), then release **V** to look around again. Tavern guests and staff use [rearranged tables and chairs](docs/working-taverns.md#move-tables-and-chairs). You can return empty vessels from a bar stool facing an outside corner.
 
 [Five tavern banners](docs/working-taverns.md#identify-a-tavern) match the size of the existing wall banners. Search for **banner** in Creative to hang one beside the entrance. The hanging establishment signs and existing buildings stay as they are.
 
-Reopen your edited workshop and use **CTA - Tavern Furnishings** in Creative to [refit a bar](docs/working-taverns.md#refit-a-bar-in-creative). Staff find moved casks, dispensers and tray stations on the connected ground floor. To compare all 15 new bars, create a separate Creative Superflat world with commands enabled and choose **F7 → Buildings → Hospitality → Tavern → Workshop**. The tour starts at 17:00.
+Find the new counters and basin in **CTA - Tavern Furnishings** in Creative. Staff find moved casks, dispensers and tray stations on the connected ground floor. To compare all 15 bars, create a separate Creative Superflat world with commands enabled and choose **F7 → Buildings → Hospitality → Tavern → Workshop**. The tour starts at 17:00.
 
 Stand beside a dice tray and right-click to play **Liar's Dice** or **Hazard**. At a regular games table, take a seat. You may see two patrons playing **Thirty-One**. They'll yield the table when you click it or one of its chairs. You can also [set up a games table at home](docs/town-design.md#tavern-games).
 
@@ -55,7 +57,7 @@ Look for the hanging copper mug on Elderford’s high street. Pull up a stool at
 
 **Stay for supper.** At a dining table a staff member comes to take your order. At a game table use **Call server** to order between moves. At the bar speak to the keeper. People outside no longer hear the sounds of eating and drinking inside inns and taverns. To sell supplies, [ask a specialist for a quote](docs/commerce.md#selling-supplies).
 
-**Updating a second computer?** Open **Mods → Craft the Ages → Configure → Updates → Check for updates** on Build 1.9 or later. Builds 1.3–1.8 still have **Craft the Ages → Check for updates** on the title screen. Install the update, restart Minecraft and join the host. You can also [download the release JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.20/craft-the-ages-0.4.0-beta.3.1-build.1.20.jar) and replace your old copy in `mods`. Existing worlds work for LAN downloads.
+**Updating a second computer?** Open **Mods → Craft the Ages → Configure → Updates → Check for updates** on Build 1.9 or later. Builds 1.3–1.8 still have **Craft the Ages → Check for updates** on the title screen. Install the update, restart Minecraft and join the host. You can also [download the release JAR](https://github.com/EtherealProject3D/Craft-The-ages/releases/download/v0.4.0-beta.3.1-build.1.21/craft-the-ages-0.4.0-beta.3.1-build.1.21.jar) and replace your old copy in `mods`. Existing worlds work for LAN downloads.
 
 ### [Homesteads, seasons and freight](docs/living-world.md)
 
@@ -111,8 +113,8 @@ Start a bakery with a friend, buy a homestead or fund a new granary. Large towns
 
 - **Type `/ages`** for the town council, regional map, guild, land register and local court. Press **J** for discoveries and town notes.
 - **Press F7 → Beta tests** on ordinary terrain (choose **Towns** first on ReTerraForged) for ten field checks, including permission changes, simultaneous purchases and live bounties. The [market guide](docs/commerce.md) covers the other 48 checks, personal notes and automated results.
-- **Play together** with the same Beta 3.1 Build 1.20 JAR on the server and clients. Restart Minecraft. Existing buildings keep their layouts and equipment. The [multiplayer guide](docs/beta-1.md) covers setup and invitations.
-- **Build Beta 3.1 Build 1.20** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
+- **Play together** with the same Beta 3.1 Build 1.21 JAR on the server and clients. Restart Minecraft. Existing buildings keep their layouts and equipment. The [multiplayer guide](docs/beta-1.md) covers setup and invitations.
+- **Build Beta 3.1 Build 1.21** with JDK 25 and `./gradlew -PtownPreview build`. The unflagged build remains the standalone metallurgy alpha. The town build disables all vanilla structures in every dimension. Strongholds and normal survival access to the End are unavailable. The [frontier recipes](docs/beta-1.md#travel-and-survival) restore several other progression materials.
 
 ![Looking over the roofs of Elderford and its open lanes](docs/preview/b311-view.png)
 

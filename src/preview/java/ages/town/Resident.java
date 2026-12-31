@@ -77,11 +77,11 @@ public class Resident extends PathfinderMob {
         }
     }
     private static final EntityDataAccessor<Integer> TRADE=SynchedEntityData.defineId(Resident.class,EntityDataSerializers.INT);
-    // One update per pickup or put-down. The sign selects the vessel and the
-    // magnitude is the start tick plus one, so late observers join mid-stroke.
+    // Sync the start tick and vessel together, so late observers join mid-stroke.
+    // Dining owns the borrowed vessel and decides when to put it down.
+    private static final ages.Vessel[] VESSELS=ages.Vessel.values();
     private static final EntityDataAccessor<Long> WIPE=SynchedEntityData.defineId(Resident.class,EntityDataSerializers.LONG);
-    static final int WIPE_TICKS=96;
-    private int nextWipe;
+    static final int WIPE_TICKS=70;
     private BlockPos home,bed,work,station,square,destination,aisle;
     private final java.util.ArrayDeque<BlockPos> turns=new java.util.ArrayDeque<>();
     boolean pursuing;
@@ -143,8 +143,10 @@ public class Resident extends PathfinderMob {
         return stroll;
     }
     private int talking,listenUntil;
+    int nextPolish=30;
+    BlockPos lastPolish;
     void listen(){
-        stopWiping();
+        Dining.interruptPolish(this);
         listenUntil=tickCount+600;
         talking=10;
         getNavigation().stop();
@@ -172,13 +174,14 @@ public class Resident extends PathfinderMob {
     private static final class StreetNodes extends WalkNodeEvaluator {
         private static boolean furniture(BlockState state){
             if(state.isAir())return false;
-            if(state.getBlock() instanceof net.minecraft.world.level.block.AbstractCauldronBlock
+            if(state.getBlock() instanceof ages.BarCounter
+                    ||state.getBlock() instanceof net.minecraft.world.level.block.AbstractCauldronBlock
                     ||state.is(net.minecraft.world.level.block.Blocks.BARREL))return true;
             var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());
             if(id.getNamespace().equals("mcwfurnitures"))return id.getPath().endsWith("_chair")||id.getPath().endsWith("_table");
             if(ages.Decor.id(state).endsWith("_cask"))return true;
             return switch(ages.Decor.id(state)){
-                case "bar_corner","bar_outside_corner","glass_counter","bar_counter","corner_counter","sales_counter","reception_desk",
+                case "bar_corner","bar_outside_corner","bar_basin","corner_counter","sales_counter","reception_desk",
                     "games_table","stone_plinth","village_well","oak_post","stone_trough",
                     "pastry_case","produce_stand","tree_planter" -> true;
                 default -> Seat.customSeat(state);
@@ -301,35 +304,20 @@ public class Resident extends PathfinderMob {
     }
 
     public boolean wipingGlassware(){return getEntityData().get(WIPE)!=0;}
+    void startWiping(ages.Vessel vessel){
+        getEntityData().set(WIPE,1+level().getGameTime()*VESSELS.length+vessel.ordinal());
+    }
+    void stopWiping(){getEntityData().set(WIPE,0L);}
     String wipingVessel(){
-        long start=getEntityData().get(WIPE);
-        return start==0?"":start>0?"empty_glass":"empty_tankard";
+        long value=getEntityData().get(WIPE);
+        return value==0?"":VESSELS[(int)((value-1)%VESSELS.length)].emptyId;
     }
     float wipeAge(float partialTick){
-        return level().getGameTime()+1-Math.abs(getEntityData().get(WIPE))+partialTick;
-    }
-    private void stopWiping(){
-        if(wipingGlassware())getEntityData().set(WIPE,0L);
-        nextWipe=0;
-    }
-    private void polish(){
-        if(wipingGlassware()){
-            if(wipeAge(0)>=WIPE_TICKS){
-                stopWiping();
-                nextWipe=tickCount+45+getRandom().nextInt(116);
-            }
-        }else if(nextWipe==0)nextWipe=tickCount+20+getRandom().nextInt(41);
-        else if(tickCount>=nextWipe){
-            long start=level().getGameTime()+1;
-            getEntityData().set(WIPE,getRandom().nextBoolean()?start:-start);
-        }
+        long value=getEntityData().get(WIPE);
+        return value==0?0:level().getGameTime()-(value-1)/VESSELS.length+partialTick;
     }
     private void sample(boolean onDuty){
-        if(trade()==Trade.TAVERN){
-            if(onDuty&&getMainHandItem().isEmpty()&&getOffhandItem().isEmpty()&&!isUsingItem())polish();
-            else stopWiping();
-            return;
-        }
+        if(trade()==Trade.TAVERN)return;
         if(onDuty){
             if(getMainHandItem().isEmpty())setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(trade().sample()));
         }else if(getMainHandItem().is(trade().sample()))setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
@@ -367,7 +355,7 @@ public class Resident extends PathfinderMob {
             var corner=work.offset(end*lateral.getZ(),0,-end*lateral.getX());
             var entry=corner.offset(lateral.multiply(-3));
             boolean atBar=Math.abs(getY()-work.getY())<.4
-                &&distanceToSqr(Vec3.atBottomCenterOf(work))<9;
+                &&(distanceToSqr(Vec3.atBottomCenterOf(work))<9||inStaffAisle());
             if(atBar&&!target.equals(work)&&!stocking){
                 turns.add(corner);
                 turns.add(entry);
@@ -454,17 +442,45 @@ public class Resident extends PathfinderMob {
     private boolean breakTime(int time){return routine==null?time>=11000&&time<12500:routine.social(time);}
     private BlockPos shelf,supplies;
     private boolean stocking;
+    private int surveyBarAt;
+    private boolean inStaffAisle(){
+        var side=work.subtract(station);
+        var offset=position().subtract(Vec3.atBottomCenterOf(work));
+        return Math.abs(offset.y)<.4&&offset.horizontalDistanceSqr()<36
+            &&Math.abs(offset.x*side.getX()+offset.z*side.getZ())<.8;
+    }
+    // The saved workplace identifies the member of staff for orders. Only
+    // move their resting spot, keeping both feet on the connected staff aisle.
+    private BlockPos barWindow(ServerLevel w,int time){
+        var town=Town.find(w,work);
+        if(town==null)return work;
+        for(var site:town.premises)if(site.role()==Trade.TAVERN&&site.covers(town,work)){
+            var layout=new BarLayout(w,town,site.lot());
+            var side=work.subtract(station);
+            int patrol=server()?Math.floorMod(time/230+getId(),3)-1:0;
+            var preferred=work.offset(patrol*side.getZ(),0,-patrol*side.getX());
+            BlockPos nearest=null;
+            for(int row=1;row<site.lot().depth();row++){
+                var rail=town.at(site.lot(),2,1,row);
+                if(!layout.clearWindow(rail)||!ages.ServingTray.counter(w.getBlockState(rail)))continue;
+                var stand=rail.offset(side);
+                if(!stand.equals(layout.approach(rail)))continue;
+                if(stand.equals(preferred))return stand;
+                if(nearest==null||stand.distSqr(work)<nearest.distSqr(work))nearest=stand;
+            }
+            return nearest==null?work:nearest;
+        }
+        return work;
+    }
     private BlockPos counter(ServerLevel w,int time){
         stocking=false;
-        if(server()){
-            // Patrol the back of the bar, facing the patrons at each stop.
-            int offset=Math.floorMod(time/230+getId(),3)-1;
-            if(offset==0)return work;
-            var side=work.subtract(station);
-            var step=new BlockPos(offset*side.getZ(),0,-offset*side.getX());
-            shelf=work.offset(step);
-            supplies=station.offset(step);
-            stocking=true;
+        if(trade()==Trade.TAVERN){
+            if(shelf==null||tickCount>=surveyBarAt){
+                surveyBarAt=tickCount+40;
+                shelf=barWindow(w,time);
+                supplies=station.offset(shelf.subtract(work));
+            }
+            stocking=!shelf.equals(work);
             return shelf;
         }
         if(routine==null||!routine.stocking(time)||!Architecture.residence(trade())||Law.officer(this))return work;
@@ -497,7 +513,6 @@ public class Resident extends PathfinderMob {
     }
     boolean claims(BlockPos pos){return claim!=null&&claim.pos().equals(pos)&&tickCount<arriveBy;}
     void prepareForGame(ServerLevel level){
-        stopWiping();
         if(stepOff!=null||dining)leaveSeat(level);
         claim=null;
         destination=null;
@@ -628,10 +643,7 @@ public class Resident extends PathfinderMob {
         super.customServerAiStep(level);
         if(home==null||isPassenger())return;
         if(stepOff!=null)leaveSeat(level);
-        if(traffic.yieldDoor(level,this)||Games.playing(this)||Dining.attend(level,this)){
-            stopWiping();
-            return;
-        }
+        if(traffic.yieldDoor(level,this)||Games.playing(this)||Dining.attend(level,this))return;
         if((trade()==Trade.GUARD||trade()==Trade.BARRACKS||trade()==Trade.INNKEEPER)&&Law.patrol(level,this)){
             claim=null;
             turns.clear();
@@ -665,10 +677,7 @@ public class Resident extends PathfinderMob {
             triedSeat=false;
         }
         boolean shift=day!=null?day.duty(time):time>=500&&time<10000;
-        if(!shift){
-            stocking=false;
-            stopWiping();
-        }
+        if(!shift)stocking=false;
         boolean walking=!night&&!shift&&!breakTime(time)&&time>=10000&&trade().ordinal()<6&&aisle==null;
         if(day!=null)walking=!night&&!shift&&!breakTime(time)&&time>=9000;
         else if(!walking&&time>=10600&&time<11000&&trade().ordinal()>=6)walking=true;
@@ -693,7 +702,9 @@ public class Resident extends PathfinderMob {
         }
         if(!turns.isEmpty())target=turns.peek();
         if(!level.hasChunkAt(target))return;
-        if(!turns.isEmpty()||distanceToSqr(Vec3.atBottomCenterOf(target))>0.82
+        // Do not stop in the previous bay, behind a pillar beside the window.
+        boolean barStop=shift&&!retreat&&trade()==Trade.TAVERN&&target.equals(shelf);
+        if(!turns.isEmpty()||distanceToSqr(Vec3.atBottomCenterOf(target))>(barStop?.12:.82)
                 ||meeting!=null&&FootTraffic.approach(level,blockPosition())){
             sample(false);
             if(walkAisle(level,target))return;
@@ -713,9 +724,11 @@ public class Resident extends PathfinderMob {
         }else if(breakTime(time)&&!triedSeat&&trade()!=Trade.INNKEEPER){
             findSeat(level);
         }else if(shift&&!retreat){
-            boolean present=!level.getBlockState(station).isAir();
+            boolean present=!level.getBlockState(barStop?supplies:station).isAir();
             sample(present);
             if(present){
+                if(trade()==Trade.TAVERN&&getMainHandItem().isEmpty()&&getOffhandItem().isEmpty()
+                        &&!isUsingItem()&&Dining.polish(level,this))return;
                 var facing=stocking?supplies:station;
                 float yaw=(float)Math.toDegrees(Math.atan2(target.getX()-facing.getX(),facing.getZ()-target.getZ()));
                 setYRot(yaw);
@@ -734,6 +747,11 @@ public class Resident extends PathfinderMob {
         if(level() instanceof ServerLevel w&&schedule(w)!=null){
             if(!Hours.open(trade(),w)||!routine.duty(time))return false;
             if(trade()==Trade.INNKEEPER)return distanceToSqr(Vec3.atBottomCenterOf(work))<=9;
+            // Interaction ends an idle job before the trade menu rechecks its
+            // owner. Keep the conversation open anywhere along the same aisle.
+            if(trade()==Trade.TAVERN&&(Dining.idle(this)||talking>0&&inStaffAisle()
+                    ||shelf!=null&&distanceToSqr(Vec3.atBottomCenterOf(shelf))<=4
+                        &&!w.getBlockState(supplies).isAir()))return true;
             return distanceToSqr(Vec3.atBottomCenterOf(work))<=4&&!w.getBlockState(station).isAir();
         }
         if(trade()==Trade.INNKEEPER&&time>=10000&&time<12500)return true;
@@ -744,7 +762,7 @@ public class Resident extends PathfinderMob {
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND||isSleeping())return InteractionResult.PASS;
         if(!level().isClientSide()){
-            stopWiping();
+            Dining.interruptPolish(this);
             getNavigation().stop();
             talking=45;
             getLookControl().setLookAt(player,60,45);

@@ -163,7 +163,7 @@ public final class TavernTest implements FabricClientGameTest {
             for(int v=3;v<end;v++){
                 var top=w.getBlockState(town.at(lot,2,3,v));
                 boolean brace=end==8&&(v==3||v==7);
-                if(!Decor.id(w.getBlockState(town.at(lot,2,1,v))).equals("bar_counter")
+                if(!(w.getBlockState(town.at(lot,2,1,v)).getBlock() instanceof ages.BarCounter)
                         ||(brace?!Decor.id(top).equals("knee_brace"):!top.isAir()))
                     throw new AssertionError("Obstructed stone counter at bay "+v+" "+lot);
             }
@@ -277,7 +277,7 @@ public final class TavernTest implements FabricClientGameTest {
             if(!placed.isEmpty())throw new AssertionError("Unusable seats "+placed);
             for(int v:plan.stools(lot)){
                 var rail=town.at(lot,2,1,v);
-                if(!Decor.id(w.getBlockState(rail)).equals("bar_counter")||!w.getBlockState(rail.above()).isAir())
+                if(!(w.getBlockState(rail).getBlock() instanceof ages.BarCounter)||!w.getBlockState(rail.above()).isAir())
                     throw new AssertionError("Blocked serving window "+rail);
             }
             int[] rows=plan.boards(lot);

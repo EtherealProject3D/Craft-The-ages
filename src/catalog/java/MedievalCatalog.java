@@ -63,8 +63,12 @@ public final class MedievalCatalog {
         write(ROOT+"models/block/"+id+".json","{\"parent\":\"minecraft:block/block\","+display+
             "\"textures\":"+dictionary(materials)+",\"elements\":["+String.join(",",mesh.elements(id))+"]}");
     }
+    static final Map<String,String> VESSELS=Map.of(
+        "bar_counter","empty_tankard","back_bar_counter","empty_tankard",
+        "glass_counter","empty_glass","back_glass_counter","empty_glass",
+        "goblet_counter","empty_goblet","back_goblet_counter","empty_goblet");
     static String vesselLoot(){
-        String vessel=name.equals("glass_counter")?"empty_glass":"empty_tankard";
+        String vessel=VESSELS.get(name);
         var counts=new StringJoiner(",");
         for(int i=0;i<=4;i++)counts.add("{\"type\":\"minecraft:set_count\",\"count\":"+i+
             ",\"condition\":{\"type\":\"minecraft:match_block\",\"blocks\":\"crafttheages:"+name+"\",\"state\":{\"mugs\":\""+i+"\"}}}");
@@ -84,8 +88,10 @@ public final class MedievalCatalog {
                 models.put(",tray=empty",base+"_empty");
                 models.put(",tray=away",base+"_away");
             }
-            case "bar_counter","glass_counter"->{for(int i=0;i<=4;i++)models.put(",mugs="+i,i==4?base:base+"_"+i);}
-            default->models.put("",base);
+            default->{
+                if(VESSELS.containsKey(name))for(int i=0;i<=4;i++)models.put(",mugs="+i,i==4?base:base+"_"+i);
+                else models.put("",base);
+            }
         }
         var states=new StringJoiner(",");
         int y=0;
@@ -99,7 +105,7 @@ public final class MedievalCatalog {
         double size=Math.max(12,Math.max(extent[4]-extent[1],Math.max(extent[3]-extent[0],extent[5]-extent[2])));
         double scale=Math.round(1000*10/size)/1000.0;
         double up=Math.round((8-(extent[4]+extent[1])/2)*scale*10)/10.0;
-        int yaw=name.equals("glass_counter")||name.equals("bar_counter")?29:name.endsWith("_sign")||name.startsWith("guild_")&&extent[2]<0?253:209;
+        int yaw=VESSELS.containsKey(name)&&!name.startsWith("back_")?29:name.endsWith("_sign")||name.startsWith("guild_")&&extent[2]<0?253:209;
         String gui="\"display\":{\"gui\":{\"rotation\":[25,"+yaw+",0],\"translation\":[0,"+up+",0],\"scale\":"+coord(scale,scale,scale)+"}}";
         write(ROOT+"models/block/"+name+".json","{\"parent\":\"minecraft:block/block\","+gui+
             ",\"textures\":"+dictionary(textures)+",\"elements\":["+String.join(",",elements)+"]}");
@@ -111,7 +117,7 @@ public final class MedievalCatalog {
         write("data/crafttheages/loot_table/blocks/"+name+".json",
             "{\"type\":\"minecraft:block\",\"modifier\":{\"type\":\"minecraft:explosion_decay\"},"+
             "\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":"+quoted(NS+name)+condition+"}]}"+
-            (name.equals("bar_counter")||name.equals("glass_counter")?vesselLoot():"")+"]}");
+            (VESSELS.containsKey(name)?vesselLoot():"")+"]}");
         rows.append(name).append('\t').append(plate).append('\t').append(kind);
         for(double v:extent)rows.append('\t').append(number(v));
         rows.append('\n');
@@ -432,7 +438,7 @@ public final class MedievalCatalog {
         counterLayer(D,0,2,3,corner);
         // At an inside corner the two end posts meet without an inset panel.
         double post=2.5;
-        boolean shelves=id.equals("bar_counter")||id.equals("glass_counter");
+        boolean shelves=VESSELS.containsKey(id);
         if(shelves){
             // Keep the public panel and rail. Open the south side towards the keeper.
             b(wood,0,2,4,16,14,6);
@@ -451,15 +457,64 @@ public final class MedievalCatalog {
             b(C,0,2,0,corner?1:16,3,1);
             if(!corner)for(int x:new int[]{2,13})b(K,x,1.5,1,x+1,2.5,4);
         }
-        if(shelves)for(int i=0;i<4;i++){
-            snapshot(id+"_"+i,"");
-            if(id.equals("glass_counter"))GlassCatalog.glass(i%2==0?4.75:11.25,i<2?2:8.5,12.75,.88,null);
-            else tankard(i%2==0?4:10.5,i<2?2:8.5,12.75,.88,null);
-        }
+        if(shelves)stockShelves(id,12.75);
         if(id.equals("sales_counter"))for(int x=0;x<4;x++)for(int z=0;z<5;z++){
             String mat=(x+z)%2==0?V:T;
             b(mat,4+x*2,16,1+z*2,6+x*2,16.2,3+z*2);
             if(z<2)b(mat,4+x*2,14-z*2,.75,6+x*2,16-z*2,1);
+        }
+    }
+    static void stockShelves(String id,double z){
+        for(int i=0;i<4;i++){
+            snapshot(id+"_"+i,"");
+            double x=i%2==0?4.75:11.25,y=i<2?2:8.5;
+            switch(VESSELS.get(id)){
+                case "empty_glass"->GlassCatalog.glass(x,y,z,.88,null);
+                case "empty_goblet"->goblet(x,y,z,.8,false);
+                case "empty_tankard"->tankard(x-.75,y,z,.88,null);
+                default->throw new IllegalArgumentException(id);
+            }
+        }
+    }
+    // Against a wall the work side faces the placer. The plinth and oak slab
+    // run through to the wall so the sink and shelves can be joined in either order.
+    static void backBar(String id){
+        start(id);
+        b(D,0,0,1,16,2,16);
+        for(int x:new int[]{0,15}){
+            b(W,x,2,1,x+1,14,16);
+            for(int y:new int[]{3,12})b(C,x,y,.75,x+1,y+.65,1);
+        }
+        if(id.equals("bar_basin")){
+            b(W,1,2,2,15,14,16);
+            for(double x:new double[]{1.25,8.25}){
+                b(D,x,2.5,1.25,x+6.5,13.5,2);
+                b(FLOOR,x+.7,3.25,1.125,x+5.8,12.75,1.25);
+            }
+            for(int x:new int[]{6,9})b("@aged_brass",x,8,.5,x+1,9.5,1.125);
+            // A folded linen towel hangs from the left door.
+            b(T,2,6,.375,5.25,13.5,1.125);
+            b(T,2,13.5,.375,5.25,13.875,2);
+            b(N,2,6.75,.25,5.25,7.25,.375);
+            b(N,2,7.625,.25,5.25,7.875,.375);
+            // Cut the opening through both layers. The copper lip is flush with
+            // the adjoining worktops and the water sits below the rim.
+            cupWall(FLOOR,8,14,8,15,8,6.25);
+            cupWall(O,8,15,8,16,8,6.25);
+            cupWall(C,8,14,8,15.625,6.25,5.25);
+            cupWall("cut_copper",8,15.625,8,16,6.25,5.25);
+            for(double x:new double[]{2.75,12.25})for(double z:new double[]{2.75,12.25})
+                b(C,x,14,z,x+1,16,z+1);
+            b("light_blue_concrete",2.75,14,2.75,13.25,14.75,13.25);
+            b("packed_ice",4.5,14.75,5,7.5,14.8,5.5);
+            b("packed_ice",7.5,14.75,5.5,8.5,14.8,6);
+            b("packed_ice",9.25,14.75,10,11.5,14.8,10.5);
+        }else{
+            b(W,1,2,14,15,14,16);
+            b(D,1,7.5,1,15,8.5,14);
+            b(FLOOR,0,14,0,16,15,16);
+            b(O,0,15,0,16,16,16);
+            stockShelves(id,3.25);
         }
     }
     static void legs(String wood,int size,int start,int height){
@@ -474,6 +529,25 @@ public final class MedievalCatalog {
             double lo=side<0?-outer:inner,hi=side<0?-inner:outer;
             b(material,x-outer,y,z+lo,x+outer,top,z+hi);
             b(material,x+lo,y,z-inner,x+hi,top,z+inner);
+        }
+    }
+    // A stepped foot, a knopped stem and a rolled lip. The brass accents match the wine cask.
+    static void goblet(double x,double y,double z,double k,boolean wine){
+        String brass="@aged_brass";
+        b(G,x-1.65*k,y,z-1.65*k,x+1.65*k,y+.35*k,z+1.65*k);
+        b(brass,x-1.12*k,y+.35*k,z-1.12*k,x+1.12*k,y+.6*k,z+1.12*k);
+        b(G,x-.42*k,y+.6*k,z-.42*k,x+.42*k,y+2.45*k,z+.42*k);
+        b(brass,x-.7*k,y+1.35*k,z-.7*k,x+.7*k,y+1.8*k,z+.7*k);
+        b(G,x-1.1*k,y+2.45*k,z-1.1*k,x+1.1*k,y+2.85*k,z+1.1*k);
+        b(G,x-1.65*k,y+2.85*k,z-1.65*k,x+1.65*k,y+3.35*k,z+1.65*k);
+        b(brass,x-2*k,y+3.35*k,z-2*k,x+2*k,y+3.7*k,z+2*k);
+        cupWall(G,x,y+3.7*k,z,y+5.6*k,2*k,1.65*k);
+        cupWall(brass,x,y+5.6*k,z,y+5.85*k,2*k,1.65*k);
+        cupWall(G,x,y+5.85*k,z,y+6.25*k,2.25*k,1.65*k);
+        if(wine){
+            b("nether_wart_block",x-1.65*k,y+3.7*k,z-1.65*k,x+1.65*k,y+5.8*k,z+1.65*k);
+            b(A,x-1.32*k,y+5.8*k,z-1.2*k,x-.9*k,y+5.86*k,z+.1*k);
+            b(A,x-.9*k,y+5.8*k,z-1.2*k,x-.35*k,y+5.86*k,z-.8*k);
         }
     }
     static void tankard(double x,double y,double z,double k,String liquid){
@@ -529,9 +603,8 @@ public final class MedievalCatalog {
             b(T,7.5,11.6,5,8.8,12.1,6);
             b(T,7.6,10.3,5,8.45,11.6,5.35);
         }else if(liquid!=null){
-            String shine=id.equals("wine")?"red_wool":"yellow_wool";
-            b(shine,5.25,11.625,6.3,5.8,11.7,7.9);
-            b(shine,5.8,11.625,6.3,6.5,11.7,6.8);
+            b(H,5.25,11.625,6.3,5.8,11.7,7.9);
+            b(H,5.8,11.625,6.3,6.5,11.7,6.8);
         }
         textures.put("particle","minecraft:block/copper_block");
         servingModel(id);
@@ -973,9 +1046,19 @@ public final class MedievalCatalog {
         BeverageCatalog.dispensers();
         counter("glass_counter",W,D,C,false);
         start("bar_outside_corner");GlassCatalog.outsideCorner();
+        counter("goblet_counter",W,D,C,false);
+        backBar("bar_basin");
+        backBar("back_bar_counter");
+        backBar("back_glass_counter");
+        backBar("back_goblet_counter");
         finish();
         locale.put("block.crafttheages.bar_counter","Bar Counter · Tankards");
         locale.put("block.crafttheages.glass_counter","Bar Counter · Glasses");
+        locale.put("block.crafttheages.goblet_counter","Bar Counter · Gold Goblets");
+        locale.put("block.crafttheages.bar_basin","Bar Wash Basin");
+        locale.put("block.crafttheages.back_bar_counter","Back Bar Counter · Tankards");
+        locale.put("block.crafttheages.back_glass_counter","Back Bar Counter · Glasses");
+        locale.put("block.crafttheages.back_goblet_counter","Back Bar Counter · Gold Goblets");
         locale.put("block.crafttheages.bar_corner","Bar Counter · Inside Corner");
         locale.put("block.crafttheages.bar_outside_corner","Bar Counter · Outside Corner");
         locale.put("block.crafttheages.tapped_cask","Ale Cask");
@@ -985,8 +1068,16 @@ public final class MedievalCatalog {
             write("data/minecraft/tags/"+type+"/beds.json","{\"values\":[\"crafttheages:oak_bed\"]}");
         serving("ale",T);
         serving("cider","honeycomb_block");
-        serving("wine","nether_wart_block");
         serving("mead","gold_block");
+        for(String id:List.of("empty_goblet","wine")){
+            textures.clear();mesh.clear();
+            extent=new double[]{48,48,48,-16,-16,-16};
+            goblet(8,4,8,1.28,id.equals("wine"));
+            textures.put("particle","minecraft:block/gold_block");
+            servingModel(id);
+        }
+        write(ROOT+"items/empty_goblet.json","{\"model\":{\"type\":\"minecraft:model\",\"model\":\"crafttheages:item/empty_goblet\"}}");
+        locale.put("item.crafttheages.empty_goblet","Empty Gold Goblet");
         GlassCatalog.items();
         PlateCatalog.items();
         serving("empty_tankard",null);

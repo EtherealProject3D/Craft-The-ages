@@ -64,13 +64,14 @@ public final class FarmGoods {
             food(s,s.contains("meat")?8:s.equals("jerky")?6:4,false);
         Ages.add("empty_tankard",p->p);
         Ages.add("empty_glass",p->p);
+        Ages.add("empty_goblet",p->p);
         Ages.add("empty_plate",p->p);
         // Keep existing fruit press and brewery IDs. Only marked servings borrow a vessel.
         for(String name:DRINKS){
             var key=ResourceKey.create(Registries.ITEM,Ages.id(name));
             var food=new net.minecraft.world.food.FoodProperties.Builder()
                 .nutrition(name.equals("water")?0:4).saturationModifier(.55f).alwaysEdible().build();
-            var item=new Tankards.Drink(new Item.Properties().setId(key).food(food,Consumables.DEFAULT_DRINK),Beverages.glass(name));
+            var item=new Tankards.Drink(new Item.Properties().setId(key).food(food,Consumables.DEFAULT_DRINK),Vessel.forDrink(name));
             Ages.ITEMS.put(name,Registry.register(BuiltInRegistries.ITEM,key,item));
             if(name.equals("apple_juice")||name.equals("grape_juice"))FRESH.add(item);
         }

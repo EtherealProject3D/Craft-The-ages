@@ -1,18 +1,20 @@
 # Working Taverns
 
-**Beta 3.1 Build 1.20** · `0.4.0-beta.3.1-build.1.20` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.21** · `0.4.0-beta.3.1-build.1.21` · Minecraft Java 26.3 · Fabric
 
 ## Getting there
 
-1. Restart Minecraft on Build 1.20. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
+1. Restart Minecraft on Build 1.21. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
 2. **Starting without a save?** Create a fresh Creative Superflat world with commands enabled. Choose **F7 → Buildings → Hospitality → Tavern → Workshop** or run `/ages design workshop`. The site needs clear ground.
 3. The first visit builds [all 15 taverns](town-design.md#tavern-workshop-01) and sets the clock to 17:00. Each Creative player can collect 64 nickel once for orders. Leave a free inventory slot. For LAN, [update both computers](multiplayer-update.md#later-updates) and have the host open the world to LAN. Guests only need to join.
 
 ## Staff and equipment
 
-At an open tavern with a working tray station, watch a seated NPC order. The keeper or server visits the guest, collects the order behind the bar and brings the tray to the table. The guest takes the food or drink after delivery. Between orders, staff sometimes wipe a glass or tankard with a striped towel. This idle animation leaves the counter stock available for orders.
+At an open tavern with a working tray station, watch a seated NPC order. The keeper or server visits the guest, collects the order behind the bar and brings the tray to the table. The guest takes the food or drink after delivery.
 
-Look for a **gold goblet** on the dark Wine Cask and a **bunch of grapes** on the pale Grape Juice Cask. Both keep their original contents in existing builds.
+Between orders, staff sometimes take a tankard, glass or gold goblet off a shelf and polish it nearby with a striped towel. One space opens up on the shelf until the vessel goes back. After a guest finishes a drink, staff collect the empty vessel, rinse it at a **Bar Wash Basin** if one is within reach, wipe it and return it to a matching shelf.
+
+Both purple-striped casks keep their original contents in existing builds. Look for a **gold goblet** on the dark Wine Cask and a **bunch of grapes** on the pale Grape Juice Cask.
 
 ## Visiting and editing
 
@@ -57,12 +59,24 @@ You choose where to hang each banner. Placing one changes only the decoration. T
 
 ## Refit a bar in Creative
 
-An existing workshop keeps your edits and its original equipment. For the new defaults, start a separate workshop on fresh ground. To keep working in your own save, open **CTA - Tavern Furnishings** in the Creative inventory. It also includes an empty plate and seven plated meals for previewing the dishes. Order at a table to test pickup and cleanup.
+**Keep your existing world.** Restart Minecraft and reopen the workshop. Your edits and equipment stay in place. In **CTA - Tavern Furnishings**, choose **Bar Counter · Gold Goblets** and replace one spare straight section of the front bar at each of these nine plots.
 
-1. **Add glass storage.** Replace a straight counter with **Bar Counter · Glasses**. Keep at least one **Bar Counter · Tankards**. Each holds four matching vessels on two shelves. Creative placement fills both shelves. Survival placement leaves them empty. On your own counter, use an **Empty Glass** or **Empty Copper Tankard** to stock it, or sneak and right-click with an empty hand to take one. Staff skip counters with dice trays on top.
-2. **Add a tap.** Put a **Water Cistern** on the glass counter for free water. For other drinks, try a **Milk Churn**, an apple, grape or berry juice dispenser, or a lemonade dispenser. Each of these six drinks also has a pale wooden cask that serves the same purpose. All ten casks are in this tab. Find filled drinks in **CTA - Food & Drink**.
-3. **Set the tray station.** Place a **Serving Tray** on either straight counter or on **Bar Counter · Inside Corner** or **Bar Counter · Outside Corner**. The corner pieces turn the footrail and have no shelves. To use a different surface, sneak while placing the tray. A working station shows an empty tray. Leave a clear approach for staff. A Dice Tray is a separate game piece. A loaded tray placed on an ordinary table is decoration.
-4. **Leave an aisle.** Move equipment between orders and remove the old station if you want staff to use the new one. Keep counters on the ground floor and taps and trays at floor or counter height inside the original tavern walls. Leave a clear square beside each piece with a two-block-high path to the entrance. Staff skip sealed rooms, upstairs, patios and extensions beyond the original footprint.
+| Tavern serving wine | Compact | Standard | Grand |
+| --- | --- | --- | --- |
+| Merchant's House | A2 | B2 | C2 |
+| Stone Taproom | A3 | B3 | C3 |
+| Garden Tavern | A5 | B5 | C5 |
+
+New taverns that serve wine already have a straight goblet counter in the front bar. Alehouses and Games Halls use tankards and glasses. Keep at least one stocked counter of each type the tavern needs. Staff skip shelves under dice trays.
+
+1. **Choose the counter.** Place a front **Bar Counter** from the guest side so the foot rail faces you and staff can see the shelves. To keep the front bar intact, add a **Back Bar Counter · Gold Goblets** behind the staff instead. The back counters come in **Tankards**, **Glasses** and **Gold Goblets**. They have no foot rail. Stand in the staff aisle when placing one so the shelves face you.
+2. **Stock the shelves.** Each straight counter holds four matching vessels across two shelves. Creative placement fills it. Survival placement leaves it empty. Right-click your counter with an **Empty Copper Tankard**, **Empty Glass** or **Empty Gold Goblet** to add one. Sneak and right-click with an empty hand to take one.
+3. **Check the taps.** Keep a **Wine Cask** within reach of staff at the nine plots above. Put a **Water Cistern** on the glass counter for free water. Try a **Milk Churn**, a juice dispenser or a lemonade dispenser. A pale wooden cask for the same drink also works. Find all ten casks in **CTA - Tavern Furnishings** and the filled drinks in **CTA - Food & Drink**.
+4. **Set the tray station.** Place a **Serving Tray** on any straight counter or on **Bar Counter · Inside Corner** or **Bar Counter · Outside Corner**. Corners turn the foot rail and have no shelves. To use a different surface, sneak while placing the tray. A working station shows an empty tray. A loaded tray placed on an ordinary table is decoration.
+5. **Add a basin if you like.** Place a **Bar Wash Basin** beside the back counters while standing in the staff aisle. The striped towel faces you. Look for water below the copper rim. Leave the top clear. Staff can still wipe and return vessels when there is no basin.
+6. **Leave an aisle.** Move equipment between orders and remove the old station if you want staff to use the new one. Keep counters and basins on the ground floor and taps and trays at floor or counter height inside the original tavern walls. Leave a clear square beside each piece with a two-block-high path to the entrance. Staff skip sealed rooms, upstairs, patios and extensions beyond the original footprint.
+
+The furnishings tab also includes an empty plate and seven plated meals for previewing the dishes. Order at a table to test pickup and cleanup.
 
 ## Move tables and chairs
 
@@ -76,21 +90,31 @@ Move furniture between games and orders. Keep it on the ground floor inside the 
 
 The letter sets the size (A compact, B standard, C grand). The number sets the menu. All newly generated bars serve free water in a glass alongside the drinks below.
 
-| Plots | Tavern | Copper tankards | Other glasses |
-| --- | --- | --- | --- |
-| A1, B1, C1 | Alehouse | Ale, cider, mead | Milk, apple juice |
-| A2, B2, C2 | Merchant's House | Ale, cider, wine | Grape juice, apple juice |
-| A3, B3, C3 | Stone Taproom | Ale, cider, wine, mead | Milk, berry juice |
-| A4, B4, C4 | Games Hall | Ale, cider, mead | Apple juice, berry juice |
-| A5, B5, C5 | Garden Tavern | Cider, wine, mead | Grape juice, berry juice, lemonade |
+| Plots | Tavern | Copper tankards | Gold goblets | Other drinks in glasses |
+| --- | --- | --- | --- | --- |
+| A1, B1, C1 | Alehouse | Ale, cider, mead | — | Milk, apple juice |
+| A2, B2, C2 | Merchant's House | Ale, cider | Wine | Grape juice, apple juice |
+| A3, B3, C3 | Stone Taproom | Ale, cider, mead | Wine | Milk, berry juice |
+| A4, B4, C4 | Games Hall | Ale, cider, mead | — | Apple juice, berry juice |
+| A5, B5, C5 | Garden Tavern | Cider, mead | Wine | Grape juice, berry juice, lemonade |
 
 A drink appears on the tavern menu when staff can reach its tap. Any tavern can add another nonalcoholic option by installing its dispenser or cask. Alcohol choices stay specific to the house. Even free water needs a clean glass.
 
-To update a bar with the old ale, cider and wine trio, swap wine for mead in Alehouses and Games Halls. Swap ale for mead in Garden Taverns. Give Stone Taprooms a fourth cask for mead. Merchant's Houses can keep their three casks. Look for grain on ale, an apple on cider, grapes on wine and a honeycomb on mead.
+To update a bar with the old ale, cider and wine trio, swap wine for mead in Alehouses and Games Halls. Swap ale for mead in Garden Taverns. Give Stone Taprooms a fourth cask for mead. Merchant's Houses can keep their three casks. Look for grain on ale, an apple on cider, a gold goblet on wine and a honeycomb on mead. Grapes mark grape juice.
 
 ## Playtest route
 
 Taverns open from 16:00 to 02:00. Use F7 to return to evening if needed. This route assumes the taps and shelves listed above are in place. In Survival, arrive hungry to eat a meal. You can drink at full hunger.
+
+### Wine service and cleaning
+
+1. **B2, front counter.** Visit with `/ages design B2`. Start with one full goblet counter and no basin. Wait for a quiet moment and count four goblets. Order wine and water at a table. Watch the server take one goblet and one glass. Check that the wine arrives in a gold goblet and the water in a glass. Pick up each drink separately.
+2. **B2, returns without a basin.** Finish both drinks while seated. Follow the empty vessels from the table to the towel and back to their matching shelves. When service settles, check that the goblet count is back to four.
+3. **A5, back counter and basin.** Between orders, move the goblet supply to a single **Back Bar Counter · Gold Goblets**. Add a **Bar Wash Basin** where staff can reach it. Check that the counter has no foot rail and that the water sits below the rim. Sit at a games table, choose **Call server** and order wine. Pick it up and finish it while seated. Watch for the rinse, towel wipe and return to the back counter.
+4. **A5, between orders.** Watch a keeper polish a vessel by the shelves. Check that one vessel disappears from the matching shelf while the keeper holds it and returns when the towel goes away. Save and reopen the workshop. Check the counter placement, basin and shelf stock.
+5. **C3, stone pillars.** Watch the keeper and server between orders. Leave two or more stocked counters facing the aisle at clear openings. Each worker should change counters between wipes when another is free. Talk to the keeper during a wipe and check that the borrowed cup goes back before the bar menu opens.
+
+### Other workshop checks
 
 1. **B1, table pickup.** Sit in a dining chair. Order water and bread together and stay seated. Check that only the bread costs nickel. Right-click near the bread. Check that you get plain bread and the empty plate stays on the table. Pick up the water separately. Finish the drink while seated. Watch staff clear the plate and return the glass to its shelf.
 2. **C3, moved equipment.** Move the mead cask and tray station, then order mead at a table. Follow the server from the tankard shelf to the new tap and back to the new station after delivery. Check the tankard count after cleanup. Save, reopen and check that the old station stays gone.

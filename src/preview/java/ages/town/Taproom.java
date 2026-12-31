@@ -212,6 +212,7 @@ final class Taproom {
                 deco(2,2,v,"stone_plinth",left);
             }else{
                 if(v==end&&rearPass)deco(2,1,v,"bar_corner",front);
+                else if(v==5&&ages.Beverages.drinks(theme).contains("wine"))deco(2,1,v,"goblet_counter",left);
                 else deco(2,1,v,v==2&&frontPass?"bar_corner":v==4&&workshopDetails?"glass_counter":"bar_counter",left);
                 if(post)m.set(2,2,v,OAK_FENCE);
                 else if(v==4&&workshopDetails)deco(2,2,v,"water_cistern",left);

@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.20** · `0.4.0-beta.3.1-build.1.20` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.21** · `0.4.0-beta.3.1-build.1.21` · Minecraft Java 26.3 · Fabric
 
 Keep up to 54 building materials within reach with the [Creative hotbar](working-taverns.md#creative-hotbar). Existing workshops keep their edits.
 
@@ -23,7 +23,7 @@ In a fresh Creative Superflat world with commands enabled, choose **F7 → Build
 | Standard · 11 × 12 | B1 | B2 | B3 | B4 | B5 |
 | Grand · 13 × 15 | C1 | C2 | C3 | C4 | C5 |
 
-The 15 original layouts have 43 game boards in total. New towns use the revised buildings introduced in Build 1.10. In existing towns, you can [move tavern boards and seats](working-taverns.md#move-tables-and-chairs) without rebuilding the town.
+The 15 original layouts have 43 game boards in total. New towns use the revised buildings introduced in Build 1.10. In existing towns, you can [move tavern boards and seats](working-taverns.md#move-tables-and-chairs) without rebuilding the town. For wine service in an older workshop, [add a gold goblet counter](working-taverns.md#refit-a-bar-in-creative) to plots 2, 3 and 5 in each size.
 
 | Style | Game boards in A / B / C | Changes in new towns |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ Sit in a dining chair during service (taverns 16:00–02:00, inns 06:00–22:00)
 
 1. Choose up to two different items. On longer menus, use **More >** and **< Back** to switch pages. Click **Order** or **For me**. Choose **Round** to buy the same order for everyone seated at the table. Stay seated until delivery. The buyer pays on delivery. Leaving early cancels an undelivered order.
 2. **Right-click the tabletop near your serving to pick it up.** Staff set drinks and plated food at each guest's place. Collect one item per click. Each guest can only pick up their own servings. With a full inventory, make room and try again. Collect the last order before calling for another with an empty hand.
-3. Take the food off the plate. The empty plate stays on the table for staff to collect. Hold **Use** to eat or drink. Finish your drink while seated to leave the empty glass or tankard. In taverns, check the matching counter for returned glasses and tankards. Eating and drinking inside inns and taverns stay quiet even for listeners outside. The room ambience and optional music continue.
+3. Take the food off the plate. The empty plate stays on the table for staff to collect. Hold **Use** to eat or drink. Finish your drink while seated to leave the empty glass, tankard or gold goblet. In taverns, watch staff wipe the vessel and return it to a matching shelf. If they can reach a **Bar Wash Basin**, they rinse it there first. Eating and drinking inside inns and taverns stay quiet even for listeners outside. The room ambience and optional music continue.
 
 Seated NPC diners request their own orders during service hours. A waiting player gets the next turn ahead of waiting NPCs. Orders already underway finish first. Tavern staff fetch each drink, deliver the tray and return the empty vessel to the shelf. NPCs leave the last four portions of stocked items for players. Free water has no stock limit.
 
@@ -230,7 +230,7 @@ For a targeted server check, set `$env:CTA_TOWN_TEST` to one of the selectors be
 | --- | --- |
 | `workshopWorld` | Generate all 15 plots, inspect staff and seats, revisit after an edit |
 | `dice`, `board`, `patrons` | Standing dice, a player-built table and visitors yielding a board |
-| `counters`, `mugs`, `bar`, `compact` | Shelf stock, tray return, orders, cleanup and cancellation |
+| `counters`, `mugs`, `bar`, `compact` | Front and back counter stock, gold goblets, tray return, orders, cleanup and cancellation |
 | `glasses`, `layout` | Separate glass stock, relocated taps and tray stations, custom surfaces and blocked aisles |
 | `orders` | Two guests at one table, full inventory, repeated clicks and space for the empty plate |
 | `beds`, `luggage`, `guestBook`, `discs` | Bed placement and respawn, storage, signatures and jukebox records |

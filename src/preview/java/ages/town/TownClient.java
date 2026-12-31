@@ -128,13 +128,13 @@ public final class TownClient implements ClientModInitializer {
         final ItemStackRenderState cup=new ItemStackRenderState();
         final BlockModelRenderState cloth=new BlockModelRenderState(),stripe=new BlockModelRenderState();
         final float reach,lift,stroke,turn;
-        final boolean glass;
-        Polishing(float age,boolean glass){
-            this.glass=glass;
+        final boolean tankard;
+        Polishing(float age,boolean tankard){
+            this.tankard=tankard;
             float phase=Math.min(age,Resident.WIPE_TICKS-age);
-            reach=ease(phase/10);
-            lift=ease((phase-10)/14);
-            float rub=ease((phase-22)/6);
+            reach=ease(phase/8);
+            lift=ease((phase-8)/10);
+            float rub=ease((phase-14)/5);
             stroke=rub*(float)Math.sin(age*.41);
             turn=rub*(float)Math.cos(age*.41);
         }
@@ -167,7 +167,7 @@ public final class TownClient implements ClientModInitializer {
         }
     }
     // Render in model pixels so the towel can fold over the rim without
-    // equipping either prop or touching the tavern's real place settings.
+    // putting a second copy of the borrowed vessel in an equipment slot.
     private static final class BarTools extends RenderLayer<Appearance,HumanoidModel<Appearance>>{
         BarTools(Renderer renderer){super(renderer);}
         @Override public void submit(PoseStack pose,SubmitNodeCollector out,int light,Appearance s,float yaw,float pitch){
@@ -181,7 +181,7 @@ public final class TownClient implements ClientModInitializer {
             pose.rotate(Axis.YP,-.32f*p.stroke);
             pose.rotateDegrees(Axis.XP,180);
             pose.scale(13.6f,13.6f,13.6f);
-            if(!p.glass)pose.translate(1/16f,0,0);
+            if(p.tankard)pose.translate(1/16f,0,0); // Offset the handle.
             p.cup.submit(pose,out,light,OverlayTexture.NO_OVERLAY,s.outlineColor);
             pose.popPose();
 
@@ -223,10 +223,11 @@ public final class TownClient implements ClientModInitializer {
             super.extractRenderState(resident,state,partialTick);
             state.carrying=Dining.carrying(resident);
             state.polish=null;
-            if(resident.wipingGlassware()&&!state.carrying&&!state.isPassenger&&!state.isUsingItem&&!resident.isSleeping()
+            if(resident.wipingGlassware()&&!state.isPassenger&&!state.isUsingItem&&!resident.isSleeping()
                     &&resident.getMainHandItem().isEmpty()&&resident.getOffhandItem().isEmpty()){
                 String vessel=resident.wipingVessel();
-                var p=new Polishing(resident.wipeAge(partialTick),vessel.equals("empty_glass"));
+                var p=new Polishing(resident.wipeAge(partialTick),vessel.equals(ages.Vessel.TANKARD.emptyId));
+                state.carrying=false;
                 state.polish=p;
                 if(p.reach>=1){
                     itemModelResolver.updateForLiving(p.cup,new ItemStack(ages.Ages.item(vessel)),ItemDisplayContext.NONE,resident);

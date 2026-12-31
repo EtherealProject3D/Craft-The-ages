@@ -111,7 +111,7 @@ final class TableOrders {
             d.setItemTransform(ItemDisplayContext.NONE);
             d.setTransformation(new com.mojang.math.Transformation(offset(w,table),null,new Vector3f(drink?.65f:.45f),null));
             double shift=dishes.size()==1?0:i==0?-.19:.19;
-            double height=drink?((Tankards.Drink)item).glass()?1.165:1.145:1.006;
+            double height=drink?((Tankards.Drink)item).vessel==ages.Vessel.TANKARD?1.145:1.165:1.006;
             d.snapTo(edge.add(toward.z*shift,height,-toward.x*shift));
             if(!w.addFreshEntity(d))return false;
             staged.add(d);

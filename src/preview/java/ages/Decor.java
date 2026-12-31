@@ -112,8 +112,12 @@ public final class Decor {
             if(id.startsWith("guild_"))return new SignPiece(p,data);
             if(id.equals("luggage_chest"))return new LuggageChest(p,data);
             if(id.equals("serving_tray"))return new ServingTray(p,data);
-            if(id.equals("bar_counter")||id.equals("glass_counter"))return new BarCounter(p,data);
-            return new Piece(p,data);
+            return switch(id){
+                case "bar_counter","back_bar_counter"->new BarCounter(p,data,Vessel.TANKARD);
+                case "glass_counter","back_glass_counter"->new BarCounter(p,data,Vessel.GLASS);
+                case "goblet_counter","back_goblet_counter"->new BarCounter(p,data,Vessel.GOBLET);
+                default->new Piece(p,data);
+            };
         });
         CATALOG.put(id,new Entry(block,Integer.parseInt(data[1])));
         IDS.put(block,id);

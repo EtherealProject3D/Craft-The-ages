@@ -120,8 +120,8 @@ final class Market {
         var drinks=ages.Beverages.drinks(t.plan.pub(lot));
         return offers(t,TAVERN).stream().filter(line->{
             var g=line.good();
-            if(!(g.item() instanceof Tankards.Drink serving))return true;
-            return (serving.glass()||drinks.contains(g.key()))&&layout.tap(g.key())!=null;
+            if(!(g.item() instanceof Tankards.Drink))return true;
+            return (ages.Beverages.glass(g.key())||drinks.contains(g.key()))&&layout.tap(g.key())!=null;
         }).toList();
     }
     record Job(Resident.Trade client,Good good,int count,int pay){}
