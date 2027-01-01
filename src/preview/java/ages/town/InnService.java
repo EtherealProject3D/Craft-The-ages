@@ -45,9 +45,10 @@ final class InnService {
         if(tray==null)return null;
         BlockPos plating=null;
         if(required>=0){
-            plating=layout.nearest((pos,s)->!passes.contains(pos)&&KitchenBlocks.plates(s)>=required
+            plating=layout.nearest((pos,s)->!passes.contains(pos)&&Decor.id(s).equals("kitchen_serving_counter")
                 &&w.isEmptyBlock(pos.above())&&layout.reachable(pos.relative(s.getValue(HORIZONTAL_FACING)))
-                &&layout.reachable(pos.relative(s.getValue(HORIZONTAL_FACING).getOpposite())),tray);
+                &&layout.reachable(pos.relative(s.getValue(HORIZONTAL_FACING).getOpposite()))
+                &&(required==0||InnPlates.plan(w,layout,pos,required)!=null),tray);
             if(plating==null)return null;
         }
         return new BarService(w,t,l,layout,tray,plating);

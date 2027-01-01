@@ -37,13 +37,13 @@ public final class Decor {
     public static String id(BlockState state){return IDS.getOrDefault(state.getBlock(),"");}
     public static boolean backCabinet(BlockState state){
         return switch(id(state)){
-            case "back_bar_cabinet","back_bar_corner"->true;
+            case "back_bar_cabinet","back_bar_corner","back_plate_counter","back_plate_corner"->true;
             default->false;
         };
     }
     private static boolean backRun(BlockState state,Direction toward){
         String id=id(state);
-        return (id.equals("bar_basin")||id.equals("back_bar_cabinet")||state.getBlock() instanceof BarCounter&&id.startsWith("back_"))
+        return (id.equals("bar_basin")||id.equals("back_bar_cabinet")||id.equals("back_plate_counter")||id.equals("kitchen_prep_counter")||state.getBlock() instanceof BarCounter&&id.startsWith("back_"))
             &&state.getValue(Piece.FACING)==toward;
     }
     /** For a north-facing corner, the north run opens west and the west run opens north. */
@@ -65,7 +65,7 @@ public final class Decor {
             wall=data[2].equals("wall");
             double[] b=new double[6];
             for(int i=0;i<6;i++)b[i]=Double.parseDouble(data[3+i]);
-            tall=b[4]>17;
+            tall=b[4]>17&&!id.equals("kitchen_prep_counter");
             var shape=switch(id){
                 case "stone_arch"->Shapes.or(box(0,0,3,3,16,13),box(13,0,3,16,16,13),box(3,13,3,13,16,13));
                 case "window_surround"->Shapes.or(box(0,0,0,16,2,16),box(1,2,3,4,13,13),box(12,2,3,15,13,13),box(0,13,2,16,16,14));
@@ -75,6 +75,7 @@ public final class Decor {
                 case "oak_post"->Shapes.or(box(2,0,2,14,3,14),box(4,3,4,12,16,12));
                 case "armchair"->Shapes.or(box(1,0,1,15,8,15),box(1,8,11,15,17,15),box(1,8,1,4,11,11),box(12,8,1,15,11,11));
                 case "street_bench"->Shapes.or(box(0,0,3,16,8,12),box(0,8,11,16,15,14));
+                case "kitchen_prep_counter"->box(0,0,0,16,16,16);
                 case "sales_counter"->box(0,0,1,16,16,16);
                 case "bar_corner","corner_counter"->Shapes.or(box(0,0,1,16,16,16),box(1,0,0,16,16,1));
                 case "knee_brace","oak_bracket"->Shapes.or(box(5,0,12,11,16,16),box(5,12,0,11,16,12),box(5,6,6,11,12,12));
@@ -90,7 +91,7 @@ public final class Decor {
         }
         @Override public BlockState getStateForPlacement(BlockPlaceContext ctx){
             if(tall&&!ctx.getLevel().isEmptyBlock(ctx.getClickedPos().above()))return null;
-            if(id(defaultBlockState()).equals("back_bar_corner")){
+            if(id(defaultBlockState()).equals("back_bar_corner")||id(defaultBlockState()).equals("back_plate_corner")){
                 for(var front:Direction.Plane.HORIZONTAL)
                     if(joinsBackBar(ctx.getLevel(),ctx.getClickedPos(),front))return defaultBlockState().setValue(FACING,front);
             }
@@ -136,7 +137,7 @@ public final class Decor {
                 case "bar_counter","back_bar_counter"->new BarCounter(p,data,Vessel.TANKARD);
                 case "glass_counter","back_glass_counter"->new BarCounter(p,data,Vessel.GLASS);
                 case "goblet_counter","back_goblet_counter"->new BarCounter(p,data,Vessel.GOBLET);
-                case "kitchen_serving_counter"->new KitchenBlocks.Counter(p,data);
+                case "kitchen_serving_counter","back_plate_counter","back_plate_corner","plate_counter"->new KitchenBlocks.Counter(p,data);
                 case "stone_hearth_oven"->new KitchenBlocks.Oven(p,data);
                 case "copper_pan_rack"->new KitchenBlocks.Rack(p,data);
                 case "kitchen_prep_counter"->new KitchenBlocks.Prep(p,data);

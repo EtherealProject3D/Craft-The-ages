@@ -25,10 +25,10 @@ final class InnWorkshop {
     private static String id(int i){return (char)('A'+i)+"1";}
     static String title(int i){return id(i)+" · "+SIZES.get(i)+" Inn";}
 
-    private static Town bay(ServerLevel w,int i,int y,int layout,boolean restaurant){
+    private static Town bay(ServerLevel w,int i,int y,int layout,int revision){
         return bays.computeIfAbsent(w,k->new HashMap<>()).computeIfAbsent(i,k->{
-            var lot=new Plan.Lot(0,16,0,1,7+2*i,14+4*i,y,i,3,0);
-            var town=new Town(Plan.workshopInn(lot,i,layout,restaurant),x(i),-lot.z());
+            var lot=new Plan.Lot(0,16,0,1,7+2*i,14+4*i+(revision>=2?4:0),y,i,3,0);
+            var town=new Town(Plan.workshopInn(lot,i,layout,revision>0),x(i),-lot.z());
             town.stalls.clear();
             return town;
         });
@@ -37,10 +37,10 @@ final class InnWorkshop {
         int i=Math.floorDiv(pos.getX()-FIRST+PITCH/2,PITCH);
         if(i<0||i>=SIZES.size()||pos.getZ()<NORTH||pos.getZ()>31)return null;
         var sites=w.getAttachedOrElse(Design.BUILT,Map.of());
-        boolean restaurant=sites.getOrDefault("layout.restaurant",0)>0;
-        if(!restaurant&&pos.getZ()<-17)return null;
+        int revision=sites.getOrDefault("layout.restaurant",0);
+        if(revision==0&&pos.getZ()<-17)return null;
         Integer y=sites.get(KEY);
-        return y==null?null:bay(w,i,y,sites.get("layout."+KEY),restaurant);
+        return y==null?null:bay(w,i,y,sites.get("layout."+KEY),revision);
     }
     static boolean canEdit(ServerPlayer p,Town town){
         return town.plan.innWorkshop()&&p.isCreative()
@@ -52,7 +52,7 @@ final class InnWorkshop {
         var layers=flat.settings().getLayers();
         int y=w.getMinY()+layers.size()-1;
         int west=x(0)-20,east=x(2)+20,north=NORTH,south=28;
-        if(layers.size()<3||y+30>=w.getMaxY()||layers.getLast()==null||!layers.getLast().isSolidRender())
+        if(layers.size()<3||y+34>=w.getMaxY()||layers.getLast()==null||!layers.getLast().isSolidRender())
             return "Choose a Superflat preset with a solid surface.";
         var spawn=w.getRespawnData().pos();
         if(spawn.getX()>=west-24&&spawn.getX()<=east+24&&spawn.getZ()>=north-24&&spawn.getZ()<=south+24)
@@ -73,9 +73,9 @@ final class InnWorkshop {
         for(int a=west;a<=east;a++)for(int b=-2;b<=2;b++)
             road.put(a,y,STREET+b,Math.abs(b)==2?POLISHED_ANDESITE:STONE_BRICKS);
         for(int i=0;i<SIZES.size();i++){
-            var town=bay(w,i,y,Plan.CURRENT,true);
+            var town=bay(w,i,y,Plan.CURRENT,2);
             int x=x(i);
-            new Mason(w,new BoundingBox(x-18,y,-5,x+18,y+30,south),town.x,town.z).build(town.plan);
+            new Mason(w,new BoundingBox(x-18,y,-5,x+18,y+34,south),town.x,town.z).build(town.plan);
             for(int u=-1;u<=1;u++)for(int v=STREET+2;v<=-4;v++)
                 road.put(x+u,y,v,u==0?SMOOTH_STONE:STONE_BRICKS);
             InnStaff.build(w,town);
@@ -91,7 +91,7 @@ final class InnWorkshop {
         }
         var copy=new HashMap<>(sites);
         copy.put(KEY,y);copy.put("layout."+KEY,Plan.CURRENT);
-        copy.put("layout.restaurant",1);
+        copy.put("layout.restaurant",2);
         w.setAttached(Design.BUILT,Map.copyOf(copy));
         return null;
     }

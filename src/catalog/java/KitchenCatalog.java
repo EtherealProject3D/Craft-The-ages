@@ -12,12 +12,16 @@ final class KitchenCatalog {
 
     static void variants(String name,String base,Map<String,String> models){
         switch(name){
-            case "kitchen_serving_counter"->{
+            case "kitchen_serving_counter","back_plate_counter","back_plate_corner","plate_counter"->{
                 for(int i=0;i<=6;i++)models.put(",plates="+i,i==6?base:base+"_"+i);
             }
             case "stone_hearth_oven"->{
-                models.put(",lit=false",base);
-                models.put(",lit=true",base+"_lit");
+                models.put(",lit=false,prep=empty",base);
+                models.put(",lit=true,prep=empty",base+"_bread");
+                for(String food:FOOD){
+                    models.put(",lit=false,prep="+food,base);
+                    models.put(",lit=true,prep="+food,base+"_"+food);
+                }
             }
             case "copper_pan_rack"->{
                 models.put(",pan=true",base);
@@ -31,6 +35,13 @@ final class KitchenCatalog {
     }
     static void generate(){
         servingCounter();
+        plateCabinet(false);
+        plateCabinet(true);
+        MedievalCatalog.counter("plate_counter",SPRUCE,DARK,COPPER,false);
+        MedievalCatalog.finish();
+        MedievalCatalog.locale.put("block.crafttheages.back_plate_counter","Back Bar Counter · Plates");
+        MedievalCatalog.locale.put("block.crafttheages.back_plate_corner","Back Bar Counter · Plates · Inside Corner");
+        MedievalCatalog.locale.put("block.crafttheages.plate_counter","Bar Counter · Plates");
         oven();
         ovenHood();
         rack();
@@ -44,23 +55,32 @@ final class KitchenCatalog {
     private static void save(String suffix){
         MedievalCatalog.snapshot(MedievalCatalog.name+"_"+suffix,"");
     }
-    // Oak top and a panelled back shared by the pass and butcher's bench.
-    private static void frame(int height,boolean embroidered){
-        box(DARK,0,0,1,16,1.5,16);
-        box(SPRUCE,1,1.5,13,15,height-2,15);
-        box(DARK,2,2,15,14,height-2.5,15.5);
-        if(embroidered){
-            MedievalCatalog.motif(BLUE,"inn_counter_cloth","south",2.5,2.625,15.5,13.5,12.875,15.75);
+    // Match the 2-unit plinth, copper bands and full-depth oak top of the
+    // dry cabinet. The serving counter is reversed in a mixed run.
+    private static void frame(boolean pass,boolean corner){
+        box(DARK,0,0,1,16,2,pass?15:16);
+        box(SPRUCE,1,2,13,15,14,pass?14:16);
+        if(pass){
+            box(DARK,2,2.5,14,14,13.5,14.625);
+            MedievalCatalog.motif(BLUE,"inn_counter_cloth","south",2.5,2.625,14.625,13.5,12.875,14.875);
             for(double x:new double[]{2.25,13})for(double y:new double[]{2.375,12.375})
-                box(BRASS,x,y,15.75,x+.75,y+.75,16);
-        }else box(TIMBER,3,3,15.5,13,height-3.5,15.75);
-        for(int x:new int[]{0,15}){
-            box(SPRUCE,x,1.5,1,x+1,height-2,16);
-            box(DARK,x,1.5,.625,x+1,height-2,2);
-            for(double y:new double[]{2,height-3.25})box(BRASS,x+.125,y,.5,x+.875,y+.75,.625);
+                box(BRASS,x,y,14.875,x+.75,y+.75,15.25);
         }
-        box(TIMBER,0,height-2,.5,16,height-1,16);
-        box(OAK,0,height-1,0,16,height,16);
+        for(int x:new int[]{0,15}){
+            if(x==0&&corner)box(SPRUCE,x,2,13,1,14,16);
+            else box(SPRUCE,x,2,1,x+1,14,pass?15:16);
+            for(int y:new int[]{3,12}){
+                if(!corner||x==15)box(COPPER,x,y,.75,x+1,y+.65,1);
+                if(pass)box(COPPER,x,y,15,x+1,y+.65,15.25);
+            }
+        }
+        box(TIMBER,0,14,0,16,15,16);
+        box(OAK,0,15,0,16,16,16);
+    }
+    private static void plateCabinet(boolean corner){
+        MedievalCatalog.start(corner?"back_plate_corner":"back_plate_counter");
+        frame(false,corner);
+        shelf();
     }
     private static void servingCounter(){
         MedievalCatalog.start("kitchen_serving_counter");
@@ -70,42 +90,54 @@ final class KitchenCatalog {
             "...+##.....+..","...+##........",".+.+##.....+..",
             "....###...+#..","....+###+##...",".....o####....",
             "......ooo.....","..#........#..","....######....");
-        frame(16,true);
-        box(DARK,1,7.25,1,15,8.25,13);
-        for(double y:new double[]{1.5,8.25})box(TIMBER,1,y,1,15,y+.375,13);
-        // One horizontal stack per shelf. A small foot separates the white
-        // porcelain bodies, leaving the cobalt rims legible from the aisle.
+        frame(true,false);
+        shelf();
+    }
+    private static void shelf(){
+        box(DARK,1,7.5,1,15,8.5,13);
+        plates(7,5.75);
+    }
+    static void plates(double z,double radius){
         for(int i=0;i<6;i++){
             save(Integer.toString(i));
-            double y=(i<3?1.875:8.625)+1.625*(i%3);
-            disk(STEEL,y,y+.25,3.875);
-            disk(IVORY,y+.25,y+.75,4.875);
-            disk(IVORY,y+.75,y+1.125,5.625);
-            disk(BLUE,y+1.125,y+1.5,5.75);
-            disk(IVORY,y+1.5,y+1.625,5.125);
-            box(BRASS,7.5,y+1.125,1.125,8.5,y+1.5,1.25);
+            double y=(i<3?2:8.5)+1.625*(i%3);
+            disk(STEEL,y,y+.25,z,radius-1.875);
+            disk(IVORY,y+.25,y+.75,z,radius-.875);
+            disk(IVORY,y+.75,y+1.125,z,radius-.125);
+            disk(BLUE,y+1.125,y+1.5,z,radius);
+            disk(IVORY,y+1.5,y+1.625,z,radius-.625);
         }
     }
-    private static void disk(String material,double y,double top,double r){
-        box(material,8-r,y,7-r*.5,8+r,top,7+r*.5);
-        box(material,8-r*.8125,y,7-r*.8125,8+r*.8125,top,7+r*.8125);
-        box(material,8-r*.5,y,7-r,8+r*.5,top,7+r);
+    private static void disk(String material,double y,double top,double z,double r){
+        box(material,8-r,y,z-r*.5,8+r,top,z+r*.5);
+        box(material,8-r*.8125,y,z-r*.8125,8+r*.8125,top,z+r*.8125);
+        box(material,8-r*.5,y,z-r,8+r*.5,top,z+r);
     }
     private static void oven(){
         MedievalCatalog.start("stone_hearth_oven");
+        for(String food:FOOD){
+            hearth();
+            fire(true);
+            // Copper skillet set across the grate, with the prepared dish on top.
+            box(IRON,2.75,7,2,13.25,7.5,12.5);
+            box(COPPER,2.875,7.5,2.25,13.125,8,12.375);
+            box(IRON,7.25,7.5,.25,8.75,8.125,2.25);
+            box(COPPER,3,8,2,13,8.375,2.5);
+            ingredients(food,true);
+            save(food);
+            MedievalCatalog.mesh.clear();
+            MedievalCatalog.textures.clear();
+        }
         hearth();
-        // Animated atlas sprites retain the player's resource-pack fire; the idle
-        // model has neither the animated faces nor an artificial light source.
+        fire(false);
+    }
+    private static void fire(boolean cooking){
         var mesh=MedievalCatalog.mesh;
         String flame=MedievalCatalog.texture("campfire_fire");
-        mesh.glow(flame,2.5,4,3.5,13.5,13,3.5625);
-        mesh.glow(flame,3.5,4.75,7.5,12.5,15.5,7.5625);
         mesh.glow(MedievalCatalog.texture("magma"),3,3.125,2.375,13,4,11);
         mesh.glow(MedievalCatalog.texture("campfire_log_lit"),3.25,4,2.875,12.75,5.375,4.5);
-        save("lit");
-        MedievalCatalog.mesh.clear();
-        MedievalCatalog.textures.clear();
-        hearth();
+        mesh.glow(flame,3,4,2.75,13,cooking?8:6.75,2.8125);
+        mesh.glow(flame,3.5,4.75,8.25,12.5,cooking?14:8.5,8.3125);
     }
     private static void hearth(){
         String stone="stone_bricks",ash="polished_andesite";
@@ -136,7 +168,6 @@ final class KitchenCatalog {
             box(IRON,x,4,1.5,x+1,6,2.5);
             box(BRASS,x,6,1.5,x+1,6.5,2.5);
         }
-        box("dark_oak_log",3.25,4,3,12.75,5.375,4.5);
         box("coal_block",4,4,6,12,5.625,8);
     }
     private static void ovenHood(){
@@ -245,16 +276,19 @@ final class KitchenCatalog {
         MedievalCatalog.start("kitchen_prep_counter");
         for(String food:FOOD){
             bench();
-            ingredients(food);
+            ingredients(food,false);
             save(food);
             MedievalCatalog.mesh.clear();
             MedievalCatalog.textures.clear();
         }
         bench();
     }
+    private static void onBoard(String material,double x,double y,double z,double X,double Y,double Z){
+        box(material,x,y+2,z,X,Y+2,Z);
+    }
     private static void bench(){
-        frame(14,false);
-        box(SPRUCE,1,1.5,2,15,12,13);
+        frame(false,false);
+        box(SPRUCE,1,2,2,15,14,13);
         for(double x:new double[]{1.25,8.25}){
             box(DARK,x,2,1,x+6.5,8.5,2);
             box(TIMBER,x+.625,2.625,.875,x+5.875,7.875,1);
@@ -271,73 +305,78 @@ final class KitchenCatalog {
         box("white_wool",2,11.625,.25,5.25,12,2);
         for(double y:new double[]{6,6.75})box(BLUE,2,y,.125,5.25,y+.375,.25);
         // A thick end-grain board with two dark breadboard ends.
-        box(TIMBER,1,14,1.75,15,14.375,13.5);
-        box("stripped_birch_log",1.375,14.375,2.125,14.625,14.75,13.125);
-        for(double x:new double[]{2,13.5})box(TIMBER,x,14.375,2.125,x+.5,14.75,13.125);
+        onBoard(TIMBER,1,14,1.75,15,14.375,13.5);
+        onBoard("stripped_birch_log",1.375,14.375,2.125,14.625,14.75,13.125);
+        for(double x:new double[]{2,13.5})onBoard(TIMBER,x,14.375,2.125,x+.5,14.75,13.125);
         // Forged blade, honed edge, brass bolster and two rivets.
-        box(STEEL,4,14.75,3,9.25,15,5.125);
-        box(STEEL,3.25,14.75,3.75,4,15,5.125);
-        box(STEEL,2.75,14.75,4.5,3.25,15,5.125);
-        box("iron_block",4,14.75,3,9.25,15.0625,3.5);
-        box(BRASS,9.25,14.75,3.375,9.875,16,5.25);
-        box(DARK,9.875,14.75,3.75,13,15.75,5);
-        for(double x:new double[]{10.25,12.125})box(BRASS,x,15.75,4.125,x+.375,15.875,4.5);
+        onBoard(STEEL,4,14.75,3,9.25,15,5.125);
+        onBoard(STEEL,3.25,14.75,3.75,4,15,5.125);
+        onBoard(STEEL,2.75,14.75,4.5,3.25,15,5.125);
+        onBoard("iron_block",4,14.75,3,9.25,15.0625,3.5);
+        onBoard(BRASS,9.25,14.75,3.375,9.875,16,5.25);
+        onBoard(DARK,9.875,14.75,3.75,13,15.75,5);
+        for(double x:new double[]{10.25,12.125})onBoard(BRASS,x,15.75,4.125,x+.375,15.875,4.5);
     }
-    private static void ingredients(String food){
+    private static void garnish(boolean baking,String material,double x,double y,double z,double X,double Y,double Z){
+        // The prep board sits above a full-height worktop. The pan is lower inside the arch.
+        double offset=baking?-6.75:2;
+        box(material,x,y+offset,z,X,Y+offset,Z);
+    }
+    private static void ingredients(String food,boolean baking){
         String fat="sandstone_top",red="red_concrete",pink="pink_terracotta";
         switch(food){
             case "bread"->{
-                box(fat,3.5,14.75,7,10,15.375,11);
-                box("yellow_terracotta",4,15.375,7.375,9.5,15.875,10.625);
-                for(int x:new int[]{5,7,9})box(fat,x,15.875,8,x+.375,16,10);
+                garnish(baking,fat,3.5,14.75,7,10,15.375,11);
+                garnish(baking,"yellow_terracotta",4,15.375,7.375,9.5,15.875,10.625);
+                for(int x:new int[]{5,7,9})garnish(baking,fat,x,15.875,8,x+.375,16,10);
             }
             case "cheese"->{
-                for(int i=0;i<6;i++)box("yellow_wool",4+i,14.75,6.5+i*.375,5+i,15.875,11.5-i*.375);
-                box("orange_terracotta",3.5,14.75,6.5,4,16,11.5);
-                for(int x:new int[]{5,7})box("yellow_terracotta",x,15.875,x+2.75,x+.75,16,x+3.5);
+                for(int i=0;i<6;i++)garnish(baking,"yellow_wool",4+i,14.75,6.5+i*.375,5+i,15.875,11.5-i*.375);
+                garnish(baking,"orange_terracotta",3.5,14.75,6.5,4,16,11.5);
+                for(int x:new int[]{5,7})garnish(baking,"yellow_terracotta",x,15.875,x+2.75,x+.75,16,x+3.5);
             }
             case "smoked_meat"->{
                 for(double z:new double[]{6.5,8.5,10.5}){
-                    box("brown_terracotta",4,14.75,z,10,15.5,z+1.5);
-                    box("red_terracotta",4.25,15.5,z+.125,9.75,15.875,z+1.375);
-                    box(fat,4.25,15.875,z+.25,8.5,16,z+.625);
+                    garnish(baking,"brown_terracotta",4,14.75,z,10,15.5,z+1.5);
+                    garnish(baking,"red_terracotta",4.25,15.5,z+.125,9.75,15.875,z+1.375);
+                    garnish(baking,fat,4.25,15.875,z+.25,8.5,16,z+.625);
                 }
             }
             case "cooked_beef"->{
-                box(red,3.5,14.75,7,7.5,15.875,11);
-                box(red,4.25,14.75,6.25,6.75,15.875,11.75);
-                box(fat,3.5,15.875,7,4.25,16,11);
+                garnish(baking,red,3.5,14.75,7,7.5,15.875,11);
+                garnish(baking,red,4.25,14.75,6.25,6.75,15.875,11.75);
+                garnish(baking,fat,3.5,15.875,7,4.25,16,11);
                 for(double x:new double[]{8,9.5}){
-                    box(red,x,14.75,7,x+1,15.875,11);
-                    box(fat,x,15.875,7,x+1,16,7.625);
+                    garnish(baking,red,x,14.75,7,x+1,15.875,11);
+                    garnish(baking,fat,x,15.875,7,x+1,16,7.625);
                 }
             }
             case "cooked_porkchop"->{
-                box(pink,4,14.75,7,8.5,15.875,11);
-                box(pink,5,14.75,6.25,7.5,15.875,11.75);
-                box(fat,4,15.875,7,4.75,16,11);
-                box(IVORY,8.5,14.75,8,11.5,15.5,9);
-                box(IVORY,11,14.75,7.5,12,15.75,9.5);
+                garnish(baking,pink,4,14.75,7,8.5,15.875,11);
+                garnish(baking,pink,5,14.75,6.25,7.5,15.875,11.75);
+                garnish(baking,fat,4,15.875,7,4.75,16,11);
+                garnish(baking,IVORY,8.5,14.75,8,11.5,15.5,9);
+                garnish(baking,IVORY,11,14.75,7.5,12,15.75,9.5);
             }
             case "baked_potato"->{
                 for(double x:new double[]{3.5,7.5}){
-                    box("yellow_terracotta",x,14.75,7.5,x+3.25,15.75,10.5);
-                    box(fat,x+.5,15.75,8,x+2.75,16,10);
+                    garnish(baking,"yellow_terracotta",x,14.75,7.5,x+3.25,15.75,10.5);
+                    garnish(baking,fat,x+.5,15.75,8,x+2.75,16,10);
                 }
             }
             case "cooked_cod"->{
-                box(STEEL,3,14.75,7,4,15.375,11);
-                box(STEEL,4,14.75,8,5.25,15.375,10);
-                box("light_blue_terracotta",5.25,14.75,7,11,15.75,11);
-                box(IVORY,5.25,15.75,7,11,15.875,8);
-                box(IRON,9.75,15.75,9.5,10.375,16,10.125);
-                for(double x:new double[]{6.25,7.5})box(STEEL,x,15.75,8,x+.5,15.875,10.5);
+                garnish(baking,STEEL,3,14.75,7,4,15.375,11);
+                garnish(baking,STEEL,4,14.75,8,5.25,15.375,10);
+                garnish(baking,"light_blue_terracotta",5.25,14.75,7,11,15.75,11);
+                garnish(baking,IVORY,5.25,15.75,7,11,15.875,8);
+                garnish(baking,IRON,9.75,15.75,9.5,10.375,16,10.125);
+                for(double x:new double[]{6.25,7.5})garnish(baking,STEEL,x,15.75,8,x+.5,15.875,10.5);
             }
             default->throw new IllegalArgumentException(food);
         }
         // Fresh herbs beside the cut ingredients.
-        box("green_wool",11,14.75,10.5,13,15.125,11.125);
-        box("lime_wool",11.5,14.75,11.125,12.125,15.375,12.25);
-        box("green_wool",12.25,14.75,9.625,13,15.375,10.5);
+        garnish(baking,"green_wool",11,14.75,10.5,13,15.125,11.125);
+        garnish(baking,"lime_wool",11.5,14.75,11.125,12.125,15.375,12.25);
+        garnish(baking,"green_wool",12.25,14.75,9.625,13,15.375,10.5);
     }
 }

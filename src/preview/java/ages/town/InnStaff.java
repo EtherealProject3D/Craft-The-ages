@@ -46,8 +46,8 @@ final class InnStaff {
         var posts=new ArrayList<Post>();
         posts.add(new Post(INNKEEPER,w-3,row,w-4,row));
         posts.add(new Post(COOK,-4,d-2,-4,d-1));
-        posts.add(new Post(INN_SERVER,1,d-8,-1,d-8));
-        if(w>7)posts.add(new Post(INN_SERVER,1,d-10,-1,d-10));
+        posts.add(new Post(INN_SERVER,-2,d-7,-2,d-6));
+        if(w>7)posts.add(new Post(INN_SERVER,2-w,d-9,1-w,d-9));
         if(w==11){
             posts.add(new Post(COOK,-7,d-2,-7,d-1));
             posts.add(new Post(DISHWASHER,-2,d-2,-2,d-1));
@@ -81,12 +81,58 @@ final class InnStaff {
         }
     }
 
+    record Station(BlockPos stand,BlockPos look,boolean incoming,int until){}
+
+    // A server checks trays and drinks in turn. Survey the actual fittings
+    // periodically so a remodel cannot leave staff watching an empty floor.
+    private static Station standby(ServerLevel w,Resident r,Town t,BlockPos work,boolean incoming){
+        var old=r.innStandby;
+        if(old!=null&&old.incoming==incoming&&old.until>r.tickCount)return old;
+        var l=t.plan.lots.getFirst();
+        var layout=new BarLayout(w,t,l);
+        int row=Hours.v(t,l,work);
+        boolean second=server(r)&&row<=l.depth()-9;
+        int station=second?(l.span()==9?-5:-6):l.span()==11?-3:-2;
+        var tray=t.at(l,station,2,l.depth()-6);
+        var drinks=t.at(l,1-l.span(),2,l.depth()-(second?10:8));
+        boolean change=old!=null&&old.incoming==incoming;
+        boolean taps=change?ages.ServingTray.isStation(w.getBlockState(old.look)):second!=incoming;
+        BlockPos look=null,stand=null;
+        if(server(r)){
+            if(taps){
+                var keys=InnService.drinks(t.plan);
+                var key=keys.get((second?keys.size()-1:0));
+                look=layout.nearest(s->ages.Beverages.matches(key,ages.Decor.id(s)),drinks);
+            }
+            if(look==null)look=layout.nearest(ages.ServingTray::isStation,tray);
+            stand=layout.approach(look);
+        }else if(cook(r)){
+            int u=Hours.u(t,l,work);
+            boolean pantry=incoming||change&&ages.Decor.id(w.getBlockState(old.look)).equals("kitchen_prep_counter");
+            if(pantry){
+                look=layout.nearest(s->ages.KitchenBlocks.plates(s)>=0,t.at(l,u,1,l.depth()-6));
+                if(look!=null)stand=layout.plateStand(look);
+            }
+            if(stand==null){
+                look=layout.nearest(s->ages.Decor.id(s).equals("kitchen_prep_counter"),work.east());
+                if(look!=null)stand=look.relative(w.getBlockState(look).getValue(
+                    net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING));
+            }
+        }else if(washer(r)){
+            look=incoming?layout.nearest(s->ages.Decor.id(s).equals("back_plate_counter"),work):layout.basin(work);
+            stand=layout.approach(look);
+        }
+        int until=r.tickCount+120+r.getRandom().nextInt(100);
+        return r.innStandby=stand!=null&&layout.reachable(stand)?new Station(stand,look,incoming,until)
+            :new Station(work,work.south(),incoming,until);
+    }
+
     static void tick(ServerLevel w,Resident r,Shift shift,BlockPos home,BlockPos bed,BlockPos work,BlockPos station){
         int time=Hours.time(w);
         boolean duty=shift.hours.duty(time);
         // The next team crosses early, spaced out by bunk. Do not assign
         // orders to the incoming shift until the hour actually changes.
-        int lead=520+16*(home.getX()-shift.house.getX());
+        int lead=worker(r)?235+16*(home.getX()-shift.house.getX()):400;
         boolean incoming=Hours.between(time,shift.hours.start()-lead,shift.hours.start());
         if(r.isSleeping()){
             if(!incoming&&shift.hours.asleep(time))return;
@@ -103,8 +149,13 @@ final class InnStaff {
             if(z<=FRONT)target=shift.house.south(2);
             else if(z<-4)target=shift.entrance.north(3);
             else if(z<=0)target=shift.entrance.south(2);
-            else if(incoming&&worker(r))target=shift.entrance.offset(1,0,1+(home.getX()-shift.house.getX()+6)/2);
-            else target=work;
+            else if(worker(r)){
+                var t=InnWorkshop.find(w,work);
+                if(t==null)return;
+                var post=standby(w,r,t,work,incoming);
+                target=post.stand;
+                station=post.look;
+            }else target=work;
         }else{
             if(z>=0)target=shift.entrance.north(3);
             else if(z>FRONT+3)target=shift.house.south(2);
@@ -124,6 +175,7 @@ final class InnStaff {
             if(state.getBlock() instanceof AbstractBedBlock&&!state.getValue(AbstractBedBlock.OCCUPIED))
                 r.startSleeping(bed);
         }else if(going){
+            if(worker(r)&&r.tickCount%63==0)r.wave();
             var face=Vec3.atCenterOf(station);
             float yaw=(float)Math.toDegrees(Math.atan2(r.getX()-face.x,face.z-r.getZ()));
             r.setYRot(yaw);

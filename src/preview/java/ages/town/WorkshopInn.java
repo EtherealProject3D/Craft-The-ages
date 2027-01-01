@@ -19,9 +19,10 @@ final class WorkshopInn extends Frontage {
         if(w==11)bar();
         int number=1;
         for(var room:InnLayout.rooms(lot))guestRoom(room,number++);
-        for(int h=5;h<=(w==11?9:5);h+=4){
+        int first=InnLayout.floor(lot)+1;
+        for(int h=first;h<=first+(w==11?4:0);h+=4){
             hall(h);
-            stairs(h-4);
+            stairs(h==first?1:first);
         }
     }
 
@@ -55,8 +56,12 @@ final class WorkshopInn extends Frontage {
         m.set(w-1,1,4,BOOKSHELF);
         m.set(w-1,2,4,POTTED_FERN);
         decor(w-1,1,1,"armchair",left);
-        light(w-3,3,4);
-        for(int v=3;v<d-4;v+=5)decor(0,3,v,"iron_chandelier",front);
+        light(w-3,5,4);
+        for(int v=3;v<d-6;v+=5){
+            for(int u=1-w;u<w;u++)beam(u,5,v,right);
+            decor(0,4,v,"iron_chandelier",front);
+            for(int side:new int[]{-1,1})decor(side*(w-1),4,v,"knee_brace",side<0?right:left);
+        }
         if(w>7){
             decor(2,1,1,"tree_planter",back);
             decor(3,1,1,"armchair",back);
@@ -72,40 +77,48 @@ final class WorkshopInn extends Frontage {
             m.set(w-1,1,row,BOOKSHELF);
             m.set(w-1,2,row,BOOKSHELF);
             decor(w-1,1,row-1,"tree_planter",left);
-            light(w-2,3,row);
+            light(w-2,row%5==3?4:5,row);
         }else{
             decor(6,1,7,"armchair",left);
             lampTable(6,1,8,left);
         }
+        // Quiet reading nook along the wall where the free-standing taps used to be.
+        for(int v=d-8;v<=d-5;v++){
+            decor(w-1,1,v,v==d-7?"bedside_table":v==d-5?"tree_planter":"armchair",left);
+            if(v==d-7)decor(w-1,2,v,"reading_lamp",left);
+            m.set(w-2,1,v,CARPET.blue());
+        }
         // A brass direction plaque at the foot of the stairs.
         decor(w-1,1,d-2,"tree_planter",left);
         sign(w-1,2,d-3,left,"Guest rooms","Upstairs");
-        light(3,3,d-3);
+        light(3,5,d-3);
     }
 
     private void diningRoom(){
-        int mid=d/2;
+        // Recess the fire in the west wall. Keep its mantel clear of both
+        // the serving opening and the aisle beside the dining chairs.
+        int mid=InnLayout.hearth(lot);
         for(int v=mid-1;v<=mid+1;v++){
-            decor(1-w,1,v,"fieldstone",right);
-            decor(1-w,2,v,"fieldstone",right);
-            beam(1-w,3,v,back);
-            m.set(2-w,0,v,STONE_BRICKS);
+            for(int h=1;h<=4;h++)decor(-w,h,v,"fieldstone",right);
+            beam(-w,5,v,back);
+            m.set(1-w,0,v,STONE_BRICKS);
         }
-        decor(1-w,1,mid,"hearth",right);
-        m.set(1-w,2,mid,AIR);
+        decor(-w,1,mid,"hearth",right);
+        m.set(-w,2,mid,AIR);
+        decor(1-w,1,mid+2,"firewood_stack",right);
         for(var seat:InnLayout.seats(lot)){
             var view=m.direction(seat.du(),seat.dv());
             m.set(seat.u(),1,seat.v(),m.chair("spruce_chair",view));
             if(seat.du()>0){
                 int u=seat.u()+1;
                 m.set(u,1,seat.v(),Mason.palette("mcwfurnitures:spruce_table",CRAFTING_TABLE,front));
-                if(seat.v()%2==0)light(u,3,seat.v());
+                if(seat.v()%5==3)light(u,4,seat.v());
+                else if(seat.v()%2==0)light(u,5,seat.v());
             }
         }
         if(w>7){
             decor(1-w,1,1,"tree_planter",back);
-            decor(1-w,1,mid+2,"firewood_stack",right);
-            decor(-w+2,3,mid-4,"iron_chandelier",front);
+            decor(-w+2,4,3,"iron_chandelier",front);
         }
     }
 
@@ -114,48 +127,52 @@ final class WorkshopInn extends Frontage {
         // A clear aisle at -1 connects the pass and the wash station to the main hall.
         for(int u=1-w;u<=-1;u++){
             for(int v=wall+1;v<d;v++)m.set(u,0,v,STONE_BRICKS);
-            beam(u,3,wall,right);
+            beam(u,4,wall,right);
+            beam(u,5,wall,right);
             if(u==-1)continue;
             if(u==1-w||w==11&&u==-9)panel(u,1,wall,u==1-w);
             else decor(u,1,wall,"back_bar_cabinet",front);
         }
-        sign(1-w,2,wall-1,front,"Kitchen",Hours.kitchenLabel());
+        sign(-(w+1)/2,4,wall-1,front,"Kitchen",Hours.kitchenLabel());
         for(int u:w==7?new int[]{-3}:w==9?new int[]{-6,-3}:new int[]{-7,-4}){
             decor(u,1,wall,"kitchen_serving_counter",back);
             m.set(u+1,2,wall,ages.ServingTray.station(ages.Decor.state("serving_tray",front),false));
-            light(u,3,wall-1);
+            light(u,5,wall+1);
         }
         // Fitted oak run along the back and west walls, open to the cook.
         for(int u=2-w;u<-1;u++)decor(u,1,d-1,"back_bar_cabinet",front);
         for(int row=wall+1;row<d-1;row++)decor(1-w,1,row,"back_bar_cabinet",right);
-        decor(1-w,1,d-1,"back_bar_corner",right);
+        decor(1-w,1,d-1,w>7?"back_plate_corner":"back_bar_corner",right);
+        decor(-5,1,d-1,"back_plate_counter",front);
+        if(w>7)decor(1-w,1,wall+3,"back_plate_counter",right);
         decor(1-w,2,wall+2,"bread_rack",right);
         m.set(1-w,2,wall+1,POTTED_FERN);
         for(int u:w==11?new int[]{-4,-7}:new int[]{-4}){
-            for(int h=1;h<=3;h++){
+            for(int h=1;h<=5;h++){
                 m.set(u,h,d,STONE_BRICKS);
                 m.set(u+1,h,d,STONE_BRICKS);
             }
             decor(u,1,d-1,"stone_hearth_oven",front);
             decor(u,2,d-1,"stone_oven_hood",front);
-            m.set(u,3,d-1,STONE_BRICKS);
+            for(int h=3;h<=5;h++)m.set(u,h,d-1,STONE_BRICKS);
             decor(u+1,1,d-1,"kitchen_prep_counter",front);
             decor(u+1,2,d-1,"copper_pan_rack",front);
-            light(u,3,d-3);
+            light(u,5,d-3);
         }
         decor(-2,1,d-1,"bar_basin",front);
-        light(-2,3,d-2);
+        light(-2,5,d-2);
 
-        // A separate beverage station faces the dining room, clear of the stairs.
+        // Turn the taps in along the west wall, right at the end of the pass.
+        // Staff can fill a drink and pick up a tray without crossing the lobby.
         var drinks=InnService.drinks(m.plan);
-        int first=w-drinks.size();
+        int first=wall-drinks.size();
         for(int i=0;i<drinks.size();i++){
             var key=drinks.get(i);
             var glass=ages.Beverages.glass(key);
-            int u=first+i;
-            decor(u,1,d-4,glass?"back_glass_counter":key.equals("wine")?"back_goblet_counter":"back_bar_counter",front);
-            decor(u,2,d-4,glass?ages.Beverages.dispenser(key):ages.Beverages.cask(key),front);
-            if(i%3==0)light(u,3,d-5);
+            int v=first+i;
+            decor(1-w,1,v,glass?"back_glass_counter":key.equals("wine")?"back_goblet_counter":"back_bar_counter",right);
+            decor(1-w,2,v,glass?ages.Beverages.dispenser(key):ages.Beverages.cask(key),right);
+            if(i%3==0)light(2-w,v%5==3?4:5,v);
         }
     }
 
@@ -168,7 +185,7 @@ final class WorkshopInn extends Frontage {
             if(v<14)decor(10,2,v,taps[v-9],left);
         }
         decor(10,2,15,"bread_rack",left);
-        for(int v:new int[]{9,12,15})light(8,3,v);
+        for(int v:new int[]{9,12,15})light(8,5,v);
         for(int v=10;v<=14;v++)m.set(4,1,v,CARPET.blue());
     }
 
@@ -180,7 +197,7 @@ final class WorkshopInn extends Frontage {
         for(int u=4;u<w;u++)panel(side*u,h,end,u==w-1);
         door(side*3,h,door,inward,SPRUCE_DOOR);
         sign(side*2,h+1,door-1,hall,"Room "+number,"6 nickel");
-        boolean suite=h==9;
+        boolean suite=h>InnLayout.floor(lot)+1;
         bed(bed,h,r.bedV(),suite?BED.red():side<0?BED.blue():BED.green(),front);
         lampTable(bed-side,h,r.bedV()-1,back);
         decor(side*4,h,end-1,"luggage_chest",front);
@@ -221,7 +238,7 @@ final class WorkshopInn extends Frontage {
             // Keep the linen rooms clear of the stair landing.
             for(int v=d-3;v<d;v++)panel(side*4,h,v,v==d-1);
             door(side*4,h,d-3,in.getOpposite(),SPRUCE_DOOR);
-            if(h==5){
+            if(h==InnLayout.floor(lot)+1){
                 // Public linen and luggage alcoves where the employees used to sleep.
                 for(int u=5;u<w;u++)decor(side*u,h,d-1,u==5?"luggage_chest":"cloth_shelf",front);
                 lampTable(side*(w-1),h,d-2,in);
@@ -235,19 +252,21 @@ final class WorkshopInn extends Frontage {
     }
 
     private void stairs(int h){
-        // Ascend from east to west. The grand inn repeats the flight directly above.
-        for(int u=-1;u<=2;u++){
-            int step=3-u;
+        // The first two treads of the longer lower flight fit below the
+        // landing. Keep its floor intact under the linen room doorway.
+        int rise=h==1?InnLayout.floor(lot):4;
+        for(int u=-1;u<=rise-2;u++){
+            int step=rise-1-u;
             for(int v=d-2;v<d;v++){
                 if(h==1)for(int j=1;j<step;j++)m.set(u,j,v,SPRUCE_PLANKS);
-                for(int j=step+1;j<=4;j++)m.set(u,h+j-1,v,AIR);
+                for(int j=step+1;j<=(u>2?rise-1:rise);j++)m.set(u,h+j-1,v,AIR);
                 m.set(u,h+step-1,v,OAK_STAIRS.defaultBlockState().setValue(HORIZONTAL_FACING,left));
             }
-            m.set(u,h+4,d-3,SPRUCE_FENCE.defaultBlockState()
+            if(u<=2)m.set(u,h+rise,d-3,SPRUCE_FENCE.defaultBlockState()
                 .setValue(EAST,u<2).setValue(WEST,u>-1));
         }
-        if(h==5||w<11){
-            for(int v=d-2;v<d;v++)m.set(3,h+4,v,SPRUCE_FENCE.defaultBlockState()
+        if(h!=1||w<11){
+            for(int v=d-2;v<d;v++)m.set(3,h+rise,v,SPRUCE_FENCE.defaultBlockState()
                 .setValue(NORTH,v==d-1).setValue(SOUTH,true));
         }
     }

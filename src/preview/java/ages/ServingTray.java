@@ -46,7 +46,7 @@ public final class ServingTray extends Decor.Piece {
     }
     public static boolean counter(BlockState below){
         return below.getBlock() instanceof BarCounter||Decor.backCabinet(below)||switch(Decor.id(below)){
-            case "bar_corner","bar_outside_corner"->true;
+            case "bar_corner","bar_outside_corner","plate_counter"->true;
             default->false;
         };
     }

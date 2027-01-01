@@ -4,7 +4,7 @@ Work through the ten categories in the [development roadmap](../README.md#develo
 
 ## Building Design
 
-**Current review · [Inn Workshop 01](town-design.md#inn-workshop-01).** Build 1.27 adds working kitchens to the three Tudor inns in a fresh workshop. Use [Working Taverns](working-taverns.md) as a reference when comparing tray loads, visible dishes and washing.
+**Current review · [Inn Workshop 01](town-design.md#inn-workshop-01).** Build 1.28 opens up the dining rooms and brings drinks, meals and plate storage together. Review the new layout, visible cooking and shift change in a fresh workshop. Use [Working Taverns](working-taverns.md) as a reference when comparing tray loads, visible dishes and washing.
 
 ### Inn restaurant playtest notes
 

@@ -88,6 +88,8 @@ public class Resident extends PathfinderMob {
     static final int WIPE_TICKS=70;
     private BlockPos home,bed,work,station,square,destination,aisle;
     InnStaff.Shift innShift;
+    InnStaff.Station innStandby;
+    int nextPrep=60;
     private final java.util.ArrayDeque<BlockPos> turns=new java.util.ArrayDeque<>();
     boolean pursuing;
     final SocialLife life=new SocialLife(this);
@@ -298,8 +300,10 @@ public class Resident extends PathfinderMob {
         stepOff=in.read("StepOff",BlockPos.CODEC).orElse(null);
         aisle=in.read("Aisle",BlockPos.CODEC).orElse(null);
         innShift=InnStaff.shift(trade(),aisle,square);
-        if(InnStaff.cook(this)&&getMainHandItem().is(ages.KitchenBlocks.panItem().getItem()))
+        if(InnStaff.cook(this)&&getMainHandItem().is(ages.KitchenBlocks.panItem().getItem())){
             setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+            setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);
+        }
         if(trade()==Trade.INNKEEPER&&!dining&&getMainHandItem().is(Items.GLASS_BOTTLE))
             setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(trade().sample()));
         if(trade()==Trade.TAVERN&&home!=null){

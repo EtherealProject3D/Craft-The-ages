@@ -88,7 +88,7 @@ public final class MedievalCatalog {
                 models.put(",tray=empty",base+"_empty");
                 models.put(",tray=away",base+"_away");
             }
-            case "kitchen_serving_counter","stone_hearth_oven","copper_pan_rack","kitchen_prep_counter"->
+            case "kitchen_serving_counter","back_plate_counter","back_plate_corner","plate_counter","stone_hearth_oven","copper_pan_rack","kitchen_prep_counter"->
                 KitchenCatalog.variants(name,base,models);
             default->{
                 if(VESSELS.containsKey(name))for(int i=0;i<=4;i++)models.put(",mugs="+i,i==4?base:base+"_"+i);
@@ -107,7 +107,7 @@ public final class MedievalCatalog {
         double size=Math.max(12,Math.max(extent[4]-extent[1],Math.max(extent[3]-extent[0],extent[5]-extent[2])));
         double scale=Math.round(1000*10/size)/1000.0;
         double up=Math.round((8-(extent[4]+extent[1])/2)*scale*10)/10.0;
-        int yaw=VESSELS.containsKey(name)&&!name.startsWith("back_")?29:name.endsWith("_sign")||name.startsWith("guild_")&&extent[2]<0?253:209;
+        int yaw=(VESSELS.containsKey(name)||name.equals("plate_counter"))&&!name.startsWith("back_")?29:name.endsWith("_sign")||name.startsWith("guild_")&&extent[2]<0?253:209;
         String gui="\"display\":{\"gui\":{\"rotation\":[25,"+yaw+",0],\"translation\":[0,"+up+",0],\"scale\":"+coord(scale,scale,scale)+"}}";
         write(ROOT+"models/block/"+name+".json","{\"parent\":\"minecraft:block/block\","+gui+
             ",\"textures\":"+dictionary(textures)+",\"elements\":["+String.join(",",elements)+"]}");
@@ -440,7 +440,7 @@ public final class MedievalCatalog {
         counterLayer(D,0,2,3,corner);
         // At an inside corner the two end posts meet without an inset panel.
         double post=2.5;
-        boolean shelves=VESSELS.containsKey(id);
+        boolean shelves=VESSELS.containsKey(id)||id.equals("plate_counter");
         if(shelves){
             // Keep the public panel and rail. Open the south side towards the keeper.
             b(wood,0,2,4,16,14,6);
@@ -459,7 +459,8 @@ public final class MedievalCatalog {
             b(C,0,2,0,corner?1:16,3,1);
             if(!corner)for(int x:new int[]{2,13})b(K,x,1.5,1,x+1,2.5,4);
         }
-        if(shelves)stockShelves(id,12.75);
+        if(id.equals("plate_counter"))KitchenCatalog.plates(11,4.875);
+        else if(shelves)stockShelves(id,12.75);
         if(id.equals("sales_counter"))for(int x=0;x<4;x++)for(int z=0;z<5;z++){
             String mat=(x+z)%2==0?V:T;
             b(mat,4+x*2,16,1+z*2,6+x*2,16.2,3+z*2);

@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-/** Kitchen fittings face the cook. Only the serving counter carries permanent stock. */
+/** Kitchen fittings face the cook. Passes and storage counters keep their plate counts between visits. */
 public final class KitchenBlocks {
     private KitchenBlocks(){}
     private static final IntegerProperty PLATES=IntegerProperty.create("plates",0,6);
@@ -56,12 +56,12 @@ public final class KitchenBlocks {
     }
     static final class Oven extends Station {
         Oven(Properties p,String[] data){
-            super(p.lightLevel(s->s.getValue(LIT)?14:0),data);
-            registerDefaultState(defaultBlockState().setValue(LIT,false));
+            super(p.lightLevel(s->s.getValue(LIT)?15:8),data);
+            registerDefaultState(defaultBlockState().setValue(LIT,false).setValue(PREP,Food.EMPTY));
         }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){
             super.createBlockStateDefinition(b);
-            b.add(LIT);
+            b.add(LIT,PREP);
         }
     }
     static final class Rack extends Station {
@@ -89,15 +89,24 @@ public final class KitchenBlocks {
         var state=w.getBlockState(pos);
         var block=state.getBlock();
         if(!type.isInstance(block)||!w.setBlockAndUpdate(pos,state.setValue(key,value)))return;
+        resetLater(w,pos,block,!block.defaultBlockState().getValue(key).equals(value));
+    }
+    private static void resetLater(ServerLevel w,BlockPos pos,Block block,boolean active){
         if(w.getBlockTicks().hasScheduledTick(pos,block))w.getBlockTicks().clearArea(new BoundingBox(pos));
-        if(!block.defaultBlockState().getValue(key).equals(value))w.scheduleTick(pos,block,1200);
+        if(active)w.scheduleTick(pos,block,1200);
     }
     public static boolean hasPan(BlockState state){
         return state.getBlock() instanceof Rack&&state.getValue(PAN);
     }
     public static ItemStack panItem(){return new ItemStack(Ages.item("copper_pan"));}
     public static void pan(ServerLevel w,BlockPos pos,boolean present){set(w,pos,Rack.class,PAN,present);}
-    public static void lit(ServerLevel w,BlockPos pos,boolean lit){set(w,pos,Oven.class,LIT,lit);}
+    public static void bake(ServerLevel w,BlockPos pos,String key){
+        var state=w.getBlockState(pos);
+        if(!(state.getBlock() instanceof Oven))return;
+        var food=PREP.getValue(key).orElse(Food.EMPTY);
+        boolean lit=food!=Food.EMPTY;
+        if(w.setBlockAndUpdate(pos,state.setValue(LIT,lit).setValue(PREP,food)))resetLater(w,pos,state.getBlock(),lit);
+    }
     public static void prep(ServerLevel w,BlockPos pos,String goodKey){
         set(w,pos,Prep.class,PREP,PREP.getValue(goodKey).orElse(Food.EMPTY));
     }

@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.27** · `0.4.0-beta.3.1-build.1.27` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.28** · `0.4.0-beta.3.1-build.1.28` · Minecraft Java 26.3 · Fabric
 
 Keep up to 54 building materials within reach with the [Creative hotbar](working-taverns.md#creative-hotbar). Existing workshops keep their edits.
 
@@ -19,15 +19,17 @@ These prompts are design questions. Record what staff actually do and what you w
 
 ### Inn Workshop 01
 
-For the new kitchens, open **Craft the Ages - Working Inns 1.27** if you have the prepared save. You can also start a fresh Creative Superflat world with commands enabled. Open **F7 → Buildings → Hospitality → Inn → Inn workshop** or run `/ages design inns`. The builder checks for clear ground before placing three Tudor inns and their staff houses. Later visits keep your edits and show clickable destinations in chat.
+For the taller dining rooms and new kitchens, open **Craft the Ages - Working Inns 1.28** if you have the prepared save. You can also start a fresh Creative Superflat world with commands enabled. Open **F7 → Buildings → Hospitality → Inn → Inn workshop** or run `/ages design inns`. The builder checks for clear ground before placing three Tudor inns and their staff houses. Later visits keep your edits and show clickable destinations in chat.
 
-Build 1.26 workshops retain their original layouts and service. Ordinary towns keep their existing inns. The original city inn is still available with `/ages design inn`.
+Build 1.26 and 1.27 workshops retain their original layouts, room locations and edits. Ordinary towns keep their existing inns. The original city inn is still available with `/ages design inn`.
 
 | Plot | Main walls | Guest rooms | Dining seats | Entrance X, Z | Visit |
 |---|---|---:|---:|---|---|
-| A1 · Small | 15 × 15 | 2 | 6 | −336, 0 | `/ages design innA1` |
-| B1 · Medium | 19 × 19 | 4 | 12 | −288, 0 | `/ages design innB1` |
-| C1 · Grand | 23 × 23 | 8 | 20 plus 4 bar stools | −240, 0 | `/ages design innC1` |
+| A1 · Small | 15 × 19 | 2 | 6 | −336, 0 | `/ages design innA1` |
+| B1 · Medium | 19 × 23 | 4 | 12 | −288, 0 | `/ages design innB1` |
+| C1 · Grand | 23 × 27 | 8 | 20 plus 4 bar stools | −240, 0 | `/ages design innC1` |
+
+The ground floor has five blocks of clear height between the timber beams. Each inn is four blocks deeper. Check the view of the kitchen hours over the serving counter, then turn toward the drinks along the west wall. In A1, the fireplace is recessed beside the tables.
 
 Walk from reception to the restaurant and kitchen. Try a dining seat, check the view of the hearth and follow the stairs to each guest room. Look for low beams, missing walls and furniture that catches a door. In C1, inspect the lounge, bar and top floor. The short commands `A1`, `B1` and `C1` on the tavern tour still refer to taverns.
 
@@ -35,7 +37,7 @@ The first visit gives each Creative player 64 nickel. Reception is open around t
 
 #### Inn restaurant service
 
-The kitchen runs two shifts, 06:00–14:00 and 14:00–22:00. Visitors arrive for breakfast, lunch and supper. Staff live across the street. Watch the incoming crew walk over shortly before 14:00, then follow the morning crew home. In C1, the bartender serves a separate menu from 16:00 to 02:00. Speak directly to the bartender at the bar.
+The kitchen runs two shifts, 06:00–14:00 and 14:00–22:00. Visitors arrive for breakfast, lunch and supper. Staff live across the street. Between orders, watch servers move between their tray and drink stations. Just before 14:00, the incoming crew walks over in stages and heads to the work areas. Follow the morning crew home after the handoff. In C1, the bartender serves a separate menu from 16:00 to 02:00. Speak directly to the bartender at the bar.
 
 | Inn | Staff per kitchen shift | Kitchen drinks |
 |---|---|---|
@@ -44,7 +46,7 @@ The kitchen runs two shifts, 06:00–14:00 and 14:00–22:00. Visitors arrive fo
 | C1 | 2 cooks, 2 servers, 1 dishwasher | Cider, wine, mead, water, milk, apple juice |
 
 1. Sit in a dining chair and wait for the server to open the menu. Order a meal and a drink. Water is free. Stay seated until the tray arrives. You pay on delivery.
-2. Watch the copper pan rack, prep counter and stone oven. The cook takes a clean plate from the serving counter and sets the meal on top. The server prepares the drink at the beverage station. Look for copper tankards for cider and mead, gold goblets for wine and glasses for the other drinks.
+2. Watch the cook take a copper pan, prepare ingredients at the chopping board and load the oven. The fire glows low between batches and brightens while the pan is inside. The cook steps aside to tend it, then plates the meal at the serving counter. Cooks also prepare bread or potatoes between orders. These batches use no plates. The server prepares the drink at the beverage station. Look for copper tankards for cider and mead, gold goblets for wine and glasses for the other drinks.
 3. Right-click the tabletop once per serving. Taking food leaves the plate behind. Finish your drink while seated to leave the empty vessel too. Use **Another order** in chat to call the server back.
 4. Follow the return tray to the basin. In A1 and B1, cooks and servers share washing between orders. C1 gives the dishwasher first choice of the next dish. Watch the clean plate stacks grow again.
 
@@ -55,6 +57,8 @@ Creative operators can open guest room doors without a rental and edit the build
 In the new workshop, dining chairs can move. Face each chair toward an adjacent dining table and leave a clear route for the server. Test rentals before moving guest beds or room doors, which still use their original positions. Keep the staff entrances clear.
 
 Find the kitchen fittings under **CTA - Food & Drink** in Creative. Each **Kitchen Serving Counter** starts with six plates. Face the shelves toward the cook and the blue and gold panel toward the dining room. Keep the top empty, leave standing space on both sides and set the tray on the cabinet beside it. B1 and C1 each have two serving counters and two tray stations so both servers can work at once.
+
+Add **Back Bar Counter · Plates**, **Back Bar Counter · Plates · Inside Corner** or **Bar Counter · Plates** for extra storage. Leave a clear path to the shelves. Place the inside corner last between two fitted cabinets. Keep the inside bend open. On the bar version, the shelves face away from the foot rail. Each block holds six plates. When the serving counter runs low, the cook fetches a plate from a reachable shelf. Washed plates return to available storage. Keep a Kitchen Serving Counter for handing meals to servers.
 
 Keep the copper pan rack above the prep counter and the stone oven hood above the oven. Face the workstations into a clear aisle. Leave space above the basin for dishes and keep each drink dispenser or cask accessible with a matching vessel shelf nearby. Move fittings between orders, then sit down again to check the new route.
 

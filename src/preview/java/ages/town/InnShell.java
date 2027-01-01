@@ -7,17 +7,18 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 
 /** Freestanding workshop inns. All projections stay outside the room grid. */
 final class InnShell extends Frontage {
-    private final int ceiling;
+    private final int floor,ceiling;
 
     InnShell(Mason m,Plan.Lot l){
         super(m,l,Resident.Trade.INNKEEPER);
-        ceiling=w==11?12:8;
+        floor=InnLayout.floor(l);
+        ceiling=floor+(w==11?8:4);
     }
 
     void build(){
         for(int u=-w;u<=w;u++)for(int v=0;v<=d;v++){
             m.set(u,0,v,SPRUCE_PLANKS);
-            for(int h=4;h<=ceiling;h+=4){
+            for(int h=floor;h<=ceiling;h+=4){
                 if(v==0||v==d)beam(u,h,v,right);
                 else if(Math.abs(u)==w)beam(u,h,v,front);
                 else m.set(u,h,v,SPRUCE_PLANKS);
@@ -26,9 +27,9 @@ final class InnShell extends Frontage {
         // Posts coincide with the bedroom partitions. A wider blind bay
         // in the west wall gives the hearth and its flue a solid backing.
         int[] sides=switch(w){
-            case 7 -> new int[]{0,4,10,14};
-            case 9 -> new int[]{0,4,7,11,14,18};
-            default -> new int[]{0,5,9,13,18,22};
+            case 7 -> new int[]{0,4,9,14,18};
+            case 9 -> new int[]{0,4,9,13,18,22};
+            default -> new int[]{0,5,11,16,22,26};
         };
         int[] street=switch(w){
             case 7 -> new int[]{-7,-3,3,7};
@@ -54,35 +55,33 @@ final class InnShell extends Frontage {
             int start=posts[bay],width=posts[bay+1]-start;
             int u=end?i:du*w,v=end?(face==front?0:d):i;
             boolean post=i==start||i==start+width;
-            boolean hearth=face==left&&Math.abs(v-d/2)<=1;
+            boolean hearth=face==left&&Math.abs(v-InnLayout.hearth(lot))<=1;
             boolean entry=face==front&&Math.abs(u)<3;
             int light=start+width/2;
             boolean window=i==light||width>=5&&i==light+1;
-            for(int base=0;base<ceiling;base+=4){
+            for(int base=0;base<ceiling;base+=base==0?floor:4){
+                int top=base==0?floor-1:3;
                 if(hearth){
-                    for(int h=1;h<=3;h++)m.set(u,base+h,v,STONE_BRICKS);
+                    for(int h=1;h<=top;h++)m.set(u,base+h,v,STONE_BRICKS);
                     continue;
                 }
                 if(post){
                     m.set(u,base+1,v,base==0?STONE_BRICKS:wood);
-                    m.set(u,base+2,v,wood);
-                    m.set(u,base+3,v,wood);
-                    if(base==0)decor(u+du,3,v+dv,"corbel",face);
+                    for(int h=2;h<=top;h++)m.set(u,base+h,v,wood);
+                    if(base==0)decor(u+du,top,v+dv,"corbel",face);
                     continue;
                 }
-                boolean glazed=entry?base==8&&Math.abs(u)<=1:window;
+                boolean glazed=entry?base==floor+4&&Math.abs(u)<=1:window;
                 decor(u,base+1,v,base==0?"fieldstone":glazed?"crossed_panel":"lime_plaster",face);
-                if(glazed){
-                    glass(u,base+2,v,face);
-                    glass(u,base+3,v,face);
-                    if(face==front||base==4&&i==light)decor(u+du,base+1,v+dv,"flower_box",face);
-                }else{
-                    decor(u,base+2,v,"lime_plaster",face);
-                    decor(u,base+3,v,base==0?"lime_plaster":"braced_panel",face);
+                for(int h=2;h<=top;h++){
+                    if(glazed&&(base!=0||h<top))glass(u,base+h,v,face);
+                    else decor(u,base+h,v,h==top?"braced_panel":"lime_plaster",face);
                 }
+                if(glazed&&(face==front||base==floor&&i==light))
+                    decor(u+du,base+1,v+dv,"flower_box",face);
             }
             // Project the sill plate over the lower lights on carved brackets.
-            beam(u+du,4,v+dv,end?right:front);
+            beam(u+du,floor,v+dv,end?right:front);
             if(post&&face!=front&&!hearth&&i!=0&&i!=d)
                 decor(u+du,2,v+dv,"wall_lantern",face);
         }
@@ -103,7 +102,7 @@ final class InnShell extends Frontage {
             m.set(2*side,3,-2,wood);
             decor(2*side,2,-3,"wall_lantern",front);
             decor(side,3,-2,"knee_brace",side<0?right:left);
-            decor(3*side,6,-1,"inn_banner",front);
+            decor(3*side,floor+2,-1,"inn_banner",front);
             decor(side*w,2,-1,"wall_lantern",front);
             decor(side*(w-1),1,-2,"tree_planter",front);
         }
@@ -201,15 +200,15 @@ final class InnShell extends Frontage {
     }
 
     private void chimney(){
-        int x=-w-1,cap=ceiling+d/2+3;
+        int x=-w-1,cap=ceiling+InnLayout.hearth(lot)+3;
         for(int i=-1;i<=1;i++){
-            int v=d/2+i;
+            int v=InnLayout.hearth(lot)+i;
             for(int h=1;h<=cap;h++){
-                boolean band=h==cap||h==ceiling||h==4;
-                m.set(x,h,v,band?POLISHED_ANDESITE:h<4?STONE_BRICKS:BRICKS);
-                if(h<=4)m.set(x-1,h,v,band?POLISHED_ANDESITE:STONE_BRICKS);
+                boolean band=h==cap||h==ceiling||h==floor;
+                m.set(x,h,v,band?POLISHED_ANDESITE:h<floor?STONE_BRICKS:BRICKS);
+                if(h<=floor)m.set(x-1,h,v,band?POLISHED_ANDESITE:STONE_BRICKS);
             }
-            m.set(x-1,5,v,BRICK_STAIRS.defaultBlockState().setValue(HORIZONTAL_FACING,right));
+            m.set(x-1,floor+1,v,BRICK_STAIRS.defaultBlockState().setValue(HORIZONTAL_FACING,right));
             if(i!=0)m.set(x,cap+1,v,BRICK_WALL);
         }
     }

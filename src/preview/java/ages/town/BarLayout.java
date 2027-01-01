@@ -53,9 +53,9 @@ final class BarLayout {
         var base=pos.atY(lot.y()+1);
         var state=w.getBlockState(base);
         var id=Decor.id(state);
-        if(state.getBlock() instanceof ages.BarCounter||id.equals("bar_basin")||Decor.backCabinet(state)){
+        if(state.getBlock() instanceof ages.BarCounter||id.equals("bar_basin")||id.equals("plate_counter")||Decor.backCabinet(state)){
             var front=state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-            if(id.equals("back_bar_corner")){
+            if(id.equals("back_bar_corner")||id.equals("back_plate_corner")){
                 // Two fitted runs close both adjacent squares. Staff can reach
                 // over a clear worktop from the aisle just inside the bend.
                 var a=base.relative(front);
@@ -64,7 +64,7 @@ final class BarLayout {
                 if(floor.contains(bend)&&inside(a)&&inside(b)&&Decor.joinsBackBar(w,base,front)
                         &&(clearWindow(a)||clearWindow(b)))return bend;
             }
-            boolean rail=state.getBlock() instanceof ages.BarCounter&&!id.startsWith("back_");
+            boolean rail=id.equals("plate_counter")||state.getBlock() instanceof ages.BarCounter&&!id.startsWith("back_");
             var open=base.relative(rail?front.getOpposite():front);
             if(floor.contains(open))return open;
         }
@@ -75,6 +75,17 @@ final class BarLayout {
             if(floor.contains(candidate)&&(best==null||candidate.distSqr(aisle)<best.distSqr(aisle)))best=candidate;
         }
         return best;
+    }
+    // Plates come out of the open face. A fitted inside corner is reached
+    // diagonally from the bend in the staff aisle.
+    BlockPos plateStand(BlockPos pos){
+        if(!inside(pos))return null;
+        var state=w.getBlockState(pos);
+        if(ages.KitchenBlocks.plates(state)<0)return null;
+        if(Decor.id(state).endsWith("_corner"))return approach(pos);
+        var face=state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        var stand=pos.relative(Decor.id(state).equals("plate_counter")?face.getOpposite():face);
+        return floor.contains(stand)?stand:null;
     }
     boolean reachable(BlockPos pos){return floor.contains(pos);}
     boolean inside(BlockPos pos){

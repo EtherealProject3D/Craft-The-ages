@@ -239,8 +239,7 @@ final class BarService {
     void wash(Display.ItemDisplay dish,BlockPos basin){
         var kind=vessel(dish.getItemStack());
         var target=kind==null?layout.cabinet(pickup()):Tankards.returnShelf(level,town,lot,kind);
-        if(kind==null&&town.plan.restaurant())target=layout.nearest(s->
-            Decor.id(s).equals("kitchen_serving_counter")&&KitchenBlocks.plates(s)<6,basin);
+        if(kind==null&&town.plan.restaurant())target=InnPlates.putAway(layout,basin);
         cleaning=new Cleaning(target,kind,false);
         cleaning.basin=basin;
         cups.add(dish);
@@ -253,11 +252,8 @@ final class BarService {
     BlockPos workAt(){
         if(cleaning==null)return null;
         if(town.plan.restaurant()&&cleaning.kind==null&&cleaning.target!=null){
-            var state=level.getBlockState(cleaning.target);
-            if(Decor.id(state).equals("kitchen_serving_counter")){
-                var cook=cleaning.target.relative(state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING));
-                if(layout.reachable(cook))return cook;
-            }
+            var stand=layout.plateStand(cleaning.target);
+            if(stand!=null)return stand;
         }
         return layout.approach(cleaning.target);
     }
@@ -380,7 +376,7 @@ final class BarService {
     }
     private boolean storePlate(BlockPos pos){
         if(pos!=null&&level.hasChunkAt(pos)&&KitchenBlocks.returnPlate(level,pos))return true;
-        var other=layout.nearest(s->Decor.id(s).equals("kitchen_serving_counter")&&KitchenBlocks.plates(s)<6,pos);
+        var other=InnPlates.putAway(layout,pos);
         return other!=null&&KitchenBlocks.returnPlate(level,other);
     }
     private void discardPlates(){
@@ -443,8 +439,7 @@ final class BarService {
         if(plating==null||ticket!=null||loading||borrowedPlates>0)return 0;
         int required=0;
         for(var good:order)if(!(good.item() instanceof Tankards.Drink))required+=guests;
-        int available=KitchenBlocks.plates(level.getBlockState(plating));
-        return available>=0&&available<required&&required<=4?required:0;
+        return required>0&&required<=4&&InnPlates.plan(level,layout,plating,required)==null?required:0;
     }
     // null while walking, empty string on successful pickup, otherwise a refusal.
     String prepare(Resident keeper,List<Market.Good> order,int guests,boolean atBar){
