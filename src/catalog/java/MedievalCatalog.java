@@ -480,8 +480,17 @@ public final class MedievalCatalog {
     // run through to the wall so the sink and shelves can be joined in either order.
     static void backBar(String id){
         start(id);
-        b(D,0,0,1,16,2,16);
-        for(int x:new int[]{0,15}){
+        boolean corner=id.equals("back_bar_corner");
+        counterLayer(D,0,2,1,corner);
+        if(corner){
+            // Meet the two end posts around the inside bend. Only the copper
+            // bands turn the corner. The oak worktop spans the entire block.
+            counterLayer(W,2,14,1,true);
+            for(int y:new int[]{3,12}){
+                b(C,0,y,.75,1,y+.65,1);
+                b(C,.75,y,0,1,y+.65,.75);
+            }
+        }else for(int x:new int[]{0,15}){
             b(W,x,2,1,x+1,14,16);
             for(int y:new int[]{3,12})b(C,x,y,.75,x+1,y+.65,1);
         }
@@ -490,7 +499,7 @@ public final class MedievalCatalog {
         if(shelves){
             b(W,1,2,14,15,14,16);
             b(D,1,7.5,1,15,8.5,14);
-        }else{
+        }else if(!corner){
             // The dry cabinet and wash basin share the same panelled doors.
             b(W,1,2,2,15,14,16);
             for(double x:new double[]{1.25,8.25}){
@@ -1058,12 +1067,14 @@ public final class MedievalCatalog {
         backBar("back_glass_counter");
         backBar("back_goblet_counter");
         backBar("back_bar_cabinet");
+        backBar("back_bar_corner");
         finish();
         locale.put("block.crafttheages.bar_counter","Bar Counter · Tankards");
         locale.put("block.crafttheages.glass_counter","Bar Counter · Glasses");
         locale.put("block.crafttheages.goblet_counter","Bar Counter · Gold Goblets");
         locale.put("block.crafttheages.bar_basin","Bar Wash Basin");
         locale.put("block.crafttheages.back_bar_cabinet","Back Bar Cabinet");
+        locale.put("block.crafttheages.back_bar_corner","Back Bar Cabinet · Inside Corner");
         locale.put("block.crafttheages.back_bar_counter","Back Bar Counter · Tankards");
         locale.put("block.crafttheages.back_glass_counter","Back Bar Counter · Glasses");
         locale.put("block.crafttheages.back_goblet_counter","Back Bar Counter · Gold Goblets");

@@ -35,6 +35,22 @@ public final class Decor {
         return Set.copyOf(signs);
     }
     public static String id(BlockState state){return IDS.getOrDefault(state.getBlock(),"");}
+    public static boolean backCabinet(BlockState state){
+        return switch(id(state)){
+            case "back_bar_cabinet","back_bar_corner"->true;
+            default->false;
+        };
+    }
+    private static boolean backRun(BlockState state,Direction toward){
+        String id=id(state);
+        return (id.equals("bar_basin")||id.equals("back_bar_cabinet")||state.getBlock() instanceof BarCounter&&id.startsWith("back_"))
+            &&state.getValue(Piece.FACING)==toward;
+    }
+    /** For a north-facing corner, the north run opens west and the west run opens north. */
+    public static boolean joinsBackBar(BlockGetter w,BlockPos pos,Direction front){
+        var side=front.getCounterClockWise();
+        return backRun(w.getBlockState(pos.relative(front)),side)&&backRun(w.getBlockState(pos.relative(side)),front);
+    }
     public static BlockState state(String id,Direction front){
         Entry p=CATALOG.get(id);
         if(p==null)return null;
@@ -74,6 +90,10 @@ public final class Decor {
         }
         @Override public BlockState getStateForPlacement(BlockPlaceContext ctx){
             if(tall&&!ctx.getLevel().isEmptyBlock(ctx.getClickedPos().above()))return null;
+            if(id(defaultBlockState()).equals("back_bar_corner")){
+                for(var front:Direction.Plane.HORIZONTAL)
+                    if(joinsBackBar(ctx.getLevel(),ctx.getClickedPos(),front))return defaultBlockState().setValue(FACING,front);
+            }
             Direction face=ctx.getClickedFace();
             return defaultBlockState().setValue(FACING,wall&&face.getAxis().isHorizontal()?face:ctx.getHorizontalDirection().getOpposite());
         }

@@ -53,8 +53,17 @@ final class BarLayout {
         var base=pos.atY(lot.y()+1);
         var state=w.getBlockState(base);
         var id=Decor.id(state);
-        if(state.getBlock() instanceof ages.BarCounter||id.equals("bar_basin")||id.equals("back_bar_cabinet")){
+        if(state.getBlock() instanceof ages.BarCounter||id.equals("bar_basin")||Decor.backCabinet(state)){
             var front=state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+            if(id.equals("back_bar_corner")){
+                // Two fitted runs close both adjacent squares. Staff can reach
+                // over a clear worktop from the aisle just inside the bend.
+                var a=base.relative(front);
+                var b=base.relative(front.getCounterClockWise());
+                var bend=b.relative(front);
+                if(floor.contains(bend)&&inside(a)&&inside(b)&&Decor.joinsBackBar(w,base,front)
+                        &&(clearWindow(a)||clearWindow(b)))return bend;
+            }
             boolean rail=state.getBlock() instanceof ages.BarCounter&&!id.startsWith("back_");
             var open=base.relative(rail?front.getOpposite():front);
             if(floor.contains(open))return open;
@@ -108,7 +117,7 @@ final class BarLayout {
         return nearest(s->ServingTray.isStation(s)&&!ServingTray.away(s),Taproom.trayStation(t,lot));
     }
     BlockPos cabinet(BlockPos from){
-        return nearest(s->Decor.id(s).equals("back_bar_cabinet"),from);
+        return nearest(Decor::backCabinet,from);
     }
     BlockPos basin(BlockPos from){
         BlockPos best=null;

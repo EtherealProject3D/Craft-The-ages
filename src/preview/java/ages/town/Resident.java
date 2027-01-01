@@ -175,14 +175,14 @@ public class Resident extends PathfinderMob {
     private static final class StreetNodes extends WalkNodeEvaluator {
         private static boolean furniture(BlockState state){
             if(state.isAir())return false;
-            if(state.getBlock() instanceof ages.BarCounter
+            if(ages.ServingTray.counter(state)
                     ||state.getBlock() instanceof net.minecraft.world.level.block.AbstractCauldronBlock
                     ||state.is(net.minecraft.world.level.block.Blocks.BARREL))return true;
             var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());
             if(id.getNamespace().equals("mcwfurnitures"))return id.getPath().endsWith("_chair")||id.getPath().endsWith("_table");
             if(ages.Decor.id(state).endsWith("_cask"))return true;
             return switch(ages.Decor.id(state)){
-                case "bar_corner","bar_outside_corner","bar_basin","back_bar_cabinet","corner_counter","sales_counter","reception_desk",
+                case "bar_basin","corner_counter","sales_counter","reception_desk",
                     "games_table","stone_plinth","village_well","oak_post","stone_trough",
                     "pastry_case","produce_stand","tree_planter" -> true;
                 default -> Seat.customSeat(state);

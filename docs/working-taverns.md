@@ -1,10 +1,10 @@
 # Working Taverns
 
-**Beta 3.1 Build 1.24** · `0.4.0-beta.3.1-build.1.24` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.25** · `0.4.0-beta.3.1-build.1.25` · Minecraft Java 26.3 · Fabric
 
 ## Getting there
 
-1. Restart Minecraft on Build 1.24. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
+1. Restart Minecraft on Build 1.25. If you have the prepared save, select **Singleplayer → Craft the Ages - Working Taverns**. If you have the ZIP, extract its folder into `saves` first. The file `level.dat` belongs directly inside `Craft the Ages - Working Taverns`.
 2. **Starting without a save?** Create a fresh Creative Superflat world with commands enabled. Choose **F7 → Buildings → Hospitality → Tavern → Workshop** or run `/ages design workshop`. The site needs clear ground.
 3. The first visit builds [all 15 taverns](town-design.md#tavern-workshop-01) and sets the clock to 17:00. Each Creative player can collect 64 nickel once for orders. Leave a free inventory slot. For LAN, [update both computers](multiplayer-update.md#later-updates) and have the host open the world to LAN. Guests only need to join.
 
@@ -71,6 +71,8 @@ You choose where to hang each banner. Placing one changes only the decoration. T
 
 **Replace a barrel.** Move any equipment off the barrel and empty it before breaking it. In **CTA - Tavern Furnishings**, select **Back Bar Cabinet**. Stand in the staff aisle and place the cabinet against the wall so its paneled doors face you. Put a cask, dispenser or **Serving Tray** on the flat oak top. The doors match the wash basin, but the cabinet has no towel, sink, foot rail or inventory. Keep stocked shelves for cups. Add a separate basin if you want staff to rinse them.
 
+**Turn a corner.** Leave one space where the two walls meet. Place a straight back counter, cabinet or wash basin on each side of that space. Face both units toward the same aisle square. Place **Back Bar Cabinet · Inside Corner** in the gap last. It turns automatically to join both pieces. If you place it first, the bend opens toward you and to your right as you face the block. The oak top is level with the straight counters. This piece has no foot rail or cup shelves.
+
 **Set up wine service.** Each of these nine taverns needs a **Bar Counter · Gold Goblets** or **Back Bar Counter · Gold Goblets** to serve wine.
 
 | Tavern serving wine | Compact | Standard | Grand |
@@ -84,7 +86,7 @@ New taverns that serve wine already have a straight goblet counter in the front 
 1. **Choose the counter.** Place a front **Bar Counter** from the guest side so the foot rail faces you and staff can see the shelves. To keep the front bar intact, add a **Back Bar Counter · Gold Goblets** behind the staff instead. The back counters come in **Tankards**, **Glasses** and **Gold Goblets**. They have no foot rail. Stand in the staff aisle when placing one so the shelves face you.
 2. **Stock the shelves.** Each straight counter holds four matching vessels across two shelves. Creative placement fills it. Survival placement leaves it empty. Right-click your counter with an **Empty Copper Tankard**, **Empty Glass** or **Empty Gold Goblet** to add one. Sneak and right-click with an empty hand to take one.
 3. **Check the taps.** Keep a **Wine Cask** within reach of staff at the nine plots above. Put a **Water Cistern** on the glass counter for free water. Try a **Milk Churn**, a juice dispenser or a lemonade dispenser. A pale wooden cask for the same drink also works. Find all ten casks in **CTA - Tavern Furnishings** and the filled drinks in **CTA - Food & Drink**.
-4. **Set the tray station.** Place a **Serving Tray** on a **Back Bar Cabinet**, straight counter or either bar corner. Corners turn the foot rail and have no shelves. To use a different surface, sneak while placing the tray. A working station shows an empty tray. A loaded tray placed on an ordinary table is decoration.
+4. **Set the tray station.** Place a **Serving Tray** on a straight counter, dry cabinet or corner. For a tray or tap in a fitted back corner, keep the diagonal aisle square open and at least one adjoining worktop clear. To use a different surface, sneak while placing the tray. A working station shows an empty tray. A loaded tray placed on an ordinary table is decoration.
 5. **Add a basin if you like.** Place a **Bar Wash Basin** beside the back counters while standing in the staff aisle. The striped towel faces you. Look for water below the copper rim. Leave the top clear. Staff can still wipe and return vessels when there is no basin.
 6. **Leave an aisle.** Move equipment between orders and remove the old station if you want staff to use the new one. Keep counters and basins on the ground floor and taps and trays at floor or counter height inside the original tavern walls. Leave a clear square beside each piece with a two-block-high path to the entrance. Staff skip sealed rooms, upstairs, patios and extensions beyond the original footprint.
 
@@ -127,6 +129,8 @@ Taverns open from 16:00 to 02:00. Use F7 to return to evening if needed. This ro
 5. In C1, leave the bar clear and sit at a clean table while the server washes several dishes. Watch for the keeper after about five seconds. On another trip, leave three more table dishes while the server washes and watch the keeper borrow the returned tray. Between jobs, look for the keeper wiping a cup from a nearby shelf.
 
 ### Back Bar Cabinet
+
+Fit an inside corner between a basin and a back counter. Check the join from the staff aisle. The copper trim should meet at the bend with no rail at your feet. Put the serving tray on the corner, remove any other station between orders and order water at a table. Watch the server collect the tray and put it back on the corner.
 
 Between orders, [replace two empty barrels](#refit-a-bar-in-creative) or use two free spaces along the back wall. Move the water cistern to one cabinet and the serving tray to the other. Hold **V** over the tray to check that it is a working station. Order free water at a table. Watch the server fill a glass at the cistern and return the tray to its new spot.
 
