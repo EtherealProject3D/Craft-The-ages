@@ -23,7 +23,7 @@ final class Neighborhood {
                     ||site.role()==Resident.Trade.FARMSTEAD)homes.add(t.at(l,0,1,site.front()-2));
         }
         // The grand inn also has a bartender within the inn's own premises.
-        staff=permanent+(t.plan.innIndex()==2?1:0);
+        staff=t.plan.restaurant()?InnStaff.count(t):permanent+(t.plan.innIndex()==2?1:0);
         int rank=t.rank();
         // Each workshop has one venue. Leave room for players at the tables.
         if(t.plan.innWorkshop()){

@@ -72,7 +72,7 @@ final class BarService {
     private static boolean pending(ServerLevel w,Display.ItemDisplay d,boolean bar){
         // Returns from older saves and interrupted trips still have a pickup
         // position even when there is no longer an occupied place setting.
-        return d.level()==w&&d.isAlive()&&d.hasAttached(CUP)
+        return d.level()==w&&d.isAlive()&&d.hasAttached(CUP)&&!InnService.inBasin(d)
             &&d.entityTags().contains(BAR)==bar&&waiting.get(d)<=w.getGameTime();
     }
     static boolean backlog(ServerLevel w,Town t,Plan.Lot l,boolean bar,int minimum){
@@ -148,7 +148,9 @@ final class BarService {
     final Town town;
     final Plan.Lot lot;
     final BarLayout layout;
-    final BlockPos station,pass;
+    final BlockPos station,pass,plating;
+    private InnCooking.Ticket ticket;
+    private int borrowedPlates;
     private BlockPos shelf,tap;
     private Cleaning cleaning;
     final ServerLevel level;
@@ -160,10 +162,13 @@ final class BarService {
     private boolean loading;
 
     BarService(ServerLevel w,Town town,Plan.Lot lot){
+        this(w,town,lot,new BarLayout(w,town,lot),null,null);
+    }
+    BarService(ServerLevel w,Town town,Plan.Lot lot,BarLayout layout,BlockPos station,BlockPos plating){
         this.town=town;this.lot=lot;level=w;
-        layout=new BarLayout(w,town,lot);
-        station=layout.station();
-        pass=layout.approach(station);
+        this.layout=layout;this.plating=plating;
+        this.station=town.plan.restaurant()?station:layout.station();
+        pass=layout.approach(this.station);
     }
     BlockPos pickup(){
         return pass!=null?pass:town.at(lot,3,1,3);
@@ -195,7 +200,7 @@ final class BarService {
         }
     }
     void follow(Resident r){
-        if(loading||cleaning!=null&&(r.wipingGlassware()||cleaning.rinsing))return;
+        if(loading||cleaning!=null&&(r.wipingGlassware()||cleaning.rinsing||town.plan.restaurant()&&!cleaning.clean))return;
         var base=base(r);
         if(tray!=null)tray.snapTo(base.add(0,.41,0),r.yBodyRot,0);
         if(cleanup!=null)cleanup.follow(base,r.yBodyRot);
@@ -234,6 +239,8 @@ final class BarService {
     void wash(Display.ItemDisplay dish,BlockPos basin){
         var kind=vessel(dish.getItemStack());
         var target=kind==null?layout.cabinet(pickup()):Tankards.returnShelf(level,town,lot,kind);
+        if(kind==null&&town.plan.restaurant())target=layout.nearest(s->
+            Decor.id(s).equals("kitchen_serving_counter")&&KitchenBlocks.plates(s)<6,basin);
         cleaning=new Cleaning(target,kind,false);
         cleaning.basin=basin;
         cups.add(dish);
@@ -243,7 +250,17 @@ final class BarService {
         cleaning=null;
     }
     boolean idle(){return cleaning!=null&&cleaning.idle;}
-    BlockPos workAt(){return cleaning==null?null:layout.approach(cleaning.target);}
+    BlockPos workAt(){
+        if(cleaning==null)return null;
+        if(town.plan.restaurant()&&cleaning.kind==null&&cleaning.target!=null){
+            var state=level.getBlockState(cleaning.target);
+            if(Decor.id(state).equals("kitchen_serving_counter")){
+                var cook=cleaning.target.relative(state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING));
+                if(layout.reachable(cook))return cook;
+            }
+        }
+        return layout.approach(cleaning.target);
+    }
     void reserveWorkSpots(Set<BlockPos> busy){
         if(cleaning!=null){
             busy.add(workAt());
@@ -258,6 +275,7 @@ final class BarService {
         if(counter!=null)cleaning=new Cleaning(counter,BarCounter.vessel(level.getBlockState(counter)),true);
         return counter;
     }
+    boolean washingAt(BlockPos basin){return cleaning!=null&&basin.equals(cleaning.basin);}
     boolean cleaning(){return cleaning!=null&&cleanup==null;}
     boolean cleaned(Resident r){return cleaning.tick(r);}
 
@@ -349,21 +367,38 @@ final class BarService {
                 retry(level,cups.removeFirst());
                 return;
             }
+            if(kind==null&&town.plan.restaurant()){
+                if(!storePlate(target)){
+                    retry(level,cups.removeFirst());
+                    return;
+                }
+            }
             if(kind!=null&&(target==null||!level.hasChunkAt(target)||!BarCounter.change(level,target,1,kind)))
                 Tankards.put(level,town,lot,1,kind);
             cups.removeFirst().discard();
         }
+    }
+    private boolean storePlate(BlockPos pos){
+        if(pos!=null&&level.hasChunkAt(pos)&&KitchenBlocks.returnPlate(level,pos))return true;
+        var other=layout.nearest(s->Decor.id(s).equals("kitchen_serving_counter")&&KitchenBlocks.plates(s)<6,pos);
+        return other!=null&&KitchenBlocks.returnPlate(level,other);
     }
     private void discardPlates(){
         for(var d:plates)if(!cups.contains(d))d.discard();
         plates.clear();
     }
     void delivered(){
+        borrowedPlates=0;
         discardPlates();
         for(var d:cups)d.discard();
         cups.clear();
     }
     void finish(){
+        if(ticket!=null)InnCooking.cancel(level,ticket);
+        while(borrowedPlates>0){
+            if(!storePlate(plating))net.minecraft.world.level.block.Block.popResource(level,plating,new ItemStack(Ages.item("empty_plate")));
+            borrowedPlates--;
+        }
         discardPlates();
         if(cleanup!=null)cleanup.cancel();
         if(cleaning!=null)cleaning.finish();
@@ -404,11 +439,32 @@ final class BarService {
         shelf=null;
         return null;
     }
+    int waitForStock(List<Market.Good> order,int guests){
+        if(plating==null||ticket!=null||loading||borrowedPlates>0)return 0;
+        int required=0;
+        for(var good:order)if(!(good.item() instanceof Tankards.Drink))required+=guests;
+        int available=KitchenBlocks.plates(level.getBlockState(plating));
+        return available>=0&&available<required&&required<=4?required:0;
+    }
     // null while walking, empty string on successful pickup, otherwise a refusal.
     String prepare(Resident keeper,List<Market.Good> order,int guests,boolean atBar){
         if(!atBar&&(station==null||!ServingTray.isStation(level.getBlockState(station))))
             return "I need a reachable serving tray station.";
         if(!complete())return "A drink went missing.";
+        // Submit the food before fetching the drinks. The cook and server
+        // work in parallel and the plate changes hands only at the pass.
+        if(plating!=null&&!loading&&borrowedPlates==0){
+            if(ticket!=null&&!InnCooking.active(level,ticket))return "The kitchen could not finish that order.";
+            if(ticket==null){
+                var keys=new ArrayList<String>();
+                for(int i=0;i<guests;i++)for(var g:order)if(!(g.item() instanceof Tankards.Drink))keys.add(g.key());
+                if(keys.size()>4)return "Please order up to four plates at a time.";
+                if(!keys.isEmpty()){
+                    ticket=InnCooking.request(level,town,plating,keys);
+                    if(ticket==null)return null;
+                }
+            }
+        }
         var drinks=order.stream().filter(g->g.item() instanceof Tankards.Drink).toList();
         int count=guests*drinks.size();
         if(cups.size()<count)return borrow(keeper,drinks.get(cups.size()/guests),guests);
@@ -432,6 +488,18 @@ final class BarService {
         // A stool order goes straight from the tap to the customer, even
         // while a server is carrying the room's tray to a table.
         if(atBar)return "";
+        if(ticket!=null){
+            var state=level.getBlockState(plating);
+            if(!Decor.id(state).equals("kitchen_serving_counter"))return "The serving counter moved.";
+            var stand=plating.relative(state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getOpposite());
+            if(!Dining.walk(level,keeper,stand,.88))return null;
+            face(keeper,plating);
+            if(!InnCooking.ready(level,ticket))return null;
+            InnCooking.collect(level,ticket);
+            ticket=null;
+            borrowedPlates=(order.size()-drinks.size())*guests;
+            keeper.wave();
+        }
         if(!Dining.walk(level,keeper,pickup(),.84))return null;
         face(keeper,station);
         if(!loading){

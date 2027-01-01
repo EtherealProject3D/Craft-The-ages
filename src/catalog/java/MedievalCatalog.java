@@ -88,6 +88,8 @@ public final class MedievalCatalog {
                 models.put(",tray=empty",base+"_empty");
                 models.put(",tray=away",base+"_away");
             }
+            case "kitchen_serving_counter","stone_hearth_oven","copper_pan_rack","kitchen_prep_counter"->
+                KitchenCatalog.variants(name,base,models);
             default->{
                 if(VESSELS.containsKey(name))for(int i=0;i<=4;i++)models.put(",mugs="+i,i==4?base:base+"_"+i);
                 else models.put("",base);
@@ -1083,6 +1085,8 @@ public final class MedievalCatalog {
         locale.put("block.crafttheages.tapped_cask","Ale Cask");
         bedHalf(true);
         bedHalf(false);
+        plate=8;
+        KitchenCatalog.generate();
         for(String type:List.of("block","item"))
             write("data/minecraft/tags/"+type+"/beds.json","{\"values\":[\"crafttheages:oak_bed\"]}");
         serving("ale",T);

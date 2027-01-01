@@ -23,14 +23,6 @@ final class WorkshopInn extends Frontage {
             hall(h);
             stairs(h-4);
         }
-        for(int side:new int[]{-1,1}){
-            int u=side*(w-2),row=side<0?3:4;
-            var post=m.at(w-3,row);
-            // Stagger the home positions so the two shifts receive distinct resident names.
-            int home=side<0?u:u+1;
-            m.inhabit(m.plan,INNKEEPER,post,m.at(home,d-3).above(4),m.at(u,d-2).above(4),
-                post,m.at(w-4,row),m.at(0,-2),null);
-        }
     }
 
     private void light(int u,int h,int v){
@@ -84,7 +76,6 @@ final class WorkshopInn extends Frontage {
         }else{
             decor(6,1,7,"armchair",left);
             lampTable(6,1,8,left);
-            decor(6,1,9,"armchair",left);
         }
         // A brass direction plaque at the foot of the stairs.
         decor(w-1,1,d-2,"tree_planter",left);
@@ -115,34 +106,57 @@ final class WorkshopInn extends Frontage {
             decor(1-w,1,1,"tree_planter",back);
             decor(1-w,1,mid+2,"firewood_stack",right);
             decor(-w+2,3,mid-4,"iron_chandelier",front);
-            lampTable(-w+2,1,d-6,front);
         }
     }
 
     private void kitchen(){
-        int wall=d-5;
+        int wall=d-6;
+        // A clear aisle at -1 connects the pass and the wash station to the main hall.
         for(int u=1-w;u<=-1;u++){
-            if(u==-3||u==-2){beam(u,3,wall,right);continue;}
-            panel(u,1,wall,u==-4||u==-1);
-        }
-        sign(-4,2,wall-1,front,"Kitchen","06:00 - 22:00");
-        for(int u=1-w;u<-1;u++){
             for(int v=wall+1;v<d;v++)m.set(u,0,v,STONE_BRICKS);
-            decor(u,1,d-1,u==-3?"bar_basin":"back_bar_cabinet",front);
+            beam(u,3,wall,right);
+            if(u==-1)continue;
+            if(u==1-w||w==11&&u==-9)panel(u,1,wall,u==1-w);
+            else decor(u,1,wall,"back_bar_cabinet",front);
         }
-        decor(-2,2,d-1,"bread_rack",front);
-        decor(-4,2,d-1,"serving_tray",front);
-        if(w>7){
-            decor(-5,2,d-1,"water_cistern",front);
-            m.set(-6,2,d-1,POTTED_FERN);
-            m.set(-6,1,wall+2,CRAFTING_TABLE);
-            decor(-5,1,wall+2,"back_bar_cabinet",back);
+        sign(1-w,2,wall-1,front,"Kitchen",Hours.kitchenLabel());
+        for(int u:w==7?new int[]{-3}:w==9?new int[]{-6,-3}:new int[]{-7,-4}){
+            decor(u,1,wall,"kitchen_serving_counter",back);
+            m.set(u+1,2,wall,ages.ServingTray.station(ages.Decor.state("serving_tray",front),false));
+            light(u,3,wall-1);
         }
-        m.set(1-w,1,wall+1,BARREL);
-        m.set(1-w,1,wall+2,SMOKER.defaultBlockState().setValue(HORIZONTAL_FACING,right));
-        m.set(1-w,1,wall+3,FURNACE.defaultBlockState().setValue(HORIZONTAL_FACING,right));
-        light(-3,3,d-3);
-        if(w>7)light(3-w,3,d-2);
+        // Fitted oak run along the back and west walls, open to the cook.
+        for(int u=2-w;u<-1;u++)decor(u,1,d-1,"back_bar_cabinet",front);
+        for(int row=wall+1;row<d-1;row++)decor(1-w,1,row,"back_bar_cabinet",right);
+        decor(1-w,1,d-1,"back_bar_corner",right);
+        decor(1-w,2,wall+2,"bread_rack",right);
+        m.set(1-w,2,wall+1,POTTED_FERN);
+        for(int u:w==11?new int[]{-4,-7}:new int[]{-4}){
+            for(int h=1;h<=3;h++){
+                m.set(u,h,d,STONE_BRICKS);
+                m.set(u+1,h,d,STONE_BRICKS);
+            }
+            decor(u,1,d-1,"stone_hearth_oven",front);
+            decor(u,2,d-1,"stone_oven_hood",front);
+            m.set(u,3,d-1,STONE_BRICKS);
+            decor(u+1,1,d-1,"kitchen_prep_counter",front);
+            decor(u+1,2,d-1,"copper_pan_rack",front);
+            light(u,3,d-3);
+        }
+        decor(-2,1,d-1,"bar_basin",front);
+        light(-2,3,d-2);
+
+        // A separate beverage station faces the dining room, clear of the stairs.
+        var drinks=InnService.drinks(m.plan);
+        int first=w-drinks.size();
+        for(int i=0;i<drinks.size();i++){
+            var key=drinks.get(i);
+            var glass=ages.Beverages.glass(key);
+            int u=first+i;
+            decor(u,1,d-4,glass?"back_glass_counter":key.equals("wine")?"back_goblet_counter":"back_bar_counter",front);
+            decor(u,2,d-4,glass?ages.Beverages.dispenser(key):ages.Beverages.cask(key),front);
+            if(i%3==0)light(u,3,d-5);
+        }
     }
 
     private void bar(){
@@ -153,12 +167,9 @@ final class WorkshopInn extends Frontage {
             decor(10,1,v,v==14?"bar_basin":"back_bar_cabinet",left);
             if(v<14)decor(10,2,v,taps[v-9],left);
         }
-        decor(10,2,15,"serving_tray",left);
+        decor(10,2,15,"bread_rack",left);
         for(int v:new int[]{9,12,15})light(8,3,v);
         for(int v=10;v<=14;v++)m.set(4,1,v,CARPET.blue());
-        var post=m.at(8,11);
-        m.inhabit(m.plan,TAVERN,post,m.at(6,d-3).above(4),m.at(6,d-2).above(4),
-            post,m.at(7,11),m.at(8,14),null);
     }
 
     private void guestRoom(InnLayout.Room r,int number){
@@ -207,12 +218,13 @@ final class WorkshopInn extends Frontage {
             // Both walls of the adjoining room still meet diagonally.
             m.set(side*3,h,d-4,AIR);
             m.set(side*3,h+1,d-4,AIR);
-            // Service rooms behind the public wing are separate from rentable beds.
+            // Keep the linen rooms clear of the stair landing.
             for(int v=d-3;v<d;v++)panel(side*4,h,v,v==d-1);
             door(side*4,h,d-3,in.getOpposite(),SPRUCE_DOOR);
             if(h==5){
-                bed(side*(w-2),h,d-2,BED.brown(),back);
-                if(w==11&&side==1)bed(6,h,d-2,BED.brown(),back);
+                // Public linen and luggage alcoves where the employees used to sleep.
+                for(int u=5;u<w;u++)decor(side*u,h,d-1,u==5?"luggage_chest":"cloth_shelf",front);
+                lampTable(side*(w-1),h,d-2,in);
             }else{
                 for(int u=5;u<w-1;u++)decor(side*u,h,d-1,u%2==0?"cloth_shelf":"back_bar_cabinet",front);
                 decor(side*(w-1),h,d-2,"washstand",in);

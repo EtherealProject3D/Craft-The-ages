@@ -85,6 +85,7 @@ public final class Dining {
     }
     static void register(){
         BarService.register();
+        InnCooking.register();
         TableOrders.register();
         ServerTickEvents.END_SERVER_TICK.register(server->{
             if(server.getTickCount()%5==0)for(var p:server.getPlayerList().getPlayers())check(p);
@@ -112,7 +113,7 @@ public final class Dining {
         List<UUID> guests=List.of();
         final Map<Market.Good,Integer> quotes=new LinkedHashMap<>();
         List<Market.Good> order=List.of();
-        int paid;
+        int paid,waitingForPlates;
         Display.ItemDisplay serving;
         Visit(LivingEntity p,Town town,Hours.Site site,Seat seat,BlockPos table){
             this.town=town;this.site=site;this.seat=seat;this.table=table;mount=p.getVehicle().getUUID();
@@ -120,12 +121,13 @@ public final class Dining {
             set(p,seat.game()?Stage.REST:Stage.WAIT,20);
         }
         void set(LivingEntity p,Stage next,int ticks){
+            waitingForPlates=0;
             stage=next;deadline=p.level().getGameTime()+ticks;
             if(next==Stage.APPROACH)requestedAt=p.level().getGameTime();
             if(next!=Stage.MENU&&p.getAttached(PANEL)!=null)p.removeAttached(PANEL);
         }
         boolean place(LivingEntity diner,List<Market.Good> dishes,List<Display.ItemDisplay> staged){
-            var approach=site.role()==TAVERN&&Taproom.trayStation(town,site.lot())!=null?seat.approach():null;
+            var approach=physical(town,site)?seat.approach():null;
             return TableOrders.place(diner,table,seat.pos(),approach,dishes,staged);
         }
         boolean valid(LivingEntity p){
@@ -149,6 +151,9 @@ public final class Dining {
             }
             return ids;
         }
+    }
+    private static boolean physical(Town t,Hours.Site site){
+        return t.plan.restaurant()||site.role()==TAVERN&&Taproom.trayStation(t,site.lot())!=null;
     }
     private static boolean open(ServerLevel w,Hours.Site site){
         return site.role()==TAVERN?Hours.open(TAVERN,w):Hours.kitchen(w);
@@ -188,11 +193,13 @@ public final class Dining {
         var top=Seat.facing(w,chair);
         if(!layout.inside(top))return null;
         boolean stool=ages.Decor.id(w.getBlockState(chair)).equals("bar_stool");
+        if(t.plan.restaurant()&&(stool||ages.Decor.id(w.getBlockState(top)).equals("bedside_table")))return null;
         if(stool?!ages.ServingTray.counter(w.getBlockState(top)):!diningTop(w,t,l,top))return null;
         var path=layout.seatApproach(chair,top);
         return path==null?null:new Seat(chair,path,t.at(l,0,1,1),true);
     }
     private static Seat guestSeat(ServerPlayer p,Town t,Hours.Site site,BlockPos chair){
+        if(t.plan.restaurant())return seat(p.level(),t,site.lot(),chair,new BarLayout(p.level(),t,site.lot()));
         if(site.role()!=TAVERN)
             return t.seats().stream().filter(s->s.tavern()&&s.pos().equals(chair)).findFirst().orElse(null);
         var w=p.level();
@@ -206,7 +213,7 @@ public final class Dining {
             var board=p instanceof ServerPlayer user?GameTable.at(user,null):null;
             return board==null?null:board.pos();
         }
-        if(t.plan.taverns.contains(lot)){
+        if(t.plan.restaurant()||t.plan.taverns.contains(lot)){
             if(!Seat.furniture(w,seat.pos()))return null;
             var pos=Seat.facing(w,seat.pos());
             if(p instanceof Resident&&ages.Decor.id(w.getBlockState(seat.pos())).equals("bar_stool"))
@@ -254,7 +261,7 @@ public final class Dining {
             else Council.links(p,"Call server=dine");
         }
         if(visit==null||visit.stage==Stage.REST)return;
-        if(visit.stage==Stage.APPROACH&&p.tickCount%20<5)dispatch(p,visit);
+        if((visit.stage==Stage.APPROACH||visit.waitingForPlates>0)&&p.tickCount%20<5)dispatch(p,visit);
         if(w.getGameTime()<visit.deadline)return;
         if(visit.stage==Stage.WAIT){
             visit.set(p,Stage.APPROACH,1800);
@@ -275,9 +282,12 @@ public final class Dining {
         long until;
         boolean needsTray(){return tableOrder||service!=null&&service.needsTray();}
         Room(ServerLevel w,Town t,Hours.Site site){
+            this(w,t,site,null);
+        }
+        Room(ServerLevel w,Town t,Hours.Site site,BarService kitchen){
             var l=site.lot();
             entrance=t.at(l,0,1,1);
-            service=site.role()==TAVERN&&Taproom.trayStation(t,l)!=null?new BarService(w,t,l):null;
+            service=kitchen!=null?kitchen:site.role()==TAVERN&&Taproom.trayStation(t,l)!=null?new BarService(w,t,l):null;
             counter=service!=null?service.pickup():t.at(l,site.role()==TAVERN?3:0,1,3);
             until=w.getGameTime()+360;
         }
@@ -288,6 +298,10 @@ public final class Dining {
         .syncWith(ByteBufCodecs.BOOL,AttachmentSyncPredicate.all())
         .buildAndRegister(Identifier.parse("crafttheages:carrying_tray"));
     static boolean carrying(Resident r){return r.getAttachedOrElse(CARRY,false);}
+    static boolean washingAt(Resident r,BlockPos basin){
+        var room=r.getAttached(ROOM);
+        return room!=null&&room.service!=null&&room.service.washingAt(basin);
+    }
     static boolean active(Resident r){return r.hasAttached(ROOM)||r.hasAttached(VISIT);}
     static boolean idle(Resident r){
         var room=r.getAttached(ROOM);
@@ -341,7 +355,7 @@ public final class Dining {
         var vessel=Vessel.forEmpty(emptyId);
         if(!plate&&vessel==null)return false;
         if(v!=null&&v.seat.pos().equals(pos)&&v.table.equals(tabletop(p,t,site.lot(),v.seat))){
-            if(site.role()!=TAVERN||Taproom.trayStation(t,site.lot())==null)
+            if(!physical(t,site))
                 return BarService.clearInn(w,v.table,pos,emptyId);
             return plate?BarService.leavePlate(w,v.table,pos,v.seat.approach()):
                 BarService.leave(w,v.table,pos,v.seat.approach(),vessel);
@@ -371,7 +385,8 @@ public final class Dining {
     static boolean collect(ServerLevel w,Display.ItemDisplay d,BlockPos approach,boolean atBar){
         var t=Town.find(w,approach);
         var site=inside(t,approach);
-        if(site==null||site.role()!=TAVERN||Taproom.trayStation(t,site.lot())==null)return false;
+        if(site==null||!physical(t,site))return false;
+        if(t.plan.restaurant()&&InnService.inBasin(d))return InnService.assignWash(w,t,site,d,approach);
         var r=assign(w,t,site,atBar,null);
         if(r==null)return false;
         var room=r.getAttached(ROOM);
@@ -383,6 +398,7 @@ public final class Dining {
         var waiter=assign((ServerLevel)p.level(),v.town,v.site,v.atBar,p);
         if(waiter!=null){
             var room=waiter.getAttached(ROOM);
+            v.waitingForPlates=0;
             room.guest=p.getUUID();
             room.tableOrder=!v.atBar;
         }
@@ -412,6 +428,30 @@ public final class Dining {
         var lot=site.lot();
         var origin=t.at(lot,0,1,1);
         var staff=w.getEntitiesOfClass(Resident.class,new AABB(origin).inflate(24));
+        if(t.plan.restaurant()){
+            if(guest instanceof Resident&&playerWaiting(w,origin))return null;
+            var trays=new HashSet<BlockPos>();
+            var counters=new HashSet<BlockPos>();
+            Resident free=null;
+            for(var r:staff){
+                if(!InnStaff.server(r)||!site.covers(t,r.workplace()))continue;
+                var room=r.getAttached(ROOM);
+                if(room!=null){
+                    if(guest!=null&&guest.getUUID().equals(room.guest))return null;
+                    if(room.service!=null){
+                        trays.add(room.service.station);
+                        counters.add(room.service.plating);
+                    }
+                }else if(free==null&&(guest==null?InnStaff.cleaningDuty(w,r):InnStaff.onDuty(w,r))
+                        &&r.canServeTable()&&site.covers(t,r.blockPosition()))free=r;
+            }
+            if(free==null)return null;
+            int required=guest==null?-1:guest.getAttached(VISIT).waitingForPlates;
+            var service=InnService.reserve(w,t,lot,trays,counters,required,free.blockPosition());
+            if(service==null)return null;
+            startInnJob(w,free,t,site,service);
+            return free;
+        }
         Resident keeper=null,server=null;
         for(var r:staff){
             var room=r.getAttached(ROOM);
@@ -465,6 +505,12 @@ public final class Dining {
             return w.addFreshEntity(waiter)?waiter:null;
         }
         return null;
+    }
+    static void startInnJob(ServerLevel w,Resident worker,Town t,Hours.Site site,BarService service){
+        worker.changeService();
+        var room=new Room(w,t,site,service);
+        room.until=w.getGameTime()+1800;
+        worker.setAttached(ROOM,room);
     }
     static boolean walk(ServerLevel w,Resident waiter,BlockPos target,double reach){
         if(waiter.distanceToSqr(Vec3.atBottomCenterOf(target))<reach*reach){
@@ -546,6 +592,14 @@ public final class Dining {
             case MENU -> waiter.getLookControl().setLookAt(p,70,50);
             case PICKUP -> {
                 if(bar!=null){
+                    // A small inn has just one server. Free that worker for dirty
+                    // returns rather than waiting at an empty plate shelf.
+                    int shortfall=bar.waitForStock(v.order,v.guests.size());
+                    if(shortfall>0){
+                        v.waitingForPlates=shortfall;
+                        release(w,waiter);
+                        break;
+                    }
                     String error=bar.prepare(waiter,v.order,v.guests.size(),v.atBar);
                     if(error==null)break;
                     if(!error.isEmpty()){
@@ -558,7 +612,7 @@ public final class Dining {
                     if(waiter instanceof Visitor)waiter.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(v.order.getFirst().item()));
                     waiter.wave();
                 }
-                v.set(p,Stage.SERVE,340);
+                v.set(p,Stage.SERVE,v.town.plan.restaurant()?700:340);
             }
         }
         return true;
@@ -590,7 +644,7 @@ public final class Dining {
             return;
         }
         long now=w.getGameTime();
-        if(v.stage==Stage.APPROACH&&patron.tickCount%20==0)dispatch(patron,v);
+        if((v.stage==Stage.APPROACH||v.waitingForPlates>0)&&patron.tickCount%20==0)dispatch(patron,v);
         if(v.stage==Stage.EATING&&!patron.isUsingItem()){leave(w,patron);return;}
         if(now<v.deadline)return;
         if(v.stage==Stage.WAIT){
@@ -620,7 +674,7 @@ public final class Dining {
         else if(v.stage==Stage.ON_TABLE)clearSetting(w,v,"empty_plate");
     }
     private static void clearSetting(ServerLevel w,Visit v,String id){
-        boolean bar=v.site.role()==TAVERN&&Taproom.trayStation(v.town,v.site.lot())!=null;
+        boolean bar=physical(v.town,v.site);
         boolean plate=id.equals("empty_plate");
         var vessel=Vessel.forEmpty(id);
         if(w.hasChunkAt(v.table)&&!w.isEmptyBlock(v.table)){
@@ -630,14 +684,18 @@ public final class Dining {
         }
         if(bar&&!plate)Tankards.put(w,v.town,v.site.lot(),1,vessel);
     }
+    private static List<Market.Line> offers(ServerLevel w,Visit v){
+        if(v.town.plan.restaurant())return InnService.menu(w,v.town);
+        return v.site.role()==TAVERN?Market.menu(w,v.town,v.site.lot()):Market.offers(v.town,v.site.role());
+    }
     private static void choose(ServerLevel w,Resident patron,Visit v){
         var book=Ledger.read(w,v.town);
-        var menu=v.site.role()==TAVERN?Market.menu(w,v.town,v.site.lot()):Market.offers(v.town,v.site.role());
+        var menu=offers(w,v);
         var options=new ArrayList<Market.Line>();
         // Preserve the last few portions for players, as in Visitor.browse.
         var stock=new EnumMap<Vessel,Boolean>(Vessel.class);
         for(var line:menu)if(line.buying()&&(line.good().key().equals("water")||book.stock(line.good())>4)){
-            if(line.good().item() instanceof Tankards.Drink d&&v.site.role()==TAVERN
+            if(line.good().item() instanceof Tankards.Drink d&&physical(v.town,v.site)
                     &&!stock.computeIfAbsent(d.vessel,vessel->Tankards.shelf(w,v.town,v.site.lot(),vessel)!=null))continue;
             options.add(line);
         }
@@ -646,7 +704,7 @@ public final class Dining {
         v.order=List.of(choice.good());
         v.quotes.put(choice.good(),choice.price(v.town,book));
         v.guests=List.of(patron.getUUID());
-        v.set(patron,Stage.PICKUP,760);
+        v.set(patron,Stage.PICKUP,v.town.plan.restaurant()?2000:760);
     }
     private static boolean deliver(ServerLevel w,Resident patron,Visit v){
         var book=Ledger.read(w,v.town);
@@ -683,7 +741,7 @@ public final class Dining {
         lines.add(""+new Purse(p).balance());
         lines.add(""+v.guests.size());
         lines.add(""+v.paid);
-        var offers=v.site.role()==TAVERN?Market.menu(p.level(),v.town,v.site.lot()):Market.offers(v.town,v.site.role());
+        var offers=offers(p.level(),v);
         for(var line:offers)if(line.buying()&&line.good().unlocked(p)){
             var g=line.good();
             int price=line.price(v.town,book);
@@ -731,7 +789,7 @@ public final class Dining {
             Council.links(p,"Call server=dine");
             return 0;
         }
-        v.set(p,Stage.PICKUP,760);
+        v.set(p,Stage.PICKUP,v.town.plan.restaurant()?2000:760);
         Commerce.message(p,"Coming right up! Pay on delivery · "+cost(v)+" nickel.");
         return 1;
     }

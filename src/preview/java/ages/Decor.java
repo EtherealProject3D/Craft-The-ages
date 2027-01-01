@@ -116,9 +116,9 @@ public final class Decor {
             case "guild_plaque","guild_brass","guild_parchment","guild_waypost"->0;
             default->id.startsWith("guild_")?10:0;
         };
-        boolean stone=Set.of("water_cistern","lime_plaster","fieldstone","stone_plinth","window_surround","stone_arch","stone_trough","village_well","hearth","drain_grate").contains(id);
+        boolean stone=Set.of("water_cistern","lime_plaster","fieldstone","stone_plinth","window_surround","stone_arch","stone_trough","village_well","hearth","stone_hearth_oven","stone_oven_hood","drain_grate").contains(id);
         boolean fabric=id.endsWith("_awning")||id.endsWith("_banner")||id.equals("blue_runner")||id.equals("awning_corner");
-        boolean metal=Set.of("milk_churn","merchant_scales","copper_tankard","wall_lantern","iron_chandelier").contains(id);
+        boolean metal=Set.of("milk_churn","merchant_scales","copper_tankard","copper_pan_rack","wall_lantern","iron_chandelier").contains(id);
         var block=Ages.block(id,p->{
             // BedBlock handles both halves, occupancy, respawn and dimension rules.
             if(id.equals("oak_bed"))return new BedBlock(DyeColor.BLUE,p.mapColor(MapColor.COLOR_BLUE)
@@ -136,6 +136,10 @@ public final class Decor {
                 case "bar_counter","back_bar_counter"->new BarCounter(p,data,Vessel.TANKARD);
                 case "glass_counter","back_glass_counter"->new BarCounter(p,data,Vessel.GLASS);
                 case "goblet_counter","back_goblet_counter"->new BarCounter(p,data,Vessel.GOBLET);
+                case "kitchen_serving_counter"->new KitchenBlocks.Counter(p,data);
+                case "stone_hearth_oven"->new KitchenBlocks.Oven(p,data);
+                case "copper_pan_rack"->new KitchenBlocks.Rack(p,data);
+                case "kitchen_prep_counter"->new KitchenBlocks.Prep(p,data);
                 default->new Piece(p,data);
             };
         });
@@ -148,7 +152,7 @@ public final class Decor {
     }
     private static int category(String id){
         if(id.startsWith("music_disc_")||id.startsWith("empty_")||id.startsWith("plated_"))return 2;
-        if(Beverages.ALCOHOL.contains(id)||Beverages.glass(id))return 8;
+        if(id.equals("copper_pan")||Beverages.ALCOHOL.contains(id)||Beverages.glass(id))return 8;
         var part=CATALOG.get(id);
         if(part!=null)return part.tab;
         if(id.startsWith("stone_")&&!id.equals("stone_club")||id.equals("cobblestone_hatchet"))return -1;
@@ -169,6 +173,7 @@ public final class Decor {
         };
     }
     public static void register(){
+        Ages.add("copper_pan",p->p.stacksTo(1));
         try(var input=Objects.requireNonNull(Decor.class.getResourceAsStream("/ages-decor.tsv"));
             var reader=new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8))){
             reader.lines().forEach(line->part(line.split("\t")));

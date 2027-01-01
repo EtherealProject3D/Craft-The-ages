@@ -31,11 +31,12 @@ final class CatalogMesh {
             if(r.endV<endV-EPS)pieces.add(new Rect(left,r.endV,right,endV));
         }
     }
-    private record Box(String texture,String overlay,String sides,Turn rotation,double[] lo,double[] hi){
+    private record Box(String texture,String overlay,String sides,Turn rotation,double[] lo,double[] hi,boolean emissive){
         double plane(int face){return (face%2==0?lo:hi)[NORMAL[face]];}
         Rect rect(int face){return new Rect(lo[U[face]],lo[V[face]],hi[U[face]],hi[V[face]]);}
         String element(double[] from,double[] to,String faces){
-            return "{"+(rotation==null?"":rotation.json())+"\"from\":"+MedievalCatalog.coord(from)
+            return "{"+(rotation==null?"":rotation.json())
+                +(emissive?"\"light_emission\":15,\"shade_direction_override\":\"up\",":"")+"\"from\":"+MedievalCatalog.coord(from)
                 +",\"to\":"+MedievalCatalog.coord(to)+",\"faces\":{"+faces+"}}";
         }
         String faceJson(int side,Rect cut){
@@ -107,7 +108,11 @@ final class CatalogMesh {
     private final List<Box> boxes=new ArrayList<>();
     void clear(){boxes.clear();}
     void add(String texture,String overlay,String sides,Turn rotation,double[] from,double[] to){
-        boxes.add(new Box(texture,overlay,sides,rotation,from,to));
+        boxes.add(new Box(texture,overlay,sides,rotation,from,to,false));
+    }
+    // Full atlas frames on the front and back preserve animated flame silhouettes.
+    void glow(String texture,double x,double y,double z,double X,double Y,double Z){
+        boxes.add(new Box(texture,texture,"north south",null,new double[]{x,y,z},new double[]{X,Y,Z},true));
     }
 
     private List<Rect> visible(int index,int side){

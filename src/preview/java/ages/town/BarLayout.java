@@ -76,6 +76,7 @@ final class BarLayout {
         }
         return best;
     }
+    boolean reachable(BlockPos pos){return floor.contains(pos);}
     boolean inside(BlockPos pos){
         int v=Hours.v(t,lot,pos);
         return pos.getY()==lot.y()+1&&v>0&&v<lot.depth()
@@ -123,7 +124,7 @@ final class BarLayout {
         BlockPos best=null;
         for(var stand:floor)for(var dir:Direction.Plane.HORIZONTAL){
             var pos=stand.relative(dir);
-            if(!inside(pos)||!Decor.id(w.getBlockState(pos)).equals("bar_basin")
+            if(!inside(pos)||InnService.bar(t,lot,pos)||!Decor.id(w.getBlockState(pos)).equals("bar_basin")
                     ||!w.getBlockState(pos.above()).isAir())continue;
             if(best==null||pos.distSqr(from)<best.distSqr(from))best=pos;
         }
@@ -169,15 +170,18 @@ final class BarLayout {
     }
     static BlockPos station(ServerLevel w,Town t,Plan.Lot lot){return new BarLayout(w,t,lot).station();}
     static BlockPos tap(ServerLevel w,Town t,Plan.Lot lot,String drink){return new BarLayout(w,t,lot).tap(drink);}
-    private BlockPos nearest(Predicate<BlockState> matches,BlockPos preferred){
+    BlockPos nearest(Predicate<BlockState> matches,BlockPos preferred){
+        return nearest((pos,state)->matches.test(state),preferred);
+    }
+    BlockPos nearest(java.util.function.BiPredicate<BlockPos,BlockState> matches,BlockPos preferred){
         if(preferred==null)preferred=t.at(lot,3,1,3);
         BlockPos best=null;
         for(int u=1-lot.span();u<lot.span();u++)for(int v=1;v<lot.depth();v++){
             var base=t.at(lot,u,1,v);
-            if(!w.hasChunkAt(base))continue;
+            if(!w.hasChunkAt(base)||InnService.bar(t,lot,base))continue;
             for(int h=0;h<2;h++){
                 var pos=base.above(h);
-                if(!matches.test(w.getBlockState(pos))||approach(pos)==null)continue;
+                if(!matches.test(pos,w.getBlockState(pos))||approach(pos)==null)continue;
                 if(pos.equals(preferred))return pos;
                 if(best==null||pos.distSqr(preferred)<best.distSqr(preferred))best=pos;
             }

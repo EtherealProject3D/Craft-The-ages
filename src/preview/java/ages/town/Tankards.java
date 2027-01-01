@@ -64,7 +64,7 @@ public final class Tankards {
             var pos=t.at(l,u,1,v);
             if(!w.hasChunkAt(pos))continue;
             int stock=BarCounter.count(w.getBlockState(pos),vessel);
-            if(stock>=0&&!ages.Decor.id(w.getBlockState(pos.above())).equals("dice_tray")&&layout.approach(pos)!=null)shelves.add(new Shelf(pos,stock));
+            if(stock>=0&&!InnService.bar(t,l,pos)&&!ages.Decor.id(w.getBlockState(pos.above())).equals("dice_tray")&&layout.approach(pos)!=null)shelves.add(new Shelf(pos,stock));
         }
         shelves.sort(Comparator.comparingInt((Shelf s)->Hours.u(t,l,s.pos)==2?0:1)
             .thenComparingInt(s->Math.abs(Hours.v(t,l,s.pos)-row)));

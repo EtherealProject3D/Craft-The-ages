@@ -20,6 +20,7 @@ final class Town {
     // Inn and street seats still belong to the survey. In pubs, leave game
     // chairs to PatronGames and use the furniture currently on the floor.
     List<Seat> restSeats(ServerLevel level){
+        if(plan.restaurant())return Dining.seats(level,this,plan.lots.getFirst());
         if(plan.taverns.isEmpty())return seats();
         var result=new ArrayList<Seat>();
         for(var seat:seats())if(!seat.tavern()||!GameTable.inTavern(this,seat.pos()))result.add(seat);

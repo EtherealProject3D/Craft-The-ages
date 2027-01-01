@@ -71,6 +71,11 @@ final class TradeMenu extends ChestMenu {
         justice=Law.officer(npc);
         var lines=npc==null?List.<Market.Line>of():Market.offers(t,npc.trade(),Ledger.read(level,t).counts().getOrDefault("works",0)/2);
         if(tavernCounter())lines=Market.menu(level,town,bar());
+        if(town.plan.restaurant()&&npc!=null){
+            if(npc.trade()==Resident.Trade.INNKEEPER)lines=InnService.menu(level,town);
+            if(npc.trade()==Resident.Trade.TAVERN)lines=lines.stream()
+                .filter(l->Set.of("cider","wine","mead","water","grape_juice").contains(l.good().key())).toList();
+        }
         offers=lines.stream().filter(Market.Line::buying).toList();
         var wanted=lines.stream().filter(l->!l.buying()).toList();
         supply=npc!=null&&Market.buysAtCounter(npc.trade())&&!wanted.isEmpty()?new SupplierMenu(t,npc,p,wanted):null;

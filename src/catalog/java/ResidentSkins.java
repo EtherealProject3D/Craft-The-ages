@@ -20,7 +20,7 @@ public final class ResidentSkins {
     private static final String[] FRINGE={"43211234","22111122","53322115","41100014","32323233","51223335"};
     private static final int CLEAR=-1, BRASS=0xedb852;
     private enum Face { TOP, BOTTOM, RIGHT, FRONT, LEFT, BACK }
-    private enum Hat { BARE, CAP, SCARF, BRAID, HOOD, HELM, WREATH }
+    private enum Hat { BARE, CAP, SCARF, BRAID, HOOD, HELM, WREATH, TOQUE }
     private enum Cut { VEST, MANTLE, SATCHEL, LACED, APRON, TABARD }
     private final BufferedImage image=new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB);
     private final String job;
@@ -41,6 +41,8 @@ public final class ResidentSkins {
                 variants(output,original,name,1,STREET.contains(name)?15:3);
                 if(name.equals("brewery"))variants(output,original,"tavern",0,3);
                 if(name.equals("peddler"))variants(output,original,"musician",0,3);
+                if(name.equals("innkeeper"))for(String job:new String[]{"cook","inn_server","dishwasher"})
+                    variants(output,original,job,0,3);
             }
         }
     }
@@ -59,15 +61,27 @@ public final class ResidentSkins {
         skin=SKIN[(seed+3*i)%SKIN.length];
         hair=HAIR[(seed/7+5*i)%HAIR.length];
         eyes=EYES[(seed/11+2*i)%EYES.length];
-        dye=DYES[(seed/3+3*i)%DYES.length];
-        linen=LINEN[(seed/5+i)%LINEN.length];
+        dye=job.equals("dishwasher")?0x227070:DYES[(seed/3+3*i)%DYES.length];
+        linen=switch(job){
+            case "cook","inn_server" -> 0xfff9e9;
+            case "dishwasher" -> 0x8bc2b8;
+            default -> LINEN[(seed/5+i)%LINEN.length];
+        };
         leather=style%2==0?0x593023:0x392529;
         // Sample the original jacket's side and hem. Keep trade colours on uniforms.
         int uniform=original.getRGB(18,40)&0xffffff;
-        trim=original.getRGB(24,47)&0xffffff;
+        trim=switch(job){
+            case "cook" -> 0x8c3430;
+            case "inn_server" -> BRASS;
+            case "dishwasher" -> 0xd5efe6;
+            default -> original.getRGB(24,47)&0xffffff;
+        };
         cloth=switch(job){
             case "tavern" -> style%2==0?0x682634:0x2b4d47;
             case "musician" -> 0x583368;
+            case "cook" -> 0xf4f3ed;
+            case "inn_server" -> 0x224b99;
+            case "dishwasher" -> 0x1e5c65;
             default -> STREET.contains(job)&&i>3?dye:shade(uniform,(i%3-1)*15);
         };
         hat=switch(job){
@@ -75,10 +89,14 @@ public final class ResidentSkins {
             case "bandit","highwayman","tracker","fugitive" -> Hat.HOOD;
             case "florist" -> Hat.WREATH;
             case "baker" -> Hat.CAP;
+            case "cook" -> Hat.TOQUE;
+            case "inn_server" -> style%2==0?Hat.BRAID:Hat.BARE;
+            case "dishwasher" -> Hat.SCARF;
             default -> Hat.values()[(seed/5+i)%5];
         };
         cut=switch(job){
-            case "smith","tannery","butcher","baker","brewery","innkeeper","tavern" -> Cut.APRON;
+            case "smith","tannery","butcher","baker","brewery","innkeeper","tavern",
+                 "cook","inn_server","dishwasher" -> Cut.APRON;
             case "guard","barracks","sexton","court" -> Cut.TABARD;
             case "peddler","tracker","musician" -> Cut.SATCHEL;
             default -> Cut.values()[(seed/7+i)%Cut.values().length];
@@ -114,6 +132,7 @@ public final class ResidentSkins {
         if(f==Face.BOTTOM)return CLEAR;
         boolean top=f==Face.TOP, front=f==Face.FRONT;
         return switch(hat){
+            case TOQUE -> top||y<2?x%3==1?0xe1e2dd:0xfffcf5:y==2?0xd3d0c8:CLEAR;
             case BARE -> !top&&y==0&&style%2==0?shade(hair,9):CLEAR;
             case BRAID -> !top&&(!front||x==0||x==7)?(y==6?trim:hair):CLEAR;
             case CAP -> top||y<2?job.equals("baker")?0xf0dfc8:dye:y==2?trim:CLEAR;
@@ -129,6 +148,18 @@ public final class ResidentSkins {
         if(f==Face.TOP||f==Face.BOTTOM)return CLEAR;
         boolean front=f==Face.FRONT;
         int edge=Math.min(x,7-x);
+        if(job.equals("cook")){
+            if(y==0||front&&y==1&&edge>=3)return trim;
+            if(front&&edge==2&&y>=2&&y<=6&&y%2==0)return 0x36232a;
+            if(y==8||front&&x==4&&y<8)return 0xd2d0c9;
+            return cloth;
+        }
+        if(job.equals("inn_server")){
+            if(y==0||y==7||y==11||front&&edge==1&&y<7)return BRASS;
+            if(front&&((edge>=2&&y==1)||(edge==3&&y==2)||y>=8&&edge>0))return linen;
+            if(front&&x==3&&y%2==0&&y<7)return BRASS;
+            return cloth;
+        }
         if(hat==Hat.BRAID&&f==Face.BACK&&edge==3&&y<6)return y==4?trim:hair;
         if(cut==Cut.MANTLE&&y<3)return front&&y==1&&x==2?BRASS:dye;
         if(cut==Cut.SATCHEL&&(front||f==Face.BACK)){
@@ -160,7 +191,7 @@ public final class ResidentSkins {
     }
 
     private void limbs(boolean left){
-        int cuff=style%3==0?5:8;
+        int cuff=job.equals("dishwasher")?4:style%3==0?5:8;
         box(left?32:40,left?48:16,4,12,4,(f,x,y)->f==Face.BOTTOM||f!=Face.TOP&&y>cuff?skin:linen);
         box(left?48:40,left?48:32,4,12,4,(f,x,y)->{
             if(f==Face.TOP||f!=Face.BOTTOM&&y<2)return cut==Cut.MANTLE?dye:cloth;

@@ -4,7 +4,20 @@ Work through the ten categories in the [development roadmap](../README.md#develo
 
 ## Building Design
 
-**First priority · Tavern Workshop 01.** All 15 plots across five styles and three sizes have had a design review. Build 1.10 applies the revised table assignments, serving areas, stone hearths and covered garden patios to new towns. Use the [plot list](town-design.md#tavern-workshop-01) to identify each layout. Build 1.15 adds the [Working Taverns workshop](working-taverns.md) for testing orders, tankard returns, games and guest routes as you edit.
+**Current review · [Inn Workshop 01](town-design.md#inn-workshop-01).** Build 1.27 adds working kitchens to the three Tudor inns in a fresh workshop. Use [Working Taverns](working-taverns.md) as a reference when comparing tray loads, visible dishes and washing.
+
+### Inn restaurant playtest notes
+
+Use the [staffing and drinks guide](town-design.md#inn-restaurant-service) to compare the six seats in A1, twelve in B1 and twenty in C1. Record the plot ID and location in the Inn notes.
+
+- [ ] Check the view from the dining room. Can guests see the cook take down a copper pan, work at the stone oven and plate a meal through the serving window?
+- [ ] Follow a plate from the open shelves to the counter, tray, table, basin and back. Watch for a missing or duplicated plate as the stacks shrink and refill.
+- [ ] Test the last clean plate with two orders waiting. Only one meal should use it. The next meal waits until a clean plate is available.
+- [ ] Compare player and NPC orders. Does the server use the right vessel while the food cooks? Check the free water and compare C1's dinner menu with the evening bar.
+- [ ] In B1 and C1, check that two servers can work different tables at once without claiming the same order. Move a tray or dispenser between orders and watch where the next server goes.
+- [ ] Watch a loaded tray come back. Check whether the dishes stay visible in the basin while the server returns the tray and workers wash one dish at a time.
+- [ ] Try a busy lunch across the shift change. Check that guests get every order once, the desk stays open and the next crew can reach the wash station. Observe whether B1 needs a dedicated dishwasher.
+- [ ] Watch the final meal near 22:00. Note any unfinished orders or dishes left behind as the crew heads home across the street.
 
 ### How to review each building type
 
@@ -22,7 +35,7 @@ The current generator has **37 main building types** across all settlement sizes
 #### Hospitality · 2
 
 - [x] **Tavern** — all 15 layouts reviewed and workshop changes integrated.
-- [ ] **Inn** — inspect the upstairs wall gap, guest room doors, stair landings, reception and dining room.
+- [ ] **Inn** — review the three layouts, guest room walls and doors, stair landings, reception and [restaurant service](#inn-restaurant-playtest-notes).
 
 #### Civic buildings and the watch · 8
 

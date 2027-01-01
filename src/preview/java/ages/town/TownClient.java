@@ -122,6 +122,7 @@ public final class TownClient implements ClientModInitializer {
     private static final class Appearance extends HumanoidRenderState {
         Identifier texture;
         boolean carrying;
+        BlockModelRenderState toque;
         Polishing polish;
     }
     private static final class Polishing {
@@ -172,6 +173,18 @@ public final class TownClient implements ClientModInitializer {
     private static final class BarTools extends RenderLayer<Appearance,HumanoidModel<Appearance>>{
         BarTools(Renderer renderer){super(renderer);}
         @Override public void submit(PoseStack pose,SubmitNodeCollector out,int light,Appearance s,float yaw,float pitch){
+            if(s.toque!=null&&!s.isInvisible){
+                pose.pushPose();
+                pose.rotateDegrees(Axis.YP,yaw);
+                pose.rotateDegrees(Axis.XP,pitch);
+                pose.scale(1/16f,1/16f,1/16f);
+                // Fitted band and gathered crown follow the head as the cook works.
+                fold(pose,out,light,s.toque,-4.55f,-9,-4.55f,9.1f,2.5f,9.1f);
+                fold(pose,out,light,s.toque,-5,-11,-5,10,2.6f,10);
+                for(int i=-2;i<=2;i++)
+                    fold(pose,out,light,s.toque,2*i-.94f,-12+.22f*Math.abs(i),-5.1f,1.88f,3,10.2f);
+                pose.popPose();
+            }
             var p=s.polish;
             if(p==null||p.reach<1||s.isInvisible)return;
             pose.pushPose();
@@ -228,6 +241,11 @@ public final class TownClient implements ClientModInitializer {
             super.extractRenderState(resident,state,partialTick);
             state.carrying=Dining.carrying(resident);
             state.polish=null;
+            state.toque=null;
+            if(InnStaff.cook(resident)&&!resident.isSleeping()){
+                state.toque=new BlockModelRenderState();
+                blocks.update(state.toque,Blocks.WOOL.white().defaultBlockState(),CONTEXT);
+            }
             if(resident.wipingGlassware()&&!state.isPassenger&&!state.isUsingItem&&!resident.isSleeping()
                     &&resident.getMainHandItem().isEmpty()&&resident.getOffhandItem().isEmpty()){
                 String vessel=resident.wipingVessel();

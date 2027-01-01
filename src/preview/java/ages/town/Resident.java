@@ -66,7 +66,10 @@ public class Resident extends PathfinderMob {
         FUGITIVE("Fugitive","Hal","Gideon",Items.PAPER,"I should be going."),
         PEDDLER("Peddler","Perry","Morgan",Items.BREAD,"Fresh bread."),
         TAVERN("Tavern keeper","Rowan","Iris",()->ages.Ages.item("ale"),"Pull up a stool. Last orders at two."),
-        MUSICIAN("Minstrel","Alys","Thomas",Items.FEATHER,"There is a tune for every road into town.");
+        MUSICIAN("Minstrel","Alys","Thomas",Items.FEATHER,"There is a tune for every road into town."),
+        COOK("Cook","Ida","Giles",Items.BREAD,"The ovens are hot. Ask a server for today's menu."),
+        INN_SERVER("Server","Mira","Hugh",Items.BOWL,"Choose a dining chair and I'll bring you a menu."),
+        DISHWASHER("Dishwasher","Alma","Kit",Items.BOWL,"Clean plates go back on the serving counter.");
 
         final String title,first,second,greeting;
         // Professions can load before farm items have been registered.
@@ -84,6 +87,7 @@ public class Resident extends PathfinderMob {
     private static final EntityDataAccessor<Long> WIPE=SynchedEntityData.defineId(Resident.class,EntityDataSerializers.LONG);
     static final int WIPE_TICKS=70;
     private BlockPos home,bed,work,station,square,destination,aisle;
+    InnStaff.Shift innShift;
     private final java.util.ArrayDeque<BlockPos> turns=new java.util.ArrayDeque<>();
     boolean pursuing;
     final SocialLife life=new SocialLife(this);
@@ -184,7 +188,8 @@ public class Resident extends PathfinderMob {
             return switch(ages.Decor.id(state)){
                 case "bar_basin","corner_counter","sales_counter","reception_desk",
                     "games_table","stone_plinth","village_well","oak_post","stone_trough",
-                    "pastry_case","produce_stand","tree_planter" -> true;
+                    "pastry_case","produce_stand","tree_planter","kitchen_serving_counter",
+                    "stone_hearth_oven","kitchen_prep_counter" -> true;
                 default -> Seat.customSeat(state);
             };
         }
@@ -232,7 +237,7 @@ public class Resident extends PathfinderMob {
     int appearance(){return getUUID().hashCode();}
 
     // The second server works the far half of the long counter in a large taproom.
-    boolean server(){return trade()==Trade.TAVERN&&work!=null&&square!=null&&work.distSqr(square)>64;}
+    boolean server(){return trade()==Trade.TAVERN&&innShift==null&&work!=null&&square!=null&&work.distSqr(square)>64;}
     private String surname(){
         String[] families={"Field","Hale","Briar","Marsh","Oak","Vale","Brooke","Wood","Moss","Stone","Reed","Hill"};
         return families[Math.floorMod(home.getX()*31+home.getZ(),families.length)];
@@ -240,6 +245,7 @@ public class Resident extends PathfinderMob {
     void moveIn(Trade trade,long seed,BlockPos home,BlockPos bed,BlockPos work,BlockPos station,BlockPos square,BlockPos aisle){
         getEntityData().set(TRADE,trade.ordinal());
         this.home=home;this.bed=bed;this.work=work;this.station=station;this.square=square;this.aisle=aisle;
+        innShift=InnStaff.shift(trade,aisle,square);
         String name=((seed>>>trade.ordinal())&1)==0?trade.first:trade.second;
         if(trade==Trade.INNKEEPER&&bed.getY()>work.getY()||trade==Trade.TAVERN||trade==Trade.MUSICIAN){
             int variant=Math.floorMod(home.getX()*31+home.getZ(),2);
@@ -254,6 +260,7 @@ public class Resident extends PathfinderMob {
             addTag("crafttheages_"+trade.name().toLowerCase(java.util.Locale.ROOT));
             name+=" "+surname();
         }
+        if(innShift!=null)name=(innShift.late()?trade.second:trade.first)+" "+surname();
         setCustomName(Component.literal(name+" · "+(server()?"Tavern server":trade.title)));
         snapTo(home,0,0);
     }
@@ -290,6 +297,9 @@ public class Resident extends PathfinderMob {
         seatExit=in.read("SeatExit",BlockPos.CODEC).orElse(null);
         stepOff=in.read("StepOff",BlockPos.CODEC).orElse(null);
         aisle=in.read("Aisle",BlockPos.CODEC).orElse(null);
+        innShift=InnStaff.shift(trade(),aisle,square);
+        if(InnStaff.cook(this)&&getMainHandItem().is(ages.KitchenBlocks.panItem().getItem()))
+            setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
         if(trade()==Trade.INNKEEPER&&!dining&&getMainHandItem().is(Items.GLASS_BOTTLE))
             setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(trade().sample()));
         if(trade()==Trade.TAVERN&&home!=null){
@@ -321,7 +331,7 @@ public class Resident extends PathfinderMob {
         return value==0?0:level().getGameTime()-(value-1)/WIPE_TYPES+partialTick;
     }
     private void sample(boolean onDuty){
-        if(trade()==Trade.TAVERN)return;
+        if(trade()==Trade.TAVERN||innShift!=null)return;
         if(onDuty){
             if(getMainHandItem().isEmpty())setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(trade().sample()));
         }else if(getMainHandItem().is(trade().sample()))setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
@@ -418,6 +428,7 @@ public class Resident extends PathfinderMob {
     private Hours.Day routine;
     Hours.Day schedule(ServerLevel level){
         if(home==null)return null;
+        if(innShift!=null)return innShift.hours();
         if(modern==null){
             var t=Town.find(level,home);
             if(t==null)return null;
@@ -672,6 +683,10 @@ public class Resident extends PathfinderMob {
             }
             return;
         }
+        if(innShift!=null){
+            InnStaff.tick(level,this,innShift,home,bed,work,station);
+            return;
+        }
         if(aisle==null&&trade()!=Trade.TAVERN&&trade()!=Trade.MUSICIAN&&tickCount%5!=0)return;
         int time=Math.floorMod(level.getOverworldClockTime(),24000);
         var day=schedule(level);
@@ -752,6 +767,8 @@ public class Resident extends PathfinderMob {
 
     boolean serving(){
         if(station==null||isSleeping()||isPassenger()||!isAlive())return false;
+        if(innShift!=null)return level() instanceof ServerLevel w&&InnStaff.onDuty(w,this)
+            &&(InnStaff.worker(this)||distanceToSqr(Vec3.atBottomCenterOf(work))<=9);
         int time=Math.floorMod(level().getOverworldClockTime(),24000);
         if(level() instanceof ServerLevel w&&schedule(w)!=null){
             if(!Hours.open(trade(),w)||!routine.duty(time))return false;
@@ -770,6 +787,11 @@ public class Resident extends PathfinderMob {
 
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand){
         if(hand!=InteractionHand.MAIN_HAND||isSleeping())return InteractionResult.PASS;
+        if(InnStaff.worker(this)){
+            if(player instanceof net.minecraft.server.level.ServerPlayer p)
+                Law.tell(p,getName().getString()+" · "+trade().greeting);
+            return InteractionResult.SUCCESS;
+        }
         if(!level().isClientSide()){
             Dining.interruptPolish(this);
             getNavigation().stop();

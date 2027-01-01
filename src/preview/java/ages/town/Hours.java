@@ -27,6 +27,7 @@ final class Hours {
         return switch(role){
             case INNKEEPER,GUARD,BARRACKS,SEXTON,TOWNHOUSE,MANOR -> ALL;
             case TAVERN,MUSICIAN -> NIGHT;
+            case COOK,INN_SERVER,DISHWASHER -> KITCHEN;
             case BAKER,MILLER,WATERMILL,SAWMILL,FISHERY,FARMER,FARMSTEAD,COOP -> EARLY;
             case BUTCHER,HERDER -> BUTCHERY;
             case GROOM -> STABLE;
@@ -54,6 +55,16 @@ final class Hours {
         boolean asleep(int time){return !duty(time)&&between(time,rest,rise);}
         boolean social(int time){return !duty(time)&&!asleep(time)&&between(time,outing,leave);}
         boolean stocking(int time){return between(time,tidy,tidy+180)||between(time,refill,refill+220);}
+    }
+    static Day restaurant(Resident.Trade role,boolean late){
+        Window shift=switch(role){
+            case INNKEEPER -> late?new Window(18,6):new Window(6,18);
+            case TAVERN -> NIGHT;
+            default -> late?new Window(14,22):new Window(6,14);
+        };
+        // The early team sleeps overnight. Closing staff sleep after work.
+        int rest=late?shift.end()+1500:15000;
+        return new Day(shift.start(),shift.end(),rest,rest+8000,0,0,0,0,0);
     }
     static Day routine(Resident.Trade role,long identity,long day,boolean second,boolean single,boolean outgoing){
         var rng=new Random(identity+day*0x9e3779b97f4a7c15L);
@@ -92,8 +103,8 @@ final class Hours {
             return Math.abs(u(t,lot,pos))<=lot.span()&&v>=front&&v<=lot.depth();
         }
         private boolean home(Town t,int u,int h,int v){
-            // Workshop clerks sleep at the rear. The front beds are rentals.
-            if(t.plan.innWorkshop())return h>=5&&h<=7&&Math.abs(u)>=4&&v>lot.depth()-4;
+            // Only the original workshop has private bunks behind the rental rooms.
+            if(t.plan.innWorkshop())return !t.plan.restaurant()&&h>=5&&h<=7&&Math.abs(u)>=4&&v>lot.depth()-4;
             return home(u,h,v);
         }
         boolean home(int u,int h,int v){

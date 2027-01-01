@@ -7,9 +7,11 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1.26 · Working Inns](docs/town-design.md#inn-workshop-01)** · `0.4.0-beta.3.1-build.1.26`
+**[Beta 3.1 Build 1.27 · Working Inns](docs/town-design.md#inn-workshop-01)** · `0.4.0-beta.3.1-build.1.27`
 
-In a separate Creative Superflat world with commands enabled, open **F7 → Buildings → Hospitality → Inn → Inn workshop**. Walk along the lane from the two-room small inn to the four-room medium inn and the eight-room grand inn. Follow the blue and gold banners, try the dining seats and edit the buildings in place. Returning to the workshop keeps your changes. Ordinary towns keep their current inns.
+Open **Craft the Ages - Working Inns 1.27** or create a fresh Creative Superflat world with commands enabled and choose **F7 → Buildings → Hospitality → Inn → Inn workshop**. Existing workshops keep their edits and ordinary towns keep their current inns.
+
+Take a dining seat in A1 between 06:00 and 22:00 and order a hot meal with free water. Watch the cook take down a copper pan, fire the stone oven and put a plate on the serving counter while the server prepares your drink. Right-click the table once per serving. Finish your drink while seated and follow the dishes back to the wash basin. At 14:00, look across the lane for the shift change. [Compare the menus and staffing](docs/town-design.md#inn-restaurant-service) in B1 and C1.
 
 Join two rail-free counters with **Back Bar Cabinet · Inside Corner** in **CTA - Tavern Furnishings**. [Place it last](docs/working-taverns.md#refit-a-bar-in-creative) to align it automatically. Staff can reach a tray or tap on the oak top from the inside of the bend.
 

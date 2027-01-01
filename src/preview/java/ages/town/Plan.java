@@ -98,13 +98,17 @@ final class Plan {
     }
     // Only the isolated Creative workshops use a one-building survey.
     private int innIndex=-1;
+    private boolean restaurant;
+    boolean restaurant(){return restaurant;}
     boolean innWorkshop(){return innIndex>=0;}
     int innIndex(){return innIndex;}
     Plan(Lot tavern,long seed,int layout){
         this(tavern,seed,layout,-1);
     }
-    static Plan workshopInn(Lot lot,int index,int layout){
-        return new Plan(lot,index,layout,index);
+    static Plan workshopInn(Lot lot,int index,int layout,boolean restaurant){
+        var survey=new Plan(lot,index,layout,index);
+        survey.restaurant=restaurant;
+        return survey;
     }
     private Plan(Lot lot,long seed,int layout,int index){
         size=District.Size.HAMLET;radius=size.radius;

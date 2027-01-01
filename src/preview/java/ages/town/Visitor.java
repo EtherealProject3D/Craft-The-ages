@@ -23,6 +23,19 @@ final class Visitor extends Resident {
     private boolean finished,local,leaving,arrived;
     private Seat seat;
     private int retrySeat,restUntil;
+    private long lastMeal=Long.MIN_VALUE;
+    // Stagger the visitors at each sitting. Daytime restaurant traffic is
+    // independent of the grand inn bar's evening opening hours.
+    private long sitting(ServerLevel w){
+        int time=Hours.time(w);
+        int start;
+        if(time<4000)start=0;                               // 06:00-10:00
+        else if(time>=5000&&time<9000)start=5000;          // 11:00-15:00
+        else if(time>=11000&&time<15500)start=11000;      // 17:00-21:30
+        else return Long.MIN_VALUE;
+        if(time-start<Math.floorMod(identity*370,2300))return Long.MIN_VALUE;
+        return Law.day(w)*24000+start;
+    }
     private ItemStack basket=ItemStack.EMPTY;
     private boolean far;
     private Trade shop;
@@ -268,6 +281,13 @@ final class Visitor extends Resident {
             }
             return;
         }
+        if(town.plan.restaurant()){
+            var meal=sitting(w);
+            if(meal!=Long.MIN_VALUE&&meal!=lastMeal&&rest(w,true))return;
+            target=Neighborhood.free(w,area.streets,pick,this,false);
+            errand="I'm taking a walk before my next stop.";
+            return;
+        }
         boolean rainy=w.isRaining();
         boolean evening=Hours.open(Trade.TAVERN,w);
         if((rainy||evening&&stop%3!=0||stop%5==0)&&rest(w,rainy||evening))return;
@@ -417,6 +437,7 @@ final class Visitor extends Resident {
                 if(seat.tavern()){
                     setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
                     Dining.request(w,this,seat);
+                    if(town.plan.restaurant()&&Dining.ordering(this))lastMeal=sitting(w);
                     errand="Come, have a seat with us.";
                 }
             }else target=null;

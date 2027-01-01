@@ -159,6 +159,11 @@ final class DishRun {
             r.wave();
             service.returnTray();
             tray=false;
+            if(basin!=null&&service.town.plan.restaurant()){
+                for(var dish:dishes)InnService.unload(level,dish);
+                dishes.clear();
+                return true;
+            }
             step=Step.WASH;
             pause=now+8;
             return false;
