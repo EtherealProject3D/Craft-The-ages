@@ -159,7 +159,9 @@ final class BuildingChecklistScreen extends Screen {
             flush();
             if(minecraft.getConnection()!=null)minecraft.getConnection().sendCommand("ages design "+target);
             minecraft.gui.setScreen(null);
-        }).setTooltip(Tooltip.create(Component.literal(target.equals("workshop")
+        }).setTooltip(Tooltip.create(Component.literal(target.equals("inns")
+            ?"Create or revisit three inns in a separate Creative Superflat world."
+            :target.equals("workshop")
             ?"Create or revisit 15 working taverns in a Creative Superflat world."
             :"Visit "+target+" in this world's tavern workshop.")));
     }
@@ -212,6 +214,7 @@ final class BuildingChecklistScreen extends Screen {
             top+=22;
         }
         if(!activities&&plot!=null)workshopButton("Visit "+plot.id(),plot.id(),top);
+        if(!activities&&log.key(index).equals("Inn"))workshopButton("Inn workshop","inns",top);
         String prompt=activities?"What did you see? What would you add?"
             :shared?"Changes that apply across taverns…":"Changes to make or anything to recheck…";
         var box=addRenderableWidget(MultiLineEditBox.builder().setX(x).setY(y+top+23)

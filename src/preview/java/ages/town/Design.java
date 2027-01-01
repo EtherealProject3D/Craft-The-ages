@@ -26,7 +26,10 @@ final class Design {
     private static final List<String> details=List.of("square","street","court","tavern","tavern2","tavern3","games","inn","bakery","forge","gate","homes","view");
     static Town find(ServerLevel w,BlockPos pos){
         if(!(w.getChunkSource().getGenerator() instanceof FlatLevelSource))return null;
-        if(pos.getX()<0)return TavernWorkshop.find(w,pos);
+        if(pos.getX()<0){
+            var inn=InnWorkshop.find(w,pos);
+            return inn!=null?inn:TavernWorkshop.find(w,pos);
+        }
         if(Math.abs(pos.getZ())>75)return null;
         int bay=Math.floorDiv(pos.getX()+PITCH/2,PITCH)-2;
         if(bay<=0||bay>=names.size())return null;
@@ -64,8 +67,10 @@ final class Design {
             Council.links(p,"Guild street=design street","Court=design court","Tavern=design tavern","Inn=design inn","Bakery=design bakery","Homes=design homes");
             Council.links(p,"Tavern I=design tavern","Tavern II=design tavern2","Tavern III=design tavern3");
             Council.links(p,"Tavern workshop · A1–C5=design workshop");
+            Council.links(p,"Inn workshop · A1–C1=design inns");
             return 1;
         }
+        if(name.equalsIgnoreCase("inns")||name.matches("(?i)inn[a-c]1"))return InnWorkshop.visit(p,name);
         if(name.equalsIgnoreCase("workshop")||name.matches("[A-Ca-c][1-5]"))return TavernWorkshop.visit(p,name);
         int bay=details.contains(name)?5:names.indexOf(name);
         if(bay<0){tell(p,"Use /ages design for the tour.");return 0;}

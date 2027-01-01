@@ -39,6 +39,7 @@ final class Hours {
     static boolean open(Resident.Trade role,ServerLevel w){return window(role).contains(time(w));}
     static boolean kitchen(int time){return KITCHEN.contains(time);}
     static boolean kitchen(ServerLevel w){return kitchen(time(w));}
+    static String kitchenLabel(){return KITCHEN.label();}
     static boolean stalls(ServerLevel w){return MARKET.contains(time(w));}
     static int time(ServerLevel w){return Math.floorMod(w.getOverworldClockTime(),24000);}
     static boolean between(int time,int start,int end){
@@ -90,6 +91,11 @@ final class Hours {
             int v=Hours.v(t,lot,pos);
             return Math.abs(u(t,lot,pos))<=lot.span()&&v>=front&&v<=lot.depth();
         }
+        private boolean home(Town t,int u,int h,int v){
+            // Workshop clerks sleep at the rear. The front beds are rentals.
+            if(t.plan.innWorkshop())return h>=5&&h<=7&&Math.abs(u)>=4&&v>lot.depth()-4;
+            return home(u,h,v);
+        }
         boolean home(int u,int h,int v){
             if(role==TOWNHOUSE||role==MANOR)return true;
             if(role==INNKEEPER)return h>=5&&u*(lot.style()%2==0?1:-1)<0&&v<=2;
@@ -131,13 +137,13 @@ final class Hours {
             int h=pos.getY()-l.y();
             if(h<1||h>8||!s.covers(t,pos))continue;
             int u=u(t,l,pos),v=v(t,l,pos);
-            boolean home=s.home(u,h,v);
+            boolean home=s.home(t,u,h,v);
             if(welcome(p,t,s,home))return false;
             // Always allow someone already inside to leave under their own power.
             if(state.getBlock() instanceof DoorBlock&&s.covers(t,p.blockPosition())){
                 int a=u(t,l,p.blockPosition()),b=v(t,l,p.blockPosition());
                 if(Math.abs(a)<l.span()&&b>s.front&&b<l.depth()
-                    &&s.home(a,p.blockPosition().getY()-l.y(),b)==home)return false;
+                    &&s.home(t,a,p.blockPosition().getY()-l.y(),b)==home)return false;
             }
             Commerce.message(p,closed(s,home));
             return true;
@@ -167,7 +173,7 @@ final class Hours {
                 }
             }
             if(Math.abs(u)>=l.span()||v<=s.front||v>=l.depth())continue;
-            boolean home=s.home(u,h,v);
+            boolean home=s.home(t,u,h,v);
             if(welcome(p,t,s,home))break;
             var exit=s.exit(t);
             var grace=p.getAttached(LEAVE);

@@ -22,13 +22,20 @@ final class Neighborhood {
             if(site.role()==Resident.Trade.TOWNHOUSE||site.role()==Resident.Trade.MANOR
                     ||site.role()==Resident.Trade.FARMSTEAD)homes.add(t.at(l,0,1,site.front()-2));
         }
-        staff=permanent;
+        // The grand inn also has a bartender within the inn's own premises.
+        staff=permanent+(t.plan.innIndex()==2?1:0);
         int rank=t.rank();
-        // Each workshop plot has just one pub. Let a few neighbours join the
-        // games, without sending overnight travellers to a nonexistent inn.
-        boolean workshop=t.plan.tavernWorkshop();
-        locals=workshop?t.plan.taverns.getFirst().depth()/3:Math.max(3,new int[]{10,16,29,51,78,108}[rank]-permanent);
-        travelers=workshop?0:new int[]{2,3,6,12,19,31}[rank];
+        // Each workshop has one venue. Leave room for players at the tables.
+        if(t.plan.innWorkshop()){
+            locals=2+t.plan.innIndex();
+            travelers=1+t.plan.innIndex();
+        }else if(t.plan.tavernWorkshop()){
+            locals=t.plan.taverns.getFirst().depth()/3;
+            travelers=0;
+        }else{
+            locals=Math.max(3,new int[]{10,16,29,51,78,108}[rank]-permanent);
+            travelers=new int[]{2,3,6,12,19,31}[rank];
+        }
         for(var e:t.plan.paving.entrySet()){
             var key=e.getKey();
             int radius=Math.max(Math.abs(key.x()),Math.abs(key.z()));

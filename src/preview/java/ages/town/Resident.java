@@ -351,7 +351,7 @@ public class Resident extends PathfinderMob {
                 break;
             }
         }
-        if(trade()==Trade.TAVERN){
+        if(trade()==Trade.TAVERN&&!innBar){
             // Reach the bar opening before crossing the rail in either direction.
             var lateral=work.subtract(station);
             int end=server()?-2:2;
@@ -413,7 +413,7 @@ public class Resident extends PathfinderMob {
     }
 
     private Boolean modern;
-    private boolean second,single;
+    private boolean second,single,innBar;
     private long plannedDay=Long.MIN_VALUE;
     private Hours.Day routine;
     Hours.Day schedule(ServerLevel level){
@@ -422,13 +422,15 @@ public class Resident extends PathfinderMob {
             var t=Town.find(level,home);
             if(t==null)return null;
             modern=t.plan.layout>=15;
+            innBar=t.plan.innWorkshop()&&trade()==Trade.TAVERN;
             if(modern&&trade()==Trade.INNKEEPER){
                 int room=t.innRoom(work);
                 single=room<0;
                 if(!single){
                     var l=t.roomLots.get(room);
                     single=l.span()<=3||l.depth()<9;
-                    second=!single&&Math.abs(Hours.u(t,l,bed))==3;
+                    int bedU=Hours.u(t,l,bed);
+                    second=!single&&(t.plan.innWorkshop()?bedU>0:Math.abs(bedU)==3);
                 }
             }
         }

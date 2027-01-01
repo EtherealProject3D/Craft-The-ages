@@ -21,6 +21,16 @@ record Seat(BlockPos pos,BlockPos approach,BlockPos exit,boolean tavern,boolean 
     static List<Seat> layout(Plan p,int cx,int cz){
         if(p.layout<10)return List.of();
         var result=new ArrayList<Seat>();
+        if(p.innWorkshop()){
+            var l=p.lots.getFirst();
+            var exit=at(l,cx,cz,0,1);
+            for(var chair:InnLayout.seats(l)){
+                var pos=at(l,cx,cz,chair.u(),chair.v());
+                var approach=at(l,cx,cz,chair.u()-chair.du(),chair.v()-chair.dv());
+                result.add(new Seat(pos,approach,exit,true));
+            }
+            return List.copyOf(result);
+        }
         for(var place:p.extras){
             var l=place.plot();
             if(place.kind()==Commons.Kind.BENCH){

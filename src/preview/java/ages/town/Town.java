@@ -13,6 +13,7 @@ final class Town {
     final List<Plot> plots=new ArrayList<>();
     final List<BlockPos> rooms=new ArrayList<>();
     final List<Plan.Lot> roomLots=new ArrayList<>();
+    private final List<InnLayout.Room> workshopRooms;
     final List<Hours.Site> premises=new ArrayList<>();
     private List<Seat> seats;
     List<Seat> seats(){return seats==null?(seats=Seat.layout(plan,x,z)):seats;}
@@ -47,6 +48,7 @@ final class Town {
 
     Town(Plan p,int x,int z){
         this.plan=p;this.x=x;this.z=z;
+        workshopRooms=p.innWorkshop()?InnLayout.rooms(p.lots.getFirst()):List.of();
         id=x+","+z;
         name=Establishments.town(p);
         for(int side:new int[]{-1,1})for(int offset:new int[]{-1,1})
@@ -89,12 +91,29 @@ final class Town {
     }
     private void inn(Plan.Lot l){
         premises.add(new Hours.Site(l,INNKEEPER,0));
+        if(plan.innWorkshop()){
+            // Keep bed feet, doors, and rental keys in the same order as the signs.
+            for(var room:workshopRooms){
+                roomLots.add(l);
+                rooms.add(at(l,room.bedU(),room.h(),room.bedV()));
+                doors.add(at(l,room.side()*3,room.h(),room.door()));
+            }
+            return;
+        }
         int side=l.style()%2==0?1:-1;
         for(int v:new int[]{3,l.depth()/2+2})if(v+1<l.depth()){
             roomLots.add(l);
             rooms.add(at(l,side*(l.span()-1),5,v));
             doors.add(at(l,side*Architecture.roomWall(plan,l),5,v));
         }
+    }
+    InnLayout.Room workshopRoom(int i){return workshopRooms.get(i);}
+    boolean inWorkshopRoom(int i,BlockPos pos){
+        var room=workshopRoom(i);
+        var l=roomLots.get(i);
+        int h=pos.getY()-l.y()-room.h();
+        int u=Hours.u(this,l,pos)*room.side(),v=Hours.v(this,l,pos);
+        return h>=0&&h<3&&u>3&&u<l.span()&&v>room.start()&&v<room.end();
     }
     int innRoom(BlockPos desk){
         for(int i=0;i<roomLots.size();i++){
@@ -114,12 +133,16 @@ final class Town {
         return null;
     }
     boolean board(BlockPos p){
-        return p.getY()==plan.base+2&&p.getZ()==z+3&&Math.abs(p.getX()-x+4)<=1;
+        return !plan.innWorkshop()&&p.getY()==plan.base+2&&p.getZ()==z+3&&Math.abs(p.getX()-x+4)<=1;
     }
     int room(BlockPos pos){
         for(int i=0;i<doors.size();i++){
             var door=doors.get(i);
-            if(door.equals(pos)||door.above().equals(pos)||door.above(2).equals(pos)||door.above(2).distSqr(pos)==1)return i;
+            if(door.equals(pos)||door.above().equals(pos))return i;
+            if(plan.innWorkshop()){
+                var r=workshopRoom(i);
+                if(pos.equals(at(roomLots.get(i),r.side()*2,r.h()+1,r.door()-1)))return i;
+            }else if(door.above(2).equals(pos)||door.above(2).distSqr(pos)==1)return i;
         }
         return -1;
     }
@@ -143,6 +166,10 @@ final class Town {
         return pos.getY()<=Math.min(floor,original)-10;
     }
     boolean protectedBlock(BlockPos pos){
+        if(plan.innWorkshop()){
+            for(int i=0;i<workshopRooms.size();i++)if(inWorkshopRoom(i,pos))return true;
+            return room(pos)>=0;
+        }
         int dx=pos.getX()-x,dz=pos.getZ()-z,h=pos.getY()-plan.base;
         if(dx>=-6&&dx<=-2&&dz==4&&h>=0&&h<=4||board(pos)||stallAt(pos)>=0)return true;
         if(posts.contains(pos))return true;

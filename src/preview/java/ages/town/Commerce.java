@@ -74,8 +74,9 @@ public final class Commerce {
             if(state.getBlock() instanceof DoorBlock||Signboard.isSign(state)){
                 int room=town.room(pos);
                 if(room>=0){
-                    if(!rented(p,town,room)){
-                        message(p,(room%2==0?"Blue":"Green")+" room locked. Rent at the inn for 6 nickel.");
+                    if(!InnWorkshop.canEdit(p,town)&&!rented(p,town,room)){
+                        String name=town.plan.innWorkshop()?"Room "+(room+1):(room%2==0?"Blue":"Green")+" room";
+                        message(p,name+" locked. Rent at the inn for 6 nickel.");
                         return InteractionResult.FAIL;
                     }
                     if(Signboard.isSign(state))return InteractionResult.FAIL;
@@ -147,12 +148,12 @@ public final class Commerce {
                 break;
             }
         }
-        if(town.doors.isEmpty())return;
+        if(town.doors.isEmpty()||InnWorkshop.canEdit(p,town))return;
         var w=p.level();
         for(int i=0;i<town.doors.size();i++){
             var l=town.roomLots.get(i);
             var door=town.doors.get(i);
-            if(!pos.closerThan(door,9))continue;
+            if(!pos.closerThan(door,9)&&!town.plan.innWorkshop())continue;
             var state=w.getBlockState(door);
             boolean tenant=rented(p,town,i);
             if(state.getBlock() instanceof DoorBlock d&&state.getValue(DoorBlock.OPEN)){
@@ -161,11 +162,13 @@ public final class Commerce {
                     &&rented(user,town,index));
                 if(!nearbyTenant)d.setOpen(null,w,state,door,false);
             }
-            int side=l.style()%2==0?1:-1;
+            int side=town.plan.innWorkshop()?town.workshopRoom(i).side():l.style()%2==0?1:-1;
             int u=((pos.getX()-door.getX())*l.dz()-(pos.getZ()-door.getZ())*l.dx())*side;
             int v=(pos.getX()-door.getX())*l.dx()+(pos.getZ()-door.getZ())*l.dz();
             int end=i%2==0?l.depth()/2+1-3:l.depth()-(l.depth()/2+2);
-            if(!tenant&&u>0&&u<l.span()-1&&v>=0&&v<end&&pos.getY()>=door.getY()&&pos.getY()<door.getY()+3){
+            boolean inside=town.plan.innWorkshop()?town.inWorkshopRoom(i,pos)
+                :u>0&&u<l.span()-1&&v>=0&&v<end&&pos.getY()>=door.getY()&&pos.getY()<door.getY()+3;
+            if(!tenant&&inside){
                 var hall=door.offset(-side*l.dz(),0,side*l.dx());
                 if(p.isSleeping())p.stopSleepInBed(true,true);
                 p.teleportTo(hall.getX()+0.5,hall.getY(),hall.getZ()+0.5);
@@ -185,7 +188,7 @@ public final class Commerce {
         if(Farm.restricted(p,pos,edit))return true;
         var town=nearby(p,pos);
         if(town==null)return false;
-        if(edit&&(TavernWorkshop.canEdit(p,town)||town.tunnel(p.level(),pos)))return false;
+        if(edit&&(TavernWorkshop.canEdit(p,town)||InnWorkshop.canEdit(p,town)||town.tunnel(p.level(),pos)))return false;
         for(int i=0;i<town.plots.size();i++){
             var plot=town.plots.get(i);
             // Only the generated wall sign projects into the street. Reclaim

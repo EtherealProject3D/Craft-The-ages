@@ -33,7 +33,7 @@ final class TradeMenu extends ChestMenu {
         var e=new Enterprise(town,npc.trade(),book);
         return e.active()&&line.good()==e.recipe.product().good()?e:null;
     }
-    private int page,stall=-1,price=1;
+    private int page,roomOffset,stall=-1,price=1;
     private boolean directory,confirm,justice,stealing,bulk,conversation;
     private final boolean chatOnly;
     private String spoken="";
@@ -70,7 +70,7 @@ final class TradeMenu extends ChestMenu {
         if(chatOnly)startChat();
         justice=Law.officer(npc);
         var lines=npc==null?List.<Market.Line>of():Market.offers(t,npc.trade(),Ledger.read(level,t).counts().getOrDefault("works",0)/2);
-        if(npc!=null&&npc.trade()==Resident.Trade.TAVERN)lines=Market.menu(level,town,bar());
+        if(tavernCounter())lines=Market.menu(level,town,bar());
         offers=lines.stream().filter(Market.Line::buying).toList();
         var wanted=lines.stream().filter(l->!l.buying()).toList();
         supply=npc!=null&&Market.buysAtCounter(npc.trade())&&!wanted.isEmpty()?new SupplierMenu(t,npc,p,wanted):null;
@@ -121,7 +121,9 @@ final class TradeMenu extends ChestMenu {
         if(jobs){employment();return;}
         if(business!=null){business.paint(this,view,purse,notice);return;}
         icon(0,Purse.NICKEL,"Purse  "+purse.balance()+" nickel",SELL,"10 nickel = 1 gold","Change is automatic.");
-        icon(4,Items.MAP,town.name+" / "+town.plan.size,INFO,"Notice board at "+(town.x-4)+", "+(town.z+3),"J for notes · /ages for council");
+        if(town.plan.innWorkshop())icon(4,Items.MAP,InnWorkshop.title(town.plan.innIndex()),INFO,
+            town.rooms.size()+" guest rooms · Reception open 24 hours","Meals served 06:00 to 22:00");
+        else icon(4,Items.MAP,town.name+" / "+town.plan.size,INFO,"Notice board at "+(town.x-4)+", "+(town.z+3),"J for notes · /ages for council");
         icon(8,Purse.GOLD,"Get gold",SELL,"Exchange 10 nickel for 1 gold.");
         icon(7,Purse.NICKEL,"Get nickel",SELL,"Exchange 1 gold for 10 nickel.");
         if(npc!=null&&npc.getType()==TownPreview.RESIDENT)icon(3,Items.FEATHER,"Talk",INFO,"Speak with "+npc.getName().getString());
@@ -147,9 +149,15 @@ final class TradeMenu extends ChestMenu {
     private void rooms(){
         int first=town.innRoom(npc.workplace());
         if(first<0)return;
+        if(town.plan.innWorkshop()){
+            first+=roomOffset;
+            if(town.rooms.size()>2)icon(40,Items.BOOK,"Rooms "+(first+1)+"–"+(first+2)+" of "+town.rooms.size(),INFO,
+                first+2<town.rooms.size()?"Show the next two rooms":"Return to rooms 1 and 2");
+        }
         for(int i=first;i<Math.min(first+2,town.rooms.size());i++){
             String owner=view.claims().get("room."+i);
-            icon(38+(i-first)*4,i==first?Items.BED.blue():Items.BED.green(),(i==first?"Blue":"Green")+" room   "+(owner==null?"6 n":user.equals(owner)?"Yours":"Taken"),INFO,
+            String label=town.plan.innWorkshop()?"Room "+(i+1):i==first?"Blue room":"Green room";
+            icon(38+(i-first)*4,i==first?Items.BED.blue():Items.BED.green(),label+"   "+(owner==null?"6 n":user.equals(owner)?"Yours":"Taken"),INFO,
                 owner==null?"Rent until dawn for 6 nickel":user.equals(owner)?"Your room until dawn":"Occupied",
                 "Upstairs bed at "+town.coords(town.rooms.get(i)));
         }
@@ -396,6 +404,10 @@ final class TradeMenu extends ChestMenu {
     // A null result commits both private copies. A message discards both.
     private String act(int slot,Purse purse,Ledger next){
         if(slot!=43)stealing=false;
+        if(slot==40&&business==null&&town.plan.innWorkshop()&&npc!=null&&npc.trade()==Resident.Trade.INNKEEPER){
+            roomOffset=(roomOffset+2)%town.rooms.size();
+            return "Rooms "+(roomOffset+1)+" and "+(roomOffset+2);
+        }
         if(roomsOnly()&&slot!=38&&slot!=42&&slot!=3&&slot!=7&&slot!=8)return "The kitchen opens at 06:00.";
         if(supply!=null&&business==null&&(!supply.browsing()||slot==6)
                 &&!(supply.welcome()&&(slot==3||slot==46||slot==48))){
@@ -462,7 +474,7 @@ final class TradeMenu extends ChestMenu {
                 return null;
             }
             if(npc.trade()==Resident.Trade.INNKEEPER&&(slot==38||slot==42)){
-                int first=town.innRoom(npc.workplace()),room=first+(slot==38?0:1);
+                int first=town.innRoom(npc.workplace()),room=first+roomOffset+(slot==38?0:1);
                 if(first<0||room>=town.rooms.size()||!level.hasChunkAt(town.rooms.get(room)))return "Visit the inn first.";
                 if(view.claims().containsKey("room."+room))return "Already rented.";
                 for(int i=0;i<town.rooms.size();i++)if(user.equals(view.claims().get("room."+i)))return "You already have a room.";
@@ -510,6 +522,11 @@ final class TradeMenu extends ChestMenu {
         }
         return "Hover for details";
     }
+    // The grand inn shares its ledger with its bar. Only standalone taverns
+    // borrow vessels from a physical shelf and require working taps.
+    private boolean tavernCounter(){
+        return npc!=null&&npc.trade()==Resident.Trade.TAVERN&&!town.plan.innWorkshop();
+    }
     private Plan.Lot bar(){
         return town.premises.stream().filter(s->s.role()==Resident.Trade.TAVERN&&s.covers(town,npc.workplace()))
             .map(Hours.Site::lot).findFirst().orElse(null);
@@ -535,7 +552,7 @@ final class TradeMenu extends ChestMenu {
         if(!g.key().equals("water")&&view.stock(g)<n)return "Need "+n+", stock "+view.stock(g)+". Check quantity.";
         String error=purse.pay(amount);
         if(error!=null)return error;
-        if(npc.trade()==Resident.Trade.TAVERN&&g.item() instanceof Tankards.Drink drink){
+        if(tavernCounter()&&g.item() instanceof Tankards.Drink drink){
             // Resolve this keeper's own bar. Complete all purse checks before touching its shelves.
             if(!purse.give(Tankards.serving(g.item()),n))return Purse.FULL;
             var lot=bar();

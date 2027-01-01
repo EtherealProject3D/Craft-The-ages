@@ -142,6 +142,12 @@ final class Mason {
         plan=p;
         newSeating=p.layout>=10;
         animated=p.layout>=12;
+        if(p.innWorkshop()){
+            lot=p.lots.getFirst();
+            new InnShell(this,lot).build();
+            new WorkshopInn(this,lot).furnish();
+            return;
+        }
         trimTrees(p);
         for(var e:p.paving.entrySet()){
             int x=e.getKey().x(),z=e.getKey().z();

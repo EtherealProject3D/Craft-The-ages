@@ -1,6 +1,6 @@
 # Craft the Ages • Town design
 
-**Beta 3.1 Build 1.25** · `0.4.0-beta.3.1-build.1.25` · Minecraft Java 26.3 · Fabric
+**Beta 3.1 Build 1.26** · `0.4.0-beta.3.1-build.1.26` · Minecraft Java 26.3 · Fabric
 
 Keep up to 54 building materials within reach with the [Creative hotbar](working-taverns.md#creative-hotbar). Existing workshops keep their edits.
 
@@ -16,6 +16,24 @@ Open **F7 → Buildings** in a workshop, an existing town or a multiplayer world
 **Immersive Workplace Activities** opens the first unfinished activity review in **F7 → Buildings**. Use **Next** and **Previous** to move between the 37 building types. You can also open it from a building or a tavern plot. Each type has its own notes and checkmark. The 15 tavern layouts share one activity review while keeping their individual layout notes. **Save report** includes both sets of notes.
 
 These prompts are design questions. Record what staff actually do and what you want to see next. In a tavern, try following an empty plate from the table through the wash basin to the cabinet.
+
+### Inn Workshop 01
+
+Use a separate Creative Superflat world with commands enabled. Open **F7 → Buildings → Hospitality → Inn → Inn workshop** or run `/ages design inns`. On first use the builder checks for clear ground before placing three inns. Later visits keep your edits and show clickable destinations in chat. The original city inn is still available with `/ages design inn`.
+
+| Plot | Main walls | Guest rooms | Dining seats | Entrance X, Z | Visit |
+|---|---|---:|---:|---|---|
+| A1 · Small | 15 × 15 | 2 | 6 | −336, 0 | `/ages design innA1` |
+| B1 · Medium | 19 × 19 | 4 | 12 | −288, 0 | `/ages design innB1` |
+| C1 · Grand | 23 × 23 | 8 | 20 plus 4 bar stools | −240, 0 | `/ages design innC1` |
+
+Walk from reception to the restaurant and kitchen. Try a dining seat, check the view of the hearth and follow the stairs to each guest room. Look for low beams, missing walls and furniture that catches a door. In C1, inspect the lounge, bar and top floor. The short commands `A1`, `B1` and `C1` on the tavern tour still refer to taverns.
+
+The first visit gives each Creative player 64 nickel. At reception, rent a numbered room for 6 nickel until dawn. In B1 and C1, select the book to page through pairs of rooms. The restaurant serves food from 06:00 to 22:00. C1 also has a small evening bar with direct purchases from the bartender.
+
+Creative operators can open guest room doors without a rental and edit the buildings. Hold **V** to see the plot and pointed block. Use the Inn notes in **F7 → Buildings** and start each note with its plot ID. **Add XYZ** records the location. Save and quit before comparing the world with a clean copy. Edits stay in this world until they are incorporated into a new generator revision.
+
+Test rentals and NPC seating before moving beds, room doors or dining chairs. The workshop uses their original positions for those interactions. Feel free to move them for design work and note the new positions for the next revision.
 
 ### Tavern Workshop 01
 

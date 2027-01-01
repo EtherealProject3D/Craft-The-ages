@@ -7,9 +7,11 @@ Your first workshop might be a hole in the sand. Light a campfire, cover it with
 
 Many days later, you might supply a town with tools from your own smithy. Or you might still live beside that first campsite, with a garden, a few sheep, and a furnace capable of producing tool steel. Both are full paths through the game.
 
-**[Beta 3.1 Build 1.25 · Working Taverns](docs/working-taverns.md)** · `0.4.0-beta.3.1-build.1.25`
+**[Beta 3.1 Build 1.26 · Working Inns](docs/town-design.md#inn-workshop-01)** · `0.4.0-beta.3.1-build.1.26`
 
-**New in Build 1.25** — Join two rail-free counters with **Back Bar Cabinet · Inside Corner** in **CTA - Tavern Furnishings**. [Place it last](docs/working-taverns.md#refit-a-bar-in-creative) to align it automatically. Staff can reach a tray or tap on the oak top from the inside of the bend.
+In a separate Creative Superflat world with commands enabled, open **F7 → Buildings → Hospitality → Inn → Inn workshop**. Walk along the lane from the two-room small inn to the four-room medium inn and the eight-room grand inn. Follow the blue and gold banners, try the dining seats and edit the buildings in place. Returning to the workshop keeps your changes. Ordinary towns keep their current inns.
+
+Join two rail-free counters with **Back Bar Cabinet · Inside Corner** in **CTA - Tavern Furnishings**. [Place it last](docs/working-taverns.md#refit-a-bar-in-creative) to align it automatically. Staff can reach a tray or tap on the oak top from the inside of the bend.
 
 In a busy tavern, a free keeper can take a waiting table’s order or collect a second load while the server washes up. Staff check for more empties before leaving the tables. Between orders, the keeper can polish cups while the server works. [Try it in C1](docs/working-taverns.md#bar-and-table-service) in your existing workshop.
 

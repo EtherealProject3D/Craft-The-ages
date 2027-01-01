@@ -46,9 +46,13 @@ final class BuilderCursor extends Screen {
         int slot=BuilderHud.slotAt(width,height,x,y);
         BuilderHud.render(g,width,height,slot,true);
         var index=minecraft.player.getAttached(BuilderSlots.PLOT);
-        if(index!=null){
-            var plot=ages.TavernPlot.ALL.get(index);
-            label(g,plot.id()+" · "+plot.size()+" "+plot.style(),42,0xfff1c577);
+        if(index!=null&&index>=0&&index<ages.TavernPlot.ALL.size()+3){
+            if(index>=ages.TavernPlot.ALL.size())
+                label(g,InnWorkshop.title(index-ages.TavernPlot.ALL.size()),42,0xfff1c577);
+            else{
+                var plot=ages.TavernPlot.ALL.get(index);
+                label(g,plot.id()+" · "+plot.size()+" "+plot.style(),42,0xfff1c577);
+            }
             if(minecraft.hitResult instanceof BlockHitResult hit&&hit.getType()==HitResult.Type.BLOCK){
                 var state=minecraft.level.getBlockState(hit.getBlockPos());
                 String name=state.getBlock().getName().getString();

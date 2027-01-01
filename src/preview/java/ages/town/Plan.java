@@ -96,15 +96,26 @@ final class Plan {
     Plan(int[] survey,long seed,int sea,int layout){
         this(survey,seed,sea,layout,District.Size.LEGACY);
     }
-    // A single pre-surveyed tavern. No street planner, other businesses or housing.
+    // Only the isolated Creative workshops use a one-building survey.
+    private int innIndex=-1;
+    boolean innWorkshop(){return innIndex>=0;}
+    int innIndex(){return innIndex;}
     Plan(Lot tavern,long seed,int layout){
+        this(tavern,seed,layout,-1);
+    }
+    static Plan workshopInn(Lot lot,int index,int layout){
+        return new Plan(lot,index,layout,index);
+    }
+    private Plan(Lot lot,long seed,int layout,int index){
         size=District.Size.HAMLET;radius=size.radius;
-        base=tavern.y();sea=base-3;
+        base=lot.y();sea=base-3;
         heights=new int[SIZE*SIZE];Arrays.fill(heights,base);
         this.layout=layout;this.seed=seed;rng=new Random(seed);
-        taverns.add(tavern);
-        // The three walkable rows between the coloured kerbs lead to this door.
-        for(int u=-16;u<=16;u++)for(int v=-11;v<=-9;v++)paving.put(tavern.point(u,v),base);
+        innIndex=index;
+        if(innWorkshop())lots.add(lot);
+        else taverns.add(lot);
+        int street=innWorkshop()?-11:-10;
+        for(int u=-16;u<=16;u++)for(int v=street-1;v<=street+1;v++)paving.put(lot.point(u,v),base);
         district=new District(this);
     }
     boolean tavernWorkshop(){return lots.isEmpty()&&taverns.size()==1;}

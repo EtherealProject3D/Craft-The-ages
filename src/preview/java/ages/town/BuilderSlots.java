@@ -34,6 +34,11 @@ record BuilderSlots(int group,List<ItemStack> spare,int revision) {
         .buildAndRegister(Identifier.parse("crafttheages:workshop_plot"));
 
     static void updatePlot(Player player,Town town){
+        if(player.isCreative()&&town!=null&&town.plan.innWorkshop()){
+            int inn=ages.TavernPlot.ALL.size()+town.plan.innIndex();
+            if(inn!=player.getAttachedOrElse(PLOT,-1))player.setAttached(PLOT,inn);
+            return;
+        }
         // Workshop seeds are one-based indices shared by the F7 list and entrance plaques.
         if(!player.isCreative()||town==null||!town.plan.tavernWorkshop()||town.plan.seed<1||town.plan.seed>ages.TavernPlot.ALL.size()){
             if(player.hasAttached(PLOT))player.removeAttached(PLOT);
